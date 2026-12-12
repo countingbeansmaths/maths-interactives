@@ -4,6 +4,7 @@
   const S = window.SITE;
   const app = document.getElementById("app");
   const TYPES = Object.keys(S.types);
+  const SHORT = { manipulative: "Manipulatives", game: "Games", notes: "Notes" };
   const DESC = {
     manipulative: "Drag, build and explore ideas",
     game: "Practise and compete in class",
@@ -32,7 +33,7 @@
   /* ---------- top bar ---------- */
   function renderChrome(active) {
     document.getElementById("nav").innerHTML = TYPES.map((t) =>
-      `<a href="#/${t}" class="${active === t ? "active" : ""}"><span class="ico">${S.types[t].icon}</span>${S.types[t].label}</a>`
+      `<a href="#/${t}" class="${active === t ? "active" : ""}"><span class="ico">${S.types[t].icon}</span><span class="lbl-long">${S.types[t].label}</span><span class="lbl-short">${SHORT[t]}</span></a>`
     ).join("");
 
     const c = getClass();

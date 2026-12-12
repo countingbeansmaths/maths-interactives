@@ -19,8 +19,8 @@
   }
   const t = item ? S.types[item.type] : null;
   bar.innerHTML = `
-    <a class="back" href="${backHref}">← ${backLabel}</a>
-    <div class="act-title">${t ? `<span class="badge ${item.type}">${t.icon} ${t.single}</span>` : ""}${item ? item.title : document.title}</div>
+    <a class="back" href="${backHref}" title="Back to ${backLabel}">←<span class="back-lbl"> ${backLabel}</span></a>
+    <div class="act-title">${t ? `<span class="badge act-badge ${item.type}">${t.icon} ${t.single}</span>` : ""}${item ? item.title : document.title}</div>
     <div class="tools">
       <button class="icon-btn" id="miSound" title="Sound on/off">🔊</button>
       <button class="icon-btn" id="miFull" title="Full screen">⛶</button>

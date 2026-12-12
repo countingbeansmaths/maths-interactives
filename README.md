@@ -11,3 +11,7 @@ Live site: https://countingbeansmaths.github.io/maths-interactives/
 2. Add one entry to `assets/js/catalog.js`.
 
 It then appears under its chapter in the Manipulatives, Games & Activities or Short Notes tab.
+
+## Releasing a change
+Every page loads `assets/...?v=N`. When you change anything in `assets/`, raise N in
+all pages (index.html and every activity page) so browsers fetch the new files together.
