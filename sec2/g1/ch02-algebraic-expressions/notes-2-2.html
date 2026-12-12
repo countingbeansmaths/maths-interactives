@@ -15,7 +15,7 @@
   <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="algebra-discs.html">✋ Try Algebra Discs</a></div>
 
   <div class="key"><div class="big">Multiply every term inside the bracket</div>
-  <p class="math" style="margin:0"><i>a</i>(<i>b</i> + <i>c</i>) = <i>ab</i> + <i>ac</i></p>
+  <p class="math plain" style="margin:0"><i>a</i>(<i>b</i> + <i>c</i>) = <i>ab</i> + <i>ac</i></p>
   <p>Removing brackets is called <b>expansion</b>. Use the multiplication frame or algebra discs to check.</p></div>
   <table class="tbl c" style="max-width:420px"><tr><th>×</th><th>3<i class="m">x</i></th><th>−2</th></tr><tr><td><b>4</b></td><td>12<i class="m">x</i></td><td>−8</td></tr></table>
   <p class="math">4(3<i>x</i> − 2) = 12<i>x</i> − 8</p>
@@ -53,7 +53,8 @@ QZ.mount(document.getElementById("check"), [
   return { q: `Simplify ${k1}(${lin([[a1, "x"], [b1, ""]])})${sgn}${Math.abs(k2) === 1 ? "" : Math.abs(k2)}(${lin([[a2, "x"], [b2, ""]])}).`,
     a: { expr: plain([[k1 * a1 + k2 * a2, "x"], [k1 * b1 + k2 * b2, ""]]) },
     w: `= ${lin([[k1 * a1, "x"], [k1 * b1, ""], [k2 * a2, "x"], [k2 * b2, ""]])}<br>= ${lin([[k1 * a1 + k2 * a2, "x"], [k1 * b1 + k2 * b2, ""]])}` }; },
-]);
+], { like: true });
+QZ.likeTerms(document.querySelector(".sheet"));
 })();
 </script>
 </body>

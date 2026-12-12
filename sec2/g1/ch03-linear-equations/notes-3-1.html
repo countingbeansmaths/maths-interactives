@@ -46,7 +46,8 @@ QZ.mount(document.getElementById("check"), [
 () => { const a = R(2, 6), x = a * R(-3, 8), b = nz(-9, 9), c = x / a + b;
   return { q: `Solve [[{x}|${a}]] ${b < 0 ? "−" : "+"} ${Math.abs(b)} = ${n(c)}.`, a: { label: "{x} =", num: x },
     w: `[[{x}|${a}]] = ${n(c)} ${b < 0 ? "+" : "−"} ${Math.abs(b)} = ${n(c - b)}<br>{x} = ${n(c - b)} × ${a} <span class="rs">(× ${a} on both sides)</span><br>{x} = ${n(x)}` }; },
-]);
+], { like: true });
+QZ.likeTerms(document.querySelector(".sheet"));
 })();
 </script>
 </body>

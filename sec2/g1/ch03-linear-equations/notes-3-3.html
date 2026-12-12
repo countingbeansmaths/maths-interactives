@@ -41,7 +41,8 @@ QZ.mount(document.getElementById("check"), [
 () => { const w = R(3, 12), d = R(2, 7), P = 2 * (2 * w + d);
   return { q: `A rectangle is ${d} cm longer than it is wide. Its perimeter is ${P} cm. Find its width.`, a: { num: w, unit: "cm" },
     w: `Let the width be {w} cm.<br>2({w} + {w} + ${d}) = ${P}<br>4{w} + ${2 * d} = ${P}<br>4{w} = ${P - 2 * d}<br>{w} = ${w}` }; },
-]);
+], { like: true });
+QZ.likeTerms(document.querySelector(".sheet"));
 })();
 </script>
 </body>

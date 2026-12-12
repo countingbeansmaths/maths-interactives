@@ -31,3 +31,6 @@
   .qz-row, .qz-fb { display: none !important; } .qz-in { border-width: 1px; } .qz-opt { border-width: 1px; }
   .qz { break-inside: avoid; }
 }
+
+/* like terms share a colour (algebra chapters) */
+.lt0 { color: #15803d; } .lt1 { color: #1d4ed8; } .lt2 { color: #c2410c; } .lt3 { color: #9333ea; } .lt4 { color: #be185d; }

@@ -136,6 +136,8 @@
         <div class="qz-row"><button type="button" class="btn qz-go">Check</button></div>
         <div class="qz-fb"></div>`;
       el.className = "card qz";
+      el._lm = new Map();
+      if (el.parentNode && el.parentNode._like) likeCard(el, ".qz-q, .qz-opt");
     }
     function check() {
       if (done) return;
@@ -157,6 +159,7 @@
       if (a.mcq) el.querySelectorAll(".qz-opt").forEach((b) => { if (+b.dataset.k === (a.ans || 0)) b.classList.add("ok"); else if (+b.dataset.k === chosen) b.classList.add("no"); });
       el.querySelector(".qz-row").innerHTML = `<button type="button" class="btn ${ok ? "ghost" : ""} qz-again">${ok ? "🔁 Try another" : "🔁 Try again"}</button>`;
       el.querySelector(".qz-fb").innerHTML = `<div class="qz-verdict">${ok ? "✓ Correct!" : formMsg ? "✗ That is equal, but not in its simplest form yet. Always simplify your answer fully." : "✗ Not quite. Study the working, then try one with new numbers."}</div><div class="qz-w math">${fmt(Q.w)}</div>`;
+      if (el.parentNode && el.parentNode._like) likeCard(el, ".qz-w");
       window.MI && MI.sound && MI.sound(ok ? "good" : "bad");
     }
     function hint(msg) { const f = el.querySelector(".qz-fb"); f.innerHTML = `<div class="qz-hint">${msg}</div>`; }
@@ -170,11 +173,54 @@
     render();
   }
 
-  function mount(root, gens) {
+  /* ---------- like terms share a colour ----------
+     Terms with the same variable part (3x, −x) get the same colour; constant terms get their own.
+     The sign in front of a term is coloured with it ("the sign belongs to the term after it"). */
+  const LT_VAR = String.raw`<i(?: class="m")?>[A-Za-z]{1,4}</i>`;
+  const LT = new RegExp(String.raw`<span class="rs">[\s\S]*?</span>|((?:[+−-] ?)?)(\d+(?:\.\d+)?)?((?:${LT_VAR})+)([²³]?)|<[^>]*>|((?:[+−-] ?)?)(\d+(?:\.\d+)?)(?![\d.°%(]|<i[ >]|<sup)`, "g");
+  function likeHTML(html, map, mode) {
+    return html.replace(LT, (m, s1, co, vars, pw, s2, num, off, str) => {
+      if (vars && mode !== "consts") {
+        const key = vars.replace(/<[^>]*>/g, "") + pw;
+        if (!map.has(key)) map.set(key, "lt" + (1 + (map.size % 4)));
+        return `<span class="${map.get(key)}">${m}</span>`;
+      }
+      if (num && mode !== "vars") {
+        const before = str.slice(0, off), after = str.slice(off + m.length);
+        if (/<span>$/.test(before) && /^<\/span>/.test(after)) return m;          // a lone number in a fraction
+        if (/\($/.test(before) && /^\)\(/.test(after)) return m;                  // (−3)(2x): a multiplier
+        if (/\)\($/.test(before) && /^\)/.test(after)) return m;                  // (−3)(−5)
+        return `<span class="lt0">${m}</span>`;
+      }
+      return m;
+    });
+  }
+  /* colour a block of working: whole .math blocks; elsewhere only typeset expressions (.mx) get coloured
+     constants, so numbers in ordinary sentences stay black */
+  function likeTerms(root) {
+    const maps = new Map(), mapFor = (el) => { const c = el.closest(".card, .key, .warn, .tip") || el; if (!maps.has(c)) maps.set(c, new Map()); return maps.get(c); };
+    const skip = (el) => el.closest("#check, .tbl, svg, .plain");
+    root.querySelectorAll(".math").forEach((el) => { if (!skip(el)) el.innerHTML = likeHTML(el.innerHTML, mapFor(el), "all"); });
+    root.querySelectorAll(".q, .key p, .warn, .tip").forEach((el) => {
+      if (skip(el) || el.closest(".math") || el.classList.contains("math")) return;
+      const map = mapFor(el);
+      el.innerHTML = likeHTML(el.innerHTML, map, "vars");
+      el.querySelectorAll(".mx").forEach((x) => (x.innerHTML = likeHTML(x.innerHTML, map, "consts")));
+    });
+  }
+  function likeCard(el, sel) {
+    el.querySelectorAll(sel).forEach((x) => {
+      x.innerHTML = likeHTML(x.innerHTML, el._lm, "vars");
+      x.querySelectorAll(".mx").forEach((m) => (m.innerHTML = likeHTML(m.innerHTML, el._lm, "consts")));
+    });
+  }
+
+  function mount(root, gens, opts = {}) {
+    root._like = !!opts.like;
     root.innerHTML = "";
     root.classList.add("check"); root._gens = gens;
     gens.forEach((g, i) => { const c = document.createElement("div"); root.appendChild(c); card(c, g, i); });
   }
 
-  window.QZ = { mount, simplest, fmt, R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl, sameExpr, parseNum };
+  window.QZ = { mount, likeTerms, likeHTML, simplest, fmt, R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl, sameExpr, parseNum };
 })();

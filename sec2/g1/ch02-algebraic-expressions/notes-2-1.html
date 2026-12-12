@@ -16,6 +16,7 @@
 
   <div class="key"><div class="big">Only like terms can be added or subtracted</div>
   <p><b>Like terms</b> have the same variable: <span class="mx">3<i class="m">x</i></span> and <span class="mx">−5<i class="m">x</i></span> are like terms; <span class="mx">3<i class="m">x</i></span> and <span class="mx">3<i class="m">y</i></span> are not.</p>
+  <p>In these notes, like terms are shown in the <b>same colour</b>.</p>
   <p>In <span class="mx">4<i class="m">y</i></span>, the number 4 is the <b>coefficient</b>. A term with no variable, like 7, is a <b>constant term</b>.</p></div>
   <div class="two">
   <div class="card we"><span class="lbl">Worked example</span><p class="q">Simplify <span class="mx">6 + 3<i class="m">x</i> + 2<i class="m">y</i> + <i class="m">x</i> + 4<i class="m">y</i> − 2</span>.</p>
@@ -47,7 +48,8 @@ QZ.mount(document.getElementById("check"), [
 () => { const v = pick(["x", "y", "p"]), k = R(2, 9), j = R(2, 9);
   return { q: "Which pair are like terms?", a: { mcq: [`${k}{${v}} and −${j}{${v}}`, `${k}{${v}} and ${k}{${v === "x" ? "y" : "x"}}`, `${k}{${v}} and ${k}{${v}${v === "x" ? "y" : "x"}}`, `${k}{${v}} and ${k}`] },
     w: `Like terms have exactly the same variable part. ${k}{${v}} and −${j}{${v}} both have {${v}} only.` }; },
-]);
+], { like: true });
+QZ.likeTerms(document.querySelector(".sheet"));
 })();
 </script>
 </body>
