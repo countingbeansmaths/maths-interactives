@@ -1,5 +1,7 @@
 # Maths Interactives
 
+By Mr Christopher Chia.
+
 Manipulatives, games and short notes for secondary school mathematics (Sec 1–4, G1–G3).
 
 Live site: https://countingbeansmaths.github.io/maths-interactives/

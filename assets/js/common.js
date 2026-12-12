@@ -26,6 +26,10 @@
       <button class="icon-btn" id="miFull" title="Full screen">⛶</button>
     </div>`;
   body.prepend(bar);
+  const foot = document.createElement("footer");
+  foot.className = "site-foot";
+  foot.innerHTML = "Made with ♥ by <b>Mr Christopher Chia</b> · © 2026";
+  body.appendChild(foot);
 
   let soundOn = localStorage.getItem("mi-sound") !== "off";
   const sBtn = bar.querySelector("#miSound");
