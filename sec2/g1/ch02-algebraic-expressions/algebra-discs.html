@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algebra Discs</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=8">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=8">
+<style>
+
+  .disc { transition: transform .55s cubic-bezier(.3,1.3,.5,1), opacity .4s; }
+  .disc .face { transform-box: fill-box; transform-origin: center; }
+  .disc.flip .face { animation: flip .6s ease-in-out; }
+  @keyframes flip { 0% { transform: scaleX(1); } 50% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+  .disc.gone { opacity: 0; }
+  .disc.pair circle { stroke: #e8590c; stroke-width: 4; }
+  .expr { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 26px; text-align: center; min-height: 40px; }
+  .expr i { font-style: italic; }
+  .work { font-family: "Cambria Math", Cambria, serif; font-size: 19px; line-height: 1.7; }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: 15px; }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .legend svg { width: 28px; height: 28px; }
+  .ans-row { display: flex; align-items: center; gap: 6px; font-family: "Cambria Math", Cambria, serif; font-size: 22px; flex-wrap: wrap; }
+  .ans-row input { width: 64px; font: inherit; font-size: 20px; padding: 4px 6px; border: 2px solid var(--line); border-radius: 8px; text-align: center; }
+  .add-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .add-btns .btn { font-size: 16px; padding: 8px 6px; font-family: "Cambria Math", Cambria, serif; }
+  #exprIn { font-family: "Cambria Math", Cambria, serif; font-size: 20px; }
+
+</style>
+</head>
+<body data-item="s2g1-algebra-discs" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage">
+    <svg id="board" class="board" viewBox="0 0 900 520" aria-label="Algebra discs"></svg>
+    <div class="ctl-bar no-print" id="barExpand">
+      <span class="lbl">Step <span id="stepN">0</span> of <span id="stepT">0</span></span>
+      <span class="ends" id="stepMsg" style="flex:1;white-space:normal">Press Next to build the rows.</span>
+      <button class="btn ghost" id="resetBtn">↺ Start again</button>
+      <button class="btn manipulative" id="nextBtn">Next ▶</button>
+    </div>
+    <div class="ctl-bar no-print" id="barSimplify" hidden>
+      <span class="ends" id="simMsg" style="flex:1;white-space:normal">Add discs, then group them.</span>
+      <button class="btn ghost" id="clearBtn">🗑 Clear</button>
+      <button class="btn ghost" id="groupBtn">Group like terms</button>
+      <button class="btn manipulative" id="zeroBtn">Remove zero pairs</button>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="tabs no-print"><button id="tabE" class="on">Expand</button><button id="tabS">Simplify</button></div>
+    <div id="paneE" class="panel">
+      <div class="card"><h3>Expand</h3><div class="expr" id="exprE"></div>
+        <div class="presets" id="presetsE" style="margin-top:8px"></div></div>
+      <div class="card"><h3>Build your own</h3>
+        <div class="slider-row"><span>outside</span><input type="range" id="sK" min="-4" max="4" value="3"><output id="oK"></output></div>
+        <div class="slider-row"><span><i class="m">x</i> discs</span><input type="range" id="sA" min="-3" max="3" value="2"><output id="oA"></output></div>
+        <div class="slider-row"><span>1 discs</span><input type="range" id="sB" min="-4" max="4" value="-1"><output id="oB"></output></div>
+      </div>
+      <div class="card"><h3>Your answer</h3>
+        <div class="ans-row"><span id="ansLhs"></span> = <input id="ansA" inputmode="numeric" aria-label="coefficient"><span id="ansV"></span> + <input id="ansB" inputmode="numeric" aria-label="constant"><button class="btn manipulative" id="checkBtn" style="font-family:var(--font);font-size:15px;padding:7px 12px">Check</button></div>
+        <div id="ansFb" style="margin-top:8px"></div></div>
+      <div class="card"><h3>Working</h3><div class="work" id="workE">–</div></div>
+    </div>
+    <div id="paneS" class="panel" hidden>
+      <div class="card"><h3>Add discs</h3><div class="add-btns" id="addBtns"></div></div>
+      <div class="card"><h3>Or type an expression</h3>
+        <div style="display:flex;gap:6px"><input id="exprIn" class="num-in" value="4 + 2x + 3y + x + 2y − 3" aria-label="Expression"><button class="btn manipulative" id="buildBtn">Build</button></div>
+        <div class="presets" id="presetsS" style="margin-top:8px"></div></div>
+      <div class="card"><h3>Expression</h3><div class="expr" id="exprS">–</div><div class="expr" id="exprS2" style="color:var(--good);font-weight:700"></div></div>
+    </div>
+    <div class="card"><h3>Discs</h3><div class="legend" id="legend"></div></div>
+    <div class="prompt"><b>🤔 Let's Think:</b> A positive disc and a negative disc of the same kind make a <b>zero pair</b>. Why can we take zero pairs away without changing the value?</div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=8"></script>
+<script src="../../../assets/js/common.js?v=8"></script>
+<script src="../../../assets/js/geo.js?v=8"></script>
+<script>
+(function () {
+
+const G = window.GEO, svg = document.getElementById("board"), $ = (id) => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+const KIND = {
+  x:  { fill: "#ffd43b", ink: "#5c4400", r: 25 }, "-x": { fill: "#e5484d", ink: "#fff", r: 25 },
+  y:  { fill: "#74c0fc", ink: "#0b3a5c", r: 25 }, "-y": { fill: "#e5484d", ink: "#fff", r: 25 },
+  "1": { fill: "#ffe8a3", ink: "#5c4400", r: 19 }, "-1": { fill: "#ff8787", ink: "#fff", r: 19 },
+};
+const label = (k) => k === "1" ? "1" : k === "-1" ? "−1" : (k[0] === "-" ? "−" : "") + `<tspan ${G.ITAL}>${k.replace("-", "")}</tspan>`;
+const neg = (k) => k[0] === "-" ? k.slice(1) : "-" + k;
+const it = (v) => `<i class="m">${v}</i>`;
+function discSVG(k) {
+  const d = KIND[k];
+  return `<g class="face"><circle r="${d.r}" fill="${d.fill}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><text text-anchor="middle" dominant-baseline="central" font-size="${d.r > 20 ? 21 : 17}" font-weight="700" fill="${d.ink}">${label(k)}</text></g>`;
+}
+function mkDisc(k, x, y, cls = "") {
+  const g = document.createElementNS(NS, "g");
+  g.setAttribute("class", "disc " + cls); g.dataset.k = k;
+  g.style.transform = `translate(${x}px,${y}px)`; g.innerHTML = discSVG(k);
+  return g;
+}
+const move = (g, x, y) => { g.style.transform = `translate(${x}px,${y}px)`; g._x = x; g._y = y; };
+$("legend").innerHTML = ["x", "-x", "y", "-y", "1", "-1"].map((k) => `<span><svg viewBox="-27 -27 54 54">${discSVG(k)}</svg>${k === "1" ? "+1" : k === "-1" ? "−1" : (k[0] === "-" ? "−" : "+") + it(k.replace("-", ""))}</span>`).join("");
+
+/* ---------- formatting ---------- */
+function termStr(c, v, first) {
+  if (c === 0) return "";
+  const sign = c < 0 ? (first ? "−" : " − ") : (first ? "" : " + ");
+  const a = Math.abs(c);
+  return sign + (v ? (a === 1 ? "" : a) + it(v) : a);
+}
+const exprStr = (terms) => { let s = "", first = true; terms.forEach(([c, v]) => { const t = termStr(c, v, first); if (t) { s += t; first = false; } }); return s || "0"; };
+
+/* ---------- EXPAND ---------- */
+const PRE = [
+  { k: 3, t: [[2, "x"], [1, ""]] }, { k: 4, t: [[1, ""], [-1, "y"]] }, { k: -3, t: [[2, ""], [1, "x"]] },
+  { k: -2, t: [[1, ""], [-3, "y"]] }, { k: 2, t: [[3, "x"], [-1, ""]] }, { k: -1, t: [[1, "y"], [-2, ""]] },
+];
+let E = null, step = 0, discs = [];
+const kOf = (c, v) => (c < 0 ? "-" : "") + (v || "1");
+function steps() { return Math.abs(E.k) + (E.k < 0 ? 1 : 0) + 1; }
+function setupExpand(spec) {
+  E = spec; step = 0;
+  svg.innerHTML = ""; discs = [];
+  const k = Math.abs(E.k), X0 = 60, Y0 = 30, LW = 120, HH = 90, RH = 82;
+  const cols = E.t.map(([c]) => Math.max(1, Math.abs(c)) * 62 + 30);
+  const W = LW + cols.reduce((a, b) => a + b, 0);
+  let h = `<rect x="${X0}" y="${Y0}" width="${W}" height="${HH + 4 * RH}" rx="14" fill="#fafbff" stroke="#c9cde3" stroke-width="2"/>`;
+  h += `<line x1="${X0 + LW}" y1="${Y0}" x2="${X0 + LW}" y2="${Y0 + HH + 4 * RH}" stroke="#1c2140" stroke-width="3"/><line x1="${X0}" y1="${Y0 + HH}" x2="${X0 + W}" y2="${Y0 + HH}" stroke="#1c2140" stroke-width="3"/>`;
+  h += `<text x="${X0 + LW / 2}" y="${Y0 + HH / 2}" text-anchor="middle" dominant-baseline="central" font-size="34" font-weight="900" fill="#5d6585">×</text>`;
+  let cx = X0 + LW;
+  E.t.forEach((t, j) => { if (j) h += `<line x1="${cx}" y1="${Y0}" x2="${cx}" y2="${Y0 + HH + 4 * RH}" stroke="#c9cde3" stroke-width="2" stroke-dasharray="6 5"/>`; cx += cols[j]; });
+  h += `<text x="${X0 + LW / 2}" y="${Y0 + HH + 2 * RH}" text-anchor="middle" dominant-baseline="central" font-size="52" font-weight="900" fill="${E.k < 0 ? "#e5484d" : "#0e9384"}">${E.k < 0 ? "−" : ""}${k}</text>`;
+  h += `<text x="${X0 + LW / 2}" y="${Y0 + HH + 2 * RH + 40}" text-anchor="middle" font-size="14" fill="#5d6585">${E.k < 0 ? "groups, then flip" : "groups"}</text>`;
+  h += `<g id="rowTx"></g>`;
+  svg.innerHTML = h;
+  const pos = [];
+  cx = X0 + LW;
+  E.t.forEach(([c, v], j) => { for (let i = 0; i < Math.abs(c); i++) pos.push({ j, k: kOf(c, v), x: cx + 46 + i * 62 }); cx += cols[j]; });
+  pos.forEach((p) => svg.appendChild(mkDisc(p.k, p.x, Y0 + HH / 2)));
+  for (let r = 0; r < k; r++) pos.forEach((p) => { const g = mkDisc(p.k, p.x, Y0 + HH / 2, "gone"); g._row = r; g._ty = Y0 + HH + RH / 2 + r * RH; svg.appendChild(g); discs.push(g); });
+  $("exprE").innerHTML = `${E.k === -1 ? "−" : E.k}(${exprStr(E.t)})`;
+  $("ansLhs").innerHTML = $("exprE").innerHTML;
+  const vs = E.t.find(([, v]) => v); $("ansV").innerHTML = it(vs ? vs[1] : "x");
+  $("ansA").value = ""; $("ansB").value = ""; $("ansFb").innerHTML = "";
+  ["K", "A", "B"].forEach((s) => { const val = s === "K" ? E.k : s === "A" ? (E.t.find(([, v]) => v) || [0])[0] : (E.t.find(([, v]) => !v) || [0])[0]; $("s" + s).value = val; $("o" + s).textContent = val; });
+  paintStep();
+}
+function paintStep() {
+  const k = Math.abs(E.k), T = steps();
+  $("stepN").textContent = step; $("stepT").textContent = T;
+  discs.forEach((g) => { const on = g._row < Math.min(step, k); g.classList.toggle("gone", !on); if (on) move(g, parseFloat(g.style.transform.match(/translate\(([-\d.]+)/)[1]), g._ty); });
+  const flipped = E.k < 0 && step >= k + 1;
+  discs.forEach((g) => { const want = flipped ? neg(g.dataset.k0 || g.dataset.k) : (g.dataset.k0 || g.dataset.k); if (!g.dataset.k0) g.dataset.k0 = g.dataset.k; if (g.dataset.k !== want) { g.dataset.k = want; g.classList.remove("flip"); void g.getBBox(); g.classList.add("flip"); setTimeout(() => g.querySelector(".face").outerHTML = discSVG(want), 300); } });
+  const res = E.t.map(([c, v]) => [c * E.k, v]);
+  let msg, work = "";
+  if (step === 0) msg = `The bracket is on top. We need ${k} group${k > 1 ? "s" : ""} of it.`;
+  else if (step <= k) msg = `${step} group${step > 1 ? "s" : ""} of (${exprStr(E.t)}).`;
+  else if (E.k < 0 && step === k + 1) msg = "The number outside is negative, so flip every disc to its opposite.";
+  else msg = "Count each kind of disc. That is the answer!";
+  $("stepMsg").innerHTML = msg;
+  if (step >= T) {
+    work = E.t.map(([c, v], j) => `${E.k < 0 ? "(" + E.k.toString().replace("-", "−") + ")" : E.k} × ${c < 0 ? "(" + exprStr([[c, v]]) + ")" : exprStr([[c, v]])} = ${exprStr([res[j]])}`).join("<br>");
+    work += `<br><b>${$("exprE").innerHTML} = ${exprStr(res)}</b>`;
+  }
+  $("workE").innerHTML = work || "Keep pressing Next ▶";
+  $("nextBtn").textContent = step >= T ? "✓ Done" : "Next ▶";
+  $("nextBtn").disabled = step >= T;
+}
+$("nextBtn").addEventListener("click", () => { if (step < steps()) { step++; MI.sound(step >= steps() ? "win" : "pop"); paintStep(); } });
+$("resetBtn").addEventListener("click", () => setupExpand(E));
+$("presetsE").innerHTML = PRE.map((p, i) => `<button class="btn ghost" data-i="${i}">${p.k === -1 ? "−" : p.k.toString().replace("-", "−")}(${exprStr(p.t)})</button>`).join("");
+$("presetsE").addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (b) { setupExpand(PRE[+b.dataset.i]); MI.sound("tick"); } });
+["K", "A", "B"].forEach((s) => $("s" + s).addEventListener("input", () => {
+  let K = +$("sK").value, A = +$("sA").value, Bv = +$("sB").value;
+  if (K === 0) K = 1; if (A === 0 && Bv === 0) A = 1;
+  const t = []; if (A) t.push([A, "x"]); if (Bv) t.push([Bv, ""]);
+  setupExpand({ k: K, t });
+}));
+$("checkBtn").addEventListener("click", () => {
+  const a = parseInt($("ansA").value.replace("−", "-")), b = parseInt($("ansB").value.replace("−", "-") || "0");
+  const res = E.t.map(([c, v]) => [c * E.k, v]), wa = (res.find(([, v]) => v) || [0])[0], wb = (res.find(([, v]) => !v) || [0])[0];
+  if (a === wa && b === wb) { $("ansFb").innerHTML = `<div class="feedback good">✓ Correct! ${exprStr(res)}</div>`; MI.sound("good"); MI.confetti && MI.confetti(); }
+  else { $("ansFb").innerHTML = `<div class="feedback bad">Not yet. Press Next ▶ on the frame to check with the discs.</div>`; MI.sound("bad"); }
+});
+
+/* ---------- SIMPLIFY ---------- */
+let mat = [];
+const MAT = { x0: 40, y0: 30, w: 820, h: 460 };
+function freeSpot() {
+  for (let tries = 0; tries < 200; tries++) {
+    const x = MAT.x0 + 40 + Math.random() * (MAT.w - 80), y = MAT.y0 + 40 + Math.random() * (MAT.h - 80);
+    if (mat.every((g) => Math.hypot(g._x - x, g._y - y) > 58)) return { x, y };
+  }
+  return { x: MAT.x0 + 40 + Math.random() * (MAT.w - 80), y: MAT.y0 + 40 + Math.random() * (MAT.h - 80) };
+}
+let order = [];
+function setupMat() { svg.innerHTML = `<rect x="${MAT.x0}" y="${MAT.y0}" width="${MAT.w}" height="${MAT.h}" rx="18" fill="#f4fbf9" stroke="#b9e3db" stroke-width="2"/>`; mat = []; order = []; paintS(); }
+function addDisc(k, at) {
+  if (mat.length >= 40) { MI.toast && MI.toast("The mat is full!"); return; }
+  const p = at || freeSpot(), g = mkDisc(k, p.x, p.y);
+  g._x = p.x; g._y = p.y; svg.appendChild(g); mat.push(g);
+}
+function counts() { const c = { x: 0, y: 0, "": 0 }; mat.forEach((g) => { const k = g.dataset.k, s = k[0] === "-" ? -1 : 1, v = k.replace("-", ""); c[v === "1" ? "" : v] += s; }); return c; }
+function paintS() {
+  $("exprS").innerHTML = order.length ? exprStr(order) : "–";
+  const c = counts();
+  $("exprS2").innerHTML = mat.length ? "= " + exprStr([[c.x, "x"], [c.y, "y"], [c[""], ""]]) : "";
+}
+function pushOrder(c, v) { const last = order[order.length - 1]; if (last && last[1] === v && Math.sign(last[0]) === Math.sign(c)) last[0] += c; else order.push([c, v]); }
+$("addBtns").innerHTML = ["x", "y", "1", "-x", "-y", "-1"].map((k) => `<button class="btn ghost" data-k="${k}">${k === "1" ? "+1" : k === "-1" ? "−1" : (k[0] === "-" ? "−" : "+") + it(k.replace("-", ""))}</button>`).join("");
+$("addBtns").addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (!b) return; const k = b.dataset.k; addDisc(k); pushOrder(k[0] === "-" ? -1 : 1, k.replace("-", "").replace("1", "")); MI.sound("pop"); paintS(); });
+function parse(s) {
+  s = s.replace(/−/g, "-").replace(/\s+/g, "");
+  if (!/^[-+]?(\d*[xy]?)([-+]\d*[xy]?)*$/.test(s) || !s) return null;
+  const out = []; s.replace(/([-+]?)(\d*)([xy]?)/g, (m, sg, n, v) => { if (!m) return ""; if (!n && !v) return ""; out.push([(sg === "-" ? -1 : 1) * (n ? +n : 1), v]); return ""; });
+  return out;
+}
+function build(s) {
+  const t = parse(s);
+  if (!t) { $("simMsg").innerHTML = "I can't read that. Try something like 3x + 2 − x + y."; MI.sound("bad"); return; }
+  if (t.reduce((a, [c]) => a + Math.abs(c), 0) > 40) { $("simMsg").innerHTML = "That needs more than 40 discs. Try smaller numbers."; return; }
+  setupMat(); order = t.map((x) => x.slice());
+  /* place each term as a small cluster, left to right */
+  let x = MAT.x0 + 50, y = MAT.y0 + 60;
+  t.forEach(([c, v]) => { const k = (c < 0 ? "-" : "") + (v || "1"); for (let i = 0; i < Math.abs(c); i++) { if (x > MAT.x0 + MAT.w - 50) { x = MAT.x0 + 50; y += 64; } addDisc(k, { x: x + (Math.random() * 10 - 5), y: y + (Math.random() * 16 - 8) }); x += 58; } x += 40; });
+  $("simMsg").innerHTML = "Now group the like terms together.";
+  MI.sound("whoosh"); paintS();
+}
+$("buildBtn").addEventListener("click", () => build($("exprIn").value));
+$("exprIn").addEventListener("keydown", (e) => { if (e.key === "Enter") build($("exprIn").value); });
+const PRES = ["4 + 2x + 3y + x + 2y − 3", "5x − 2 − 3x + 4", "x + y − 2x + 3y", "3 − 2y + 4y − 5"];
+$("presetsS").innerHTML = PRES.map((p) => `<button class="btn ghost" data-p="${p}">${p.replace(/([xy])/g, '<i class="m">$1</i>')}</button>`).join("");
+$("presetsS").addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (b) { $("exprIn").value = b.dataset.p; build(b.dataset.p); } });
+const ROWS = ["x", "-x", "y", "-y", "1", "-1"];
+function group() {
+  /* rows: x on top, y in the middle, 1 at the bottom; positives left, negatives right */
+  const rowY = { x: 100, y: 260, "1": 420 }, cnt = {};
+  mat.forEach((g) => {
+    const k = g.dataset.k, v = k.replace("-", ""), isNeg = k[0] === "-";
+    const key = k; cnt[key] = (cnt[key] || 0) + 1; const i = cnt[key] - 1;
+    const col = i % 6, row = Math.floor(i / 6);
+    const x = isNeg ? 500 + col * 58 : 90 + col * 58;
+    move(g, x, rowY[v] - 40 + row * 58 + (v === "1" ? 20 : 0));
+  });
+  if (!svg.querySelector("#guides")) svg.insertAdjacentHTML("beforeend", `<g id="guides"><line x1="450" y1="50" x2="450" y2="470" stroke="#b9e3db" stroke-width="3" stroke-dasharray="8 6"/><text x="250" y="485" text-anchor="middle" font-size="15" fill="#0e9384" font-weight="700">positive</text><text x="650" y="485" text-anchor="middle" font-size="15" fill="#e5484d" font-weight="700">negative</text></g>`);
+  MI.sound("whoosh");
+}
+$("groupBtn").addEventListener("click", () => { if (!mat.length) return; group(); $("simMsg").innerHTML = "Like terms are together. Spot the zero pairs!"; });
+$("zeroBtn").addEventListener("click", () => {
+  if (!mat.length) return;
+  group();
+  const used = new Set(); let pairs = 0;
+  ["x", "y", "1"].forEach((v) => {
+    const pos = mat.filter((g) => g.dataset.k === v), ng = mat.filter((g) => g.dataset.k === "-" + v), n = Math.min(pos.length, ng.length);
+    for (let i = 0; i < n; i++) { used.add(pos[pos.length - 1 - i]); used.add(ng[ng.length - 1 - i]); pairs++; }
+  });
+  if (!pairs) { $("simMsg").innerHTML = "No zero pairs left. The expression is as simple as it gets!"; MI.sound("tick"); return; }
+  used.forEach((g) => g.classList.add("pair"));
+  $("simMsg").innerHTML = `${pairs} zero pair${pairs > 1 ? "s" : ""} found. Each pair is worth 0, so take them away.`;
+  MI.sound("pop");
+  setTimeout(() => { used.forEach((g) => g.classList.add("gone")); }, 700);
+  setTimeout(() => { used.forEach((g) => g.remove()); mat = mat.filter((g) => !used.has(g)); group(); paintS(); MI.sound("win"); }, 1200);
+});
+$("clearBtn").addEventListener("click", () => { setupMat(); $("simMsg").innerHTML = "Add discs, then group them."; });
+
+/* ---------- tabs ---------- */
+function mode(m) {
+  $("tabE").classList.toggle("on", m === "E"); $("tabS").classList.toggle("on", m === "S");
+  $("paneE").hidden = m !== "E"; $("paneS").hidden = m !== "S"; $("barExpand").hidden = m !== "E"; $("barSimplify").hidden = m !== "S";
+  if (m === "E") setupExpand(E || PRE[0]); else build($("exprIn").value);
+}
+$("tabE").addEventListener("click", () => mode("E")); $("tabS").addEventListener("click", () => mode("S"));
+mode("E");
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Line Explorer</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=8">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=8">
+<style>
+
+  .eqn { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 34px; text-align: center; }
+  .eqn .ca { color: #e5484d; font-weight: 700; } .eqn .cb { color: #2f7fe0; font-weight: 700; }
+  table.tv { width: 100%; border-collapse: collapse; font-family: "Cambria Math", Cambria, serif; font-size: 18px; text-align: center; }
+  table.tv td, table.tv th { border: 1px solid var(--line); padding: 4px; }
+  table.tv th { background: #f3f4fa; }
+  .pins { display: flex; flex-direction: column; gap: 4px; font-family: "Cambria Math", Cambria, serif; font-size: 18px; }
+
+</style>
+</head>
+<body data-item="s2g1-line-explorer" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage"><svg id="board" class="board" viewBox="0 0 900 560" aria-label="Graph of a straight line"><g id="gGrid"></g><g id="gPins"></g><g id="gLine"></g><g id="gPt"></g></svg>
+    <div class="ctl-bar no-print"><span class="ends" style="flex:1">Drag the orange point along the line.</span><button class="btn ghost" id="pinBtn">📌 Pin this line</button><button class="btn ghost" id="clearPins">🗑 Clear pins</button></div>
+  </div>
+  <aside class="panel">
+    <div class="card"><div class="eqn" id="eqn"></div>
+      <div class="slider-row"><span style="color:#e5484d;font-weight:800"><i class="m">a</i></span><input type="range" id="sa" min="-4" max="4" step="0.5" value="1"><output id="oa"></output></div>
+      <div class="slider-row"><span style="color:#2f7fe0;font-weight:800"><i class="m">b</i></span><input type="range" id="sb" min="-5" max="5" step="1" value="2"><output id="ob"></output></div>
+      <div class="toggles" style="margin-top:6px"><label><input type="checkbox" id="optTri" checked> Show the gradient step</label></div>
+    </div>
+    <div class="card"><h3>Table of values</h3><table class="tv" id="tv"></table></div>
+    <div class="card"><h3>Compare (textbook activity)</h3><div class="presets" id="sets"></div><div class="pins" id="pinList" style="margin-top:8px"></div></div>
+    <div class="prompt" id="think"><b>🤔 Let's Think:</b> What happens to the line when you change <i class="m">a</i>? What happens when you change <i class="m">b</i>?</div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=8"></script>
+<script src="../../../assets/js/common.js?v=8"></script>
+<script src="../../../assets/js/geo.js?v=8"></script>
+<script>
+(function () {
+
+const NS = "http://www.w3.org/2000/svg", U = 40, OX = 450, OY = 280, XMIN = -10, XMAX = 10, YMIN = -6, YMAX = 6;
+const sx = (x) => OX + x * U, sy = (y) => OY - y * U;
+const fx = (n) => (Math.round(n * 100) / 100).toString().replace("-", "−");
+function gridSVG() {
+  let h = "";
+  for (let x = XMIN; x <= XMAX; x++) h += `<line x1="${sx(x)}" y1="${sy(YMIN)}" x2="${sx(x)}" y2="${sy(YMAX)}" stroke="${x ? "#e2e5f0" : "#1c2140"}" stroke-width="${x ? 1 : 2.5}"/>`;
+  for (let y = YMIN; y <= YMAX; y++) h += `<line x1="${sx(XMIN)}" y1="${sy(y)}" x2="${sx(XMAX)}" y2="${sy(y)}" stroke="${y ? "#e2e5f0" : "#1c2140"}" stroke-width="${y ? 1 : 2.5}"/>`;
+  for (let x = XMIN; x <= XMAX; x++) if (x) h += `<text x="${sx(x)}" y="${OY + 18}" text-anchor="middle" font-size="13" fill="#5d6585">${fx(x)}</text>`;
+  for (let y = YMIN; y <= YMAX; y++) if (y) h += `<text x="${OX - 8}" y="${sy(y) + 4}" text-anchor="end" font-size="13" fill="#5d6585">${fx(y)}</text>`;
+  h += `<text x="${OX - 8}" y="${OY + 18}" text-anchor="end" font-size="13" fill="#5d6585">0</text>`;
+  h += `<text x="${sx(XMAX) + 14}" y="${OY + 6}" font-size="20" ${GEO.ITAL} fill="#1c2140">x</text><text x="${OX + 10}" y="${sy(YMAX) - 4}" font-size="20" ${GEO.ITAL} fill="#1c2140">y</text>`;
+  return h;
+}
+const toSvg = (svg, e) => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+
+const svg = document.getElementById("board"), $ = (id) => document.getElementById(id), G = window.GEO;
+$("gGrid").innerHTML = gridSVG();
+const PC = ["#0e9384", "#8e44ad", "#e09b00", "#5d6585"];
+let a = 1, b = 2, px = 2, pins = [];
+const it = (v) => `<i class="m">${v}</i>`;
+function eqHTML(a, b, colour) {
+  const A = colour ? (s) => `<span class="ca">${s}</span>` : (s) => s, B = colour ? (s) => `<span class="cb">${s}</span>` : (s) => s;
+  if (a === "v") return `${it("x")} = ${fx(b)}`;
+  let s = `${it("y")} = `;
+  if (a === 0) return s + B(fx(b));
+  s += A(a === 1 ? "" : a === -1 ? "−" : fx(a)) + it("x");
+  if (b) s += (b > 0 ? " + " : " − ") + B(fx(Math.abs(b)));
+  return s;
+}
+function clip(a, b) { /* endpoints of y = ax + b inside the grid */
+  const pts = [];
+  [XMIN, XMAX].forEach((x) => { const y = a * x + b; if (y >= YMIN - 1e-9 && y <= YMAX + 1e-9) pts.push([x, y]); });
+  if (a) [YMIN, YMAX].forEach((y) => { const x = (y - b) / a; if (x > XMIN && x < XMAX) pts.push([x, y]); });
+  pts.sort((p, q) => p[0] - q[0]); return pts.length >= 2 ? [pts[0], pts[pts.length - 1]] : null;
+}
+function lineSVG(a, b, col, w, label, idx) {
+  if (a === "v") return `<line x1="${sx(b)}" y1="${sy(YMIN)}" x2="${sx(b)}" y2="${sy(YMAX)}" stroke="${col}" stroke-width="${w}"/>` + (label ? `<text x="${sx(b) + 6}" y="${sy(YMAX) + 18}" font-size="16" font-weight="700" fill="${col}">${label}</text>` : "");
+  const e = clip(a, b); if (!e) return "";
+  let s = `<line x1="${sx(e[0][0])}" y1="${sy(e[0][1])}" x2="${sx(e[1][0])}" y2="${sy(e[1][1])}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+  if (label) { const f = 0.88 - (idx || 0) * 0.17, q = [e[0][0] + (e[1][0] - e[0][0]) * f, e[0][1] + (e[1][1] - e[0][1]) * f]; s += `<text x="${sx(q[0]) + 10}" y="${sy(q[1]) + 5}" font-size="16" font-weight="800" fill="${col}" paint-order="stroke" stroke="#fff" stroke-width="5">${label}</text>`; }
+  return s;
+}
+const svgEq = (a, b) => (a === "v" ? `${G.ital("x")} = ${fx(b)}` : eqHTML(a, b).replace(/<i class="m">(\w)<\/i>/g, (m, v) => G.ital(v)));
+function draw() {
+  $("eqn").innerHTML = eqHTML(a, b, true);
+  $("oa").textContent = fx(a); $("ob").textContent = fx(b);
+  let h = lineSVG(a, b, "#1c2140", 4);
+  h += `<circle cx="${sx(0)}" cy="${sy(b)}" r="8" fill="#2f7fe0"/><text x="${sx(0) - 12}" y="${sy(b) - 8}" text-anchor="end" font-size="15" font-weight="800" fill="#2f7fe0" paint-order="stroke" stroke="#fff" stroke-width="5">${G.ital("y")}-intercept = ${fx(b)}</text>`;
+  if ($("optTri").checked && a !== 0) {
+    const x0 = 0, y0 = b, y1 = b + a;
+    h += `<path d="M${sx(x0)} ${sy(y0)} H${sx(x0 + 1)} V${sy(y1)}" fill="none" stroke="#e5484d" stroke-width="3" stroke-dasharray="6 4"/>`;
+    h += `<text x="${sx(0.5)}" y="${sy(y0) + (a > 0 ? 20 : -8)}" text-anchor="middle" font-size="14" font-weight="700" fill="#e5484d">1 across</text>`;
+    h += `<text x="${sx(1) + 6}" y="${sy((y0 + y1) / 2) + 5}" font-size="14" font-weight="700" fill="#e5484d">${a > 0 ? "up" : "down"} ${fx(Math.abs(a))}</text>`;
+  }
+  $("gLine").innerHTML = h;
+  px = Math.max(XMIN, Math.min(XMAX, px)); let py = a * px + b;
+  if (py > YMAX || py < YMIN) { px = a ? ((py > YMAX ? YMAX : YMIN) - b) / a : px; py = a * px + b; }
+  $("gPt").innerHTML = `<circle class="handle" cx="${sx(px)}" cy="${sy(py)}" r="12" fill="#e8590c" stroke="#fff" stroke-width="3"/><rect x="${sx(px) + 14}" y="${sy(py) + 8}" width="${(`(${fx(px)}, ${fx(py)})`).length * 9 + 10}" height="26" rx="6" fill="#1c2140" opacity=".85"/><text x="${sx(px) + 19}" y="${sy(py) + 26}" font-size="16" font-weight="700" fill="#fff">(${fx(px)}, ${fx(py)})</text>`;
+  $("gPins").innerHTML = pins.map((p, i) => lineSVG(p.a, p.b, PC[i % PC.length], 3, svgEq(p.a, p.b), i)).join("");
+  $("pinList").innerHTML = pins.map((p, i) => `<span style="color:${PC[i % PC.length]}">● ${eqHTML(p.a, p.b)}</span>`).join("");
+  const xs = [-2, -1, 0, 1, 2];
+  $("tv").innerHTML = `<tr><th>${it("x")}</th>${xs.map((x) => `<td>${fx(x)}</td>`).join("")}</tr><tr><th>${it("y")}</th>${xs.map((x) => `<td>${fx(a * x + b)}</td>`).join("")}</tr>`;
+}
+$("sa").addEventListener("input", () => { a = +$("sa").value; draw(); });
+$("sb").addEventListener("input", () => { b = +$("sb").value; draw(); });
+$("optTri").addEventListener("change", draw);
+let drag = false;
+svg.addEventListener("pointerdown", (e) => { if (e.target.closest(".handle")) { drag = true; svg.setPointerCapture(e.pointerId); } });
+svg.addEventListener("pointermove", (e) => { if (!drag) return; const p = toSvg(svg, e); px = Math.round((p.x - OX) / U * 2) / 2; draw(); });
+svg.addEventListener("pointerup", () => { if (drag) MI.sound("tick"); drag = false; });
+$("pinBtn").addEventListener("click", () => { if (pins.length >= 4) pins.shift(); pins.push({ a, b }); MI.sound("pop"); draw(); });
+$("clearPins").addEventListener("click", () => { pins = []; draw(); });
+const SETS = [
+  { name: "Change <i class='m'>a</i>", lines: [[-2, 1], [-3, 1], [-4, 1]], q: "All three lines pass through (0, 1). Which one is steepest? Why?" },
+  { name: "Change <i class='m'>b</i>", lines: [[1, -2], [1, 0], [1, 2]], q: "The three lines are parallel. Where does each one cut the <i class='m'>y</i>-axis?" },
+  { name: "Flat and upright", lines: [[0, 2], [0, 4], ["v", -3], ["v", 5]], q: "<i class='m'>y</i> = 2 and <i class='m'>y</i> = 4 are horizontal. <i class='m'>x</i> = −3 and <i class='m'>x</i> = 5 are vertical. Why?" },
+];
+$("sets").innerHTML = SETS.map((s, i) => `<button class="btn ghost" data-i="${i}">${s.name}</button>`).join("");
+$("sets").addEventListener("click", (e) => { const bt = e.target.closest(".btn"); if (!bt) return; const s = SETS[+bt.dataset.i]; pins = s.lines.map(([a, b]) => ({ a, b })); $("think").innerHTML = `<b>🤔 Let's Think:</b> ${s.q}`; MI.sound("whoosh"); draw(); });
+draw();
+
+})();
+</script>
+</body>
+</html>

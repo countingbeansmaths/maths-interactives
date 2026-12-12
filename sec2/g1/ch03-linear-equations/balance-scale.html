@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balance Scale</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=8">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=8">
+<style>
+
+  #beam, .pan { transition: transform .7s cubic-bezier(.3,1.4,.5,1); }
+  .bd { cursor: pointer; transition: transform .45s ease, opacity .35s; }
+  .bd:hover circle, .bd:hover rect { stroke: #e8590c; stroke-width: 3.5; }
+  .bd.gone { opacity: 0; pointer-events: none; }
+  .bd.hl rect, .bd.hl circle { stroke: #0e9384; stroke-width: 4; }
+  .eqn { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 30px; text-align: center; }
+  .log { font-family: "Cambria Math", Cambria, serif; font-size: 19px; line-height: 1.7; max-height: 220px; overflow: auto; }
+  .both { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .both .btn { font-size: 15px; padding: 8px 6px; }
+  .mk-row { display: flex; align-items: center; gap: 4px; font-family: "Cambria Math", Cambria, serif; font-size: 20px; flex-wrap: wrap; }
+  .mk-row input { width: 46px; font: inherit; padding: 3px; text-align: center; border: 2px solid var(--line); border-radius: 8px; }
+
+</style>
+</head>
+<body data-item="s2g1-balance-scale" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage">
+    <svg id="board" class="board" viewBox="0 0 900 520" aria-label="Weighing balance"></svg>
+    <div class="ctl-bar no-print">
+      <span class="ends" id="msg" style="flex:1;white-space:normal;font-size:15px;color:var(--ink)">Tap a disc to take it off the scale.</span>
+      <button class="btn ghost" id="undoBtn">↶ Undo</button>
+      <button class="btn ghost" id="restartBtn">↺ Restart</button>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="card"><h3>Equation</h3><div class="eqn" id="eqn"></div></div>
+    <div class="card"><h3>Do the same to both sides</h3>
+      <div class="both"><button class="btn ghost" id="minus1">− 1 from both</button><button class="btn ghost" id="minusX">− <i class="m" id="vx">x</i> from both</button></div>
+      <button class="btn manipulative" id="shareBtn" style="width:100%;margin-top:6px">÷ Share into equal groups</button>
+    </div>
+    <div class="card"><h3>Working</h3><div class="log" id="log"></div></div>
+    <div class="card"><h3>Equations</h3><div class="presets" id="presets"></div>
+      <div class="mk-row" style="margin-top:10px"><input id="ia" value="2"><i class="m">x</i> + <input id="ib" value="5"> = <input id="ic" value="0"><i class="m">x</i> + <input id="id" value="11"><button class="btn ghost" id="makeBtn" style="font-family:var(--font);font-size:14px;padding:6px 10px">Make</button></div></div>
+    <div class="prompt"><b>🤔 Let's Think:</b> What happens to the scale when you take something off one side only? What must you do to keep it balanced?</div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=8"></script>
+<script src="../../../assets/js/common.js?v=8"></script>
+<script src="../../../assets/js/geo.js?v=8"></script>
+<script>
+(function () {
+
+const G = window.GEO, svg = document.getElementById("board"), $ = (id) => document.getElementById(id);
+const PRE = [
+  { a: 1, b: 1, c: 0, d: 4, v: "x" }, { a: 3, b: 0, c: 0, d: 6, v: "y" }, { a: 2, b: 1, c: 1, d: 2, v: "x" },
+  { a: 5, b: 3, c: 2, d: 6, v: "y" }, { a: 2, b: 5, c: 0, d: 11, v: "x" }, { a: 4, b: 2, c: 1, d: 11, v: "u" },
+];
+let Q, S, hist, pending = null;   /* S = {L:{x,o}, R:{x,o}} ; pending = side left unbalanced */
+const it = (v) => `<i class="m">${v}</i>`;
+function side(n, o) { const p = []; if (n) p.push((n === 1 ? "" : n) + it(Q.v)); if (o || !n) p.push(o); return p.join(" + "); }
+const eqStr = () => `${side(S.L.x, S.L.o)} = ${side(S.R.x, S.R.o)}`;
+const value = (s) => s.x * Q.ans + s.o;
+function load(q) {
+  Q = { ...q }; Q.ans = (q.d - q.b) / (q.a - q.c);
+  S = { L: { x: q.a, o: q.b }, R: { x: q.c, o: q.d } }; hist = []; pending = null;
+  $("vx").textContent = Q.v; $("log").innerHTML = eqStr();
+  msg("Tap a disc to take it off the scale."); render(true);
+}
+function msg(h, cls) { $("msg").innerHTML = h; $("msg").style.color = cls === "bad" ? "var(--bad)" : cls === "good" ? "var(--good)" : "var(--ink)"; }
+const CX = 450, PIV = 150, HALF = 280;
+function tilt() { const d = value(S.R) - value(S.L); return Math.max(-12, Math.min(12, d * 4)); }
+function discs(s, sideName) {
+  const items = []; for (let i = 0; i < s.x; i++) items.push("x"); for (let i = 0; i < s.o; i++) items.push("1");
+  return items.map((k, i) => {
+    const col = i % 5, row = Math.floor(i / 5), x = -116 + col * 58, y = -36 - row * 54;
+    return k === "x"
+      ? `<g class="bd" data-s="${sideName}" data-k="x" transform="translate(${x},${y})"><rect x="-24" y="-24" width="48" height="48" rx="10" fill="#ffd43b" stroke="rgba(0,0,0,.3)" stroke-width="2"/><text text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="700" fill="#5c4400" ${G.ITAL}>${Q.v}</text></g>`
+      : `<g class="bd" data-s="${sideName}" data-k="1" transform="translate(${x},${y})"><circle r="19" fill="#ffe8a3" stroke="rgba(0,0,0,.3)" stroke-width="2"/><text text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="700" fill="#5c4400">1</text></g>`;
+  }).join("");
+}
+function render(first) {
+  const t = tilt(), r = t * Math.PI / 180, dy = Math.sin(r) * HALF, dx = HALF - Math.cos(r) * HALF;
+  if (first || !svg.querySelector("#beam")) {
+    svg.innerHTML = `
+      <rect x="0" y="470" width="900" height="50" fill="#eef0f8"/>
+      <path d="M${CX - 70} 470 L${CX} ${PIV + 10} L${CX + 70} 470 Z" fill="#5d6585"/>
+      <g id="beam" style="transform-origin:${CX}px ${PIV}px"><rect x="${CX - HALF - 20}" y="${PIV - 8}" width="${2 * HALF + 40}" height="16" rx="8" fill="#2c2f7a"/></g>
+      <circle cx="${CX}" cy="${PIV}" r="13" fill="#ffd43b" stroke="#2c2f7a" stroke-width="4"/>
+      <g class="pan" id="panL"></g><g class="pan" id="panR"></g>
+      <g id="needle"></g>`;
+  }
+  $("beam").style.transform = `rotate(${t}deg)`;
+  const pan = (id, sx, sgn, s, name) => {
+    const g = $(id), ox = sgn * -dx, oy = sgn * dy;
+    g.style.transform = `translate(${ox}px, ${oy}px)`;
+    g.innerHTML = `<line x1="${sx - 140}" y1="${PIV + 250}" x2="${sx}" y2="${PIV}" stroke="#8a90b0" stroke-width="2.5"/><line x1="${sx + 140}" y1="${PIV + 250}" x2="${sx}" y2="${PIV}" stroke="#8a90b0" stroke-width="2.5"/>
+      <path d="M${sx - 150} ${PIV + 250} h300 a12 12 0 0 1 -12 14 h-276 a12 12 0 0 1 -12 -14z" fill="#9aa3c7"/>
+      <g transform="translate(${sx},${PIV + 250})">${discs(s, name)}</g>`;
+  };
+  pan("panL", CX - HALF, -1, S.L, "L"); pan("panR", CX + HALF, 1, S.R, "R");
+  $("needle").innerHTML = Math.abs(t) < 0.01 ? `<text x="${CX}" y="${PIV - 34}" text-anchor="middle" font-size="22" font-weight="900" fill="#1a9e55">⚖ balanced</text>` : `<text x="${CX}" y="${PIV - 34}" text-anchor="middle" font-size="22" font-weight="900" fill="#d6334a">not balanced!</text>`;
+  $("eqn").innerHTML = Math.abs(t) < 0.01 ? eqStr() : `${side(S.L.x, S.L.o)} <span style="color:var(--bad)">≠</span> ${side(S.R.x, S.R.o)}`;
+  const solved = (S.L.x === 1 && S.L.o === 0 && S.R.x === 0) || (S.R.x === 1 && S.R.o === 0 && S.L.x === 0);
+  $("shareBtn").disabled = !canShare(); $("minus1").disabled = !(S.L.o && S.R.o) || pending; $("minusX").disabled = !(S.L.x && S.R.x) || pending;
+  if (solved && !pending) { msg(`🎉 Solved! ${it(Q.v)} = ${S.L.x ? S.R.o : S.L.o}. Check: put it back into the first equation.`, "good"); }
+  return solved;
+}
+function canShare() { if (pending) return false; const xs = S.L.x ? S.L : S.R, os = S.L.x ? S.R : S.L; return (S.L.x === 0 || S.R.x === 0) && xs.x > 1 && xs.o === 0 && os.o % xs.x === 0; }
+function snapshot() { hist.push(JSON.stringify({ S, pending, log: $("log").innerHTML })); }
+function logLine(h) { $("log").innerHTML += "<br>" + h; $("log").scrollTop = 1e6; }
+function take(sideName, k) {
+  snapshot();
+  const s = S[sideName], key = k === "x" ? "x" : "o";
+  if (!s[key]) return;
+  s[key]--;
+  const what = k === "x" ? it(Q.v) : "1";
+  if (pending && pending.side !== sideName && pending.k === k) {
+    pending = null; MI.sound("good");
+    logLine(`${eqStr()} <span style="font-family:var(--font);font-size:14px;color:var(--muted)">(− ${what} from both sides)</span>`);
+    msg("Balanced again. You took the same thing from both sides.");
+  } else if (pending) {
+    s[key]++; hist.pop(); MI.sound("bad");
+    msg(`First take ${pending.k === "x" ? it(Q.v) : "1"} off the <b>${pending.side === "L" ? "right" : "left"}</b> side to balance it again.`, "bad"); return;
+  } else {
+    pending = { side: sideName, k };
+    const other = S[sideName === "L" ? "R" : "L"][key];
+    MI.sound("whoosh");
+    if (Math.abs(tilt()) < 0.01) msg(`It still balances only by luck. Do the same to the other side anyway!`);
+    else if (other) msg(`The scale tipped! Take ${what} off the <b>${sideName === "L" ? "right" : "left"}</b> side too.`, "bad");
+    else { s[key]++; pending = null; hist.pop(); msg(`There is no ${what} on the other side to take away. Try a different disc.`, "bad"); MI.sound("bad"); }
+  }
+  if (render() && !pending) { MI.sound("win"); MI.confetti && MI.confetti(); logLine(`<b>${eqStr()}</b>`); }
+}
+svg.addEventListener("click", (e) => { const d = e.target.closest(".bd"); if (d) take(d.dataset.s, d.dataset.k); });
+$("minus1").addEventListener("click", () => { take("L", "1"); take("R", "1"); });
+$("minusX").addEventListener("click", () => { take("L", "x"); take("R", "x"); });
+$("shareBtn").addEventListener("click", () => {
+  if (!canShare()) return; snapshot();
+  const xs = S.L.x ? S.L : S.R, n = xs.x, os = S.L.x ? S.R : S.L;
+  logLine(`${it(Q.v)} = [${os.o} ÷ ${n}] <span style="font-family:var(--font);font-size:14px;color:var(--muted)">(÷ ${n} on both sides)</span>`.replace(/\[(.+?)\]/, "$1"));
+  msg(`Share both sides into ${n} equal groups. One ${it(Q.v)} balances ${os.o / n}.`);
+  xs.x = 1; os.o = os.o / n; MI.sound("pop");
+  if (render()) { MI.sound("win"); MI.confetti && MI.confetti(); logLine(`<b>${eqStr()}</b>`); }
+});
+$("undoBtn").addEventListener("click", () => { if (!hist.length) return; const h = JSON.parse(hist.pop()); S = h.S; pending = h.pending; $("log").innerHTML = h.log; msg("Undone."); render(); });
+$("restartBtn").addEventListener("click", () => load(Q));
+const eqLabel = (q) => { const sd = (n, o) => { const p = []; if (n) p.push((n === 1 ? "" : n) + it(q.v)); if (o || !n) p.push(o); return p.join(" + "); }; return `${sd(q.a, q.b)} = ${sd(q.c, q.d)}`; };
+$("presets").innerHTML = PRE.map((q, i) => `<button class="btn ghost" data-i="${i}">${eqLabel(q)}</button>`).join("") + `<button class="btn ghost" data-i="r">🎲 Random</button>`;
+$("presets").addEventListener("click", (e) => {
+  const b = e.target.closest(".btn"); if (!b) return;
+  if (b.dataset.i === "r") { let q; do { const x = MI.rand(1, 5), c = MI.rand(0, 2), a = c + MI.rand(1, 3), b2 = MI.rand(0, 6); q = { a, b: b2, c, d: (a - c) * x + b2, v: MI.pick(["x", "y", "p"]) }; } while (q.a + q.b > 15 || q.c + q.d > 15); load(q); }
+  else load(PRE[+b.dataset.i]);
+  MI.sound("tick");
+});
+$("makeBtn").addEventListener("click", () => {
+  const [a, b, c, d] = ["ia", "ib", "ic", "id"].map((id) => parseInt($(id).value) || 0);
+  if ([a, b, c, d].some((n) => n < 0) || a === c) { MI.toast && MI.toast("Use whole numbers, and a different number of x on each side."); return; }
+  const x = (d - b) / (a - c);
+  if (x <= 0 || x !== Math.round(x)) { MI.toast && MI.toast("Pick numbers that give a whole-number answer above 0."); return; }
+  if (a + b > 15 || c + d > 15) { MI.toast && MI.toast("Keep it to 15 discs per side."); return; }
+  load({ a, b, c, d, v: "x" });
+});
+load(PRE[0]);
+
+})();
+</script>
+</body>
+</html>

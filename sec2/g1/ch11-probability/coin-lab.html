@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coin Toss Lab</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=8">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=8">
+<style>
+
+  #token { transform-box: fill-box; transform-origin: center; }
+  #token.spin { animation: spin .6s ease-in-out; }
+  @keyframes spin { 0% { transform: translateY(0) scaleY(1); } 25% { transform: translateY(-60px) scaleY(.1); } 50% { transform: translateY(-80px) scaleY(1); } 75% { transform: translateY(-40px) scaleY(.1); } 100% { transform: translateY(0) scaleY(1); } }
+  .tossbar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .tossbar .btn { font-size: 16px; padding: 10px 4px; }
+  .big { font-size: 30px; font-weight: 900; text-align: center; font-variant-numeric: tabular-nums; }
+  .pred { display: flex; gap: 6px; align-items: center; font-size: 16px; flex-wrap: wrap; }
+  .pred input { width: 80px; font: inherit; font-size: 18px; padding: 5px; border: 2px solid var(--line); border-radius: 8px; }
+  .real { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+</style>
+</head>
+<body data-item="s2g1-coin-lab" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage"><svg id="board" class="board" viewBox="0 0 900 540" aria-label="Coin toss results">
+    <g id="gTok"></g><g id="gBars"></g><g id="gLine"></g></svg>
+    <div class="ctl-bar no-print"><span class="lbl">Toss</span>
+      <div class="tossbar" style="flex:1"><button class="btn manipulative" data-n="1">× 1</button><button class="btn manipulative" data-n="10">× 10</button><button class="btn manipulative" data-n="100">× 100</button><button class="btn manipulative" data-n="1000">× 1000</button></div>
+      <button class="btn ghost" id="resetBtn">↺ Reset</button></div>
+  </div>
+  <aside class="panel">
+    <div class="tabs no-print"><button id="mCoin" class="on">🪙 Coin</button><button id="mDie">🎲 Die</button></div>
+    <div class="card"><h3>Predict first</h3><div class="pred" id="predRow"></div><div id="predFb" style="margin-top:6px;font-size:15px"></div></div>
+    <div class="card readout"><h3>Results</h3>
+      <div class="row"><span id="evLbl">Heads</span><b id="hits">0</b></div>
+      <div class="row"><span>Number of tosses</span><b id="tot">0</b></div>
+      <div class="row"><span>Experimental probability</span><b id="prob">–</b></div>
+      <div class="row"><span>Theoretical probability</span><b id="theo">0.5</b></div></div>
+    <div class="card"><h3>Record real tosses from class</h3><div class="real" id="realBtns"></div></div>
+    <div class="prompt"><b>🤔 Let's Think:</b> After 100 tosses, did you get exactly 50 heads? What about after 1000? What happens to the red line as you toss more?</div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=8"></script>
+<script src="../../../assets/js/common.js?v=8"></script>
+<script src="../../../assets/js/geo.js?v=8"></script>
+<script>
+(function () {
+
+const G = window.GEO, svg = document.getElementById("board"), $ = (id) => document.getElementById(id);
+let mode = "coin", res = [], hist = [], pred = null, predAt = 100, busy = false;
+const K = () => mode === "coin" ? 2 : 6;
+const target = () => mode === "coin" ? 0 : 5;       /* heads, or a six */
+const theo = () => 1 / K();
+const PIPS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
+function tokenSVG(v) {
+  if (mode === "coin") return `<circle r="70" fill="${v === 0 ? "#ffd43b" : "#dee2e6"}" stroke="${v === 0 ? "#c99400" : "#868e96"}" stroke-width="8"/><circle r="54" fill="none" stroke="${v === 0 ? "#c99400" : "#868e96"}" stroke-width="2" stroke-dasharray="4 5"/><text text-anchor="middle" dominant-baseline="central" font-size="40" font-weight="900" fill="${v === 0 ? "#7a5a00" : "#495057"}">${v === 0 ? "HEADS" : "TAILS"}</text>`;
+  return `<rect x="-62" y="-62" width="124" height="124" rx="22" fill="#fff" stroke="#1c2140" stroke-width="5"/>` + PIPS[v + 1].map(([a, b]) => `<circle cx="${a * 32}" cy="${b * 32}" r="11" fill="${v === 5 ? "#e5484d" : "#1c2140"}"/>`).join("");
+}
+function draw(last) {
+  const n = res.length, hits = res.filter((v) => v === target()).length;
+  $("gTok").innerHTML = `<g transform="translate(150,140)"><g id="token">${tokenSVG(last ?? target())}</g></g>` + (n ? `<text x="150" y="250" text-anchor="middle" font-size="16" fill="#5d6585">last result</text>` : `<text x="150" y="250" text-anchor="middle" font-size="16" fill="#5d6585">press Toss</text>`);
+  /* bars */
+  const cnt = Array.from({ length: K() }, (_, i) => res.filter((v) => v === i).length), mx = Math.max(1, ...cnt);
+  const bx = 330, bw = 520 / K(), bh = 180, by = 230;
+  let h = `<line x1="${bx}" y1="${by}" x2="${bx + 540}" y2="${by}" stroke="#1c2140" stroke-width="2"/>`;
+  cnt.forEach((c, i) => { const hh = c / mx * bh, x = bx + 10 + i * bw; h += `<rect x="${x}" y="${by - hh}" width="${bw - 16}" height="${hh}" rx="6" fill="${i === target() ? "#e5484d" : "#adb5bd"}" style="transition:all .3s"/><text x="${x + (bw - 16) / 2}" y="${by - hh - 8}" text-anchor="middle" font-size="18" font-weight="800">${c}</text><text x="${x + (bw - 16) / 2}" y="${by + 22}" text-anchor="middle" font-size="16" font-weight="700">${mode === "coin" ? ["Heads", "Tails"][i] : i + 1}</text>`; });
+  $("gBars").innerHTML = h;
+  /* running proportion */
+  const L = { x0: 70, x1: 870, y0: 300, y1: 500 }, ys = (p) => L.y1 - p * (L.y1 - L.y0), N = Math.max(10, n), xs = (i) => L.x0 + i / N * (L.x1 - L.x0);
+  let g = `<rect x="${L.x0}" y="${L.y0}" width="${L.x1 - L.x0}" height="${L.y1 - L.y0}" fill="#fafbff" stroke="#e2e5f0"/>`;
+  [0, 0.25, 0.5, 0.75, 1].forEach((p) => g += `<text x="${L.x0 - 8}" y="${ys(p) + 5}" text-anchor="end" font-size="13" fill="#5d6585">${p}</text>`);
+  g += `<line x1="${L.x0}" y1="${ys(theo())}" x2="${L.x1}" y2="${ys(theo())}" stroke="#0e9384" stroke-width="2.5" stroke-dasharray="8 6"/><text x="${L.x1 - 4}" y="${ys(theo()) - 8}" text-anchor="end" font-size="14" font-weight="800" fill="#0e9384">theory: ${mode === "coin" ? "0.5" : "1/6 ≈ 0.17"}</text>`;
+  if (hist.length) {
+    const step = Math.max(1, Math.floor(hist.length / 700)); let pts = "";
+    for (let i = 0; i < hist.length; i += step) pts += `${xs(i + 1)},${ys(hist[i])} `;
+    pts += `${xs(hist.length)},${ys(hist[hist.length - 1])}`;
+    g += `<polyline points="${pts}" fill="none" stroke="#e5484d" stroke-width="2.5" stroke-linejoin="round"/>`;
+  }
+  g += `<text x="${(L.x0 + L.x1) / 2}" y="${L.y1 + 26}" text-anchor="middle" font-size="14" fill="#5d6585">number of tosses (0 to ${N})</text><text x="${L.x0}" y="${L.y0 - 10}" font-size="14" fill="#5d6585">${mode === "coin" ? "fraction that are heads" : "fraction that are sixes"}</text>`;
+  $("gLine").innerHTML = g;
+  $("hits").textContent = hits; $("tot").textContent = n; $("prob").textContent = n ? `${hits}/${n} = ${(hits / n).toFixed(3)}` : "–";
+  $("theo").textContent = mode === "coin" ? "1/2 = 0.5" : "1/6 ≈ 0.167";
+  if (pred !== null && n >= predAt && !$("predFb").dataset.done) {
+    const at = res.slice(0, predAt).filter((v) => v === target()).length;
+    $("predFb").innerHTML = `<div class="feedback info">You predicted ${pred}. In the first ${predAt} tosses we got <b>${at}</b>.</div>`; $("predFb").dataset.done = 1;
+  }
+}
+function push(v) { res.push(v); const h = (hist.length ? hist[hist.length - 1] * hist.length : 0) + (v === target() ? 1 : 0); hist.push(h / res.length); }
+function toss(n) {
+  if (busy) return;
+  if (n === 1) {
+    busy = true; const v = Math.floor(Math.random() * K()); const tk = $("token"); tk.classList.remove("spin"); void tk.getBBox(); tk.classList.add("spin"); MI.sound("whoosh");
+    setTimeout(() => { push(v); draw(v); busy = false; MI.sound(v === target() ? "good" : "tick"); }, 600); return;
+  }
+  let last; for (let i = 0; i < n; i++) { last = Math.floor(Math.random() * K()); push(last); }
+  MI.sound("pop"); draw(last);
+}
+document.querySelectorAll(".tossbar .btn").forEach((b) => b.addEventListener("click", () => toss(+b.dataset.n)));
+function reset() { res = []; hist = []; delete $("predFb").dataset.done; $("predFb").innerHTML = ""; draw(); }
+$("resetBtn").addEventListener("click", reset);
+function setMode(m) {
+  mode = m; $("mCoin").classList.toggle("on", m === "coin"); $("mDie").classList.toggle("on", m === "die");
+  $("evLbl").textContent = m === "coin" ? "Heads" : "Sixes";
+  $("predRow").innerHTML = `In 100 ${m === "coin" ? "tosses" : "rolls"}, how many ${m === "coin" ? "heads" : "sixes"}? <input id="predIn" inputmode="numeric"><button class="btn ghost" id="predBtn" style="padding:6px 10px;font-size:14px">Save</button>`;
+  $("predBtn").addEventListener("click", () => { pred = parseInt($("predIn").value); if (!isNaN(pred)) { reset(); $("predFb").innerHTML = `Saved: ${pred}. Now press × 100!`; MI.sound("tick"); } });
+  $("realBtns").innerHTML = m === "coin" ? `<button class="btn ghost" data-v="0">＋ Heads</button><button class="btn ghost" data-v="1">＋ Tails</button>` : [1, 2, 3, 4, 5, 6].map((k) => `<button class="btn ghost" data-v="${k - 1}">＋ ${k}</button>`).join("");
+  $("realBtns").style.gridTemplateColumns = m === "coin" ? "1fr 1fr" : "repeat(3,1fr)";
+  pred = null; reset();
+}
+$("realBtns").addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (!b) return; const v = +b.dataset.v; push(v); draw(v); MI.sound("tick"); });
+$("mCoin").addEventListener("click", () => setMode("coin")); $("mDie").addEventListener("click", () => setMode("die"));
+document.addEventListener("keydown", (e) => { if (e.key === " " && !/INPUT/.test(document.activeElement.tagName)) { e.preventDefault(); toss(1); } });
+setMode("coin");
+
+})();
+</script>
+</body>
+</html>

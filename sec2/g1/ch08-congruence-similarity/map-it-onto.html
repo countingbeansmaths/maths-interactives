@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map It Onto</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=8">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=8">
+<style>
+
+  #mover { transition: transform .45s ease-in-out; }
+  #mover.noanim { transition: none; }
+  .pad { display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 44px); gap: 4px; justify-content: center; }
+  .pad .btn { padding: 0; font-size: 20px; }
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tools .btn { font-size: 15px; padding: 9px 6px; }
+  .score { display: flex; justify-content: space-between; font-weight: 800; font-size: 18px; }
+  .shake { animation: shake .35s; } @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .lvl .btn.on { background: var(--manip); color: #fff; border-color: var(--manip); }
+
+</style>
+</head>
+<body data-item="s2g1-map-it-onto" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage"><svg id="board" class="board" viewBox="0 0 880 560" aria-label="Grid with two shapes"></svg>
+    <div class="ctl-bar no-print"><span class="ends" id="msg" style="flex:1;white-space:normal;color:var(--ink);font-size:15px">Move the purple shape exactly onto the dashed outline.</span>
+      <button class="btn ghost" id="notBtn">✗ Not congruent</button><button class="btn ghost" id="resetBtn">↺ Reset</button><button class="btn manipulative" id="nextBtn">Next ▶</button></div>
+  </div>
+  <aside class="panel">
+    <div class="card"><div class="score"><span>Round <span id="rn">1</span></span><span>⭐ <span id="sc">0</span></span><span>Moves: <span id="mv">0</span></span></div></div>
+    <div class="card"><h3>Slide (translate)</h3>
+      <div class="pad"><span></span><button class="btn ghost" data-t="0,-1" aria-label="up">↑</button><span></span><button class="btn ghost" data-t="-1,0" aria-label="left">←</button><span></span><button class="btn ghost" data-t="1,0" aria-label="right">→</button><span></span><button class="btn ghost" data-t="0,1" aria-label="down">↓</button><span></span></div>
+      <p style="font-size:13px;color:var(--muted);margin:6px 0 0;text-align:center">or drag the shape</p></div>
+    <div class="card"><h3>Turn and flip</h3>
+      <div class="tools"><button class="btn ghost" id="rotL">⟲ Turn 90°</button><button class="btn ghost" id="rotR">⟳ Turn 90°</button><button class="btn ghost" id="flipH">⇋ Flip left–right</button><button class="btn ghost" id="flipV">⇅ Flip up–down</button></div>
+      <p style="font-size:13px;color:var(--muted);margin:6px 0 0">Turns and flips happen about the <b style="color:#e8590c">orange corner</b>. Tap another corner to change it.</p></div>
+    <div class="card lvl"><h3>Level</h3><div class="presets" id="lvls"></div></div>
+    <div class="prompt"><b>🤔 Let's Think:</b> Once the shapes match, which corner landed on which? Write the congruence statement in the right order.</div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=8"></script>
+<script src="../../../assets/js/common.js?v=8"></script>
+<script src="../../../assets/js/geo.js?v=8"></script>
+<script>
+(function () {
+
+const G = window.GEO, svg = document.getElementById("board"), $ = (id) => document.getElementById(id);
+const U = 40, W = 22, H = 14;
+const SHAPES = [
+  [[0, 0], [3, 0], [0, 2]], [[0, 0], [4, 0], [1, 3]], [[0, 0], [2, 0], [3, 3]], [[0, 0], [4, 0], [3, 2], [1, 2]],
+  [[0, 0], [3, 0], [3, 1], [1, 1], [1, 3], [0, 3]], [[0, 1], [2, 1], [2, 0], [4, 2], [2, 4], [2, 3], [0, 3]], [[0, 0], [3, 1], [2, 3], [0, 2]],
+];
+const LVL = [{ n: "Slide", m: ["T"] }, { n: "Turn", m: ["R"] }, { n: "Flip", m: ["F"] }, { n: "Mix it up", m: ["T", "R", "F"] }, { n: "Congruent?", m: ["T", "R", "F"], trick: true }];
+let trick = "", lvl = 0, start, cur, target, isCong, pivot = 0, moves = 0, score = 0, round = 1, done = false;
+const rot = (p, c, cw) => cw ? [c[0] - (p[1] - c[1]), c[1] + (p[0] - c[0])] : [c[0] + (p[1] - c[1]), c[1] - (p[0] - c[0])];
+const fl = (p, c, h) => h ? [2 * c[0] - p[0], p[1]] : [p[0], 2 * c[1] - p[1]];
+const inB = (s) => s.every(([x, y]) => x >= 0 && x <= W && y >= 0 && y <= H);
+const key = (s) => s.map((p) => p.join(",")).sort().join(" ");
+function place(s, ox, oy) { return s.map(([x, y]) => [x + ox, y + oy]); }
+function randomPlace(s, xmin, xmax) { const xs = s.map((p) => p[0]), ys = s.map((p) => p[1]); const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys); const ox = MI.rand(xmin, xmax - w) - Math.min(...xs), oy = MI.rand(1, H - 1 - h) - Math.min(...ys); return place(s, ox, oy); }
+function newRound() {
+  done = false; moves = 0; pivot = 0;
+  const L = LVL[lvl], base = MI.pick(SHAPES);
+  start = randomPlace(base, 1, 9);
+  let t = start.map((p) => p.slice());
+  for (let tries = 0; tries < 50; tries++) {
+    t = start.map((p) => p.slice());
+    const ops = L.m.length === 1 ? [L.m[0]] : MI.shuffle(L.m).slice(0, MI.rand(2, 3));
+    ops.forEach((o) => { const c = t[0]; if (o === "R") { const cw = Math.random() < .5, n = MI.rand(1, 2); for (let i = 0; i < n; i++) t = t.map((p) => rot(p, t[0], cw)); } if (o === "F") t = t.map((p) => fl(p, c, Math.random() < .5)); });
+    t = randomPlace(t, 12, 21);
+    if (key(t) !== key(start)) break;
+  }
+  isCong = true;
+  if (L.trick && Math.random() < .5) {
+    isCong = false;
+    trick = "bent";
+    if (Math.random() < .5 && t.length <= 4) { trick = "scale"; const c = t[0]; t = t.map(([x, y]) => [c[0] + (x - c[0]) * 2, c[1] + (y - c[1]) * 2]); }
+    else { const i = MI.rand(1, t.length - 1); t[i] = [t[i][0] + MI.pick([-1, 1]), t[i][1]]; }
+    t = randomPlace(t, 12, 21);
+  }
+  target = t; cur = start.map((p) => p.slice());
+  $("rn").textContent = round; $("mv").textContent = 0;
+  msg(L.trick ? "Can the purple shape be moved exactly onto the outline? If not, press ✗ Not congruent." : "Move the purple shape exactly onto the dashed outline.");
+  draw(true);
+}
+function msg(h, c) { $("msg").innerHTML = h; $("msg").style.color = c === "bad" ? "var(--bad)" : c === "good" ? "var(--good)" : "var(--ink)"; }
+const LET = "ABCDEFG", TLET = "PQRSTUV";
+function draw(noanim) {
+  let h = `<defs><pattern id="gp" width="${U}" height="${U}" patternUnits="userSpaceOnUse"><path d="M${U} 0 H0 V${U}" fill="none" stroke="#e2e5f0"/></pattern></defs><rect width="880" height="560" fill="url(#gp)"/>`;
+  const pts = (s) => s.map(([x, y]) => `${x * U},${y * U}`).join(" ");
+  h += `<polygon points="${pts(target)}" fill="#e1f5f2" fill-opacity=".6" stroke="#0e9384" stroke-width="3" stroke-dasharray="9 6" stroke-linejoin="round"/>`;
+  const labelled = target.length <= 4;
+  const cen = (s) => [s.reduce((a, p) => a + p[0], 0) / s.length, s.reduce((a, p) => a + p[1], 0) / s.length];
+  const lab = (s, i, txt, col) => { const c = cen(s), [x, y] = s[i], dx = x - c[0], dy = y - c[1], l = Math.hypot(dx, dy) || 1; return `<text x="${x * U + dx / l * 20}" y="${y * U + dy / l * 20}" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="700" fill="${col}" ${G.ITAL}>${txt}</text>`; };
+  if (labelled) target.forEach((_, i) => h += lab(target, i, TLET[i], "#0e9384"));
+  h += `<g id="mover" class="${noanim ? "noanim" : ""}"><polygon points="${pts(cur)}" fill="#7048e8" fill-opacity=".55" stroke="#4b2bb8" stroke-width="3" stroke-linejoin="round" style="cursor:grab"/>`;
+  if (labelled) cur.forEach((_, i) => h += lab(cur, i, LET[i], "#4b2bb8"));
+  cur.forEach(([x, y], i) => h += `<circle class="vx" data-i="${i}" cx="${x * U}" cy="${y * U}" r="${i === pivot ? 9 : 6}" fill="${i === pivot ? "#e8590c" : "#4b2bb8"}" stroke="#fff" stroke-width="2" style="cursor:pointer"/>`);
+  h += `</g>`;
+  svg.innerHTML = h;
+}
+function check() {
+  $("mv").textContent = moves;
+  if (key(cur) !== key(target)) return;
+  done = true; score += moves <= 4 ? 3 : moves <= 7 ? 2 : 1; $("sc").textContent = score;
+  let stmt = "";
+  if (cur.length <= 4) { const img = cur.map((p) => TLET[target.findIndex((q) => q[0] === p[0] && q[1] === p[1])]).join(""); const sh = cur.length === 3 ? "△" : ""; stmt = ` ${sh}<i class="m">${LET.slice(0, cur.length)}</i> ≡ ${sh}<i class="m">${img}</i>`; }
+  msg(`🎉 Congruent!${stmt} (${moves} moves)`, "good"); MI.sound("win"); MI.confetti && MI.confetti();
+  svg.querySelector("#mover polygon").setAttribute("fill", "#1a9e55");
+}
+function apply(next, css) {
+  if (done) return;
+  if (!inB(next)) { msg("That would go off the grid. Slide it somewhere else first.", "bad"); MI.sound("bad"); $("board").classList.remove("shake"); void svg.getBBox(); $("board").classList.add("shake"); return; }
+  const g = $("mover"), p = cur[pivot];
+  g.classList.remove("noanim"); g.style.transformOrigin = `${p[0] * U}px ${p[1] * U}px`; g.style.transform = css;
+  MI.sound("whoosh"); moves++;
+  setTimeout(() => { cur = next; draw(true); check(); }, 470);
+}
+document.querySelectorAll(".pad .btn").forEach((b) => b.addEventListener("click", () => { const [dx, dy] = b.dataset.t.split(",").map(Number); apply(cur.map(([x, y]) => [x + dx, y + dy]), `translate(${dx * U}px, ${dy * U}px)`); }));
+$("rotR").addEventListener("click", () => apply(cur.map((p) => rot(p, cur[pivot], true)), "rotate(90deg)"));
+$("rotL").addEventListener("click", () => apply(cur.map((p) => rot(p, cur[pivot], false)), "rotate(-90deg)"));
+$("flipH").addEventListener("click", () => apply(cur.map((p) => fl(p, cur[pivot], true)), "scaleX(-1)"));
+$("flipV").addEventListener("click", () => apply(cur.map((p) => fl(p, cur[pivot], false)), "scaleY(-1)"));
+document.addEventListener("keydown", (e) => { const m = { ArrowUp: "0,-1", ArrowDown: "0,1", ArrowLeft: "-1,0", ArrowRight: "1,0" }[e.key]; if (m) { e.preventDefault(); document.querySelector(`.pad [data-t="${m}"]`).click(); } });
+/* drag to translate; tap a corner to pick the pivot */
+let drag = null;
+const toSvg = (e) => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+svg.addEventListener("pointerdown", (e) => {
+  if (done) return;
+  const v = e.target.closest(".vx"); if (v) { pivot = +v.dataset.i; draw(true); MI.sound("tick"); return; }
+  if (!e.target.closest("#mover")) return;
+  const p = toSvg(e); drag = { x: p.x, y: p.y, s: cur.map((q) => q.slice()) }; svg.setPointerCapture(e.pointerId);
+});
+svg.addEventListener("pointermove", (e) => {
+  if (!drag) return; const p = toSvg(e), dx = Math.round((p.x - drag.x) / U), dy = Math.round((p.y - drag.y) / U);
+  const n = drag.s.map(([x, y]) => [x + dx, y + dy]); if (inB(n) && key(n) !== key(cur)) { cur = n; draw(true); }
+});
+svg.addEventListener("pointerup", () => { if (!drag) return; if (key(cur) !== key(drag.s)) { moves++; MI.sound("tick"); check(); } drag = null; });
+$("notBtn").addEventListener("click", () => {
+  if (done) return;
+  if (!isCong) { done = true; score += 3; $("sc").textContent = score; MI.sound("win"); MI.confetti && MI.confetti(); msg("✓ Right! These shapes are <b>not</b> congruent: " + (trick === "scale" ? "same shape but a different size (they are similar)." : "one corner is in a different place, so a side has a different length."), "good"); }
+  else { MI.sound("bad"); msg("Look again. These two shapes <b>are</b> congruent. Try turning or flipping.", "bad"); }
+});
+$("resetBtn").addEventListener("click", () => { cur = start.map((p) => p.slice()); moves = 0; done = false; pivot = 0; draw(true); $("mv").textContent = 0; });
+$("nextBtn").addEventListener("click", () => { round++; newRound(); MI.sound("pop"); });
+$("lvls").innerHTML = LVL.map((l, i) => `<button class="btn ghost" data-i="${i}">${l.n}</button>`).join("");
+$("lvls").addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (!b) return; lvl = +b.dataset.i; document.querySelectorAll("#lvls .btn").forEach((x) => x.classList.toggle("on", x === b)); round = 1; newRound(); });
+document.querySelector("#lvls .btn").classList.add("on");
+newRound();
+
+})();
+</script>
+</body>
+</html>

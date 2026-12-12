@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coordinate Artist</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=8">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=8">
+<style>
+
+  .coords { font-family: "Cambria Math", Cambria, serif; font-size: 18px; display: flex; flex-wrap: wrap; gap: 4px 10px; max-height: 180px; overflow: auto; }
+  .coords span.cur { background: var(--manip-soft); border-radius: 6px; padding: 0 4px; }
+  .target { font-family: "Cambria Math", Cambria, serif; font-size: 40px; text-align: center; font-weight: 700; color: var(--manip); }
+  .name-row { display: flex; align-items: center; justify-content: center; gap: 4px; font-family: "Cambria Math", Cambria, serif; font-size: 30px; }
+  .name-row input { width: 70px; font: inherit; font-size: 26px; text-align: center; border: 2px solid var(--line); border-radius: 10px; padding: 2px; }
+  #board { cursor: crosshair; }
+
+</style>
+</head>
+<body data-item="s2g1-coordinate-artist" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage"><svg id="board" class="board" viewBox="0 0 900 560" aria-label="Cartesian plane"><g id="gGrid"></g><g id="gArt"></g><g id="gHover"></g></svg>
+    <div class="ctl-bar no-print" id="barDraw"><span class="ends" style="flex:1">Click grid points to join them with straight lines.</span>
+      <label class="ends"><input type="checkbox" id="half"> half units</label>
+      <button class="btn ghost" id="newBtn">✚ New line</button><button class="btn ghost" id="undoBtn">↶ Undo</button><button class="btn ghost" id="clearBtn">🗑 Clear</button></div>
+  </div>
+  <aside class="panel">
+    <div class="tabs no-print"><button id="tD" class="on">Draw</button><button id="tP">Picture</button><button id="tN">Name it</button></div>
+    <div id="pD" class="panel">
+      <div class="card"><h3>Your points</h3><div class="coords" id="list">Click on the grid to start.</div></div>
+      <div class="prompt"><b>🤔 Let's Think:</b> Draw a picture, then read out only the coordinates to a friend. Can they draw the same picture without looking?</div>
+    </div>
+    <div id="pP" class="panel" hidden>
+      <div class="card"><h3>Plot this point</h3><div class="target" id="tgt">–</div><div id="pfb" style="margin-top:6px"></div>
+        <div class="bar" style="height:10px;background:#e9ebf5;border-radius:99px;overflow:hidden;margin-top:8px"><i id="pbar" style="display:block;height:100%;width:0;background:var(--manip);transition:width .3s"></i></div></div>
+      <div class="card"><h3>Pictures</h3><div class="presets" id="pics"></div></div>
+      <div class="tip prompt">💡 Go <b>across</b> first (<i class="m">x</i>), then <b>up or down</b> (<i class="m">y</i>).</div>
+    </div>
+    <div id="pN" class="panel" hidden>
+      <div class="card"><h3>What are the coordinates of the orange point?</h3>
+        <div class="name-row">(<input id="nx" inputmode="numeric" aria-label="x">,<input id="ny" inputmode="numeric" aria-label="y">)</div>
+        <div style="display:flex;gap:6px;margin-top:10px"><button class="btn manipulative" id="nCheck" style="flex:1">Check</button><button class="btn ghost" id="nNext">Next ▶</button></div>
+        <div id="nfb" style="margin-top:8px"></div></div>
+      <div class="card"><h3>Score</h3><div class="target" id="nScore">0 / 0</div></div>
+    </div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=8"></script>
+<script src="../../../assets/js/common.js?v=8"></script>
+<script src="../../../assets/js/geo.js?v=8"></script>
+<script>
+(function () {
+
+const NS = "http://www.w3.org/2000/svg", U = 40, OX = 450, OY = 280, XMIN = -10, XMAX = 10, YMIN = -6, YMAX = 6;
+const sx = (x) => OX + x * U, sy = (y) => OY - y * U;
+const fx = (n) => (Math.round(n * 100) / 100).toString().replace("-", "−");
+function gridSVG() {
+  let h = "";
+  for (let x = XMIN; x <= XMAX; x++) h += `<line x1="${sx(x)}" y1="${sy(YMIN)}" x2="${sx(x)}" y2="${sy(YMAX)}" stroke="${x ? "#e2e5f0" : "#1c2140"}" stroke-width="${x ? 1 : 2.5}"/>`;
+  for (let y = YMIN; y <= YMAX; y++) h += `<line x1="${sx(XMIN)}" y1="${sy(y)}" x2="${sx(XMAX)}" y2="${sy(y)}" stroke="${y ? "#e2e5f0" : "#1c2140"}" stroke-width="${y ? 1 : 2.5}"/>`;
+  for (let x = XMIN; x <= XMAX; x++) if (x) h += `<text x="${sx(x)}" y="${OY + 18}" text-anchor="middle" font-size="13" fill="#5d6585">${fx(x)}</text>`;
+  for (let y = YMIN; y <= YMAX; y++) if (y) h += `<text x="${OX - 8}" y="${sy(y) + 4}" text-anchor="end" font-size="13" fill="#5d6585">${fx(y)}</text>`;
+  h += `<text x="${OX - 8}" y="${OY + 18}" text-anchor="end" font-size="13" fill="#5d6585">0</text>`;
+  h += `<text x="${sx(XMAX) + 14}" y="${OY + 6}" font-size="20" ${GEO.ITAL} fill="#1c2140">x</text><text x="${OX + 10}" y="${sy(YMAX) - 4}" font-size="20" ${GEO.ITAL} fill="#1c2140">y</text>`;
+  return h;
+}
+const toSvg = (svg, e) => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+
+const svg = document.getElementById("board"), $ = (id) => document.getElementById(id), G = window.GEO;
+$("gGrid").innerHTML = gridSVG();
+const COLS = ["#2f7fe0", "#e5484d", "#0e9384", "#8e44ad", "#e09b00"];
+let mode = "D", paths = [[]], hover = null;
+const pt = (p) => `(${fx(p.x)}, ${fx(p.y)})`;
+function snap(e) { const p = toSvg(svg, e), st = mode === "D" && $("half").checked ? 0.5 : 1; let x = Math.round((p.x - OX) / U / st) * st, y = Math.round((OY - p.y) / U / st) * st; x = Math.max(XMIN, Math.min(XMAX, x)); y = Math.max(YMIN, Math.min(YMAX, y)); return { x, y }; }
+function drawArt() {
+  let h = "";
+  if (mode === "D") paths.forEach((ps, i) => {
+    const c = COLS[i % COLS.length];
+    if (ps.length > 1) h += `<polyline points="${ps.map((p) => `${sx(p.x)},${sy(p.y)}`).join(" ")}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+    ps.forEach((p) => h += `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="6" fill="${c}"/>`);
+  });
+  if (mode === "P" && pic) {
+    const done = pic.pts.slice(0, pidx);
+    if (pidx >= pic.pts.length) h += `<polygon points="${pic.pts.map((p) => `${sx(p[0])},${sy(p[1])}`).join(" ")}" fill="${pic.fill}" fill-opacity=".55"/>`;
+    if (done.length > 1) h += `<polyline points="${done.map((p) => `${sx(p[0])},${sy(p[1])}`).join(" ")}" fill="none" stroke="#1c2140" stroke-width="4" stroke-linejoin="round"/>`;
+    if (pidx >= pic.pts.length) h += `<line x1="${sx(pic.pts[pic.pts.length - 1][0])}" y1="${sy(pic.pts[pic.pts.length - 1][1])}" x2="${sx(pic.pts[0][0])}" y2="${sy(pic.pts[0][1])}" stroke="#1c2140" stroke-width="4"/>`;
+    done.forEach((p) => h += `<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="6" fill="#0e9384"/>`);
+    if (miss) h += `<circle cx="${sx(miss.x)}" cy="${sy(miss.y)}" r="8" fill="none" stroke="#d6334a" stroke-width="3"/><text x="${sx(miss.x) + 12}" y="${sy(miss.y) - 10}" font-size="16" font-weight="700" fill="#d6334a">${pt(miss)}</text>`;
+  }
+  if (mode === "N" && npt) h += `<circle cx="${sx(npt.x)}" cy="${sy(npt.y)}" r="10" fill="#e8590c" stroke="#fff" stroke-width="3"/>` + (nshow ? `<line x1="${sx(npt.x)}" y1="${OY}" x2="${sx(npt.x)}" y2="${sy(npt.y)}" stroke="#e8590c" stroke-width="2" stroke-dasharray="5 4"/><line x1="${OX}" y1="${sy(npt.y)}" x2="${sx(npt.x)}" y2="${sy(npt.y)}" stroke="#e8590c" stroke-width="2" stroke-dasharray="5 4"/>` : "");
+  $("gArt").innerHTML = h;
+  if (mode === "D") $("list").innerHTML = paths.flat().length ? paths.map((ps, i) => ps.map((p) => `<span style="color:${COLS[i % COLS.length]}">${pt(p)}</span>`).join(" ")).filter(Boolean).join(" <b>|</b> ") : "Click on the grid to start.";
+}
+svg.addEventListener("pointermove", (e) => {
+  if (mode === "N") { $("gHover").innerHTML = ""; return; }
+  const p = snap(e); hover = p;
+  $("gHover").innerHTML = `<line x1="${sx(p.x)}" y1="${OY}" x2="${sx(p.x)}" y2="${sy(p.y)}" stroke="#8a90b0" stroke-dasharray="4 4"/><line x1="${OX}" y1="${sy(p.y)}" x2="${sx(p.x)}" y2="${sy(p.y)}" stroke="#8a90b0" stroke-dasharray="4 4"/><circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="7" fill="none" stroke="#5d6585" stroke-width="2"/>` +
+    (mode === "D" ? `<rect x="${sx(p.x) + 10}" y="${sy(p.y) - 34}" width="${pt(p).length * 9 + 10}" height="26" rx="6" fill="#1c2140" opacity=".85"/><text x="${sx(p.x) + 15}" y="${sy(p.y) - 16}" font-size="16" font-weight="700" fill="#fff">${pt(p)}</text>` : "");
+});
+svg.addEventListener("pointerleave", () => $("gHover").innerHTML = "");
+svg.addEventListener("click", (e) => {
+  const p = snap(e);
+  if (mode === "D") { paths[paths.length - 1].push(p); MI.sound("tick"); drawArt(); }
+  else if (mode === "P" && pic && pidx < pic.pts.length) {
+    const t = pic.pts[pidx];
+    if (p.x === t[0] && p.y === t[1]) { pidx++; miss = null; MI.sound(pidx >= pic.pts.length ? "win" : "good"); if (pidx >= pic.pts.length) { MI.confetti && MI.confetti(); $("pfb").innerHTML = `<div class="feedback good">🎉 You drew a ${pic.name}!</div>`; } else $("pfb").innerHTML = ""; showTarget(); }
+    else {
+      miss = p; MI.sound("bad");
+      const swap = p.x === t[1] && p.y === t[0];
+      $("pfb").innerHTML = `<div class="feedback bad">You clicked ${pt(p)}. ${swap ? "You swapped them! <i class='m'>x</i> (across) comes first." : "Try again: across first, then up or down."}</div>`;
+    }
+    drawArt();
+  }
+});
+$("newBtn").addEventListener("click", () => { if (paths[paths.length - 1].length) paths.push([]); });
+$("undoBtn").addEventListener("click", () => { const l = paths[paths.length - 1]; if (l.length) l.pop(); else if (paths.length > 1) { paths.pop(); paths[paths.length - 1].pop(); } drawArt(); });
+$("clearBtn").addEventListener("click", () => { paths = [[]]; drawArt(); });
+
+/* ----- pictures ----- */
+const PICS = [
+  { name: "boat", fill: "#74c0fc", pts: [[-6, -1], [6, -1], [4, -4], [-4, -4]], extra: null },
+  { name: "sailboat", fill: "#ffd43b", pts: [[0, 5], [4, -1], [6, -1], [4, -4], [-4, -4], [-6, -1], [0, -1]] },
+  { name: "house", fill: "#ff8787", pts: [[-5, -5], [-5, 1], [-6, 1], [0, 5], [6, 1], [5, 1], [5, -5]] },
+  { name: "rocket", fill: "#b197fc", pts: [[0, 6], [2, 3], [2, -2], [4, -5], [1, -3], [-1, -3], [-4, -5], [-2, -2], [-2, 3]] },
+  { name: "fish", fill: "#63e6be", pts: [[-6, 0], [-2, 3], [3, 3], [6, 0], [8, 3], [8, -3], [6, 0], [3, -3], [-2, -3]] },
+  { name: "star", fill: "#ffd43b", pts: [[0, 6], [1, 2], [5, 2], [2, -1], [3, -5], [0, -3], [-3, -5], [-2, -1], [-5, 2], [-1, 2]] },
+];
+let pic = null, pidx = 0, miss = null;
+function showTarget() { const n = pic.pts.length; $("tgt").innerHTML = pidx < n ? `(${fx(pic.pts[pidx][0])}, ${fx(pic.pts[pidx][1])})` : "✓"; $("pbar").style.width = (100 * pidx / n) + "%"; }
+$("pics").innerHTML = PICS.map((p, i) => `<button class="btn ghost" data-i="${i}">Mystery ${i + 1}</button>`).join("");
+$("pics").addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (!b) return; pic = PICS[+b.dataset.i]; pidx = 0; miss = null; $("pfb").innerHTML = ""; document.querySelectorAll("#pics .btn").forEach((x) => x.classList.toggle("on", x === b)); showTarget(); drawArt(); MI.sound("pop"); });
+
+/* ----- name it ----- */
+let npt = null, nshow = false, score = 0, tries = 0;
+function newN() { do { npt = { x: MI.rand(-8, 8), y: MI.rand(-5, 5) }; } while (npt.x === 0 && npt.y === 0); nshow = false; $("nx").value = ""; $("ny").value = ""; $("nfb").innerHTML = ""; drawArt(); $("nx").focus(); }
+$("nCheck").addEventListener("click", () => {
+  const x = parseFloat($("nx").value.replace("−", "-")), y = parseFloat($("ny").value.replace("−", "-"));
+  if (isNaN(x) || isNaN(y)) return;
+  tries++;
+  if (x === npt.x && y === npt.y) { score++; MI.sound("good"); $("nfb").innerHTML = `<div class="feedback good">✓ ${pt(npt)}</div>`; setTimeout(newN, 900); }
+  else { MI.sound("bad"); nshow = true; $("nfb").innerHTML = `<div class="feedback bad">It is ${pt(npt)}. ${x === npt.y && y === npt.x ? "You swapped them!" : "Follow the dotted lines to each axis."}</div>`; }
+  $("nScore").textContent = `${score} / ${tries}`; drawArt();
+});
+$("ny").addEventListener("keydown", (e) => { if (e.key === "Enter") $("nCheck").click(); });
+$("nNext").addEventListener("click", newN);
+
+function setMode(m) {
+  mode = m; ["D", "P", "N"].forEach((k) => { $("t" + k).classList.toggle("on", k === m); $("p" + k).hidden = k !== m; });
+  $("barDraw").hidden = m !== "D"; $("gHover").innerHTML = "";
+  if (m === "P" && !pic) $("pics").querySelector(".btn").click();
+  if (m === "N") newN();
+  drawArt();
+}
+["D", "P", "N"].forEach((k) => $("t" + k).addEventListener("click", () => setMode(k)));
+drawArt();
+
+})();
+</script>
+</body>
+</html>

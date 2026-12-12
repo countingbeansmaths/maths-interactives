@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quadrilateral Explorer</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=8">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=8">
+<style>
+
+  .total .t2 { font-size: 20px; }
+  .tag { display: inline-block; padding: 4px 12px; border-radius: 8px; font-weight: 800; background: #eef0ff; color: var(--brand); font-size: 18px; }
+  #props { margin: 8px 0 0; padding-left: 18px; font-size: 15px; color: var(--ink); }
+  #props li { margin: 2px 0; }
+
+</style>
+</head>
+<body data-item="s2g1-quad-explorer" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage">
+    <svg id="board" class="board" viewBox="0 0 900 560" aria-label="Quadrilateral you can drag">
+      <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r="1.3" fill="#cfd4e6"/></pattern></defs>
+      <rect width="900" height="560" fill="url(#grid)"/>
+      <g id="gShape"></g><g id="gHandles"></g><g id="gText"></g>
+    </svg>
+    <div class="ctl-bar no-print">
+      <span class="lbl">✂️ Cut along a diagonal</span>
+      <span class="ends">Quadrilateral</span>
+      <input type="range" id="cut" min="0" max="100" value="0" aria-label="Cut along a diagonal">
+      <span class="ends">2 triangles</span>
+      <button class="btn manipulative" id="playBtn">▶ Play</button>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="card readout">
+      <h3>Angles</h3>
+      <div class="row"><span><span class="dot" style="background:var(--ang-a)"></span>∠<i class="m">A</i> = <i class="m">a</i></span><b id="r0">–</b></div>
+      <div class="row"><span><span class="dot" style="background:var(--ang-b)"></span>∠<i class="m">B</i> = <i class="m">b</i></span><b id="r1">–</b></div>
+      <div class="row"><span><span class="dot" style="background:var(--ang-c)"></span>∠<i class="m">C</i> = <i class="m">c</i></span><b id="r2">–</b></div>
+      <div class="row"><span><span class="dot" style="background:#8e44ad"></span>∠<i class="m">D</i> = <i class="m">d</i></span><b id="r3">–</b></div>
+      <div class="total" id="totalBox"><span class="t2"><i class="m">a</i> + <i class="m">b</i> + <i class="m">c</i> + <i class="m">d</i> = <span id="rsum">?</span></span><button class="reveal" id="revealBtn">Reveal</button></div>
+    </div>
+    <div class="card">
+      <h3>What type of quadrilateral?</h3>
+      <span class="tag" id="qType">–</span>
+      <ul id="props"></ul>
+    </div>
+    <div class="card">
+      <h3>Try a shape</h3>
+      <div class="presets" id="presets"></div>
+    </div>
+    <div class="card toggles">
+      <label><input type="checkbox" id="optSnap" checked> Snap corners to the grid</label>
+      <label><input type="checkbox" id="optSides"> Show side lengths</label>
+      <label><input type="checkbox" id="optMarks" checked> Show equal sides and right angles</label>
+    </div>
+    <div class="prompt"><b>🤔 Let's Think:</b> Drag the corners to make different quadrilaterals. Add up <i class="m">a</i>, <i class="m">b</i>, <i class="m">c</i> and <i class="m">d</i> each time. Then cut along a diagonal. Why do you get that total?</div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=8"></script>
+<script src="../../../assets/js/common.js?v=8"></script>
+<script src="../../../assets/js/geo.js?v=8"></script>
+<script>
+(function () {
+
+const G = window.GEO, svg = document.getElementById("board");
+const COLS = ["#e5484d", "#2f7fe0", "#e09b00", "#8e44ad"], NAMES = ["A", "B", "C", "D"], LOW = ["a", "b", "c", "d"];
+const INK = "#1c2140", B = { x0: 40, y0: 40, x1: 860, y1: 520 };
+const PRESETS = {
+  "Square": [[300,120],[540,120],[540,360],[300,360]],
+  "Rectangle": [[220,160],[620,160],[620,380],[220,380]],
+  "Parallelogram": [[300,140],[680,140],[580,380],[200,380]],
+  "Rhombus": [[440,80],[600,260],[440,440],[280,260]],
+  "Trapezium": [[320,140],[560,140],[700,380],[180,380]],
+  "Kite": [[440,80],[580,220],[440,460],[300,220]],
+};
+let P = PRESETS["Trapezium"].map(([x, y]) => ({ x, y }));
+let cut = 0, revealed = false, playing = null;
+const $ = (id) => document.getElementById(id);
+const sub = (p, q) => ({ x: p.x - q.x, y: p.y - q.y }), add = (p, q) => ({ x: p.x + q.x, y: p.y + q.y }), mul = (p, k) => ({ x: p.x * k, y: p.y * k });
+const len = (p) => Math.hypot(p.x, p.y), cross = (a, b) => a.x * b.y - a.y * b.x;
+const norm = (a) => { a %= 2 * Math.PI; return a < 0 ? a + 2 * Math.PI : a; };
+const ang = (v, p) => Math.atan2(p.y - v.y, p.x - v.x);
+
+function inside(pt, poly) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a.y > pt.y) !== (b.y > pt.y) && pt.x < (b.x - a.x) * (pt.y - a.y) / (b.y - a.y) + a.x) c = !c;
+  }
+  return c;
+}
+/* interior angle at vertex i of polygon poly: {start, sweep} with sweep signed */
+function corner(poly, i) {
+  const n = poly.length, V = poly[i], U = poly[(i + n - 1) % n], W = poly[(i + 1) % n];
+  const a1 = ang(V, U), a2 = ang(V, W), plus = norm(a2 - a1);
+  const mid = a1 + plus / 2, probe = { x: V.x + 6 * Math.cos(mid), y: V.y + 6 * Math.sin(mid) };
+  return inside(probe, poly) ? { start: a1, sweep: plus } : { start: a1, sweep: -(2 * Math.PI - plus) };
+}
+function sector(V, c, r) {
+  const e = c.start + c.sweep, p1 = { x: V.x + r * Math.cos(c.start), y: V.y + r * Math.sin(c.start) }, p2 = { x: V.x + r * Math.cos(e), y: V.y + r * Math.sin(e) };
+  const large = Math.abs(c.sweep) > Math.PI ? 1 : 0, sw = c.sweep > 0 ? 1 : 0;
+  return `M${V.x} ${V.y} L${p1.x} ${p1.y} A${r} ${r} 0 ${large} ${sw} ${p2.x} ${p2.y}Z`;
+}
+function segX(p1, p2, p3, p4) {
+  const d1 = cross(sub(p2, p1), sub(p3, p1)), d2 = cross(sub(p2, p1), sub(p4, p1));
+  const d3 = cross(sub(p4, p3), sub(p1, p3)), d4 = cross(sub(p4, p3), sub(p2, p3));
+  return d1 * d2 < 0 && d3 * d4 < 0;
+}
+const simple = (q) => !segX(q[0], q[1], q[2], q[3]) && !segX(q[1], q[2], q[3], q[0]) && Math.abs(cross(sub(q[2], q[0]), sub(q[3], q[1]))) > 400;
+const degs = () => P.map((_, i) => Math.abs(corner(P, i).sweep) * 180 / Math.PI);
+
+function classify() {
+  const s = [0, 1, 2, 3].map((i) => len(sub(P[(i + 1) % 4], P[i])));
+  const d = [0, 1, 2, 3].map((i) => sub(P[(i + 1) % 4], P[i]));
+  const par = (u, v) => Math.abs(cross(u, v)) / (len(u) * len(v)) < 0.012;
+  const eq = (a, b) => Math.abs(a - b) < 0.6;
+  const A = degs(), right = A.map((a) => Math.abs(a - 90) < 0.4), concave = A.some((a) => a > 180.5);
+  const p1 = par(d[0], d[2]), p2 = par(d[1], d[3]);
+  const allEq = eq(s[0], s[1]) && eq(s[1], s[2]) && eq(s[2], s[3]), allRight = right.every(Boolean);
+  const kite = (eq(s[0], s[1]) && eq(s[2], s[3])) || (eq(s[1], s[2]) && eq(s[3], s[0]));
+  if (concave) return ["Concave quadrilateral", kite ? ["Two pairs of equal adjacent sides (an arrowhead)", "One angle is bigger than 180° (reflex)"] : ["One angle is bigger than 180° (reflex)", "The angles still add up to the same total!"]];
+  if (p1 && p2) {
+    if (allEq && allRight) return ["Square", ["4 equal sides", "4 right angles", "2 pairs of parallel sides"]];
+    if (allEq) return ["Rhombus", ["4 equal sides", "Opposite angles are equal", "2 pairs of parallel sides"]];
+    if (allRight) return ["Rectangle", ["Opposite sides are equal", "4 right angles", "2 pairs of parallel sides"]];
+    return ["Parallelogram", ["Opposite sides are equal", "Opposite angles are equal", "2 pairs of parallel sides"]];
+  }
+  if (p1 || p2) return ["Trapezium", ["Exactly 1 pair of parallel sides", "Angles between the parallel sides add up to 180°"]];
+  if (kite) return ["Kite", ["2 pairs of equal adjacent sides", "1 pair of equal opposite angles"]];
+  return ["Quadrilateral", ["No special sides or angles"]];
+}
+
+function draw() {
+  const A = degs(), shown = G.roundToTotal(A, 360);
+  shown.forEach((v, i) => $("r" + i).textContent = v + "°");
+  $("rsum").textContent = revealed ? "360°" : "?";
+  $("totalBox").classList.toggle("shown", revealed);
+  $("revealBtn").textContent = revealed ? "Hide" : "Reveal";
+  const [t, props] = classify();
+  $("qType").textContent = t;
+  $("props").innerHTML = props.map((p) => `<li>${p}</li>`).join("");
+
+  /* diagonal that lies inside the shape */
+  const diagAC = inside(mul(add(P[0], P[2]), 0.5), P);
+  const [i0, i1, i2, i3] = diagAC ? [0, 1, 2, 3] : [1, 2, 3, 0];
+  const t1 = [P[i0], P[i1], P[i2]], t2 = [P[i2], P[i3], P[i0]];
+  const k = cut / 100, grow = Math.min(1, k / 0.3), apart = Math.max(0, (k - 0.3) / 0.7);
+  const e = apart < .5 ? 2 * apart * apart : 1 - Math.pow(-2 * apart + 2, 2) / 2;
+  const u = sub(P[i2], P[i0]), nrm = mul({ x: -u.y, y: u.x }, 1 / len(u));
+  const side = (pt) => Math.sign(cross(u, sub(pt, P[i0]))) || 1;
+  const off1 = mul(nrm, side(P[i1]) * 45 * e), off2 = mul(nrm, side(P[i3]) * 45 * e);
+  let h = "";
+  const pieces = (tri, idx, off) => {
+    const T = tri.map((p) => add(p, off));
+    let s = `<polygon points="${T.map((p) => `${p.x},${p.y}`).join(" ")}" fill="#eef0ff" fill-opacity=".9" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+    T.forEach((V, j) => {
+      const c = corner(T, j), deg = Math.abs(c.sweep) * 180 / Math.PI, r = deg < 35 ? 40 : deg > 120 ? 24 : 30;
+      s += `<path d="${sector(V, c, r)}" fill="${COLS[idx[j]]}" fill-opacity=".8"/>`;
+    });
+    if (k >= 1) { const g = mul(add(add(T[0], T[1]), T[2]), 1 / 3); s += `<text x="${g.x}" y="${g.y}" text-anchor="middle" dominant-baseline="central" font-size="26" font-weight="900" fill="${INK}">180°</text>`; }
+    return s;
+  };
+  if (k === 0) {
+    h += `<polygon points="${P.map((p) => `${p.x},${p.y}`).join(" ")}" fill="#eef0ff" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>`;
+    P.forEach((V, i) => {
+      const c = corner(P, i), deg = Math.abs(c.sweep) * 180 / Math.PI;
+      if ($("optMarks").checked && Math.abs(deg - 90) < 0.4) { const rm = G.rightMark(V, P[(i + 3) % 4], P[(i + 1) % 4], 20); h += `<path d="${rm} L ${V.x} ${V.y} Z" fill="${COLS[i]}" fill-opacity=".3" stroke="${COLS[i]}" stroke-width="2.5"/>`; }
+      else { const r = deg < 35 ? 44 : deg > 120 ? 28 : 34; h += `<path d="${sector(V, c, r)}" fill="${COLS[i]}" fill-opacity=".55" stroke="${COLS[i]}" stroke-width="2"/>`; }
+    });
+    if ($("optMarks").checked) {
+      const s = [0, 1, 2, 3].map((i) => len(sub(P[(i + 1) % 4], P[i])));
+      const groups = []; s.forEach((v, i) => { const g = groups.find((g) => Math.abs(g.v - v) < 0.6); g ? g.ids.push(i) : groups.push({ v, ids: [i] }); });
+      let n = 0; groups.filter((g) => g.ids.length > 1).forEach((g) => { n++; g.ids.forEach((i) => h += `<path d="${G.ticks(P[i], P[(i + 1) % 4], n)}" stroke="${INK}" stroke-width="2.5"/>`); });
+    }
+  } else {
+    const idx1 = [i0, i1, i2], idx2 = [i2, i3, i0];
+    h += pieces(t1, idx1, off1) + pieces(t2, idx2, off2);
+    if (grow < 1 || e === 0) { const q = add(P[i0], mul(u, grow)); h += `<line x1="${P[i0].x}" y1="${P[i0].y}" x2="${q.x}" y2="${q.y}" stroke="#e8590c" stroke-width="4" stroke-dasharray="10 7"/>`; }
+  }
+  $("gShape").innerHTML = h;
+
+  let tx = "";
+  const g = mul(P.reduce(add, { x: 0, y: 0 }), 0.25);
+  P.forEach((V, i) => {
+    const out = sub(V, g), l = len(out) || 1, off = k > 0 ? (i === i1 ? off1 : i === i3 ? off2 : { x: 0, y: 0 }) : { x: 0, y: 0 };
+    const L = add(add(V, mul(out, 30 / l)), off);
+    tx += `<text x="${L.x}" y="${L.y}" text-anchor="middle" dominant-baseline="central" font-size="28" font-weight="700" fill="${INK}" ${G.ITAL}>${NAMES[i]}</text>`;
+    if (k === 0 && $("optSides").checked) {
+      const Q = P[(i + 1) % 4], m = mul(add(V, Q), 0.5), d = sub(Q, V), nn = mul({ x: d.y, y: -d.x }, 1 / len(d)), cen = sub(m, g);
+      const dirn = nn.x * cen.x + nn.y * cen.y > 0 ? 1 : -1, lp = add(m, mul(nn, 22 * dirn));
+      tx += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="700" fill="#5d6585">${(len(d) / 40).toFixed(1)} cm</text>`;
+    }
+    if (k === 0 && Math.abs(corner(P, i).sweep) * 180 / Math.PI > 30) {
+      const c = corner(P, i), m = c.start + c.sweep / 2, deg = Math.abs(c.sweep) * 180 / Math.PI, r = (deg < 35 ? 44 : deg > 120 ? 28 : 34) + 18;
+      tx += `<text x="${V.x + r * Math.cos(m)}" y="${V.y + r * Math.sin(m)}" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" fill="${COLS[i]}" ${G.ITAL}>${LOW[i]}</text>`;
+    }
+  });
+  if (k >= 1) tx += `<text x="450" y="540" text-anchor="middle" font-size="24" font-weight="900" fill="#0e9384">2 triangles: 180° + 180° = 360°</text>`;
+  $("gText").innerHTML = tx;
+  $("gHandles").innerHTML = k > 0 ? "" : P.map((p, i) => `<circle class="handle" data-i="${i}" cx="${p.x}" cy="${p.y}" r="17" fill="${COLS[i]}" fill-opacity=".18" stroke="${COLS[i]}" stroke-width="2.5"/>`).join("");
+}
+
+/* dragging */
+let drag = null;
+const toSvg = (e) => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+svg.addEventListener("pointerdown", (e) => { const h = e.target.closest(".handle"); if (!h) return; drag = +h.dataset.i; svg.setPointerCapture(e.pointerId); });
+svg.addEventListener("pointermove", (e) => {
+  if (drag === null) return;
+  const p = toSvg(e); let x = Math.max(B.x0, Math.min(B.x1, p.x)), y = Math.max(B.y0, Math.min(B.y1, p.y));
+  if ($("optSnap").checked) { x = Math.round(x / 20) * 20; y = Math.round(y / 20) * 20; }
+  const Q = P.slice(); Q[drag] = { x, y };
+  if (simple(Q) && Q.every((q, i) => i === drag || len(sub(q, Q[drag])) > 30)) { P = Q; markPreset(null); draw(); }
+});
+const end = () => { if (drag !== null) MI.sound("tick"); drag = null; };
+svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+
+/* cut slider and play */
+const slider = $("cut");
+function setCut(v) { cut = v; slider.value = v; $("playBtn").textContent = v >= 100 ? "↩ Put back" : "▶ Play"; draw(); }
+slider.addEventListener("input", () => { stop(); setCut(+slider.value); });
+function stop() { if (playing) cancelAnimationFrame(playing); playing = null; }
+$("playBtn").addEventListener("click", () => {
+  stop(); const from = cut, to = cut >= 100 ? 0 : 100, t0 = performance.now(), dur = 5000 * Math.abs(to - from) / 100;
+  MI.sound("whoosh");
+  const step = (t) => { const f = Math.min(1, (t - t0) / dur); setCut(from + (to - from) * f); if (f < 1) playing = requestAnimationFrame(step); else { playing = null; if (to === 100) MI.sound("win"); } };
+  playing = requestAnimationFrame(step);
+});
+$("revealBtn").addEventListener("click", () => { revealed = !revealed; if (revealed) MI.sound("good"); draw(); });
+["optSides", "optMarks"].forEach((id) => $(id).addEventListener("change", draw));
+
+/* presets */
+function markPreset(name) { document.querySelectorAll("#presets .btn").forEach((b) => b.classList.toggle("on", b.dataset.n === name)); }
+$("presets").innerHTML = Object.keys(PRESETS).map((n) => `<button class="btn ghost" data-n="${n}">${n}</button>`).join("") + `<button class="btn ghost" data-n="Random">🎲 Random</button>`;
+$("presets").addEventListener("click", (e) => {
+  const b = e.target.closest(".btn"); if (!b) return;
+  stop(); setCut(0);
+  if (b.dataset.n === "Random") {
+    let Q; do { Q = [[200, 100], [700, 100], [700, 460], [200, 460]].map(([x, y]) => ({ x: Math.round((x + MI.rand(-120, 120)) / 20) * 20, y: Math.round((y + MI.rand(-50, 50)) / 20) * 20 })); } while (!simple(Q));
+    P = Q;
+  } else P = PRESETS[b.dataset.n].map(([x, y]) => ({ x, y }));
+  markPreset(b.dataset.n); MI.sound("pop"); draw();
+});
+markPreset("Trapezium");
+draw();
+
+})();
+</script>
+</body>
+</html>

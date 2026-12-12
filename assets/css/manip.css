@@ -1,0 +1,42 @@
+/* Shared layout for manipulatives: a big stage on the left, a control panel on the right. */
+.wrap { display: grid; grid-template-columns: 1fr 340px; gap: 18px; padding: 18px; max-width: 1400px; margin: 0 auto; }
+@media (max-width: 980px) { .wrap { grid-template-columns: 1fr; } }
+.stage { align-self: start; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--line); overflow: hidden; position: relative; }
+.stage > svg.board { display: block; width: 100%; height: auto; max-height: calc(100vh - 190px); touch-action: none; user-select: none; }
+.ctl-bar { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-top: 1px solid var(--line); background: #fafbff; flex-wrap: wrap; }
+.ctl-bar .lbl { font-weight: 800; white-space: nowrap; }
+.ctl-bar .ends { font-size: 13px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+.ctl-bar input[type=range] { flex: 1; min-width: 140px; accent-color: var(--manip); height: 28px; cursor: pointer; }
+.ctl-bar .btn { padding: 8px 14px; font-size: 15px; white-space: nowrap; }
+.panel { display: flex; flex-direction: column; gap: 14px; }
+.tabs { display: flex; background: #e9ebf5; border-radius: 12px; padding: 4px; }
+.tabs button { flex: 1; border: 0; background: transparent; padding: 9px; border-radius: 9px; font-weight: 700; font-size: 16px; cursor: pointer; color: var(--muted); font-family: inherit; }
+.tabs button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.card h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 8px; }
+.readout .row { display: flex; align-items: center; justify-content: space-between; font-size: 19px; padding: 6px 0; border-bottom: 1px solid var(--line); gap: 10px; }
+.readout .row:last-child { border-bottom: 0; }
+.readout .row b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
+.total { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: #f3f4fa; border: 2px dashed #c9cde3; color: var(--muted); font-weight: 800; display: flex; align-items: center; gap: 10px; font-size: 20px; }
+.total .t2 { flex: 1; font-variant-numeric: tabular-nums; }
+.total.shown { background: var(--good-soft); color: var(--good); border: 2px solid transparent; }
+.total .reveal { font: inherit; font-size: 13px; font-weight: 800; border: 0; border-radius: 9px; padding: 6px 10px; background: #fff; color: var(--brand); cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.presets .btn { font-size: 14px; padding: 7px 11px; }
+.presets .btn.on { background: var(--manip); color: #fff; border-color: var(--manip); }
+.toggles label { display: flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; padding: 3px 0; }
+.toggles input { width: 18px; height: 18px; }
+.prompt { background: #fff8e6; border: 1px solid #f3dfa8; border-radius: 12px; padding: 10px 12px; font-size: 15px; }
+.prompt b { color: #8a5a00; }
+.slider-row { display: grid; grid-template-columns: 70px 1fr 56px; align-items: center; gap: 8px; font-size: 17px; padding: 4px 0; }
+.slider-row input { width: 100%; accent-color: var(--manip); }
+.slider-row output { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.eq-big { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 28px; text-align: center; padding: 6px 0; }
+.feedback { border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 15px; }
+.feedback.good { background: var(--good-soft); color: var(--good); }
+.feedback.bad { background: var(--bad-soft); color: var(--bad); }
+.feedback.info { background: #eef0ff; color: var(--brand); }
+.handle { cursor: grab; }
+.handle:active { cursor: grabbing; }
+.num-in { font: inherit; font-size: 20px; font-weight: 800; width: 100%; padding: 8px 10px; border: 2px solid var(--line); border-radius: 10px; }
+.num-in:focus { outline: none; border-color: var(--manip); }

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class Data Builder</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=8">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=8">
+<style>
+
+  .dotg.new circle { animation: drop .4s cubic-bezier(.3,1.5,.5,1); }
+  @keyframes drop { from { transform: translateY(-40px); opacity: 0; } }
+  .bar-r { transition: y .4s, height .4s; }
+  .add-row { display: flex; gap: 6px; }
+  .add-row input { flex: 1; }
+  .avg .row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 18px; }
+  .avg .row:last-child { border: 0; }
+  .avg .val { font-weight: 800; font-size: 20px; }
+  .avg .reveal { font: inherit; font-size: 13px; font-weight: 800; border: 0; border-radius: 9px; padding: 6px 10px; background: #eef0ff; color: var(--brand); cursor: pointer; }
+  .sorted { font-size: 15px; line-height: 1.7; word-break: break-word; max-height: 100px; overflow: auto; }
+  .sorted b { background: #fff3bf; border-radius: 4px; padding: 0 3px; }
+  table.ft { width: 100%; border-collapse: collapse; font-size: 15px; text-align: center; }
+  table.ft th, table.ft td { border: 1px solid var(--line); padding: 3px; }
+  table.ft th { background: #f3f4fa; }
+  .qtitle { font-size: 20px; font-weight: 800; padding: 14px 18px 0; }
+
+</style>
+</head>
+<body data-item="s2g1-data-builder" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage"><div class="qtitle" id="qTitle"></div>
+    <svg id="board" class="board" viewBox="0 0 900 470" aria-label="Data display"></svg>
+    <div class="ctl-bar no-print">
+      <div class="tabs" style="min-width:260px"><button id="vDot" class="on">Dot diagram</button><button id="vHist">Histogram</button></div>
+      <span class="ends" id="hint" style="flex:1;white-space:normal">Tap the number line to add a dot. Tap a dot to remove it.</span>
+      <label class="ends" id="cwLbl" hidden>Class width <select id="cw"><option>2</option><option selected>5</option><option>10</option></select></label>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="card"><h3>Question</h3><div class="presets" id="qs"></div></div>
+    <div class="card"><h3>Add data</h3>
+      <div class="add-row"><input id="valIn" class="num-in" inputmode="decimal" placeholder="Type a value, press Enter" aria-label="Value"><button class="btn manipulative" id="addBtn">Add</button></div>
+      <div style="display:flex;gap:6px;margin-top:8px"><button class="btn ghost" id="sampleBtn" style="flex:1">📋 Sample class data</button><button class="btn ghost" id="clearBtn">🗑 Clear</button></div>
+      <div style="margin-top:8px;font-size:14px;color:var(--muted)"><b id="nVal">0</b> values: <span class="sorted" id="sorted"></span></div></div>
+    <div class="card" id="ftCard" hidden><h3>Frequency table</h3><table class="ft" id="ft"></table></div>
+    <div class="card avg"><h3>Averages</h3>
+      <div class="row"><span>Mode</span><span><span class="val" id="mode" hidden></span> <button class="reveal" data-k="mode">Reveal</button></span></div>
+      <div class="row"><span>Median</span><span><span class="val" id="median" hidden></span> <button class="reveal" data-k="median">Reveal</button></span></div>
+      <div class="row"><span>Mean</span><span><span class="val" id="mean" hidden></span> <button class="reveal" data-k="mean">Reveal</button></span></div>
+    </div>
+    <div class="prompt"><b>🤔 Let's Think:</b> Add one very big value (an outlier). Which average changes the most: mode, median or mean?</div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=8"></script>
+<script src="../../../assets/js/common.js?v=8"></script>
+<script src="../../../assets/js/geo.js?v=8"></script>
+<script>
+(function () {
+
+const svg = document.getElementById("board"), $ = (id) => document.getElementById(id);
+const QS = [
+  { id: "pets", t: "How many pets does each person have?", lo: 0, hi: 8, step: 1, unit: "", sample: [0,1,1,0,2,1,3,0,1,2,1,0,4,1,2,0,1,1,2,3,0,1,1,2,0,1,6,1,2,1] },
+  { id: "books", t: "How many library books did you borrow last month?", lo: 0, hi: 10, step: 1, unit: "", sample: [2,0,3,1,4,2,2,5,1,0,3,2,1,2,6,3,2,0,1,4,2,3,1,2,9,2,1,3] },
+  { id: "time", t: "How many minutes did you take to travel to school today?", lo: 0, hi: 60, step: 1, unit: "min", cont: true, sample: [12,25,8,33,18,22,15,40,27,9,14,31,20,17,45,23,11,28,19,35,24,16,52,21,13,26,30,18,7,22] },
+  { id: "bag", t: "What is the mass of your school bag (kg)?", lo: 0, hi: 12, step: 0.5, unit: "kg", cont: true, sample: [4.5,6,5.5,3.5,7,5,6.5,4,8,5.5,6,4.5,9.5,5,6,3,5.5,7.5,4.5,6,5,6.5,5.5,4,7] },
+];
+let fresh = -1, Q = QS[0], data = [], view = "dot", shown = {};
+const X0 = 60, X1 = 860, BASE = 400;
+const xs = (v) => X0 + (v - Q.lo) / (Q.hi - Q.lo) * (X1 - X0);
+const fmt = (n) => (Math.round(n * 100) / 100).toString();
+function stats() {
+  const s = data.slice().sort((a, b) => a - b), n = s.length; if (!n) return null;
+  const mean = s.reduce((a, b) => a + b, 0) / n, median = n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+  const cnt = {}; s.forEach((v) => cnt[v] = (cnt[v] || 0) + 1); const mx = Math.max(...Object.values(cnt));
+  const modes = Object.keys(cnt).filter((k) => cnt[k] === mx).map(Number);
+  return { s, n, mean, median, mode: mx === 1 && n > 1 ? "no mode" : modes.map(fmt).join(", ") };
+}
+function drawDot() {
+  let h = `<line x1="${X0 - 20}" y1="${BASE}" x2="${X1 + 20}" y2="${BASE}" stroke="#1c2140" stroke-width="3"/>`;
+  const tickStep = Q.hi - Q.lo > 20 ? 5 : Q.step < 1 ? 1 : 1;
+  for (let v = Q.lo; v <= Q.hi + 1e-9; v += Q.step) {
+    const major = Math.abs(v / tickStep - Math.round(v / tickStep)) < 1e-9;
+    h += `<line x1="${xs(v)}" y1="${BASE}" x2="${xs(v)}" y2="${BASE + (major ? 10 : 5)}" stroke="#1c2140" stroke-width="2"/>`;
+    if (major) h += `<text x="${xs(v)}" y="${BASE + 30}" text-anchor="middle" font-size="16" fill="#1c2140">${fmt(v)}</text>`;
+  }
+  h += `<rect id="hit" x="${X0 - 20}" y="40" width="${X1 - X0 + 40}" height="${BASE + 40 - 40}" fill="transparent" style="cursor:copy"/>`;
+  const cnt = {}, maxStack = Math.max(1, ...Object.values(data.reduce((m, v) => (m[v] = (m[v] || 0) + 1, m), {})));
+  const gap = Math.min(26, (BASE - 50) / maxStack), r = Math.min(10, gap / 2 - 1);
+  data.forEach((v, i) => { cnt[v] = (cnt[v] || 0) + 1; h += `<g class="dotg${i === fresh ? " new" : ""}"><circle class="dt" data-i="${i}" cx="${xs(v)}" cy="${BASE - 4 - r - (cnt[v] - 1) * gap}" r="${r}" fill="#7048e8" style="cursor:pointer"/></g>`; });
+  if (Q.unit) h += `<text x="${X1 + 20}" y="${BASE + 30}" text-anchor="end" font-size="14" fill="#5d6585">${Q.unit}</text>`;
+  svg.innerHTML = h;
+}
+function classes() { const w = +$("cw").value, out = []; for (let a = Q.lo; a < Q.hi; a += w) out.push([a, a + w]); return out; }
+function drawHist() {
+  const cl = classes(), fr = cl.map(([a, b]) => data.filter((v) => (a === Q.lo ? v >= a : v > a) && v <= b).length), mx = Math.max(4, ...fr);
+  const top = 50, H = BASE - top, step = mx > 20 ? 5 : mx > 10 ? 2 : 1;
+  let h = `<line x1="${X0}" y1="${BASE}" x2="${X1}" y2="${BASE}" stroke="#1c2140" stroke-width="3"/><line x1="${X0}" y1="${BASE}" x2="${X0}" y2="${top - 10}" stroke="#1c2140" stroke-width="3"/>`;
+  for (let f = step; f <= mx; f += step) h += `<line x1="${X0}" y1="${BASE - f / mx * H}" x2="${X1}" y2="${BASE - f / mx * H}" stroke="#eceef6"/><text x="${X0 - 8}" y="${BASE - f / mx * H + 5}" text-anchor="end" font-size="14">${f}</text>`;
+  cl.forEach(([a, b], i) => { const x = xs(a), w = xs(b) - xs(a), hh = fr[i] / mx * H; h += `<rect class="bar-r" x="${x}" y="${BASE - hh}" width="${w}" height="${hh}" fill="#e1f5f2" stroke="#0e9384" stroke-width="2"/>`; if (fr[i]) h += `<text x="${x + w / 2}" y="${BASE - hh - 6}" text-anchor="middle" font-size="14" font-weight="800" fill="#0e9384">${fr[i]}</text>`; });
+  cl.forEach(([a]) => h += `<text x="${xs(a)}" y="${BASE + 22}" text-anchor="middle" font-size="14">${fmt(a)}</text>`); h += `<text x="${X1}" y="${BASE + 22}" text-anchor="middle" font-size="14">${fmt(Q.hi)}</text>`;
+  h += `<text x="${(X0 + X1) / 2}" y="${BASE + 48}" text-anchor="middle" font-size="15" fill="#5d6585">${Q.t.replace(/^How many |^What is the /, "").replace(/\?$/, "")}</text><text x="20" y="${top - 18}" font-size="14" fill="#5d6585">Frequency</text>`;
+  svg.innerHTML = h;
+  const v = Q.unit === "kg" ? "<i class='m'>m</i>" : "<i class='m'>t</i>";
+  $("ft").innerHTML = `<tr><th>${Q.unit === "kg" ? "Mass" : "Time"} (${Q.unit})</th><th>Frequency</th></tr>` + cl.map(([a, b], i) => `<tr><td>${fmt(a)} ${a === Q.lo ? "≤" : "&lt;"} ${v} ≤ ${fmt(b)}</td><td>${fr[i]}</td></tr>`).join("") + `<tr><th>Total</th><th>${data.length}</th></tr>`;
+}
+function draw() {
+  $("qTitle").textContent = Q.t;
+  view === "dot" ? drawDot() : drawHist();
+  const st = stats();
+  $("nVal").textContent = data.length;
+  if (st) { const mi = Math.floor((st.n - 1) / 2), mj = Math.ceil((st.n - 1) / 2); $("sorted").innerHTML = st.s.map((v, i) => (shown.median && (i === mi || i === mj)) ? `<b>${fmt(v)}</b>` : fmt(v)).join(", "); }
+  else $("sorted").innerHTML = "";
+  ["mode", "median", "mean"].forEach((k) => {
+    const el = $(k), btn = document.querySelector(`.reveal[data-k="${k}"]`);
+    el.hidden = !shown[k]; btn.textContent = shown[k] ? "Hide" : "Reveal";
+    el.textContent = !st ? "–" : k === "mean" ? fmt(st.mean) + (Q.unit ? " " + Q.unit : "") : k === "median" ? fmt(st.median) + (Q.unit ? " " + Q.unit : "") : st.mode;
+  });
+}
+function add(v) { if (isNaN(v) || v < Q.lo || v > Q.hi) { MI.toast && MI.toast(`Values from ${Q.lo} to ${Q.hi} please.`); MI.sound("bad"); return; } data.push(Math.round(v / Q.step) * Q.step); fresh = data.length - 1; MI.sound("pop"); draw(); fresh = -1; }
+$("addBtn").addEventListener("click", () => { add(parseFloat($("valIn").value)); $("valIn").value = ""; $("valIn").focus(); });
+$("valIn").addEventListener("keydown", (e) => { if (e.key === "Enter") $("addBtn").click(); });
+const toSvg = (e) => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+svg.addEventListener("click", (e) => {
+  if (view !== "dot") return;
+  const d = e.target.closest(".dt"); if (d) { data.splice(+d.dataset.i, 1); MI.sound("tick"); draw(); return; }
+  if (e.target.id === "hit") { const p = toSvg(e); add(Q.lo + Math.round(((p.x - X0) / (X1 - X0) * (Q.hi - Q.lo)) / Q.step) * Q.step); }
+});
+$("sampleBtn").addEventListener("click", () => { data = []; let i = 0; const go = () => { if (i < Q.sample.length) { data.push(Q.sample[i++]); fresh = data.length - 1; draw(); fresh = -1; setTimeout(go, 70); } }; go(); MI.sound("whoosh"); });
+$("clearBtn").addEventListener("click", () => { data = []; draw(); });
+document.querySelectorAll(".avg .reveal").forEach((b) => b.addEventListener("click", () => { shown[b.dataset.k] = !shown[b.dataset.k]; if (shown[b.dataset.k]) MI.sound("good"); draw(); }));
+function setView(v) { view = v; $("vDot").classList.toggle("on", v === "dot"); $("vHist").classList.toggle("on", v === "hist"); $("cwLbl").hidden = v !== "hist"; $("ftCard").hidden = v !== "hist"; $("hint").textContent = v === "dot" ? "Tap the number line to add a dot. Tap a dot to remove it." : "Bars touch because the data is continuous."; draw(); }
+$("vDot").addEventListener("click", () => setView("dot")); $("vHist").addEventListener("click", () => setView("hist"));
+$("cw").addEventListener("change", draw);
+$("qs").innerHTML = QS.map((q, i) => `<button class="btn ghost" data-i="${i}">${["🐱 Pets", "📚 Books", "🚌 Travel time", "🎒 Bag mass"][i]}</button>`).join("");
+$("qs").addEventListener("click", (e) => {
+  const b = e.target.closest(".btn"); if (!b) return; Q = QS[+b.dataset.i]; data = []; shown = {};
+  document.querySelectorAll("#qs .btn").forEach((x) => x.classList.toggle("on", x === b));
+  $("cw").innerHTML = (Q.id === "time" ? [5, 10, 15] : Q.id === "bag" ? [1, 2, 3] : [1, 2]).map((w, i) => `<option ${i === (Q.id === "time" ? 1 : 1) ? "selected" : ""}>${w}</option>`).join("");
+  setView(Q.cont ? "hist" : "dot"); MI.sound("tick");
+});
+$("qs").querySelector(".btn").click();
+
+})();
+</script>
+</body>
+</html>

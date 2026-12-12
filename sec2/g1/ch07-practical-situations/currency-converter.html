@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Currency Spreadsheet</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=8">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=8">
+<style>
+
+  .sheetwrap { padding: 14px; }
+  .fbar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-family: Consolas, "Courier New", monospace; }
+  .fbar .ref { width: 54px; text-align: center; font-weight: 800; background: #f3f4fa; border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+  .fbar .fx { font-style: italic; font-weight: 800; color: var(--muted); font-family: Cambria, serif; }
+  .fbar input { flex: 1; font: inherit; font-size: 18px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 6px; }
+  .fbar input:focus { outline: none; border-color: #1e7e45; }
+  table.xl { border-collapse: collapse; width: 100%; font-family: Calibri, "Segoe UI", sans-serif; font-size: 18px; table-layout: fixed; }
+  table.xl th { background: #f0f1f5; color: #5d6585; font-weight: 600; border: 1px solid #d5d8e3; padding: 4px; font-size: 14px; }
+  table.xl th:first-child { width: 40px; }
+  table.xl td { border: 1px solid #d5d8e3; padding: 6px 8px; height: 26px; cursor: cell; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  table.xl td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.xl td.sel { outline: 3px solid #1e7e45; outline-offset: -2px; background: #f1faf4; }
+  table.xl td.fx { color: #1e7e45; font-weight: 700; }
+  table.xl td.inp { background: #fffbe6; }
+  table.xl td.err { color: var(--bad); }
+  .arrow { font-family: "Cambria Math", Cambria, serif; font-size: 18px; line-height: 1.8; }
+  .ans-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 17px; }
+  .ans-row input { width: 100px; font: inherit; font-size: 18px; padding: 5px; border: 2px solid var(--line); border-radius: 8px; }
+
+</style>
+</head>
+<body data-item="s2g1-currency-converter" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage sheetwrap">
+    <div class="fbar"><span class="ref" id="ref">C1</span><span class="fx">fx</span><input id="fIn" aria-label="Formula bar"></div>
+    <table class="xl" id="xl"></table>
+    <div class="ctl-bar no-print" style="margin:12px -14px -14px">
+      <span class="ends" id="hint" style="flex:1;white-space:normal;color:var(--ink);font-size:15px">Click a cell. Change the yellow numbers in column A and watch column C.</span>
+      <button class="btn ghost" id="fillBtn">⬇ Fill down from C1</button>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="card"><h3>Exchange rate</h3><div class="presets" id="cur"></div>
+      <div class="tabs" style="margin-top:10px"><button id="dirF" class="on"></button><button id="dirB"></button></div></div>
+    <div class="card"><h3>How the formula works</h3><div class="arrow" id="arrow"></div></div>
+    <div class="card"><h3>Your turn</h3><div id="qText" style="font-size:17px"></div>
+      <div class="ans-row" style="margin-top:6px"><input id="qIn" inputmode="decimal" aria-label="answer"><span id="qUnit"></span><button class="btn manipulative" id="qBtn" style="padding:7px 12px;font-size:15px">Check</button><button class="btn ghost" id="qNew" style="padding:7px 10px;font-size:15px">New</button></div>
+      <div id="qFb" style="margin-top:8px"></div></div>
+    <div class="prompt"><b>🤔 Let's Think:</b> Type your own formula into C1, then press <b>Fill down</b>. Why does the spreadsheet change A1 to A2, A3, … by itself?</div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=8"></script>
+<script src="../../../assets/js/common.js?v=8"></script>
+<script src="../../../assets/js/geo.js?v=8"></script>
+<script>
+(function () {
+
+const $ = (id) => document.getElementById(id);
+/* rate: 1 unit of foreign currency = r SGD (per = how many foreign units the textbook quotes) */
+const CUR = [
+  { c: "MYR", name: "Malaysian ringgit", per: 1, r: 0.34 },
+  { c: "USD", name: "US dollar", inv: true, k: 0.74 },
+  { c: "THB", name: "Thai baht", per: 100, r: 4.33 },
+  { c: "HKD", name: "Hong Kong dollar", inv: true, k: 5.80 },
+  { c: "AUD", name: "Australian dollar", per: 1, r: 0.97 },
+  { c: "IDR", name: "Indonesian rupiah", per: 1000, r: 0.096 },
+];
+let cur = CUR[0], fwd = true, sel = "C1", cells = {};
+const COLS = ["A", "B", "C", "D", "E", "F"], ROWS = 8;
+const f2 = (n) => isFinite(n) ? (Math.round(n * 100) / 100).toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "#ERR";
+function rateCell() { return cur.inv ? cur.k : cur.r; } /* number stored in F1 */
+function setup() {
+  cells = {};
+  const from = fwd ? cur.c : "SGD", to = fwd ? "SGD" : cur.c;
+  [100, 200, 500, 750, 1000, 2500, 5000, 10000].slice(0, ROWS).forEach((v, i) => { const n = i + 1; cells["A" + n] = String(cur.per >= 100 && fwd ? v * cur.per / 10 : v); cells["B" + n] = from; cells["D" + n] = to; });
+  cells.E1 = cur.inv ? `1 SGD in ${cur.c}:` : `${cur.per} ${cur.c} in SGD:`; cells.F1 = String(rateCell());
+  cells.C1 = formula(1);
+  for (let n = 2; n <= ROWS; n++) cells["C" + n] = "";
+  $("hint").innerHTML = "C1 has the formula. Press <b>⬇ Fill down</b> to copy it into C2 to C8.";
+  render(); select("C1"); explain(); newQ();
+}
+function formula(n) {
+  if (!cur.inv) return fwd ? `=F1*A${n}` + (cur.per > 1 ? `/${cur.per}` : "") : `=A${n}/F1` + (cur.per > 1 ? `*${cur.per}` : "");
+  return fwd ? `=A${n}/F1` : `=F1*A${n}`;
+}
+function val(ref, seen = new Set()) {
+  const raw = cells[ref] || "";
+  if (!raw.startsWith("=")) { const n = parseFloat(raw); return isNaN(n) ? raw : n; }
+  if (seen.has(ref)) return NaN; seen.add(ref);
+  let ex = raw.slice(1).toUpperCase().replace(/\$/g, "");
+  if (!/^[A-F0-9.+\-*/() ]+$/.test(ex)) return NaN;
+  ex = ex.replace(/([A-F])([1-8])/g, (m) => { const v = val(m, seen); return typeof v === "number" ? `(${v})` : "NaN"; });
+  if (/[A-Z]/.test(ex)) return NaN;
+  try { return Function(`"use strict";return (${ex});`)(); } catch (e) { return NaN; }
+}
+function render() {
+  let h = `<tr><th></th>${COLS.map((c) => `<th>${c}</th>`).join("")}</tr>`;
+  for (let n = 1; n <= ROWS; n++) {
+    h += `<tr><th>${n}</th>`;
+    COLS.forEach((c) => {
+      const ref = c + n, raw = cells[ref] || "", v = val(ref), isF = raw.startsWith("="), num = typeof v === "number";
+      const cls = [ref === sel ? "sel" : "", num ? "num" : "", isF ? "fx" : "", c === "A" || ref === "F1" ? "inp" : "", isF && !num ? "err" : ""].join(" ");
+      h += `<td class="${cls}" data-r="${ref}">${raw === "" ? "" : isF ? (num ? f2(v) : "#ERR") : num && c === "A" ? v.toLocaleString("en-SG") : raw}</td>`;
+    });
+    h += "</tr>";
+  }
+  $("xl").innerHTML = h;
+}
+function select(ref) { sel = ref; $("ref").textContent = ref; $("fIn").value = cells[ref] || ""; render(); }
+$("xl").addEventListener("click", (e) => { const td = e.target.closest("td"); if (td) { select(td.dataset.r); MI.sound("tick"); } });
+$("xl").addEventListener("dblclick", () => $("fIn").focus());
+$("fIn").addEventListener("input", () => { cells[sel] = $("fIn").value; render(); });
+$("fIn").addEventListener("keydown", (e) => { if (e.key === "Enter") { const c = sel[0], n = +sel.slice(1); select(c + Math.min(ROWS, n + 1)); } });
+document.addEventListener("keydown", (e) => {
+  if (document.activeElement && /INPUT/.test(document.activeElement.tagName)) return;
+  const c = COLS.indexOf(sel[0]), n = +sel.slice(1);
+  const mv = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+  if (mv) { e.preventDefault(); select(COLS[Math.max(0, Math.min(5, c + mv[0]))] + Math.max(1, Math.min(ROWS, n + mv[1]))); }
+  else if (e.key.length === 1 || e.key === "Enter") { $("fIn").focus(); if (e.key.length === 1) { $("fIn").value = ""; cells[sel] = ""; } }
+});
+$("fillBtn").addEventListener("click", () => {
+  const f = cells.C1 || "";
+  for (let n = 2; n <= ROWS; n++) cells["C" + n] = f.replace(/([A-E])1(?![0-9])/g, `$1${n}`);
+  MI.sound("whoosh"); render(); select("C" + ROWS);
+  $("hint").innerHTML = `Filled down! C${ROWS} now says <b>${cells["C" + ROWS]}</b>. The cell references moved down with each row, but F1 (the rate) stayed fixed.`;
+});
+function explain() {
+  const from = fwd ? cur.c : "SGD", to = fwd ? "SGD" : cur.c, rateTxt = cur.inv ? `1 SGD = ${cur.k} ${cur.c}` : `${cur.per} ${cur.c} = ${cur.r} SGD`;
+  const amt = parseFloat(cells.A1), out = val("C1");
+  let s = `<b>${rateTxt}</b><br>`;
+  if (!cur.inv && fwd) s += `${cur.per} ${cur.c} → ${cur.r} SGD<br>${cur.per > 1 ? `1 ${cur.c} → ${cur.r} ÷ ${cur.per} SGD<br>` : ""}${amt} ${cur.c} → ${f2(out)} SGD`;
+  else if (!cur.inv) s += `${cur.r} SGD → ${cur.per} ${cur.c}<br>1 SGD → ${cur.per} ÷ ${cur.r} ${cur.c}<br>${amt} SGD → ${f2(out)} ${cur.c}`;
+  else if (fwd) s += `${cur.k} ${cur.c} → 1 SGD<br>1 ${cur.c} → 1 ÷ ${cur.k} SGD<br>${amt} ${cur.c} → ${f2(out)} SGD`;
+  else s += `1 SGD → ${cur.k} ${cur.c}<br>${amt} SGD → ${f2(out)} ${cur.c}`;
+  $("arrow").innerHTML = s;
+}
+$("cur").innerHTML = CUR.map((c, i) => `<button class="btn ghost" data-i="${i}">${c.c}</button>`).join("");
+$("cur").addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (!b) return; cur = CUR[+b.dataset.i]; paintDir(); setup(); MI.sound("pop"); });
+function paintDir() {
+  document.querySelectorAll("#cur .btn").forEach((b) => b.classList.toggle("on", CUR[+b.dataset.i] === cur));
+  $("dirF").textContent = `${cur.c} → SGD`; $("dirB").textContent = `SGD → ${cur.c}`;
+  $("dirF").classList.toggle("on", fwd); $("dirB").classList.toggle("on", !fwd);
+}
+$("dirF").addEventListener("click", () => { fwd = true; paintDir(); setup(); });
+$("dirB").addEventListener("click", () => { fwd = false; paintDir(); setup(); });
+let qa = 0, qf = true;
+function convert(a, forward) { const c = cur; if (c.inv) return forward ? a / c.k : a * c.k; return forward ? a * c.r / c.per : a / c.r * c.per; }
+function newQ() {
+  qf = Math.random() < .5; qa = MI.pick([40, 60, 80, 150, 250, 320, 480, 900, 1200]) * (qf && cur.per > 1 ? cur.per / 10 : 1);
+  const from = qf ? cur.c : "SGD", to = qf ? "SGD" : cur.c;
+  $("qText").innerHTML = `Convert <b>${qa.toLocaleString("en-SG")} ${from}</b> to ${to}. Give your answer to 2 decimal places.`;
+  $("qUnit").textContent = to; $("qIn").value = ""; $("qFb").innerHTML = "";
+}
+$("qBtn").addEventListener("click", () => {
+  const v = parseFloat($("qIn").value.replace(/,/g, "")), ans = convert(qa, qf);
+  if (Math.abs(v - ans) < 0.011) { MI.sound("good"); $("qFb").innerHTML = `<div class="feedback good">✓ ${f2(ans)}</div>`; }
+  else { MI.sound("bad"); $("qFb").innerHTML = `<div class="feedback bad">Answer: ${f2(ans)}. ${(ans > qa) === (v < qa) ? "Check: should your answer be bigger or smaller than " + qa.toLocaleString("en-SG") + "?" : "Use the arrows above to help."}</div>`; }
+});
+$("qIn").addEventListener("keydown", (e) => { if (e.key === "Enter") $("qBtn").click(); });
+$("qNew").addEventListener("click", newQ);
+const _render = render; render = function () { _render(); try { explain(); } catch (e) {} };
+paintDir(); setup();
+
+})();
+</script>
+</body>
+</html>

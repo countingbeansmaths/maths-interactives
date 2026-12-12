@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pythagoras Explorer</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=8">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=8">
+<style>
+
+  .cmp { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; text-align: center; font-family: "Cambria Math", Cambria, serif; margin-top: 8px; }
+  .cmp div { background: #f3f4fa; border-radius: 12px; padding: 8px 4px; font-size: 18px; }
+  .cmp b { display: block; font-size: 28px; font-family: var(--font); }
+  .cmp .rel { font-size: 34px; font-weight: 900; background: none; }
+  .verdict { margin-top: 8px; text-align: center; font-weight: 800; border-radius: 10px; padding: 8px; }
+  .verdict.yes { background: var(--good-soft); color: var(--good); } .verdict.no { background: #f3f4fa; color: var(--muted); }
+  table.rec { width: 100%; border-collapse: collapse; font-size: 14px; text-align: center; }
+  table.rec th, table.rec td { border: 1px solid var(--line); padding: 3px; }
+  table.rec th { background: #f3f4fa; }
+
+</style>
+</head>
+<body data-item="s2g1-pythagoras-explorer" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage"><svg id="board" class="board" viewBox="0 0 900 560" aria-label="Triangle with squares on its sides">
+    <defs><pattern id="gp" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0 H0 V20" fill="none" stroke="#eceef6"/></pattern></defs>
+    <rect width="900" height="560" fill="url(#gp)"/><g id="gSq"></g><g id="gTri"></g><g id="gH"></g></svg>
+    <div class="ctl-bar no-print"><span class="ends" style="flex:1">Drag the corners. 1 small square = 1 cm².</span>
+      <label class="ends"><input type="checkbox" id="optSq" checked> squares</label><label class="ends"><input type="checkbox" id="optCnt"> count squares</label></div>
+  </div>
+  <aside class="panel">
+    <div class="card readout"><h3>Sides</h3>
+      <div class="row"><span><span class="dot" style="background:#e5484d"></span><i class="m">a</i> = <i class="m">BC</i></span><b id="la">–</b></div>
+      <div class="row"><span><span class="dot" style="background:#2f7fe0"></span><i class="m">b</i> = <i class="m">AC</i></span><b id="lb">–</b></div>
+      <div class="row"><span><span class="dot" style="background:#e09b00"></span><i class="m">c</i> = <i class="m">AB</i></span><b id="lc">–</b></div>
+      <div class="row"><span>∠<i class="m">C</i></span><b id="angC">–</b></div>
+      <div class="cmp"><div><i>a</i>² + <i>b</i>²<b id="sab">–</b></div><div class="rel" id="rel">?</div><div><i>c</i>²<b id="sc">–</b></div></div>
+      <div class="verdict no" id="verdict"></div>
+    </div>
+    <div class="card"><h3>Try a triangle</h3><div class="presets" id="pre"></div></div>
+    <div class="card"><h3>Record your triangles</h3><button class="btn ghost" id="recBtn" style="width:100%">＋ Record this triangle</button>
+      <table class="rec" id="rec" style="margin-top:8px"></table></div>
+    <div class="prompt"><b>🤔 Let's Think:</b> Make ∠<i class="m">C</i> exactly 90°. Compare <i class="m">a</i>² + <i class="m">b</i>² with <i class="m">c</i>². Now make ∠<i class="m">C</i> bigger or smaller. What changes?</div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=8"></script>
+<script src="../../../assets/js/common.js?v=8"></script>
+<script src="../../../assets/js/geo.js?v=8"></script>
+<script>
+(function () {
+
+const G = window.GEO, svg = document.getElementById("board"), $ = (id) => document.getElementById(id);
+const U = 20, COL = { a: "#e5484d", b: "#2f7fe0", c: "#e09b00" };
+let P = { A: { x: 14, y: 10 }, B: { x: 22, y: 16 }, C: { x: 14, y: 16 } };
+const PRE = {
+  "3, 4, 5": [[17, 10], [21, 13], [17, 13]], "6, 8, 10": [[14, 9], [22, 15], [14, 15]], "5, 12, 13": [[19, 18], [14, 6], [14, 18]],
+  "Acute": [[17, 9], [22, 15], [13, 15]], "Obtuse": [[14, 11], [21, 15], [16, 15]],
+};
+const sub = (p, q) => ({ x: p.x - q.x, y: p.y - q.y }), d2 = (p, q) => (p.x - q.x) ** 2 + (p.y - q.y) ** 2;
+const px = (p) => `${p.x * U},${p.y * U}`;
+function angleC() { const u = sub(P.A, P.C), v = sub(P.B, P.C); return Math.acos(Math.max(-1, Math.min(1, (u.x * v.x + u.y * v.y) / Math.sqrt(d2(P.A, P.C) * d2(P.B, P.C))))) * 180 / Math.PI; }
+const cen = () => ({ x: (P.A.x + P.B.x + P.C.x) / 3, y: (P.A.y + P.B.y + P.C.y) / 3 });
+function square(p, q, col, lbl, area) {
+  const d = sub(q, p), g = cen(), n1 = { x: -d.y, y: d.x }, m = { x: (p.x + q.x) / 2 - g.x, y: (p.y + q.y) / 2 - g.y };
+  const n = n1.x * m.x + n1.y * m.y > 0 ? n1 : { x: d.y, y: -d.x };
+  const r = { x: q.x + n.x, y: q.y + n.y }, s = { x: p.x + n.x, y: p.y + n.y };
+  let h = `<polygon points="${[p, q, r, s].map(px).join(" ")}" fill="${col}" fill-opacity=".16" stroke="${col}" stroke-width="2.5"/>`;
+  if ($("optCnt").checked) {
+    const k = Math.round(Math.sqrt(d2(p, q)));
+    if (Math.abs(k * k - d2(p, q)) < 1e-9 && (d.x === 0 || d.y === 0)) for (let i = 1; i < k; i++) {
+      const a1 = { x: p.x + d.x * i / k, y: p.y + d.y * i / k }, b1 = { x: s.x + d.x * i / k, y: s.y + d.y * i / k }, a2 = { x: p.x + n.x * i / k, y: p.y + n.y * i / k }, b2 = { x: q.x + n.x * i / k, y: q.y + n.y * i / k };
+      h += `<line x1="${a1.x * U}" y1="${a1.y * U}" x2="${b1.x * U}" y2="${b1.y * U}" stroke="${col}" stroke-opacity=".5"/><line x1="${a2.x * U}" y1="${a2.y * U}" x2="${b2.x * U}" y2="${b2.y * U}" stroke="${col}" stroke-opacity=".5"/>`;
+    }
+  }
+  const c = { x: (p.x + r.x) / 2, y: (p.y + r.y) / 2 };
+  h += `<text x="${c.x * U}" y="${c.y * U}" text-anchor="middle" dominant-baseline="central" font-size="${Math.min(26, 8 + Math.sqrt(area) * 3)}" font-weight="800" fill="${col}" paint-order="stroke" stroke="#fff" stroke-width="4"><tspan ${G.ITAL}>${lbl}</tspan>² = ${area}</text>`;
+  return h;
+}
+function draw() {
+  const a2 = d2(P.B, P.C), b2 = d2(P.A, P.C), c2 = d2(P.A, P.B), C = angleC();
+  $("gSq").innerHTML = $("optSq").checked ? square(P.B, P.C, COL.a, "a", a2) + square(P.C, P.A, COL.b, "b", b2) + square(P.A, P.B, COL.c, "c", c2) : "";
+  let h = `<polygon points="${[P.A, P.B, P.C].map(px).join(" ")}" fill="#fff" fill-opacity=".85" stroke="#1c2140" stroke-width="3.5" stroke-linejoin="round"/>`;
+  const seg = (p, q, col) => `<line x1="${p.x * U}" y1="${p.y * U}" x2="${q.x * U}" y2="${q.y * U}" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`;
+  h += seg(P.B, P.C, COL.a) + seg(P.C, P.A, COL.b) + seg(P.A, P.B, COL.c);
+  const Cp = { x: P.C.x * U, y: P.C.y * U }, Ap = { x: P.A.x * U, y: P.A.y * U }, Bp = { x: P.B.x * U, y: P.B.y * U };
+  if (Math.abs(C - 90) < 0.01) h += `<path d="${G.rightMark(Cp, Ap, Bp, 16)}" fill="none" stroke="#1c2140" stroke-width="2.5"/>`;
+  else h += `<path d="${G.arcPath(Cp, Ap, Bp, 24)}" fill="none" stroke="#1c2140" stroke-width="2.5"/>`;
+  const g = cen();
+  ["A", "B", "C"].forEach((k) => { const p = P[k], dx = p.x - g.x, dy = p.y - g.y, l = Math.hypot(dx, dy) || 1; h += `<text x="${(p.x + dx / l * 1.3) * U}" y="${(p.y + dy / l * 1.3) * U}" text-anchor="middle" dominant-baseline="central" font-size="26" font-weight="700" fill="#1c2140" ${G.ITAL}>${k}</text>`; });
+  const mid = (p, q, t, col) => { const m = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, dx = m.x - g.x, dy = m.y - g.y, l = Math.hypot(dx, dy) || 1; return `<text x="${(m.x - dx / l * 1.1) * U}" y="${(m.y - dy / l * 1.1) * U}" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="700" fill="${col}" ${G.ITAL}>${t}</text>`; };
+  h += mid(P.B, P.C, "a", COL.a) + mid(P.C, P.A, "b", COL.b) + mid(P.A, P.B, "c", COL.c);
+  $("gTri").innerHTML = h;
+  $("gH").innerHTML = ["A", "B", "C"].map((k) => `<circle class="handle" data-k="${k}" cx="${P[k].x * U}" cy="${P[k].y * U}" r="14" fill="#7048e8" fill-opacity=".15" stroke="#7048e8" stroke-width="2"/>`).join("");
+  const f = (n2) => { const r = Math.sqrt(n2); return Math.abs(r - Math.round(r)) < 1e-9 ? `${Math.round(r)} cm` : `${r.toFixed(2)} cm`; };
+  $("la").textContent = f(a2); $("lb").textContent = f(b2); $("lc").textContent = f(c2);
+  $("angC").textContent = (Math.abs(C - 90) < 0.01 ? "90" : C.toFixed(1)) + "°";
+  $("sab").textContent = `${a2} + ${b2} = ${a2 + b2}`; $("sc").textContent = c2;
+  $("sab").style.fontSize = "20px";
+  const rel = a2 + b2 === c2 ? "=" : a2 + b2 > c2 ? ">" : "<";
+  $("rel").textContent = rel; $("rel").style.color = rel === "=" ? "var(--good)" : "var(--muted)";
+  const v = $("verdict");
+  if (rel === "=") { v.className = "verdict yes"; v.innerHTML = "✓ <i>a</i>² + <i>b</i>² = <i>c</i>²   and   ∠<i>C</i> = 90°"; }
+  else { v.className = "verdict no"; v.innerHTML = `∠<i>C</i> is ${C < 90 ? "acute (less than 90°)" : "obtuse (more than 90°)"}`; }
+}
+let drag = null, wasRight = false;
+const toSvg = (e) => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+svg.addEventListener("pointerdown", (e) => { const h = e.target.closest(".handle"); if (h) { drag = h.dataset.k; svg.setPointerCapture(e.pointerId); } });
+svg.addEventListener("pointermove", (e) => {
+  if (!drag) return; const p = toSvg(e), x = Math.max(1, Math.min(44, Math.round(p.x / U))), y = Math.max(1, Math.min(27, Math.round(p.y / U)));
+  const n = { ...P, [drag]: { x, y } };
+  const area = Math.abs((n.B.x - n.A.x) * (n.C.y - n.A.y) - (n.C.x - n.A.x) * (n.B.y - n.A.y));
+  if (area >= 2 && (n[drag].x !== P[drag].x || n[drag].y !== P[drag].y)) { P = n; markPre(null); draw(); const r = Math.abs(angleC() - 90) < 0.01; if (r && !wasRight) MI.sound("good"); wasRight = r; }
+});
+svg.addEventListener("pointerup", () => drag = null);
+["optSq", "optCnt"].forEach((id) => $(id).addEventListener("change", draw));
+function markPre(n) { document.querySelectorAll("#pre .btn").forEach((b) => b.classList.toggle("on", b.dataset.n === n)); }
+$("pre").innerHTML = Object.keys(PRE).map((n) => `<button class="btn ghost" data-n="${n}">${n}</button>`).join("");
+$("pre").addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (!b) return; const [A, B, C] = PRE[b.dataset.n]; P = { A: { x: A[0], y: A[1] }, B: { x: B[0], y: B[1] }, C: { x: C[0], y: C[1] } }; markPre(b.dataset.n); MI.sound("pop"); draw(); });
+const rows = [];
+$("recBtn").addEventListener("click", () => {
+  const a2 = d2(P.B, P.C), b2 = d2(P.A, P.C), c2 = d2(P.A, P.B), C = angleC();
+  const r = (n) => { const s = Math.sqrt(n); return Math.abs(s - Math.round(s)) < 1e-9 ? Math.round(s) : s.toFixed(1); };
+  rows.push(`<tr><td>${rows.length + 1}</td><td>${r(a2)}</td><td>${r(b2)}</td><td>${r(c2)}</td><td>${a2 + b2}</td><td>${c2}</td><td>${a2 + b2 === c2 ? "✓" : "✗"}</td><td>${Math.abs(C - 90) < .01 ? "✓" : "✗"}</td></tr>`);
+  $("rec").innerHTML = `<tr><th></th><th><i class="m">a</i></th><th><i class="m">b</i></th><th><i class="m">c</i></th><th><i class="m">a</i>²+<i class="m">b</i>²</th><th><i class="m">c</i>²</th><th>equal?</th><th>90°?</th></tr>` + rows.slice(-6).join("");
+  MI.sound("pop");
+});
+markPre(null); draw();
+
+})();
+</script>
+</body>
+</html>

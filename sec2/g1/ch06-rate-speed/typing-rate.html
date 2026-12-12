@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typing Rate Challenge</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=8">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=8">
+<style>
+
+  .tw { padding: 26px; display: flex; flex-direction: column; gap: 16px; min-height: 480px; }
+  .round { font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-size: 14px; }
+  .target { font-size: 30px; line-height: 1.5; font-family: Consolas, "Courier New", monospace; background: #fafbff; border: 2px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .target .ok { color: var(--good); } .target .bad { background: var(--bad-soft); color: var(--bad); border-radius: 3px; } .target .cur { border-left: 3px solid var(--manip); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { border-color: transparent; } }
+  #typeIn { font-size: 26px; font-family: Consolas, "Courier New", monospace; padding: 12px 14px; border: 3px solid var(--manip); border-radius: 14px; width: 100%; box-sizing: border-box; }
+  .clock { display: flex; gap: 14px; }
+  .clock div { flex: 1; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; text-align: center; }
+  .clock b { display: block; font-size: 34px; font-variant-numeric: tabular-nums; }
+  .clock span { font-size: 13px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  table.res { width: 100%; border-collapse: collapse; font-size: 17px; }
+  table.res th, table.res td { border-bottom: 1px solid var(--line); padding: 6px; text-align: right; }
+  table.res th:first-child, table.res td:first-child { text-align: left; }
+  .lb { display: flex; flex-direction: column; gap: 4px; font-size: 16px; }
+  .lb div { display: flex; justify-content: space-between; padding: 4px 8px; border-radius: 8px; background: #fafbff; }
+  .lb div:first-child { background: #fff3bf; font-weight: 800; }
+  .ans-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 17px; }
+  .ans-row input { width: 90px; font: inherit; font-size: 20px; padding: 6px; border: 2px solid var(--line); border-radius: 8px; }
+
+</style>
+</head>
+<body data-item="s2g1-typing-rate" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage tw">
+    <div class="round" id="roundLbl">Round 1 of 2</div>
+    <div class="target" id="target"></div>
+    <input id="typeIn" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Start typing here. The timer starts on your first key." aria-label="Type the sentence">
+    <div class="clock"><div><span>Time</span><b id="tm">0.0 s</b></div><div><span>Characters</span><b id="ch">0</b></div><div><span>Rate so far</span><b id="rt">–</b></div></div>
+    <div class="feedback info" id="note">Spaces and punctuation count as characters. Type it exactly, including capital letters.</div>
+  </div>
+  <aside class="panel">
+    <div class="card"><h3>Your results</h3>
+      <table class="res"><tr><th></th><th>Characters</th><th>Time</th><th>Rate</th></tr>
+      <tr><td>Sentence 1</td><td id="c1">–</td><td id="t1">–</td><td id="r1">–</td></tr>
+      <tr><td>Sentence 2</td><td id="c2">–</td><td id="t2">–</td><td id="r2">–</td></tr></table></div>
+    <div class="card" id="avgCard"><h3>Your average rate</h3>
+      <div class="ans-row">Average = <input id="avgIn" inputmode="decimal" aria-label="average rate"> characters/s <button class="btn manipulative" id="avgBtn" style="padding:7px 12px;font-size:15px">Check</button></div>
+      <div id="avgFb" style="margin-top:8px"></div></div>
+    <div class="card"><h3>Class leaderboard</h3>
+      <div class="ans-row"><input id="nameIn" placeholder="Name" style="width:140px"><button class="btn ghost" id="saveBtn" disabled>Save my rate</button></div>
+      <div class="lb" id="lb" style="margin-top:8px"></div>
+      <button class="btn ghost" id="nextBtn" style="width:100%;margin-top:8px">↺ Next student</button></div>
+    <div class="prompt"><b>🤔 Let's Think:</b> Why is the average rate <b>not</b> just the two rates added and divided by 2?</div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=8"></script>
+<script src="../../../assets/js/common.js?v=8"></script>
+<script src="../../../assets/js/geo.js?v=8"></script>
+<script>
+(function () {
+
+const $ = (id) => document.getElementById(id);
+const SENT = [
+  ["Practice makes progress.", "Every expert was once a beginner who did not give up."],
+  ["Maths is everywhere.", "A small step every day adds up to a big jump over a year."],
+  ["Mistakes help us learn.", "Read the question twice, then show every step of your working."],
+];
+let set = 0, round = 0, t0 = null, timer = null, res = [], board = [];
+try { board = JSON.parse(localStorage.getItem("mi-typing") || "[]"); } catch (e) {}
+const f1 = (n) => (Math.round(n * 10) / 10).toFixed(1), f2 = (n) => (Math.round(n * 100) / 100).toFixed(2);
+function paintTarget() {
+  const s = SENT[set][round], v = $("typeIn").value;
+  let h = "";
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i] === " " ? "&nbsp;" : s[i];
+    if (i < v.length) h += `<span class="${v[i] === s[i] ? "ok" : "bad"}">${c}</span>`;
+    else h += `<span class="${i === v.length ? "cur" : ""}">${c}</span>`;
+  }
+  $("target").innerHTML = h;
+}
+function start(r) {
+  round = r; t0 = null; clearInterval(timer);
+  $("typeIn").value = ""; $("typeIn").disabled = false; $("roundLbl").textContent = `Round ${r + 1} of 2`;
+  $("tm").textContent = "0.0 s"; $("ch").textContent = SENT[set][r].length; $("rt").textContent = "–";
+  paintTarget(); $("typeIn").focus();
+}
+function tick() { const t = (performance.now() - t0) / 1000; $("tm").textContent = f1(t) + " s"; const n = $("typeIn").value.length; if (t > .5) $("rt").textContent = f1(n / t); }
+$("typeIn").addEventListener("input", () => {
+  const s = SENT[set][round], v = $("typeIn").value;
+  if (!t0 && v.length) { t0 = performance.now(); timer = setInterval(tick, 100); }
+  paintTarget();
+  if (v === s) {
+    clearInterval(timer); const t = Math.round((performance.now() - t0) / 100) / 10;
+    res[round] = { n: s.length, t }; MI.sound("good");
+    $("c" + (round + 1)).textContent = s.length; $("t" + (round + 1)).textContent = f1(t) + " s"; $("r" + (round + 1)).textContent = f2(s.length / t);
+    $("tm").textContent = f1(t) + " s"; $("rt").textContent = f1(s.length / t);
+    $("typeIn").disabled = true;
+    if (round === 0) { $("note").innerHTML = "✓ Sentence 1 done! Get ready for sentence 2…"; $("note").className = "feedback good"; setTimeout(() => { $("note").className = "feedback info"; $("note").innerHTML = "Sentence 2 is longer. Keep going!"; start(1); }, 1600); }
+    else { MI.sound("win"); $("note").className = "feedback good"; $("note").innerHTML = "🎉 Both done! Now work out your <b>average rate</b> in the panel."; $("avgIn").focus(); }
+  }
+});
+$("avgBtn").addEventListener("click", () => {
+  if (res.length < 2) { $("avgFb").innerHTML = `<div class="feedback info">Type both sentences first.</div>`; return; }
+  const N = res[0].n + res[1].n, T = res[0].t + res[1].t, avg = N / T, wrong = (res[0].n / res[0].t + res[1].n / res[1].t) / 2;
+  const v = parseFloat($("avgIn").value);
+  const work = `<div class="math" style="font-family:'Cambria Math',Cambria,serif;font-size:17px;margin-top:6px">Average rate = [total characters] ÷ [total time]<br>= (${res[0].n} + ${res[1].n}) ÷ (${f1(res[0].t)} + ${f1(res[1].t)})<br>= ${N} ÷ ${f1(T)}<br>= ${f2(avg)} characters/s</div>`.replace(/\[|\]/g, "");
+  if (Math.abs(v - avg) < 0.06) { MI.sound("good"); MI.confetti && MI.confetti(); $("avgFb").innerHTML = `<div class="feedback good">✓ Correct!</div>${work}`; $("saveBtn").disabled = false; }
+  else if (Math.abs(v - wrong) < 0.06) { MI.sound("bad"); $("avgFb").innerHTML = `<div class="feedback bad">That is the average of the two rates. But you spent longer on sentence 2! Use total characters ÷ total time.</div>`; }
+  else { MI.sound("bad"); $("avgFb").innerHTML = `<div class="feedback bad">Not quite. Here's how:</div>${work}`; $("saveBtn").disabled = false; }
+});
+function paintBoard() { board.sort((a, b) => b.r - a.r); $("lb").innerHTML = board.length ? board.slice(0, 10).map((e, i) => `<div><span>${i + 1}. ${e.n.replace(/</g, "&lt;")}</span><b>${f2(e.r)} /s</b></div>`).join("") : `<span style="color:var(--muted);font-size:14px">No one yet. Be the first!</span>`; }
+$("saveBtn").addEventListener("click", () => {
+  if (res.length < 2) return; const name = $("nameIn").value.trim() || "Student";
+  board.push({ n: name.slice(0, 20), r: (res[0].n + res[1].n) / (res[0].t + res[1].t) });
+  try { localStorage.setItem("mi-typing", JSON.stringify(board)); } catch (e) {}
+  $("saveBtn").disabled = true; paintBoard(); MI.sound("pop");
+});
+$("nextBtn").addEventListener("click", () => {
+  set = (set + 1) % SENT.length; res = []; ["c1", "t1", "r1", "c2", "t2", "r2"].forEach((id) => $(id).textContent = "–");
+  $("avgIn").value = ""; $("avgFb").innerHTML = ""; $("nameIn").value = ""; $("saveBtn").disabled = true;
+  $("note").className = "feedback info"; $("note").innerHTML = "Spaces and punctuation count as characters. Type it exactly, including capital letters.";
+  start(0);
+});
+$("lb").addEventListener("dblclick", () => { if (confirm("Clear the leaderboard?")) { board = []; localStorage.removeItem("mi-typing"); paintBoard(); } });
+paintBoard(); start(0);
+
+})();
+</script>
+</body>
+</html>

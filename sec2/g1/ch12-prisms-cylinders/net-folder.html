@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Net Folder</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=8">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=8">
+<style>
+
+  .scene { position: relative; height: min(62vh, 520px); perspective: 1400px; overflow: hidden; cursor: grab; touch-action: none;
+    background: radial-gradient(ellipse at 50% 60%, #ffffff 0%, #f1f3fa 70%); }
+  .scene:active { cursor: grabbing; }
+  .world { position: absolute; left: 50%; top: 52%; transform-style: preserve-3d; }
+  .world * { transform-style: preserve-3d; }
+  .f { position: absolute; box-sizing: border-box; display: grid; place-items: center; text-align: center; font-weight: 800; font-size: 13px; color: #1c2140; backface-visibility: visible; }
+  .f.rect { border: 2px solid rgba(28,33,64,.75); }
+  .f span { background: rgba(255,255,255,.75); border-radius: 6px; padding: 1px 5px; white-space: nowrap; transform: translateZ(1px); }
+  .f.strip { border-top: 2px solid rgba(28,33,64,.75); border-bottom: 2px solid rgba(28,33,64,.75); }
+  .f.strip.edgeL { border-left: 2px solid rgba(28,33,64,.75); } .f.strip.edgeR { border-right: 2px solid rgba(28,33,64,.75); }
+  .f.circ { border-radius: 50%; border: 2px solid rgba(28,33,64,.75); }
+  .h { position: absolute; width: 0; height: 0; }
+  .dims .slider-row { grid-template-columns: 110px 1fr 56px; }
+  .calc { font-family: "Cambria Math", Cambria, serif; font-size: 17px; line-height: 1.7; }
+  .calc b { font-family: var(--font); }
+  .calc .tot { font-size: 20px; color: var(--good); font-weight: 700; }
+
+</style>
+</head>
+<body data-item="s2g1-net-folder" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage"><div class="scene" id="scene" aria-label="3D net. Drag to turn it."><div class="world" id="world"></div></div>
+    <div class="ctl-bar no-print">
+      <span class="lbl">📦 Fold</span><span class="ends">Net</span>
+      <input type="range" id="fold" min="0" max="100" value="0" aria-label="Fold the net">
+      <span class="ends">Solid</span>
+      <button class="btn manipulative" id="playBtn">▶ Fold</button>
+      <button class="btn ghost" id="viewBtn" title="Reset view">🎥</button>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="card"><h3>Solid</h3><div class="presets" id="solids"></div></div>
+    <div class="card dims"><h3>Measurements (cm)</h3><div id="dims"></div></div>
+    <div class="card"><h3>Surface area <button class="reveal" id="saBtn" style="float:right;font:inherit;font-size:13px;font-weight:800;border:0;border-radius:9px;padding:4px 10px;background:#eef0ff;color:var(--brand);cursor:pointer">Reveal</button></h3><div class="calc" id="sa"></div></div>
+    <div class="card"><h3>Volume <button class="reveal" id="volBtn" style="float:right;font:inherit;font-size:13px;font-weight:800;border:0;border-radius:9px;padding:4px 10px;background:#eef0ff;color:var(--brand);cursor:pointer">Reveal</button></h3><div class="calc" id="vol"></div></div>
+    <div class="card toggles"><label><input type="checkbox" id="optLbl" checked> Show face areas on the net</label></div>
+    <div class="prompt"><b>🤔 Let's Think:</b> Unfold the cylinder. What shape is the curved surface? How long is it? (Hint: it wraps once around the circle.)</div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=8"></script>
+<script src="../../../assets/js/common.js?v=8"></script>
+<script src="../../../assets/js/geo.js?v=8"></script>
+<script>
+(function () {
+
+const $ = (id) => document.getElementById(id);
+const PI = 3.142, COL = ["#ffd8a8", "#a5d8ff", "#b2f2bb", "#d0bfff", "#ffc9c9", "#fff3bf", "#c3fae8"];
+const SOLIDS = {
+  cuboid: { name: "Cuboid", dims: { L: [5, 1, 9], W: [4, 1, 8], H: [3, 1, 8] }, lab: { L: "Length", W: "Breadth", H: "Height" } },
+  tri: { name: "Triangular prism", dims: { a: [3, 2, 6], b: [4, 2, 8], L: [8, 2, 12] }, lab: { a: "Triangle height", b: "Triangle base", L: "Length" }, note: "right-angled triangle" },
+  equi: { name: "Equilateral prism", dims: { s: [4, 2, 8], L: [7, 2, 12] }, lab: { s: "Triangle side", L: "Length" } },
+  cyl: { name: "Cylinder", dims: { r: [3, 1, 5], h: [6, 2, 10] }, lab: { r: "Radius", h: "Height" } },
+};
+let kind = "cuboid", D = {}, p = 0, rx = 55, rz = -25, hinges = [], showSA = false, showV = false;
+const fx = (n) => (Math.round(n * 100) / 100).toString();
+function el(cls, w, h, x, y, bg, html) { const d = document.createElement("div"); d.className = cls; Object.assign(d.style, { width: w + "px", height: h + "px", left: x + "px", top: y + "px" }); if (bg) d.style.background = bg; if (html) d.innerHTML = html; return d; }
+/* attach child (w×h) to parent's edge; fold toward the viewer by `ang` degrees at full fold */
+function attach(parent, pw, ph, edge, off, w, h, ang, cls, bg, html) {
+  const pos = { right: [pw, off], left: [0, off], top: [off, 0], bottom: [off, ph] }[edge];
+  const hg = el("h", 0, 0, pos[0], pos[1]); parent.appendChild(hg);
+  const cpos = { right: [0, 0], left: [-w, 0], top: [0, -h], bottom: [0, 0] }[edge];
+  const f = el("f " + cls, w, h, cpos[0], cpos[1], bg, html); hg.appendChild(f);
+  hinges.push({ hg, edge, ang }); return f;
+}
+const lbl = (t) => $("optLbl").checked ? `<span>${t}</span>` : "";
+function triSVG(w, h, apexX, down, bg) { const pts = down ? `0,0 ${w},0 ${apexX},${h}` : `0,${h} ${w},${h} ${apexX},0`; return `<svg width="${w}" height="${h}" style="position:absolute;inset:0;overflow:visible"><polygon points="${pts}" fill="${bg}" stroke="rgba(28,33,64,.75)" stroke-width="2"/></svg>`; }
+function build() {
+  const W = $("world"); W.innerHTML = ""; hinges = [];
+  if (kind === "cuboid") {
+    const { L, W: B, H } = D, s = Math.min(640 / (L + 2 * H), 460 / (2 * B + 2 * H)), l = L * s, b = B * s, h = H * s;
+    const base = el("f rect", l, b, -l / 2, -b / 2, COL[0], lbl(`${L} × ${B} = ${L * B} cm²`)); W.appendChild(base);
+    attach(base, l, b, "bottom", 0, l, h, 90, "rect", COL[1], lbl(`${L} × ${H} = ${L * H}`));
+    const back = attach(base, l, b, "top", 0, l, h, 90, "rect", COL[1], lbl(`${L} × ${H} = ${L * H}`));
+    attach(base, l, b, "left", 0, h, b, 90, "rect", COL[2], lbl(`${H} × ${B} = ${H * B}`));
+    attach(base, l, b, "right", 0, h, b, 90, "rect", COL[2], lbl(`${H} × ${B} = ${H * B}`));
+    attach(back, l, h, "top", 0, l, b, 90, "rect", COL[0], lbl(`${L} × ${B} = ${L * B}`));
+  } else if (kind === "tri" || kind === "equi") {
+    let A, Bs, Ls, apex, th; /* sides: left (A), base (Bs), right (C) */
+    if (kind === "tri") { A = D.a; Bs = D.b; Ls = D.L; apex = 0; th = D.a; }
+    else { A = D.s; Bs = D.s; Ls = D.L; apex = D.s / 2; th = D.s * Math.sqrt(3) / 2; }
+    const C = Math.hypot(Bs - apex, th), alpha = Math.atan2(th, apex) * 180 / Math.PI, beta = Math.atan2(th, Bs - apex) * 180 / Math.PI;
+    const sc = Math.min(640 / (A + Bs + C), 460 / (Ls + 2 * th)), a = A * sc, bb = Bs * sc, c = C * sc, L = Ls * sc, t = th * sc;
+    const base = el("f rect", bb, L, -bb / 2, -L / 2, COL[1], lbl(`${fx(Bs)} × ${Ls} = ${fx(Bs * Ls)}`)); W.appendChild(base);
+    attach(base, bb, L, "left", 0, a, L, 180 - alpha, "rect", COL[2], lbl(`${fx(A)} × ${Ls} = ${fx(A * Ls)}`));
+    attach(base, bb, L, "right", 0, c, L, 180 - beta, "rect", COL[3], lbl(`${fx(C)} × ${Ls} = ${fx(C * Ls)}`));
+    const area = fx(0.5 * Bs * th);
+    attach(base, bb, L, "top", 0, bb, t, 90, "", "transparent", triSVG(bb, t, apex * sc, false, COL[0]) + `<div style="position:absolute;left:${apex * sc / 3 + bb / 3}px;top:${t * 0.62}px;transform:translate(-50%,-50%)">${lbl(area)}</div>`);
+    attach(base, bb, L, "bottom", 0, bb, t, 90, "", "transparent", triSVG(bb, t, apex * sc, true, COL[0]) + `<div style="position:absolute;left:${apex * sc / 3 + bb / 3}px;top:${t * 0.38}px;transform:translate(-50%,-50%)">${lbl(area)}</div>`);
+  } else {
+    const N = 24, r = D.r, H = D.h, circ = 2 * Math.PI * r, sc = Math.min(680 / circ, 460 / (H + 4 * r)), w = circ / N * sc, h = H * sc, R = r * sc;
+    const mid = N / 2, ang = 360 / N;
+    const base = el("f strip", w, h, -w / 2, -h / 2, COL[1]); W.appendChild(base);
+    let L = base, Rr = base;
+    for (let i = 1; i <= mid; i++) { Rr = attach(Rr, w, h, "right", 0, w, h, ang, "strip" + (i === mid ? " edgeR" : ""), COL[1]); if (i < mid) L = attach(L, w, h, "left", 0, w, h, ang, "strip" + (i === mid - 1 ? " edgeL" : ""), COL[1]); }
+    attach(base, w, h, "top", -(R - w / 2), 2 * R, 2 * R, 90, "circ", COL[0], lbl(`π × ${r}²`));
+    attach(base, w, h, "bottom", -(R - w / 2), 2 * R, 2 * R, 90, "circ", COL[0], lbl(`π × ${r}²`));
+    const tag = el("f", 0, 0, 0, h / 2 + 14); tag.innerHTML = $("optLbl").checked ? `<span style="font-size:13px">curved surface: 2π × ${r} × ${H}</span>` : ""; base.appendChild(tag);
+  }
+  apply(); calc();
+}
+function apply() {
+  const e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+  hinges.forEach(({ hg, edge, ang }) => {
+    const a = ang * e;
+    hg.style.transform = edge === "right" ? `rotateY(${-a}deg)` : edge === "left" ? `rotateY(${a}deg)` : edge === "top" ? `rotateX(${-a}deg)` : `rotateX(${a}deg)`;
+  });
+  $("world").style.transform = `rotateX(${rx}deg) rotateZ(${rz}deg)`;
+  $("fold").value = p * 100; $("playBtn").textContent = p >= 1 ? "↩ Unfold" : "▶ Fold";
+}
+function calc() {
+  let sa = "", vol = "";
+  if (kind === "cuboid") { const { L, W, H } = D; sa = `2 × (${L}×${W} + ${L}×${H} + ${W}×${H})<br>= 2 × (${L * W} + ${L * H} + ${W * H})<br><span class="tot">= ${2 * (L * W + L * H + W * H)} cm²</span>`; vol = `${L} × ${W} × ${H}<br><span class="tot">= ${L * W * H} cm³</span>`; }
+  else if (kind === "tri") { const { a, b, L } = D, c = Math.hypot(a, b), T = 0.5 * a * b; sa = `2 triangles: 2 × ½ × ${b} × ${a} = ${fx(2 * T)}<br>3 rectangles: (${a} + ${b} + ${fx(c)}) × ${L} = ${fx((a + b + c) * L)}<br><span class="tot">Total = ${fx(2 * T + (a + b + c) * L)} cm²</span>`; vol = `base area × length<br>= ${fx(T)} × ${L}<br><span class="tot">= ${fx(T * L)} cm³</span>`; }
+  else if (kind === "equi") { const { s, L } = D, T = Math.sqrt(3) / 4 * s * s; sa = `2 triangles: 2 × ${fx(T)} = ${fx(2 * T)}<br>3 rectangles: 3 × ${s} × ${L} = ${3 * s * L}<br><span class="tot">Total = ${fx(2 * T + 3 * s * L)} cm²</span>`; vol = `base area × length<br>= ${fx(T)} × ${L}<br><span class="tot">= ${fx(T * L)} cm³</span>`; }
+  else { const { r, h } = D; sa = `2 circles: 2 × π × ${r}² = ${fx(2 * PI * r * r)}<br>curved: 2 × π × ${r} × ${h} = ${fx(2 * PI * r * h)}<br><span class="tot">Total = ${fx(2 * PI * r * r + 2 * PI * r * h)} cm²</span><br><small style="font-family:var(--font);color:var(--muted)">using π = 3.142</small>`; vol = `π × ${r}² × ${h}<br><span class="tot">= ${fx(PI * r * r * h)} cm³</span>`; }
+  $("sa").innerHTML = showSA ? sa : `<span style="color:var(--muted);font-family:var(--font);font-size:15px">Add up the areas of all the faces on the net first.</span>`;
+  $("vol").innerHTML = showV ? vol : `<span style="color:var(--muted);font-family:var(--font);font-size:15px">Volume = base area × height (length).</span>`;
+  $("saBtn").textContent = showSA ? "Hide" : "Reveal"; $("volBtn").textContent = showV ? "Hide" : "Reveal";
+}
+$("saBtn").addEventListener("click", () => { showSA = !showSA; if (showSA) MI.sound("good"); calc(); });
+$("volBtn").addEventListener("click", () => { showV = !showV; if (showV) MI.sound("good"); calc(); });
+function setKind(k) {
+  kind = k; const S = SOLIDS[k]; D = {};
+  document.querySelectorAll("#solids .btn").forEach((b) => b.classList.toggle("on", b.dataset.k === k));
+  $("dims").innerHTML = Object.entries(S.dims).map(([key, [v, lo, hi]]) => { D[key] = v; return `<div class="slider-row"><span>${S.lab[key]}</span><input type="range" data-k="${key}" min="${lo}" max="${hi}" value="${v}"><output>${v}</output></div>`; }).join("") + (S.note ? `<p style="font-size:13px;color:var(--muted);margin:4px 0 0">The cross-section is a ${S.note}.</p>` : "");
+  $("dims").querySelectorAll("input").forEach((i) => i.addEventListener("input", () => { D[i.dataset.k] = +i.value; i.nextElementSibling.textContent = i.value; build(); }));
+  build(); MI.sound("pop");
+}
+$("solids").innerHTML = Object.entries(SOLIDS).map(([k, s]) => `<button class="btn ghost" data-k="${k}">${s.name}</button>`).join("");
+$("solids").addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (b) setKind(b.dataset.k); });
+$("fold").addEventListener("input", () => { stop(); p = $("fold").value / 100; apply(); });
+$("optLbl").addEventListener("change", build);
+let anim = null; const stop = () => { if (anim) cancelAnimationFrame(anim); anim = null; };
+$("playBtn").addEventListener("click", () => {
+  stop(); const from = p, to = p >= 1 ? 0 : 1, t0 = performance.now(), dur = 3500 * Math.abs(to - from); MI.sound("whoosh");
+  const step = (t) => { const f = Math.min(1, (t - t0) / dur); p = from + (to - from) * f; apply(); if (f < 1) anim = requestAnimationFrame(step); else { anim = null; if (to === 1) MI.sound("win"); } };
+  anim = requestAnimationFrame(step);
+});
+$("viewBtn").addEventListener("click", () => { rx = 55; rz = -25; apply(); });
+let dragging = null;
+$("scene").addEventListener("pointerdown", (e) => { dragging = { x: e.clientX, y: e.clientY, rx, rz }; $("scene").setPointerCapture(e.pointerId); });
+$("scene").addEventListener("pointermove", (e) => { if (!dragging) return; rz = dragging.rz + (e.clientX - dragging.x) * 0.4; rx = Math.max(0, Math.min(85, dragging.rx - (e.clientY - dragging.y) * 0.3)); apply(); });
+$("scene").addEventListener("pointerup", () => dragging = null);
+setKind("cuboid");
+
+})();
+</script>
+</body>
+</html>
