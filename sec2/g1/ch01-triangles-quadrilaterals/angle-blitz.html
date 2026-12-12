@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missing Angle Blitz</title>
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<style>
+  .blitz { max-width: 1240px; margin: 0 auto; padding: 18px; }
+  .screen[hidden] { display: none; }
+
+  /* ---- start screen ---- */
+  .start-hero { text-align: center; padding: 18px 10px 8px; }
+  .start-hero h1 { font-size: 42px; margin-bottom: 6px; }
+  .start-hero p { color: var(--muted); font-size: 18px; margin: 0; }
+  .pick-title { font-weight: 800; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 26px 0 10px; }
+  .opts { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .opt { text-align: left; border: 3px solid var(--line); background: #fff; border-radius: 16px; padding: 14px 16px; cursor: pointer; font: inherit; transition: border-color .15s, transform .08s; }
+  .opt:hover { border-color: #c4c8e4; }
+  .opt.on { border-color: var(--game); background: var(--game-soft); }
+  .opt b { display: block; font-size: 19px; }
+  .opt span { color: var(--muted); font-size: 14px; }
+  .opt .best { display: block; margin-top: 6px; font-weight: 700; color: var(--game); font-size: 13px; }
+  .opt .lvl { font-size: 13px; font-weight: 900; color: var(--game); }
+  .go-row { text-align: center; margin-top: 28px; }
+
+  /* ---- play screen ---- */
+  .hud { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+  .pill { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px 16px; font-weight: 800; font-size: 20px; box-shadow: var(--shadow); }
+  .pill small { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+  .timer { flex: 1; min-width: 180px; }
+  .timer .track { height: 16px; background: #e5e7f2; border-radius: 99px; overflow: hidden; }
+  .timer .fill { height: 100%; background: linear-gradient(90deg, var(--good), #7bd389); border-radius: 99px; transition: width .2s linear; }
+  .timer .fill.low { background: linear-gradient(90deg, var(--bad), #f08a98); }
+  .timer .t { font-weight: 800; font-size: 14px; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; }
+
+  .teams { display: flex; gap: 10px; }
+  .team { border-radius: 14px; padding: 8px 18px; color: #fff; font-weight: 900; font-size: 22px; min-width: 120px; text-align: center; opacity: .45; transition: opacity .2s, transform .2s; }
+  .team small { display: block; font-size: 12px; font-weight: 700; opacity: .9; }
+  .team.red { background: var(--red-team); }
+  .team.blue { background: var(--blue-team); }
+  .team.turn { opacity: 1; transform: scale(1.06); box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+
+  .play { display: grid; grid-template-columns: 1fr 360px; gap: 16px; }
+  @media (max-width: 960px) { .play { grid-template-columns: 1fr; } }
+  .qcard { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--line); padding: 16px 18px; position: relative; overflow: hidden; }
+  .qhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .qprompt { font-size: 24px; font-weight: 800; }
+  .qnum { color: var(--muted); font-weight: 700; }
+  .turn-banner { font-weight: 900; font-size: 18px; padding: 4px 12px; border-radius: 10px; color: #fff; }
+  #diagram { width: 100%; height: auto; display: block; }
+  .flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s; }
+  .flash.good { background: rgba(26,158,85,.12); opacity: 1; }
+  .flash.bad { background: rgba(214,51,74,.10); opacity: 1; }
+
+  .answer { display: flex; flex-direction: column; gap: 12px; }
+  .ans-box { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); border: 3px solid var(--line); padding: 12px 16px; font-size: 40px; font-weight: 900; display: flex; align-items: center; gap: 8px; min-height: 80px; }
+  .ans-box .val { flex: 1; border-bottom: 3px dashed #c9cde3; min-height: 52px; font-variant-numeric: tabular-nums; }
+  .ans-box.good { border-color: var(--good); }
+  .ans-box.bad { border-color: var(--bad); animation: shake .35s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .keypad button { font: inherit; font-size: 28px; font-weight: 800; height: 62px; border-radius: 14px; border: 1px solid var(--line); background: #fff; cursor: pointer; box-shadow: 0 2px 0 #dfe2ee; }
+  .keypad button:active { transform: translateY(2px); box-shadow: none; }
+  .keypad .check { grid-column: 1 / -1; background: var(--game); color: #fff; border: 0; box-shadow: 0 3px 0 #b84508; }
+
+  .working { display: none; border-radius: 14px; padding: 14px 16px; font-size: 18px; }
+  .working.show { display: block; }
+  .working.good { background: var(--good-soft); }
+  .working.bad { background: var(--bad-soft); }
+  .working .head { font-weight: 900; margin-bottom: 6px; }
+  .working .line { font-family: "Cambria Math", "Times New Roman", serif; font-size: 22px; }
+  .working > div { margin-bottom: 6px; }
+  .working .reason { color: var(--muted); font-style: italic; font-size: 17px; font-family: var(--font); }
+  .working .btn { margin-top: 10px; width: 100%; }
+
+  .streak { color: var(--game); }
+  .pop { position: absolute; right: 24px; top: 60px; font-size: 34px; font-weight: 900; color: var(--good); animation: rise 1s forwards; pointer-events: none; }
+  @keyframes rise { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-50px); } }
+
+  /* ---- end screen ---- */
+  .end { text-align: center; }
+  .end h1 { font-size: 44px; }
+  .stats { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 16px 0 24px; }
+  .stats .pill { font-size: 30px; min-width: 150px; }
+  .review { text-align: left; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); margin-top: 14px; }
+  .review .card { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: center; padding: 12px; }
+  .review svg { width: 150px; height: auto; }
+  .review .w { font-size: 15px; }
+  .review .w .line { font-family: "Cambria Math", "Times New Roman", serif; font-size: 17px; }
+  .review .w .reason { color: var(--muted); font-style: italic; font-size: 13px; }
+  .review .yours { color: var(--bad); font-weight: 700; font-size: 14px; }
+</style>
+</head>
+<body data-item="s2g1-angle-blitz" data-root="../../../">
+
+<div class="blitz">
+
+  <!-- =============== START =============== -->
+  <section class="screen" id="scrStart">
+    <div class="start-hero">
+      <h1>⚡ Missing Angle Blitz</h1>
+      <p>Find x as fast as you can. Every wrong answer shows you the working, so you learn as you play.</p>
+    </div>
+
+    <div class="pick-title">1. Choose a mode</div>
+    <div class="opts" id="modeOpts">
+      <button class="opt on" data-mode="solo"><b>🏃 Solo Blitz</b><span>60 seconds. Build a streak for bonus points.</span></button>
+      <button class="opt" data-mode="team"><b>🔴 Red vs 🔵 Blue</b><span>10 questions, teams take turns. Wrong answer? The other team can steal!</span></button>
+    </div>
+
+    <div class="pick-title">2. Choose a level</div>
+    <div class="opts" id="levelOpts"></div>
+
+    <div class="go-row"><button class="btn big game" id="goBtn">Start ▶</button></div>
+  </section>
+
+  <!-- =============== PLAY =============== -->
+  <section class="screen" id="scrPlay" hidden>
+    <div class="hud">
+      <div class="teams" id="teamHud" hidden>
+        <div class="team red" id="tRed"><small>RED</small><span>0</span></div>
+        <div class="team blue" id="tBlue"><small>BLUE</small><span>0</span></div>
+      </div>
+      <div class="pill" id="scorePill"><small>Score</small><span id="score">0</span></div>
+      <div class="pill" id="streakPill"><small>Streak</small><span class="streak" id="streak">0</span></div>
+      <div class="timer">
+        <div class="t"><span id="timerLabel">Time</span><span id="timeLeft">60s</span></div>
+        <div class="track"><div class="fill" id="timeFill" style="width:100%"></div></div>
+      </div>
+      <button class="btn ghost" id="quitBtn">End</button>
+    </div>
+
+    <div class="play">
+      <div class="qcard">
+        <div class="flash" id="flash"></div>
+        <div class="qhead">
+          <div class="qprompt" id="qPrompt">Find x.</div>
+          <div><span class="turn-banner" id="turnBanner" hidden></span> <span class="qnum" id="qNum"></span></div>
+        </div>
+        <svg id="diagram" viewBox="0 0 640 400"></svg>
+      </div>
+
+      <div class="answer">
+        <div class="ans-box" id="ansBox"><span>x =</span><span class="val" id="ansVal"></span><span id="ansUnit">°</span></div>
+        <div class="keypad" id="keypad">
+          <button>7</button><button>8</button><button>9</button>
+          <button>4</button><button>5</button><button>6</button>
+          <button>1</button><button>2</button><button>3</button>
+          <button>.</button><button>0</button><button data-k="del">⌫</button>
+          <button class="check" data-k="ok">Check ✓</button>
+        </div>
+        <div class="working" id="working"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============== END =============== -->
+  <section class="screen end" id="scrEnd" hidden>
+    <h1 id="endTitle">Time's up!</h1>
+    <div class="stats" id="endStats"></div>
+    <div>
+      <button class="btn big game" id="againBtn">Play again</button>
+      <button class="btn big ghost" id="menuBtn">Change level</button>
+    </div>
+    <div id="reviewWrap"></div>
+  </section>
+</div>
+
+<script src="../../../assets/js/catalog.js"></script>
+<script src="../../../assets/js/common.js"></script>
+<script src="../../../assets/js/geo.js"></script>
+<script>
+(function () {
+  const G = window.GEO;
+  const R = MI.rand, pick = MI.pick;
+  const $ = (id) => document.getElementById(id);
+  const INK = "#1c2140", X = "#e8590c";
+  const BOX = { w: 640, h: 400, pad: 56 };
+
+  const LEVELS = [
+    { id: 1, name: "Angle sum", desc: "Two angles given. Find the third.", gen: () => genAngleSum() },
+    { id: 2, name: "Isosceles & equilateral", desc: "Use equal base angles.", gen: () => genIsosceles() },
+    { id: 3, name: "Perimeter", desc: "Find the unknown side.", gen: () => genPerimeter() },
+    { id: 4, name: "Straight lines", desc: "BCD is a straight line. Two steps!", gen: () => genStraight() },
+    { id: 0, name: "Mixed", desc: "A bit of everything.", gen: () => pick([genAngleSum, genIsosceles, genPerimeter, genStraight])() }
+  ];
+
+  /* ===================== DIAGRAM ===================== */
+  /* spec: {B, C (base angles, deg), ext (bool: extend BC to D),
+           ang: {A,B,C: label|null}, unknown: 'A'|'B'|'C'|'ext'|null, right: vertex|null,
+           ticks: [[P,Q,n]], sides: [[P,Q,label,isUnknown]], extLabel, names, mirror, note } */
+  function diagram(spec, box = BOX) {
+    const triBox = spec.note ? { ...box, h: box.h - 50 } : box;
+    const T = G.triangleFromAngles(spec.B, spec.C, triBox, { mirror: spec.mirror, extend: spec.ext ? 0.5 : 0 });
+    const P = { A: T.A, B: T.B, C: T.C };
+    const cen = { x: (P.A.x + P.B.x + P.C.x) / 3, y: (P.A.y + P.B.y + P.C.y) / 3 };
+    const other = { A: ["B", "C"], B: ["C", "A"], C: ["A", "B"] };
+    let h = "";
+    if (spec.ext) {
+      const dir = G.unit(G.sub(P.C, P.B));
+      P.D = G.add(P.C, G.mul(dir, G.dist(P.B, P.C) * 0.5));
+      h += `<line x1="${P.C.x}" y1="${P.C.y}" x2="${P.D.x}" y2="${P.D.y}" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+    }
+    h += `<polygon points="${["A", "B", "C"].map((k) => `${P[k].x},${P[k].y}`).join(" ")}" fill="#f3f4fb" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+
+    // interior angles
+    for (const k of ["A", "B", "C"]) {
+      const lab = spec.ang?.[k];
+      const isX = spec.unknown === k;
+      const [u, w] = other[k];
+      const deg = G.angleAt(P[k], P[u], P[w]);
+      if (spec.right === k) h += `<path d="${G.rightMark(P[k], P[u], P[w], 18)}" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
+      if (!lab) continue;
+      const col = isX ? X : INK;
+      if (spec.right !== k) {
+        const r = G.arcRadius(deg);
+        h += `<path d="${G.arcPath(P[k], P[u], P[w], r)}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
+        if (spec.eqArcs?.includes(k)) h += `<path d="${G.arcPath(P[k], P[u], P[w], r + 6)}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
+      }
+      const lp = G.bisectorPoint(P[k], P[u], P[w], G.labelDist(deg) + 12);
+      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="${isX ? 900 : 700}" fill="${col}">${lab}</text>`;
+    }
+    // exterior angle at C (angle ACD)
+    if (spec.ext && spec.extLabel) {
+      const isX = spec.unknown === "ext";
+      const col = isX ? X : INK;
+      const deg = G.angleAt(P.C, P.D, P.A);
+      h += `<path d="${G.arcPath(P.C, P.D, P.A, 26)}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
+      const lp = G.bisectorPoint(P.C, P.D, P.A, G.labelDist(deg) + 14);
+      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="${isX ? 900 : 700}" fill="${col}">${spec.extLabel}</text>`;
+    }
+    // equal side ticks
+    (spec.ticks || []).forEach(([p, q, n]) => { h += `<path d="${G.ticks(P[p], P[q], n || 1, 10)}" stroke="${INK}" stroke-width="2.5"/>`; });
+    // side labels
+    (spec.sides || []).forEach(([p, q, lab, isX]) => {
+      const lp = G.sideLabelPoint(P[p], P[q], cen, 26);
+      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="23" font-weight="${isX ? 900 : 700}" fill="${isX ? X : INK}">${lab}</text>`;
+    });
+    // vertex names
+    if (spec.names) {
+      for (const k of Object.keys(P)) {
+        let away = k === "D" ? { x: 0, y: 1 } : G.unit(G.sub(P[k], cen));
+        if (k === "C" && spec.ext) away = { x: 0, y: 1 };
+        const lp = G.add(P[k], G.mul(away, 26));
+        h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#5d6585">${k}</text>`;
+      }
+    }
+    if (spec.note) h += `<text x="${box.w / 2}" y="${box.h - 14}" text-anchor="middle" font-size="24" font-weight="800" fill="#2c2f7a">${spec.note}</text>`;
+    return h;
+  }
+
+  /* ===================== QUESTION GENERATORS ===================== */
+  const deg = (n) => `${n}°`;
+  // three whole-number angles, each >= min, summing to 180
+  function threeAngles(min = 20, maxOne = 130) {
+    for (;;) {
+      const a = R(min, maxOne), b = R(min, 180 - a - min);
+      const c = 180 - a - b;
+      if (c >= min && c <= maxOne) return [a, b, c];
+    }
+  }
+
+  function genAngleSum() {
+    let A, B, C, right = null;
+    const kind = Math.random();
+    if (kind < 0.3) { // right-angled
+      const k = R(20, 70);
+      if (Math.random() < 0.5) { B = 90; A = k; C = 90 - k; right = "B"; } else { C = 90; A = k; B = 90 - k; right = "C"; }
+    } else {
+      [A, B, C] = threeAngles(18, kind < 0.55 ? 140 : 95);
+    }
+    const vals = { A, B, C };
+    let unknownChoices = ["A", "B", "C"].filter((k) => k !== right);
+    const unknown = pick(unknownChoices);
+    const ang = {};
+    for (const k of ["A", "B", "C"]) ang[k] = k === unknown ? "x°" : k === right ? null : deg(vals[k]);
+    const given = ["A", "B", "C"].filter((k) => k !== unknown).map((k) => vals[k]);
+    return {
+      level: 1, prompt: "Find the size of x.", unit: "°", answer: vals[unknown],
+      spec: { B, C, ang, unknown, right, mirror: Math.random() < 0.4 },
+      working: [[`x° = 180° − ${given.join("° − ")}°`, "angle sum of a triangle"], [`x = ${vals[unknown]}`, ""]]
+    };
+  }
+
+  function genIsosceles() {
+    const t = Math.random();
+    const mirror = false;
+    if (t < 0.12) { // equilateral
+      return {
+        level: 2, prompt: "Find the size of x.", unit: "°", answer: 60,
+        spec: { B: 60, C: 60, ang: { B: "x°" }, unknown: "B", ticks: [["A", "B"], ["A", "C"], ["B", "C"]] },
+        working: [["All three sides are equal, so it is an equilateral triangle.", ""], ["x° = 180° ÷ 3 = 60°", "angles of an equilateral triangle are all 60°"], ["x = 60", ""]]
+      };
+    }
+    const apex = 2 * R(10, 60); // even apex 20..120 so base angles are whole
+    const base = (180 - apex) / 2;
+    const ticks = [["A", "B"], ["A", "C"]];
+    if (t < 0.45) { // apex given, find a base angle
+      const side = pick(["B", "C"]);
+      return {
+        level: 2, prompt: "Find the size of x.", unit: "°", answer: base,
+        spec: { B: base, C: base, ang: { A: deg(apex), [side]: "x°" }, unknown: side, ticks, mirror },
+        working: [["The triangle is isosceles, so the two base angles are equal.", ""], [`x° = (180° − ${apex}°) ÷ 2`, "angle sum of a triangle, base angles are equal"], [`x = ${base}`, ""]]
+      };
+    } else if (t < 0.8) { // base angle given, find apex
+      const side = pick(["B", "C"]);
+      return {
+        level: 2, prompt: "Find the size of x.", unit: "°", answer: apex,
+        spec: { B: base, C: base, ang: { A: "x°", [side]: deg(base) }, unknown: "A", ticks, mirror },
+        working: [[`The base angles are equal, so both are ${base}°.`, "base angles of an isosceles triangle"], [`x° = 180° − ${base}° − ${base}°`, "angle sum of a triangle"], [`x = ${apex}`, ""]]
+      };
+    } else { // base angle given, find other base angle
+      return {
+        level: 2, prompt: "Find the size of x.", unit: "°", answer: base,
+        spec: { B: base, C: base, ang: { B: deg(base), C: "x°" }, unknown: "C", ticks, mirror },
+        working: [[`x° = ${base}°`, "base angles of an isosceles triangle are equal"], [`x = ${base}`, ""]]
+      };
+    }
+  }
+
+  // base angles from three side lengths (a = BC, b = CA, c = AB)
+  function anglesFromSides(a, b, c) {
+    const B = Math.acos((a * a + c * c - b * b) / (2 * a * c)) / G.D2R;
+    const C = Math.acos((a * a + b * b - c * c) / (2 * a * b)) / G.D2R;
+    return { B, C };
+  }
+
+  function genPerimeter() {
+    const u = pick(["cm", "cm", "m"]);
+    const t = Math.random();
+    if (t < 0.3) { // isosceles: legs known, base unknown
+      const L = R(5, 12), b = R(3, 2 * L - 3), P = 2 * L + b;
+      const { B, C } = anglesFromSides(b, L, L);
+      return {
+        level: 3, prompt: "Find the unknown length, x.", unit: u, answer: b,
+        spec: { B, C, ticks: [["A", "B"], ["A", "C"]], sides: [["A", "B", `${L} ${u}`], ["B", "C", "x", true]], note: `Perimeter = ${P} ${u}` },
+        working: [["Two sides are equal (tick marks), so both are " + L + " " + u + ".", ""], [`x = ${P} − 2 × ${L}`, ""], [`x = ${b} ${u}`, ""]]
+      };
+    } else if (t < 0.6) { // isosceles: base known, legs unknown
+      const L = R(5, 12), b = R(3, 2 * L - 3), P = 2 * L + b;
+      const { B, C } = anglesFromSides(b, L, L);
+      return {
+        level: 3, prompt: "Find the unknown length, x.", unit: u, answer: L,
+        spec: { B, C, ticks: [["A", "B"], ["A", "C"]], sides: [["A", "B", "x", true], ["A", "C", "x", true], ["B", "C", `${b} ${u}`]], note: `Perimeter = ${P} ${u}` },
+        working: [["The two equal sides share what is left of the perimeter.", ""], [`x = (${P} − ${b}) ÷ 2`, ""], [`x = ${L} ${u}`, ""]]
+      };
+    } else if (t < 0.78) { // equilateral
+      const s = R(3, 15), P = 3 * s;
+      return {
+        level: 3, prompt: "Find the unknown length, x.", unit: u, answer: s,
+        spec: { B: 60, C: 60, ticks: [["A", "B"], ["A", "C"], ["B", "C"]], sides: [["B", "C", "x", true]], note: `Perimeter = ${P} ${u}` },
+        working: [["All three sides are equal (equilateral triangle).", ""], [`x = ${P} ÷ 3`, ""], [`x = ${s} ${u}`, ""]]
+      };
+    } else { // scalene
+      let a, b, c;
+      do { a = R(5, 14); b = R(4, 13); c = R(4, 13); } while (!(a + b > c + 1 && a + c > b + 1 && b + c > a + 1) || a === b || b === c || a === c);
+      const P = a + b + c;
+      const { B, C } = anglesFromSides(a, b, c);
+      const unk = pick(["a", "b", "c"]);
+      const seg = { a: ["B", "C"], b: ["C", "A"], c: ["A", "B"] }, val = { a, b, c };
+      const sides = ["a", "b", "c"].map((k) => [...seg[k], k === unk ? "x" : `${val[k]} ${u}`, k === unk]);
+      const known = ["a", "b", "c"].filter((k) => k !== unk).map((k) => val[k]);
+      return {
+        level: 3, prompt: "Find the unknown length, x.", unit: u, answer: val[unk],
+        spec: { B, C, sides, note: `Perimeter = ${P} ${u}` },
+        working: [[`x = ${P} − ${known[0]} − ${known[1]}`, "perimeter is the sum of all sides"], [`x = ${val[unk]} ${u}`, ""]]
+      };
+    }
+  }
+
+  function genStraight() {
+    const t = Math.random();
+    if (t < 0.45) { // find exterior angle x = angle ACD
+      const [A, B, C] = threeAngles(25, 110);
+      const ext = 180 - C;
+      return {
+        level: 4, prompt: "BCD is a straight line. Find the size of x.", unit: "°", answer: ext,
+        spec: { B, C, ext: true, names: true, ang: { A: deg(A), B: deg(B) }, extLabel: "x°", unknown: "ext" },
+        working: [[`∠ACB = 180° − ${A}° − ${B}° = ${C}°`, "angle sum of a triangle"], [`x° = 180° − ${C}°`, "angles on a straight line"], [`x = ${ext}`, ""]]
+      };
+    } else if (t < 0.75) { // exterior given, find an interior angle at A or B
+      const [A, B, C] = threeAngles(25, 110);
+      const ext = 180 - C;
+      const unk = pick(["A", "B"]);
+      const known = unk === "A" ? B : A;
+      const ang = unk === "A" ? { A: "x°", B: deg(B) } : { A: deg(A), B: "x°" };
+      const ans = unk === "A" ? A : B;
+      return {
+        level: 4, prompt: "BCD is a straight line. Find the size of x.", unit: "°", answer: ans,
+        spec: { B, C, ext: true, names: true, ang, extLabel: deg(ext), unknown: unk },
+        working: [[`∠ACB = 180° − ${ext}° = ${C}°`, "angles on a straight line"], [`x° = 180° − ${known}° − ${C}°`, "angle sum of a triangle"], [`x = ${ans}`, ""]]
+      };
+    } else { // isosceles, AB = AC, exterior at C given, find apex
+      const base = R(35, 80);
+      const ext = 180 - base, apex = 180 - 2 * base;
+      return {
+        level: 4, prompt: "BCD is a straight line. Find the size of x.", unit: "°", answer: apex,
+        spec: { B: base, C: base, ext: true, names: true, ang: { A: "x°" }, extLabel: deg(ext), unknown: "A", ticks: [["A", "B"], ["A", "C"]] },
+        working: [[`∠ACB = 180° − ${ext}° = ${base}°`, "angles on a straight line"], [`∠ABC = ${base}°`, "base angles of an isosceles triangle"], [`x° = 180° − ${base}° − ${base}°`, "angle sum of a triangle"], [`x = ${apex}`, ""]]
+      };
+    }
+  }
+
+  /* ===================== GAME STATE ===================== */
+  let mode = "solo", levelId = 1;
+  let st = null;      // current game
+  let q = null;       // current question
+  let timerId = null;
+
+  function bestKey(l) { return `mi-blitz-best-${l}`; }
+  function renderLevelOpts() {
+    $("levelOpts").innerHTML = LEVELS.map((l) => {
+      const best = Number(localStorage.getItem(bestKey(l.id)) || 0);
+      return `<button class="opt ${l.id === levelId ? "on" : ""}" data-level="${l.id}">
+        <span class="lvl">${l.id ? "LEVEL " + l.id : "ALL LEVELS"}</span><b>${l.name}</b><span>${l.desc}</span>
+        ${best ? `<span class="best">🏆 Best solo score: ${best}</span>` : ""}</button>`;
+    }).join("");
+  }
+  $("levelOpts").onclick = (e) => { const b = e.target.closest(".opt"); if (!b) return; levelId = Number(b.dataset.level); renderLevelOpts(); MI.sound("pop"); };
+  $("modeOpts").onclick = (e) => {
+    const b = e.target.closest(".opt"); if (!b) return;
+    mode = b.dataset.mode;
+    document.querySelectorAll("#modeOpts .opt").forEach((o) => o.classList.toggle("on", o === b));
+    MI.sound("pop");
+  };
+
+  function show(id) { ["scrStart", "scrPlay", "scrEnd"].forEach((s) => ($(s).hidden = s !== id)); window.scrollTo(0, 0); }
+
+  function start() {
+    const level = LEVELS.find((l) => l.id === levelId);
+    st = {
+      level, mode, score: 0, streak: 0, bestStreak: 0, n: 0, correct: 0, missed: [],
+      time: mode === "solo" ? 60 : 45, total: mode === "solo" ? 60 : 45,
+      red: 0, blue: 0, turn: "red", stealing: false, rounds: 10, over: false
+    };
+    $("teamHud").hidden = mode !== "team";
+    $("scorePill").hidden = mode === "team";
+    $("streakPill").hidden = mode === "team";
+    $("timerLabel").textContent = mode === "solo" ? "Time left" : "Time for this question";
+    show("scrPlay");
+    nextQuestion();
+    clearInterval(timerId);
+    timerId = setInterval(tick, 200);
+  }
+
+  let lastTick = 0;
+  function tick() {
+    if (!st || st.over || st.paused) { lastTick = performance.now(); return; }
+    const now = performance.now();
+    const dt = lastTick ? (now - lastTick) / 1000 : 0.2;
+    lastTick = now;
+    st.time = Math.max(0, st.time - dt);
+    paintTimer();
+    if (st.time <= 5 && Math.ceil(st.time) !== Math.ceil(st.time + dt)) MI.sound("tick");
+    if (st.time <= 0) {
+      if (st.mode === "solo") endGame();
+      else timeUpTeam();
+    }
+  }
+  function paintTimer() {
+    $("timeLeft").textContent = Math.ceil(st.time) + "s";
+    const f = $("timeFill");
+    f.style.width = (100 * st.time / st.total) + "%";
+    f.classList.toggle("low", st.time <= 10);
+  }
+
+  function nextQuestion() {
+    q = st.level.gen();
+    st.n++;
+    st.stealing = false;
+    st.paused = false;
+    if (st.mode === "team") { st.time = st.total = 45; }
+    $("qPrompt").textContent = q.prompt;
+    $("diagram").innerHTML = diagram(q.spec);
+    $("ansUnit").textContent = q.unit === "°" ? "°" : q.unit;
+    $("ansVal").textContent = "";
+    $("ansBox").className = "ans-box";
+    $("working").className = "working";
+    $("keypad").hidden = false;
+    $("qNum").textContent = st.mode === "team" ? `Q${st.n} of ${st.rounds}` : `Q${st.n}`;
+    paintTeams();
+    paintTimer();
+    lastTick = performance.now();
+  }
+
+  function paintTeams() {
+    $("score").textContent = st.score;
+    $("streak").textContent = st.streak >= 2 ? `🔥 ${st.streak}` : st.streak;
+    if (st.mode !== "team") { $("turnBanner").hidden = true; return; }
+    $("tRed").querySelector("span").textContent = st.red;
+    $("tBlue").querySelector("span").textContent = st.blue;
+    $("tRed").classList.toggle("turn", st.turn === "red");
+    $("tBlue").classList.toggle("turn", st.turn === "blue");
+    const b = $("turnBanner");
+    b.hidden = false;
+    b.style.background = st.turn === "red" ? "var(--red-team)" : "var(--blue-team)";
+    b.textContent = (st.stealing ? "STEAL! " : "") + (st.turn === "red" ? "Red team" : "Blue team");
+  }
+
+  /* ---------- answering ---------- */
+  function press(k) {
+    if (!st || st.over || st.paused) return;
+    const v = $("ansVal");
+    if (k === "del") v.textContent = v.textContent.slice(0, -1);
+    else if (k === "ok") check();
+    else if (v.textContent.length < 6 && !(k === "." && v.textContent.includes("."))) v.textContent += k;
+  }
+  $("keypad").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; press(b.dataset.k || b.textContent); };
+  document.addEventListener("keydown", (e) => {
+    if ($("scrPlay").hidden) return;
+    if (/^[0-9.]$/.test(e.key)) press(e.key);
+    else if (e.key === "Backspace") press("del");
+    else if (e.key === "Enter") {
+      if (st && st.paused && $("nextBtn")) $("nextBtn").click();
+      else press("ok");
+    }
+  });
+
+  function flash(kind) {
+    const f = $("flash"); f.className = "flash " + kind;
+    setTimeout(() => (f.className = "flash"), 350);
+  }
+  function popPoints(text) {
+    const p = document.createElement("div"); p.className = "pop"; p.textContent = text;
+    document.querySelector(".qcard").appendChild(p);
+    setTimeout(() => p.remove(), 1000);
+  }
+  const fmtAns = (n) => (Math.round(n * 100) / 100).toString();
+
+  function workingHTML(item, head) {
+    return `${head ? `<div class="head">${head}</div>` : ""}` + item.working.map(([l, r]) =>
+      `<div><span class="line">${l}</span> ${r ? `<span class="reason">(${r})</span>` : ""}</div>`).join("");
+  }
+
+  function check() {
+    const raw = $("ansVal").textContent;
+    if (raw === "" || raw === ".") { MI.toast("Type your answer first"); return; }
+    const ok = Math.abs(parseFloat(raw) - q.answer) < 0.01;
+    const box = $("ansBox");
+    if (st.mode === "solo") {
+      if (ok) {
+        st.streak++; st.bestStreak = Math.max(st.bestStreak, st.streak); st.correct++;
+        const pts = 10 + Math.min(10, 2 * (st.streak - 1));
+        st.score += pts;
+        box.className = "ans-box good"; flash("good"); MI.sound("good"); popPoints("+" + pts);
+        if (st.streak > 0 && st.streak % 5 === 0) { MI.toast(`🔥 ${st.streak} in a row!`); MI.confetti(40); }
+        paintTeams();
+        st.paused = true;
+        setTimeout(() => { if (!st.over) nextQuestion(); }, 650);
+      } else {
+        st.streak = 0; paintTeams();
+        st.missed.push({ q, yours: raw });
+        box.className = "ans-box bad"; flash("bad"); MI.sound("bad");
+        showWorking(false, `Not quite. x = ${fmtAns(q.answer)}${q.unit === "°" ? "°" : " " + q.unit}. Here's how:`);
+      }
+    } else {
+      const team = st.turn;
+      if (ok) {
+        const pts = st.stealing ? 5 : 10;
+        st[team] += pts;
+        box.className = "ans-box good"; flash("good"); MI.sound("good"); popPoints("+" + pts);
+        paintTeams();
+        showWorking(true, `${team === "red" ? "Red" : "Blue"} team ${st.stealing ? "steals" : "scores"} ${pts} points!`);
+      } else if (!st.stealing) {
+        box.className = "ans-box bad"; flash("bad"); MI.sound("bad");
+        st.stealing = true;
+        st.turn = team === "red" ? "blue" : "red";
+        st.time = st.total = 20;
+        paintTimer();
+        $("ansVal").textContent = "";
+        MI.toast(`${st.turn === "red" ? "Red" : "Blue"} team, steal for 5 points!`, 2200);
+        paintTeams();
+        setTimeout(() => ($("ansBox").className = "ans-box"), 400);
+      } else {
+        box.className = "ans-box bad"; flash("bad"); MI.sound("bad");
+        st.missed.push({ q, yours: raw });
+        showWorking(false, `Nobody got it. x = ${fmtAns(q.answer)}${q.unit === "°" ? "°" : " " + q.unit}.`);
+      }
+    }
+  }
+
+  function timeUpTeam() {
+    if (st.paused) return;
+    if (!st.stealing) {
+      st.stealing = true;
+      st.turn = st.turn === "red" ? "blue" : "red";
+      st.time = st.total = 20;
+      paintTimer();
+      MI.sound("bad");
+      MI.toast(`Time's up! ${st.turn === "red" ? "Red" : "Blue"} team, steal for 5 points!`, 2200);
+      paintTeams();
+    } else {
+      st.missed.push({ q, yours: "–" });
+      MI.sound("bad");
+      showWorking(false, `Time's up! x = ${fmtAns(q.answer)}${q.unit === "°" ? "°" : " " + q.unit}.`);
+    }
+  }
+
+  function showWorking(good, head) {
+    st.paused = true;
+    const w = $("working");
+    const lastQ = st.mode === "team" && st.n >= st.rounds;
+    w.innerHTML = workingHTML(q, head) + `<button class="btn game" id="nextBtn">${lastQ ? "See results ▶" : "Next question ▶"}</button>`;
+    w.className = "working show " + (good ? "good" : "bad");
+    $("keypad").hidden = true;
+    $("nextBtn").onclick = () => {
+      if (st.mode === "team") {
+        if (lastQ) return endGame();
+        // alternate who starts each question
+        st.turn = st.n % 2 === 0 ? "red" : "blue";
+      }
+      nextQuestion();
+    };
+  }
+
+  /* ---------- end ---------- */
+  function endGame() {
+    st.over = true;
+    clearInterval(timerId);
+    show("scrEnd");
+    let stats = "";
+    if (st.mode === "solo") {
+      const key = bestKey(st.level.id);
+      const best = Number(localStorage.getItem(key) || 0);
+      const isBest = st.score > best;
+      if (isBest) localStorage.setItem(key, st.score);
+      $("endTitle").textContent = isBest && st.score > 0 ? "🏆 New best score!" : "⏱ Time's up!";
+      const answered = st.correct + st.missed.length;
+      stats = `<div class="pill"><small>Score</small>${st.score}</div>
+               <div class="pill"><small>Correct</small>${st.correct} / ${answered}</div>
+               <div class="pill"><small>Best streak</small>${st.bestStreak}</div>`;
+      if (st.score > 0) { MI.sound("win"); if (isBest) MI.confetti(); }
+    } else {
+      const w = st.red === st.blue ? "It's a draw! 🤝" : st.red > st.blue ? "🔴 Red team wins!" : "🔵 Blue team wins!";
+      $("endTitle").textContent = w;
+      stats = `<div class="team red turn"><small>RED</small>${st.red}</div><div class="team blue turn"><small>BLUE</small>${st.blue}</div>`;
+      MI.sound("win"); MI.confetti(120);
+    }
+    $("endStats").innerHTML = stats;
+    const box = { w: 640, h: 400, pad: 56 };
+    $("reviewWrap").innerHTML = st.missed.length ? `
+      <h2 style="margin-top:34px">Let's look at the ones we missed</h2>
+      <div class="review">${st.missed.map((m) => `
+        <div class="card"><svg viewBox="0 0 640 400">${diagram(m.q.spec, box)}</svg>
+          <div class="w"><div class="yours">Answer given: ${m.yours}</div>${workingHTML(m.q)}</div></div>`).join("")}</div>`
+      : (st.mode === "solo" && st.correct ? `<p style="margin-top:24px;font-size:20px">No mistakes. Amazing! 🌟</p>` : "");
+  }
+
+  $("goBtn").onclick = start;
+  $("againBtn").onclick = start;
+  $("menuBtn").onclick = () => { renderLevelOpts(); show("scrStart"); };
+  $("quitBtn").onclick = () => { if (st && !st.over) endGame(); };
+
+  window.__blitz = { LEVELS, diagram };
+  renderLevelOpts();
+})();
+</script>
+</body>
+</html>

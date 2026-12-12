@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triangle Explorer</title>
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<style>
+  .wrap { display: grid; grid-template-columns: 1fr 340px; gap: 18px; padding: 18px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 980px) { .wrap { grid-template-columns: 1fr; } }
+  .stage { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--line); overflow: hidden; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; user-select: none; }
+  .handle { cursor: grab; }
+  .handle:active { cursor: grabbing; }
+  .panel { display: flex; flex-direction: column; gap: 14px; }
+  .tabs { display: flex; background: #e9ebf5; border-radius: 12px; padding: 4px; }
+  .tabs button { flex: 1; border: 0; background: transparent; padding: 9px; border-radius: 9px; font-weight: 700; font-size: 16px; cursor: pointer; color: var(--muted); }
+  .tabs button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .readout .row { display: flex; align-items: center; justify-content: space-between; font-size: 20px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .readout .row b { font-size: 24px; font-variant-numeric: tabular-nums; }
+  .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
+  .total { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--good-soft); color: var(--good); font-weight: 800; }
+  .total .t1 { font-size: 15px; opacity: .85; }
+  .total .t2 { font-size: 22px; font-variant-numeric: tabular-nums; }
+  .types { display: flex; flex-direction: column; gap: 6px; font-size: 16px; }
+  .types .tag { display: inline-block; padding: 3px 10px; border-radius: 8px; font-weight: 800; background: #eef0ff; color: var(--brand); }
+  .types small { color: var(--muted); }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .presets .btn { font-size: 14px; padding: 7px 11px; }
+  .toggles label { display: flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; padding: 3px 0; }
+  .toggles input { width: 18px; height: 18px; }
+  .prompt { background: #fff8e6; border: 1px solid #f3dfa8; border-radius: 12px; padding: 10px 12px; font-size: 15px; }
+  .prompt b { color: #8a5a00; }
+  .card h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 8px; }
+
+  /* challenges */
+  .ch-progress { font-weight: 800; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
+  .bar { height: 10px; background: #e9ebf5; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .bar i { display: block; height: 100%; background: var(--manip); width: 0; transition: width .3s; }
+  .challenge { border: 2px solid var(--line); border-radius: 14px; padding: 12px; background: #fff; }
+  .challenge.active { border-color: var(--manip); box-shadow: 0 0 0 4px var(--manip-soft); }
+  .challenge.done { border-color: var(--good); background: var(--good-soft); }
+  .challenge .q { font-weight: 700; font-size: 16px; display: flex; gap: 8px; }
+  .challenge .q .n { color: var(--muted); }
+  .challenge .acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .challenge .acts .btn { font-size: 14px; padding: 6px 10px; }
+  .challenge .why { margin-top: 8px; font-size: 14px; color: var(--ink); background: #fff; border-radius: 10px; padding: 8px 10px; display: none; }
+  .challenge.done .why, .challenge .why.show { display: block; }
+  .challenge .status { font-size: 14px; font-weight: 700; margin-top: 6px; }
+  .challenge .status.no { color: var(--bad); }
+  #chList { display: flex; flex-direction: column; gap: 10px; max-height: 62vh; overflow: auto; padding-right: 4px; }
+</style>
+</head>
+<body data-item="s2g1-triangle-explorer" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage">
+    <svg id="board" viewBox="0 0 900 560" aria-label="Triangle you can drag">
+      <defs>
+        <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <circle cx="0" cy="0" r="1.3" fill="#cfd4e6"/>
+        </pattern>
+      </defs>
+      <rect width="900" height="560" fill="url(#grid)"/>
+      <g id="gLine"></g>
+      <g id="gTri"></g>
+      <g id="gPieces"></g>
+      <g id="gHandles"></g>
+    </svg>
+  </div>
+
+  <aside class="panel">
+    <div class="tabs no-print">
+      <button id="tabExplore" class="on">Explore</button>
+      <button id="tabChallenge">Challenges</button>
+    </div>
+
+    <!-- ===== Explore ===== -->
+    <div id="paneExplore" class="panel">
+      <div class="card readout">
+        <h3>Angles</h3>
+        <div class="row"><span><span class="dot" style="background:var(--ang-a)"></span>∠A = a</span><b id="ra">–</b></div>
+        <div class="row"><span><span class="dot" style="background:var(--ang-b)"></span>∠B = b</span><b id="rb">–</b></div>
+        <div class="row"><span><span class="dot" style="background:var(--ang-c)"></span>∠C = c</span><b id="rc">–</b></div>
+        <div class="total"><div class="t1">a + b + c =</div><div class="t2" id="rsum">180°</div></div>
+      </div>
+
+      <div class="card">
+        <h3>What type of triangle?</h3>
+        <div class="types">
+          <div>By sides: <span class="tag" id="tSides">–</span></div>
+          <small id="tSidesWhy"></small>
+          <div>By angles: <span class="tag" id="tAngles">–</span></div>
+          <small id="tAnglesWhy"></small>
+        </div>
+      </div>
+
+      <button class="btn big manipulative" id="tearBtn">✂️ Tear off the corners</button>
+
+      <div class="card">
+        <h3>Try a shape</h3>
+        <div class="presets">
+          <button class="btn ghost" data-preset="equilateral">Equilateral</button>
+          <button class="btn ghost" data-preset="isosceles">Isosceles</button>
+          <button class="btn ghost" data-preset="right">Right-angled</button>
+          <button class="btn ghost" data-preset="scalene">Scalene</button>
+          <button class="btn ghost" data-preset="random">🎲 Random</button>
+        </div>
+        <div class="toggles" style="margin-top:10px">
+          <label><input type="checkbox" id="optSnap" checked> Snap corners to the grid</label>
+          <label><input type="checkbox" id="optSides"> Show side lengths</label>
+        </div>
+      </div>
+
+      <div class="prompt"><b>Ask the class:</b> Drag any corner. What changes? What <i>always stays the same</i>?</div>
+    </div>
+
+    <!-- ===== Challenges ===== -->
+    <div id="paneChallenge" class="panel" hidden>
+      <div class="card">
+        <div class="ch-progress"><span>Possible or impossible?</span><span id="chScore">0 / 0</span></div>
+        <div class="bar"><i id="chBar"></i></div>
+        <p style="margin:8px 0 0; font-size:14px; color:var(--muted)">Drag the triangle to make it. If you think it can't be done, press <b>Impossible!</b></p>
+      </div>
+      <div id="chList"></div>
+    </div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js"></script>
+<script src="../../../assets/js/common.js"></script>
+<script src="../../../assets/js/geo.js"></script>
+<script>
+(function () {
+  const G = window.GEO;
+  const svg = document.getElementById("board");
+  const gTri = document.getElementById("gTri");
+  const gPieces = document.getElementById("gPieces");
+  const gHandles = document.getElementById("gHandles");
+  const gLine = document.getElementById("gLine");
+  const COLORS = ["var(--ang-a)", "var(--ang-b)", "var(--ang-c)"];
+  const HEX = ["#e5484d", "#2f7fe0", "#e09b00"];
+  const NAMES = ["A", "B", "C"];
+  const LOWER = ["a", "b", "c"];
+  const BOUNDS = { x0: 30, x1: 870, y0: 30, y1: 390 };
+  const LINE = { y: 505, cx: 450, half: 270 };
+  const UNIT = 40; // px per "cm" when showing lengths
+
+  let V = [{ x: 430, y: 90 }, { x: 220, y: 340 }, { x: 680, y: 340 }];
+  let torn = false, animating = false;
+  let info = null;
+
+  /* ---------- measurements ---------- */
+  function measure() {
+    const [A, B, C] = V;
+    const tru = [G.angleAt(A, B, C), G.angleAt(B, C, A), G.angleAt(C, A, B)];
+    const sides = [G.dist(B, C), G.dist(C, A), G.dist(A, B)]; // opposite A, B, C
+    // display angles: whole degrees that always total 180, keeping equal angles equal
+    const shown = tru.map(Math.round);
+    const diff = 180 - shown.reduce((s, v) => s + v, 0);
+    if (diff !== 0) {
+      const paired = (i) => tru.some((v, j) => j !== i && Math.abs(v - tru[i]) < 0.05);
+      let idx = [0, 1, 2].filter((i) => !paired(i));
+      if (!idx.length) idx = [0, 1, 2];
+      idx.sort((i, j) => Math.abs(tru[j] - shown[j]) - Math.abs(tru[i] - shown[i]));
+      shown[idx[0]] += diff;
+    }
+    const sideEq = (i, j) => Math.abs(sides[i] - sides[j]) / Math.max(sides[i], sides[j]) < 0.015;
+    const angEq = (i, j) => shown[i] === shown[j] && sideEq(i, j);
+    let bySides, eqPairs = [];
+    if (shown.every((v) => v === 60) && sideEq(0, 1) && sideEq(1, 2)) { bySides = "Equilateral"; eqPairs = [[0, 1], [1, 2]]; }
+    else {
+      const p = [[0, 1], [1, 2], [0, 2]].find(([i, j]) => angEq(i, j));
+      if (p) { bySides = "Isosceles"; eqPairs = [p]; } else bySides = "Scalene";
+    }
+    const rightIdx = tru.findIndex((v) => Math.abs(v - 90) < 0.5);
+    const maxA = Math.max(...shown);
+    const byAngles = rightIdx >= 0 ? "Right-angled" : maxA > 90 ? "Obtuse-angled" : "Acute-angled";
+    return { tru, shown, sides, bySides, eqPairs, rightIdx, byAngles };
+  }
+
+  /* ---------- drawing ---------- */
+  function draw() {
+    info = measure();
+    const [A, B, C] = V;
+    const cen = { x: (A.x + B.x + C.x) / 3, y: (A.y + B.y + C.y) / 3 };
+    let h = "";
+    h += `<polygon points="${V.map((p) => `${p.x},${p.y}`).join(" ")}" fill="${torn ? "#f4f5fa" : "#eef0ff"}" stroke="#1c2140" stroke-width="3" stroke-linejoin="round"/>`;
+
+    // angle sectors (hidden while torn: the corners have "moved")
+    for (let i = 0; i < 3; i++) {
+      const P = V[i], U = V[(i + 1) % 3], W = V[(i + 2) % 3];
+      const deg = info.shown[i];
+      if (torn) {
+        const r = pieceRadius();
+        h += `<path d="${G.sectorPath(P, U, W, r)}" fill="#fff" stroke="${HEX[i]}" stroke-width="2" stroke-dasharray="6 5"/>`;
+        continue;
+      }
+      if (i === info.rightIdx) {
+        h += `<path d="${G.rightMark(P, U, W, 18)}" fill="${HEX[i]}22" stroke="${HEX[i]}" stroke-width="3"/>`;
+      } else {
+        const r = G.arcRadius(deg) + 6;
+        h += `<path d="${G.sectorPath(P, U, W, r)}" fill="${HEX[i]}" opacity=".28"/>`;
+        h += `<path d="${G.arcPath(P, U, W, r)}" fill="none" stroke="${HEX[i]}" stroke-width="3"/>`;
+      }
+      const lp = G.bisectorPoint(P, U, W, G.labelDist(deg) + 20);
+      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="800" fill="${HEX[i]}">${deg}°</text>`;
+    }
+
+    // equal-side tick marks (side i is opposite vertex i)
+    const segs = [[1, 2], [2, 0], [0, 1]];
+    const eqSides = new Set();
+    info.eqPairs.forEach(([i, j]) => { eqSides.add(i); eqSides.add(j); });
+    eqSides.forEach((s) => { const [p, q] = segs[s]; h += `<path d="${G.ticks(V[p], V[q], 1, 10)}" stroke="#1c2140" stroke-width="3"/>`; });
+
+    // side lengths
+    if (document.getElementById("optSides").checked) {
+      segs.forEach(([p, q], s) => {
+        const lp = G.sideLabelPoint(V[p], V[q], cen, 22);
+        h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" fill="#5d6585">${(info.sides[s] / UNIT).toFixed(1)} cm</text>`;
+      });
+    }
+
+    // vertex names, outside the triangle
+    for (let i = 0; i < 3; i++) {
+      const P = V[i];
+      const away = G.unit(G.sub(P, cen));
+      const lp = G.add(P, G.mul(away, 30));
+      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="900" fill="#1c2140">${NAMES[i]}</text>`;
+    }
+    gTri.innerHTML = h;
+
+    gHandles.innerHTML = torn ? "" : V.map((p, i) =>
+      `<g class="handle" data-i="${i}"><circle cx="${p.x}" cy="${p.y}" r="26" fill="transparent"/><circle cx="${p.x}" cy="${p.y}" r="11" fill="#fff" stroke="${HEX[i]}" stroke-width="4"/></g>`
+    ).join("");
+
+    // panel
+    ["ra", "rb", "rc"].forEach((id, i) => (document.getElementById(id).textContent = info.shown[i] + "°"));
+    document.getElementById("rsum").textContent = `${info.shown.join("° + ")}° = 180°`;
+    document.getElementById("tSides").textContent = info.bySides;
+    document.getElementById("tSidesWhy").textContent = {
+      Equilateral: "All sides are equal. All angles are 60°.",
+      Isosceles: "Two sides are equal. Base angles are equal.",
+      Scalene: "All sides and angles are different."
+    }[info.bySides];
+    document.getElementById("tAngles").textContent = info.byAngles;
+    document.getElementById("tAnglesWhy").textContent = {
+      "Right-angled": "One angle is 90° (marked with a small square).",
+      "Obtuse-angled": "One angle is more than 90°.",
+      "Acute-angled": "All angles are less than 90°."
+    }[info.byAngles];
+
+    checkChallenges();
+  }
+
+  /* ---------- dragging ---------- */
+  let dragI = -1;
+  const toSvg = (e) => {
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  };
+  svg.addEventListener("pointerdown", (e) => {
+    const h = e.target.closest(".handle");
+    if (!h || torn || animating) return;
+    dragI = Number(h.dataset.i);
+    svg.setPointerCapture(e.pointerId);
+    MI.sound("pop");
+  });
+  svg.addEventListener("pointermove", (e) => {
+    if (dragI < 0) return;
+    const p = toSvg(e);
+    let x = Math.max(BOUNDS.x0, Math.min(BOUNDS.x1, p.x));
+    let y = Math.max(BOUNDS.y0, Math.min(BOUNDS.y1, p.y));
+    if (document.getElementById("optSnap").checked) { x = Math.round(x / 20) * 20; y = Math.round(y / 20) * 20; }
+    const next = V.slice(); next[dragI] = { x, y };
+    if (!valid(next)) return;
+    V = next; draw();
+  });
+  const endDrag = () => { dragI = -1; };
+  svg.addEventListener("pointerup", endDrag);
+  svg.addEventListener("pointercancel", endDrag);
+
+  function valid(P) {
+    const area = Math.abs((P[1].x - P[0].x) * (P[2].y - P[0].y) - (P[2].x - P[0].x) * (P[1].y - P[0].y)) / 2;
+    if (area < 1200) return false;
+    const angs = [G.angleAt(P[0], P[1], P[2]), G.angleAt(P[1], P[2], P[0]), G.angleAt(P[2], P[0], P[1])];
+    return Math.min(...angs) > 3;
+  }
+
+  /* ---------- presets ---------- */
+  const PRESETS = {
+    equilateral: () => [{ x: 450, y: 350 - 320 * Math.sin(Math.PI / 3) }, { x: 290, y: 350 }, { x: 610, y: 350 }],
+    isosceles: () => [{ x: 450, y: 100 }, { x: 260, y: 360 }, { x: 640, y: 360 }],
+    right: () => [{ x: 260, y: 100 }, { x: 260, y: 360 }, { x: 660, y: 360 }],
+    scalene: () => [{ x: 360, y: 80 }, { x: 200, y: 360 }, { x: 700, y: 320 }],
+    random: () => {
+      for (let k = 0; k < 500; k++) {
+        const P = [0, 1, 2].map(() => ({ x: MI.rand(4, 42) * 20, y: MI.rand(3, 19) * 20 }));
+        const angs = [G.angleAt(P[0], P[1], P[2]), G.angleAt(P[1], P[2], P[0]), G.angleAt(P[2], P[0], P[1])];
+        if (valid(P) && Math.min(...angs) > 18 && Math.min(G.dist(P[0], P[1]), G.dist(P[1], P[2]), G.dist(P[2], P[0])) > 160) return P;
+      }
+      return PRESETS.scalene();
+    }
+  };
+  document.querySelectorAll("[data-preset]").forEach((b) => b.onclick = () => {
+    if (torn || animating) return;
+    V = PRESETS[b.dataset.preset](); MI.sound("pop"); draw();
+  });
+  ["optSnap", "optSides"].forEach((id) => document.getElementById(id).onchange = draw);
+
+  /* ---------- tearing the corners ---------- */
+  function pieceRadius() {
+    return Math.min(88, 0.42 * Math.min(...info.sides));
+  }
+  const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const shortest = (a) => { a = G.norm(a); return a > Math.PI ? a - 2 * Math.PI : a; };
+
+  function piecesGeometry() {
+    const r = pieceRadius();
+    const P0 = { x: LINE.cx, y: LINE.y };
+    let cum = Math.PI;
+    return [0, 1, 2].map((i) => {
+      const P = V[i], U = V[(i + 1) % 3], W = V[(i + 2) % 3];
+      const { start, sweep } = G.sweepOf(P, U, W);
+      const target = cum; cum += sweep;
+      return { i, r, sweep, from: { x: P.x, y: P.y, rot: start }, to: { x: P0.x, y: P0.y, rot: target } };
+    });
+  }
+
+  function drawPieces(geo, t) { // t per piece: 0 = in triangle, 1 = on line
+    let h = "";
+    geo.forEach((g, k) => {
+      const e = ease(Math.max(0, Math.min(1, t[k])));
+      const x = g.from.x + (g.to.x - g.from.x) * e;
+      const y = g.from.y + (g.to.y - g.from.y) * e;
+      const rot = g.from.rot + shortest(g.to.rot - g.from.rot) * e;
+      const r = g.r, s = g.sweep;
+      const ex = r * Math.cos(s), ey = r * Math.sin(s);
+      h += `<g transform="translate(${x} ${y}) rotate(${rot / G.D2R})">
+              <path d="M0 0 L${r} 0 A${r} ${r} 0 0 1 ${ex} ${ey} Z" fill="${HEX[g.i]}" fill-opacity=".85" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+            </g>`;
+      const mid = rot + s / 2;
+      const ld = r * 0.62;
+      h += `<text x="${x + ld * Math.cos(mid)}" y="${y + ld * Math.sin(mid)}" text-anchor="middle" dominant-baseline="central" font-size="${s < .5 ? 15 : 20}" font-weight="900" fill="#fff">${LOWER[g.i]}</text>`;
+    });
+    gPieces.innerHTML = h;
+  }
+
+  function drawLine(show, sumText) {
+    if (!show) {
+      gLine.innerHTML = `<line x1="${LINE.cx - LINE.half}" y1="${LINE.y}" x2="${LINE.cx + LINE.half}" y2="${LINE.y}" stroke="#c9cde3" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/>
+        <text x="${LINE.cx}" y="${LINE.y + 32}" text-anchor="middle" font-size="16" fill="#9aa0bb">Tear off the corners and they will land on this straight line</text>`;
+      return;
+    }
+    const { y, cx, half } = LINE;
+    gLine.innerHTML = `
+      <line x1="${cx - half}" y1="${y}" x2="${cx + half}" y2="${y}" stroke="#1c2140" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="${cx}" cy="${y}" r="5" fill="#1c2140"/>
+      ${sumText ? `<text x="${cx}" y="${y + 38}" text-anchor="middle" font-size="24" font-weight="900" fill="#1a9e55">${sumText}</text>
+      <text x="${cx + half}" y="${y - 12}" text-anchor="end" font-size="15" font-weight="700" fill="#5d6585">straight line = 180°</text>` : ""}`;
+  }
+
+  function animate(dir) {
+    animating = true;
+    const geo = piecesGeometry();
+    const dur = 900, stagger = 450;
+    const t0 = performance.now();
+    if (dir > 0) drawLine(true, "");
+    MI.sound("whoosh");
+    function frame(now) {
+      const el = now - t0;
+      const t = geo.map((_, k) => {
+        const local = (el - (dir > 0 ? k : 2 - k) * stagger) / dur;
+        return dir > 0 ? local : 1 - local;
+      });
+      drawPieces(geo, t);
+      const done = dir > 0 ? el >= dur + 2 * stagger : el >= dur + 2 * stagger;
+      if (!done) return requestAnimationFrame(frame);
+      animating = false;
+      if (dir > 0) {
+        drawPieces(geo, [1, 1, 1]);
+        drawLine(true, `a + b + c = ${info.shown.join("° + ")}° = 180°`);
+        MI.sound("win");
+      } else {
+        gPieces.innerHTML = ""; drawLine(false); torn = false; draw();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  const tearBtn = document.getElementById("tearBtn");
+  tearBtn.onclick = () => {
+    if (animating) return;
+    if (!torn) {
+      torn = true; draw();
+      tearBtn.textContent = "↩ Put the corners back";
+      animate(1);
+    } else {
+      tearBtn.textContent = "✂️ Tear off the corners";
+      gLine.querySelectorAll("text").forEach((t) => t.remove());
+      animate(-1);
+    }
+  };
+
+  /* ---------- challenges ("We do") ---------- */
+  const CHALLENGES = [
+    { q: "Make a right-angled triangle.", possible: true,
+      test: (m) => m.rightIdx >= 0,
+      why: "A right-angled triangle has one 90° angle. We mark it with a small square instead of writing 90°." },
+    { q: "Make an isosceles triangle.", possible: true,
+      test: (m) => m.bySides === "Isosceles" || m.bySides === "Equilateral",
+      why: "Two equal sides, so the two base angles are equal too. We show equal sides with tick marks." },
+    { q: "Make a triangle with an obtuse angle (more than 90°).", possible: true,
+      test: (m) => Math.max(...m.tru) > 90.5,
+      why: "Only one angle can be obtuse. The other two must share what is left of the 180°." },
+    { q: "Make a triangle with TWO obtuse angles.", possible: false,
+      why: "Two obtuse angles would already add up to more than 180°, so there is nothing left for the third angle. Impossible!" },
+    { q: "Make a right-angled triangle that is also isosceles.", possible: true,
+      test: (m) => m.rightIdx >= 0 && m.bySides === "Isosceles",
+      why: "Its angles are 90°, 45° and 45°. The two base angles share 180° − 90° = 90°." },
+    { q: "Make a triangle with TWO right angles.", possible: false,
+      why: "90° + 90° = 180° already, so the third angle would be 0°. The two sides would never meet. Impossible!" },
+    { q: "Make a triangle with an angle of 120°.", possible: true,
+      test: (m) => m.shown.includes(120),
+      why: "Yes! The other two angles must then add up to 180° − 120° = 60°." },
+    { q: "Make a triangle whose angles add up to MORE than 180°.", possible: false,
+      why: "However you drag the corners, the three angles always fit together on a straight line. The angle sum of a triangle is always 180°." }
+  ];
+  const chState = CHALLENGES.map(() => ({ done: false, wrongImpossible: false, wrongTry: false }));
+  let activeCh = 0;
+
+  function renderChallenges() {
+    const list = document.getElementById("chList");
+    list.innerHTML = CHALLENGES.map((c, i) => {
+      const s = chState[i];
+      const cls = ["challenge", s.done ? "done" : "", i === activeCh && !s.done ? "active" : ""].join(" ");
+      let status = "";
+      if (s.done) status = `<div class="status" style="color:var(--good)">✓ ${c.possible ? "You made it!" : "Correct, it's impossible!"}</div>`;
+      else if (s.wrongImpossible) status = `<div class="status no">Not quite: it IS possible. Keep dragging!</div>`;
+      return `<div class="${cls}" data-i="${i}">
+          <div class="q"><span class="n">${i + 1}.</span><span>${c.q}</span></div>
+          ${s.done ? "" : `<div class="acts"><button class="btn ghost" data-act="try" data-i="${i}">I'll try it</button><button class="btn bad" data-act="imp" data-i="${i}">Impossible!</button></div>`}
+          ${status}
+          <div class="why">${c.why}</div>
+        </div>`;
+    }).join("");
+    const n = chState.filter((s) => s.done).length;
+    document.getElementById("chScore").textContent = `${n} / ${CHALLENGES.length}`;
+    document.getElementById("chBar").style.width = (100 * n / CHALLENGES.length) + "%";
+  }
+  document.getElementById("chList").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-act]");
+    if (!b) return;
+    const i = Number(b.dataset.i), c = CHALLENGES[i], s = chState[i];
+    activeCh = i;
+    if (b.dataset.act === "imp") {
+      if (!c.possible) { s.done = true; MI.sound("good"); MI.toast("Correct, it can't be done!"); finishCheck(); }
+      else { s.wrongImpossible = true; MI.sound("bad"); }
+    } else {
+      MI.toast("Drag the corners to make it");
+    }
+    renderChallenges();
+  });
+  function checkChallenges() {
+    if (!info) return;
+    const c = CHALLENGES[activeCh];
+    if (!c || chState[activeCh].done || !c.possible || torn) return;
+    if (c.test(info)) {
+      chState[activeCh].done = true;
+      MI.sound("good"); MI.toast("✓ " + c.q.replace(/\.$/, "") + ": done!");
+      renderChallenges(); finishCheck();
+    }
+  }
+  function finishCheck() {
+    if (chState.every((s) => s.done)) { MI.sound("win"); MI.confetti(); MI.toast("All challenges solved! 🎉", 2500); }
+    else {
+      const next = chState.findIndex((s) => !s.done);
+      activeCh = next; renderChallenges();
+    }
+  }
+
+  /* ---------- tabs ---------- */
+  const tabE = document.getElementById("tabExplore"), tabC = document.getElementById("tabChallenge");
+  tabE.onclick = () => { tabE.classList.add("on"); tabC.classList.remove("on"); paneExplore.hidden = false; paneChallenge.hidden = true; };
+  tabC.onclick = () => { tabC.classList.add("on"); tabE.classList.remove("on"); paneExplore.hidden = true; paneChallenge.hidden = false; renderChallenges(); };
+  const paneExplore = document.getElementById("paneExplore"), paneChallenge = document.getElementById("paneChallenge");
+
+  drawLine(false);
+  draw();
+  renderChallenges();
+})();
+</script>
+</body>
+</html>

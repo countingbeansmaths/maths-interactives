@@ -1,0 +1,99 @@
+/* Shared helpers for activity pages.
+   A page sets <body data-item="<catalog id>" data-root="../../../"> and loads
+   catalog.js + common.js. This builds the top bar (back link, title, sound,
+   full screen) and exposes MI.sound / MI.confetti / MI.toast. */
+(function () {
+  const body = document.body;
+  const root = body.dataset.root || "./";
+  const S = window.SITE;
+  const item = S && S.items.find((i) => i.id === body.dataset.item);
+
+  /* ---------- top bar ---------- */
+  const bar = document.createElement("div");
+  bar.className = "act-bar";
+  let backHref = root + "index.html";
+  let backLabel = "Home";
+  if (item) {
+    backHref = `${root}index.html#/${item.type}`;
+    backLabel = S.types[item.type].label;
+  }
+  const t = item ? S.types[item.type] : null;
+  bar.innerHTML = `
+    <a class="back" href="${backHref}">← ${backLabel}</a>
+    <div class="act-title">${t ? `<span class="badge ${item.type}">${t.icon} ${t.single}</span>` : ""}${item ? item.title : document.title}</div>
+    <div class="tools">
+      <button class="icon-btn" id="miSound" title="Sound on/off">🔊</button>
+      <button class="icon-btn" id="miFull" title="Full screen">⛶</button>
+    </div>`;
+  body.prepend(bar);
+
+  let soundOn = localStorage.getItem("mi-sound") !== "off";
+  const sBtn = bar.querySelector("#miSound");
+  const paintSound = () => (sBtn.textContent = soundOn ? "🔊" : "🔇");
+  paintSound();
+  sBtn.onclick = () => { soundOn = !soundOn; localStorage.setItem("mi-sound", soundOn ? "on" : "off"); paintSound(); };
+  bar.querySelector("#miFull").onclick = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  };
+
+  /* ---------- sound (no audio files needed) ---------- */
+  let ctx = null;
+  function tone(freq, start, dur, type = "sine", vol = 0.18) {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    const t0 = ctx.currentTime + start;
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g).connect(ctx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  const sounds = {
+    good:  () => { tone(660, 0, .12); tone(880, .09, .18); },
+    bad:   () => { tone(220, 0, .22, "square", .08); },
+    tick:  () => { tone(1000, 0, .04, "square", .04); },
+    win:   () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .1, .25)); },
+    pop:   () => { tone(520, 0, .07, "triangle", .15); },
+    whoosh:() => { tone(300, 0, .15, "sawtooth", .04); tone(500, .05, .15, "sawtooth", .03); }
+  };
+
+  /* ---------- confetti ---------- */
+  function confetti(n = 80) {
+    const colours = ["#e5484d", "#2f7fe0", "#e09b00", "#0e9384", "#7048e8", "#e8590c"];
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement("div");
+      p.className = "confetti-piece";
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.background = colours[i % colours.length];
+      document.body.appendChild(p);
+      const dx = (Math.random() - .5) * 300, rot = Math.random() * 720;
+      p.animate(
+        [{ transform: "translate(0,0) rotate(0)" }, { transform: `translate(${dx}px, ${window.innerHeight + 40}px) rotate(${rot}deg)` }],
+        { duration: 1600 + Math.random() * 1400, easing: "cubic-bezier(.2,.6,.4,1)" }
+      ).onfinish = () => p.remove();
+    }
+  }
+
+  /* ---------- toast ---------- */
+  let toastEl, toastTimer;
+  function toast(msg, ms = 1800) {
+    if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "toast"; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), ms);
+  }
+
+  window.MI = {
+    item,
+    sound: (k) => { if (soundOn && sounds[k]) try { sounds[k](); } catch (e) { /* audio blocked */ } },
+    confetti,
+    toast,
+    rand: (a, b) => a + Math.floor(Math.random() * (b - a + 1)),
+    pick: (arr) => arr[Math.floor(Math.random() * arr.length)],
+    shuffle: (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  };
+})();
