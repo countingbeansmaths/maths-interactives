@@ -128,6 +128,7 @@
       <div class="type-head">
         <span class="ico">${t.icon}</span>
         <div><h1>${t.label}</h1><div class="for">${esc(shortName(c.level, c.course))}</div></div>
+        ${type === "game" ? `<a class="sq-chip" href="squishies.html">🫧 My squishies</a>` : ""}
       </div>
       ${groups || `<div class="card empty-state"><h2>Nothing here yet</h2><p>${t.label} for this class will appear here as they are made.</p></div>`}`;
   }

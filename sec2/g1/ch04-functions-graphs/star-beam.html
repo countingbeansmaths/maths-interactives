@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Beam</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=13">
+<link rel="stylesheet" href="../../../assets/css/game.css?v=13">
+<style>
+  .sb { display: grid; grid-template-columns: minmax(0, 560px) 1fr; gap: 18px; align-items: start; }
+  .sb > * { min-width: 0; }
+  @media (max-width: 960px) { .sb { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) { .mission > b { font-size: 18px; } .choice { font-size: 19px; padding: 10px 6px; } .eqbig { font-size: 28px; } }
+  .space { background: #141a3a; border-radius: 22px; padding: 8px; box-shadow: var(--shadow); }
+  .space svg { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; }
+  .space svg.tappable { cursor: crosshair; }
+  .ax-l { fill: #aab1d6; font-size: 12px; font-family: "Times New Roman", Times, serif; }
+  .ax-v { fill: #e9ecff; font-size: 17px; font-style: italic; font-family: "Times New Roman", Times, serif; }
+  .star { fill: #c9cdf2; stroke: #fff; stroke-width: 1; cursor: pointer; transition: fill .2s; }
+  .star.lit { fill: #ffd43b; stroke: #fff3bf; filter: drop-shadow(0 0 6px #ffd43b); }
+  .star.glow { fill: #ffe066; animation: pulse 1.2s infinite; transform-box: fill-box; transform-origin: center; }
+  .star.missed { fill: #ff8fa3; }
+  @keyframes pulse { 50% { transform: scale(1.3); } }
+  .sel-ring { fill: none; stroke: #74c0fc; stroke-width: 3; stroke-dasharray: 5 4; pointer-events: none; }
+  .sel-ring.bad { stroke: #ff8fa3; stroke-dasharray: none; }
+  .beam { stroke: #ffe066; stroke-width: 6; stroke-linecap: round; filter: drop-shadow(0 0 6px #ffd43b); pointer-events: none; }
+  .beam.old { stroke: #ffe06655; stroke-width: 3; filter: none; }
+  .beam.answer { stroke: #69db7c; stroke-dasharray: 8 6; stroke-width: 3; filter: none; }
+  .mission { background: #1f2547; color: #fff; border-radius: 18px; padding: 14px 18px; margin-bottom: 12px; }
+  .mission small { display: block; text-transform: uppercase; letter-spacing: .08em; font-size: 12px; opacity: .75; font-weight: 800; }
+  .mission > b { font-size: 21px; line-height: 1.35; display: block; }
+  .mission .mx { font-size: 1.15em; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .choice { border: 3px solid var(--line); background: #fff; border-radius: 14px; padding: 12px; font: inherit; font-size: 22px; cursor: pointer; color: var(--ink); font-family: "Times New Roman", Times, serif; display: flex; align-items: center; gap: 8px; justify-content: center; }
+  .choice .k { font-family: var(--font, system-ui); font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; }
+  .choice:hover:not(:disabled) { border-color: #c4c8e4; }
+  .choice.right { border-color: var(--good); background: var(--good-soft); }
+  .choice.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .aim { display: grid; gap: 10px; }
+  .eqbig { font-family: "Times New Roman", Times, serif; font-size: 34px; text-align: center; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 8px; }
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stepper { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 8px; text-align: center; }
+  .stepper small { display: block; font-weight: 800; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+  .stepper small .m, .mission small .m { text-transform: none; font-size: 15px; }
+  .mission .mx { white-space: nowrap; }
+  .stepper .row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px; }
+  .stepper button { width: 44px; height: 44px; border-radius: 12px; border: 0; background: #e8eaf6; font-size: 24px; font-weight: 900; cursor: pointer; color: var(--ink); }
+  .stepper .v { font-family: "Times New Roman", Times, serif; font-size: 28px; min-width: 60px; }
+  .energy { font-size: 22px; letter-spacing: 3px; }
+  .energy .used { filter: grayscale(1); opacity: .35; }
+  .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .work { font-family: "Times New Roman", Times, serif; font-size: 19px; line-height: 1.5; }
+  .work .ok { color: var(--good); } .work .no { color: var(--bad); }
+  .review .card .line { font-size: 17px; }
+</style>
+</head>
+<body data-item="s2g1-star-beam" data-root="../../../">
+<div class="gwrap">
+
+  <section class="screen" id="scrStart">
+    <div class="start-hero">
+      <h1>🚀 Star Beam</h1>
+      <p>Pilot Ray, the friendly star ship, across the star map. Read coordinates, test which stars sit on a line, and aim a beam of light so it lights up a whole row of stars at once.</p>
+      <a class="sq-link" id="sqLink" href="../../../squishies.html"></a>
+    </div>
+    <div class="pick-title">1. Choose a mode</div>
+    <div class="opts" id="modeOpts"></div>
+    <div class="pick-title">2. Choose a level</div>
+    <div class="opts" id="levelOpts"></div>
+    <div class="go-row"><button class="btn big game" id="goBtn">Launch ▶</button></div>
+  </section>
+
+  <section class="screen" id="scrPlay" hidden>
+    <div class="hud">
+      <div class="teams" id="teamHud" hidden>
+        <div class="team red" id="tRed"><small>RED</small><span>0</span></div>
+        <div class="team blue" id="tBlue"><small>BLUE</small><span>0</span></div>
+      </div>
+      <div class="pill" id="scorePill"><small>Score</small><span id="score">0</span></div>
+      <div class="pill"><small>Mission</small><span id="round">1</span></div>
+      <div class="timer">
+        <div class="t"><span id="timerLabel">Time</span><span id="timeLeft"></span></div>
+        <div class="track"><div class="fill" id="timeFill" style="width:100%"></div></div>
+      </div>
+      <button class="btn ghost" id="quitBtn">End</button>
+    </div>
+    <div class="sb">
+      <div class="space"><svg id="board" viewBox="0 0 520 520"></svg></div>
+      <div style="position:relative">
+        <div class="mission"><small id="mTag">Mission</small><b id="mText"></b><span class="turn-banner" id="turnBanner" hidden></span></div>
+        <div id="ctrl"></div>
+        <div id="fb"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen end" id="scrEnd" hidden>
+    <h1 id="endTitle"></h1>
+    <div id="endStats"></div>
+    <div class="end-btns"><button class="btn big game" id="againBtn">Play again</button><button class="btn big ghost" id="menuBtn">Change level</button></div>
+    <div id="reviewWrap"></div>
+  </section>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=13"></script>
+<script src="../../../assets/js/common.js?v=13"></script>
+<script src="../../../assets/js/squishies.js?v=13"></script>
+<script src="../../../assets/js/gamekit.js?v=13"></script>
+<script>
+(function () {
+  const R = MI.rand, pick = MI.pick, shuffle = MI.shuffle;
+  const $ = (id) => document.getElementById(id);
+
+  /* ================= maths text ================= */
+  const V = (l) => `<i class="m">${l}</i>`;
+  const N = (n) => (n < 0 ? "−" + Math.abs(n) : String(n));
+  const P = (n) => (n < 0 ? `(${N(n)})` : String(n));
+  const fr = (t, b) => `<span class="frac"><span>${t}</span><span>${b}</span></span>`;
+  const pt = (x, y) => `<span class="mx">(${N(x)}, ${N(y)})</span>`;
+  const mStr = (m) => (Number.isInteger(m) ? N(m) : (m < 0 ? "−" : "") + fr(Math.abs(m) * 2, 2));
+  function eqHTML(m, c) {
+    let mt = "";
+    if (m !== 0) { const a = Math.abs(m); mt = (m < 0 ? "−" : "") + (a === 1 ? "" : Number.isInteger(a) ? a : fr(a * 2, 2)) + V("x"); }
+    const rhs = !mt ? N(c) : c === 0 ? mt : mt + (c < 0 ? ` − ${-c}` : ` + ${c}`);
+    return `<span class="mx">${V("y")} = ${rhs}</span>`;
+  }
+  const near = (a, b) => Math.abs(a - b) < 1e-9;
+  const onLine = (s, m, c) => near(m * s.x + c, s.y);
+
+  /* ================= board drawing ================= */
+  const U = 40, O = 260, B = 6.5;
+  const X = (x) => O + U * x, Y = (y) => O - U * y;
+  function starPath(cx, cy, r) {
+    let d = "";
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; d += (i ? "L" : "M") + (cx + rr * Math.cos(a)).toFixed(1) + " " + (cy + rr * Math.sin(a)).toFixed(1); }
+    return d + "Z";
+  }
+  const TWINKLE = Array.from({ length: 40 }, () => [R(12, 508) + .5, R(12, 508) + .5, Math.random() * .8 + .4]);
+  function gridSVG() {
+    let g = `<rect width="520" height="520" rx="16" fill="#141a3a"/>`;
+    g += TWINKLE.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" fill="#fff" opacity=".25"/>`).join("");
+    for (let i = -6; i <= 6; i++) {
+      g += `<line x1="${X(i)}" y1="${Y(-B)}" x2="${X(i)}" y2="${Y(B)}" stroke="#fff" stroke-opacity="${i ? .1 : .55}" stroke-width="${i ? 1 : 2}"/>`;
+      g += `<line x1="${X(-B)}" y1="${Y(i)}" x2="${X(B)}" y2="${Y(i)}" stroke="#fff" stroke-opacity="${i ? .1 : .55}" stroke-width="${i ? 1 : 2}"/>`;
+      if (i) { g += `<text class="ax-l" x="${X(i)}" y="${O + 15}" text-anchor="middle">${N(i)}</text><text class="ax-l" x="${O - 7}" y="${Y(i) + 4}" text-anchor="end">${N(i)}</text>`; }
+    }
+    g += `<text class="ax-l" x="${O - 7}" y="${O + 15}" text-anchor="end">0</text>`;
+    g += `<text class="ax-v" x="${X(B) - 2}" y="${O - 8}" text-anchor="end">x</text><text class="ax-v" x="${O + 9}" y="${Y(B) + 12}">y</text>`;
+    return g;
+  }
+  const SHIP = `<g><path d="M-18 -10 Q6 -15 20 0 Q6 15 -18 10 Q-12 0 -18 -10z" fill="#ffd8a8" stroke="#e8590c" stroke-width="2"/><circle cx="4" cy="0" r="6" fill="#a5d8ff" stroke="#1c7ed6" stroke-width="1.5"/><path d="M1 1.5 q3 3 6 0" stroke="#1c2140" stroke-width="1.4" fill="none"/><path d="M-18 -10 l-7 -6 l10 2z M-18 10 l-7 6 l10 -2z" fill="#e8590c"/><path d="M-20 -4 l-8 4 l8 4z" fill="#ffd43b"/></g>`;
+  const PLANET = (x, y) => `<g><circle cx="${X(x)}" cy="${Y(y)}" r="17" fill="#9775fa"/><circle cx="${X(x) - 5}" cy="${Y(y) - 4}" r="4" fill="#b197fc"/><circle cx="${X(x) + 6}" cy="${Y(y) + 6}" r="3" fill="#7950f2"/><ellipse cx="${X(x)}" cy="${Y(y)}" rx="27" ry="7" fill="none" stroke="#e5dbff" stroke-width="3" transform="rotate(-18 ${X(x)} ${Y(y)})"/></g>`;
+
+  function drawBoard() {
+    const q = st.q;
+    let h = gridSVG() + `<g id="beams"></g>`;
+    if (q.planet) h += PLANET(q.planet.x, q.planet.y);
+    h += (q.stars || []).map((s, i) => {
+      const cls = ["star", s.glow ? "glow" : "", s.lit ? "lit" : "", s.missed ? "missed" : ""].join(" ");
+      const ring = s.sel ? `<circle class="sel-ring ${s.bad ? "bad" : ""}" cx="${X(s.x)}" cy="${Y(s.y)}" r="17"/>` : "";
+      return `${ring}<path class="${cls}" data-i="${i}" d="${starPath(X(s.x), Y(s.y), s.glow ? 13 : 11)}"/>`;
+    }).join("");
+    h += `<g id="marks"></g><g id="shipG"></g>`;
+    $("board").innerHTML = h;
+    $("board").classList.toggle("tappable", q.type === "warp" && st.phase === "play");
+    (q.beams || []).forEach((b) => addBeam(b, false));
+  }
+  /* part of the line y = mx + c inside the board, from left to right; a planet on the line stops it */
+  function segment(m, c, planet) {
+    let x0 = -B, x1 = B;
+    if (m !== 0) { const a = (-B - c) / m, b = (B - c) / m; x0 = Math.max(-B, Math.min(a, b)); x1 = Math.min(B, Math.max(a, b)); }
+    else if (Math.abs(c) > B) return null;
+    if (x0 > x1) return null;
+    let blocked = null;
+    if (planet && onLine(planet, m, c) && planet.x >= x0 && planet.x <= x1) { x1 = Math.max(x0, planet.x - .45 / Math.sqrt(1 + m * m)); blocked = planet; }
+    return { x0, y0: m * x0 + c, x1, y1: m * x1 + c, blocked };
+  }
+  function addBeam(b, animate) {
+    const s = segment(b.m, b.c, st.q.planet); if (!s) return null;
+    const el = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    el.setAttribute("x1", X(s.x0)); el.setAttribute("y1", Y(s.y0)); el.setAttribute("x2", X(s.x1)); el.setAttribute("y2", Y(s.y1));
+    el.setAttribute("class", "beam " + (b.cls || ""));
+    $("beams").appendChild(el);
+    if (animate) {
+      const len = Math.hypot(X(s.x1) - X(s.x0), Y(s.y1) - Y(s.y0));
+      el.style.strokeDasharray = len; el.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 700, easing: "ease-out" });
+      const ang = Math.atan2(Y(s.y1) - Y(s.y0), X(s.x1) - X(s.x0)) * 180 / Math.PI;
+      const r = ang * Math.PI / 180, sx = Math.min(498, Math.max(22, X(s.x0) + 24 * Math.cos(r))), sy = Math.min(498, Math.max(22, Y(s.y0) + 24 * Math.sin(r)));
+      $("shipG").innerHTML = `<g transform="translate(${sx} ${sy}) rotate(${ang})">${SHIP}</g>`;
+    }
+    return s;
+  }
+
+  /* ================= question generators ================= */
+  const INT_M = [-3, -2, -1, 1, 2, 3], HALF_M = [-1.5, -.5, .5, 1.5];
+  const fits = (y) => Number.isInteger(y) && Math.abs(y) <= 5;
+  function linePoints(m, c) { const p = []; for (let x = -6; x <= 6; x++) { const y = m * x + c; if (fits(y)) p.push({ x, y }); } return p; }
+  function randLine(ms, need) {
+    for (;;) { const m = pick(ms), c = R(-4, 4), p = linePoints(m, c); if (p.length >= need) return { m, c, p }; }
+  }
+  const key = (s) => s.x + "," + s.y;
+  function spread(p, k) { // k points from p, not all bunched together
+    for (let t = 0; t < 50; t++) { const s = shuffle(p).slice(0, k).sort((a, b) => a.x - b.x); if (s[k - 1].x - s[0].x >= 2 * (k - 1)) return s; }
+    return shuffle(p).slice(0, k).sort((a, b) => a.x - b.x);
+  }
+  function decoys(n, taken, bad) {
+    const out = [], used = new Set(taken.map(key));
+    for (let t = 0; out.length < n && t < 500; t++) { const s = { x: R(-5, 5), y: R(-5, 5) }; if (used.has(key(s)) || bad(s)) continue; used.add(key(s)); out.push(s); }
+    return out;
+  }
+  const GEN = {
+    name() {
+      let x, y; do { x = R(-6, 6); y = R(-5, 5); } while (x === 0 && y === 0 || x === y || (Math.random() < .7 && (x === 0 || y === 0)));
+      const opts = [[x, y], [y, x], [-x, y], [x, -y], [-x, -y]].filter((o, i, a) => a.findIndex((p) => p[0] === o[0] && p[1] === o[1]) === i).slice(0, 4);
+      while (opts.length < 4) { const o = [x + R(-2, 2), y + R(-2, 2)]; if (!opts.some((p) => p[0] === o[0] && p[1] === o[1])) opts.push(o); }
+      return { text: "What are the coordinates of the glowing star?", stars: [{ x, y, glow: true }], ans: [x, y], opts: shuffle(opts), time: 20 };
+    },
+    warp() {
+      let x, y; do { x = R(-6, 6); y = R(-5, 5); } while (x === 0 && y === 0 || x === y);
+      return { text: `Warp Ray to the point ${pt(x, y)}. Tap that spot on the star map.`, stars: [], ans: [x, y], time: 20 };
+    },
+    online(hard) {
+      const L = randLine(hard ? INT_M.concat(HALF_M) : INT_M, 3);
+      const on = spread(L.p, R(2, 3));
+      const off = [];
+      const used = new Set(on.map(key));
+      for (let t = 0; off.length < 7 - on.length && t < 400; t++) {
+        const b = pick(L.p); let s;
+        if (Math.random() < .25) s = { x: b.y, y: b.x }; else s = { x: b.x, y: b.y + pick([-2, -1, 1, 2]) };
+        if (Math.abs(s.x) > 6 || Math.abs(s.y) > 5 || used.has(key(s)) || onLine(s, L.m, L.c)) continue;
+        used.add(key(s)); off.push(s);
+      }
+      return { text: `Which stars lie on the line ${eqHTML(L.m, L.c)}? Tap them all, then press <b>Beam</b>.`, m: L.m, c: L.c, stars: shuffle(on.concat(off)), time: 45 };
+    },
+    aim(hard) {
+      const L = randLine(hard ? INT_M.concat(HALF_M, [0]) : INT_M.concat([0]), 3);
+      const on = spread(L.p, 3);
+      const off = decoys(hard ? 3 : 2, on, (s) => onLine(s, L.m, L.c));
+      let planet = null;
+      if (hard) { const pl = decoys(1, on.concat(off), (s) => onLine(s, L.m, L.c) || Math.abs(s.x) > 4 || Math.abs(s.y) > 4); planet = pl[0] || null; }
+      return { text: `Three of these stars are in a straight line. Set ${V("m")} and ${V("c")} in <span class="mx">${V("y")} = ${V("m")}${V("x")} + ${V("c")}</span> so one beam lights all three!${planet ? " Watch out: the planet blocks the beam." : ""}`,
+        m: L.m, c: L.c, target: on, stars: shuffle(on.concat(off)), planet, ms: hard ? [-3, -2, -1.5, -1, -.5, 0, .5, 1, 1.5, 2, 3] : [-3, -2, -1, 0, 1, 2, 3], time: 70 };
+    },
+    eqn() {
+      const L = randLine(INT_M.concat(HALF_M), 2), two = spread(L.p, 2);
+      const opts = [[L.m, L.c], [-L.m, L.c]];
+      if (Number.isInteger(1 / L.m * 2) && !near(1 / L.m, L.m)) opts.push([1 / L.m, L.c]);
+      const cAlt = two[0].y; // common slip: using a point's y-value as the intercept
+      if (!near(cAlt, L.c) && Math.abs(cAlt) <= 6) opts.push([L.m, cAlt]);
+      while (opts.length < 4) { const o = [L.m, L.c + pick([-3, -2, -1, 1, 2, 3])]; if (!opts.some((p) => near(p[0], o[0]) && near(p[1], o[1]))) opts.push(o); }
+      return { text: "Which line passes through both glowing stars?", m: L.m, c: L.c, two, stars: two.map((s) => ({ ...s, glow: true })), opts: shuffle(opts.slice(0, 4)), time: 45 };
+    }
+  };
+
+  /* ================= levels ================= */
+  const LEVELS = [
+    { id: 1, name: "Star map", desc: "Read and plot coordinates (4.1).", types: ["name", "warp"] },
+    { id: 2, name: "On the line?", desc: "Substitute to test which stars are on a line (4.2).", types: ["online"] },
+    { id: 3, name: "Aim the beam", desc: "Find the gradient and intercept to line up 3 stars (4.3).", types: ["aim"] },
+    { id: 4, name: "Deep space", desc: "Everything, with fractional gradients and planets in the way.", types: ["warp", "online+", "eqn", "aim+"] }
+  ];
+  const ROUNDS = 10;
+
+  /* ================= game state ================= */
+  let st = null, timerId = null, lastTick = 0;
+  function start(mode, level) {
+    st = { mode, level, round: 0, score: 0, red: 0, blue: 0, turn: "blue", correct: 0, log: [], over: false };
+    $("teamHud").hidden = mode !== "team"; $("scorePill").hidden = mode === "team";
+    GK.show("scrPlay");
+    clearInterval(timerId); lastTick = performance.now(); timerId = setInterval(tick, 200);
+    nextRound();
+  }
+  function nextRound() {
+    if (st.round >= ROUNDS) return end();
+    st.round++;
+    if (st.mode === "team") st.turn = st.turn === "red" ? "blue" : "red";
+    const types = st.level.types, tp = types[(st.round - 1) % types.length], hard = tp.endsWith("+"), type = tp.replace("+", "");
+    st.q = GEN[type](hard); st.q.type = type; st.q.hard = hard; st.q.beams = [];
+    st.phase = "play"; st.stealing = false; st.shots = 0; st.attempts = type === "aim" ? 3 : 1;
+    st.tMax = st.q.time + (st.mode === "team" ? 15 : 0); st.tLeft = st.tMax;
+    if (type === "aim") { st.mi = st.q.ms.indexOf(1); st.cv = 0; }
+    $("round").textContent = `${st.round} / ${ROUNDS}`;
+    $("fb").innerHTML = "";
+    paint();
+  }
+  function paint() {
+    const q = st.q;
+    $("mTag").textContent = { name: "Mission: read the map", warp: "Mission: warp", online: "Mission: test the line", aim: "Mission: aim the beam", eqn: "Mission: name the line" }[q.type];
+    $("mText").innerHTML = q.text;
+    const tb = $("turnBanner");
+    tb.hidden = st.mode !== "team"; tb.className = "turn-banner " + st.turn;
+    tb.textContent = st.stealing ? `${GK.teamName(st.turn)}: steal for 5!` : `${GK.teamName(st.turn)}'s turn`;
+    tb.style.marginTop = "8px";
+    GK.teamHUD(st);
+    $("score").textContent = st.score;
+    drawBoard(); paintCtrl();
+  }
+  function paintCtrl() {
+    const q = st.q, done = st.phase !== "play";
+    let h = "";
+    if (q.type === "name") h = `<div class="choices">${q.opts.map((o, i) => `<button class="choice" data-o="${i}" ${done ? "disabled" : ""}><span class="k">${i + 1}</span>${pt(o[0], o[1])}</button>`).join("")}</div>`;
+    if (q.type === "eqn") h = `<div class="choices">${q.opts.map((o, i) => `<button class="choice" data-o="${i}" ${done ? "disabled" : ""}><span class="k">${i + 1}</span>${eqHTML(o[0], o[1])}</button>`).join("")}</div>`;
+    if (q.type === "online") { const n = q.stars.filter((s) => s.sel).length; h = `<div class="actions"><button class="btn big game" id="beamBtn" ${done ? "disabled" : ""}>✨ Beam</button><span>${n} star${n === 1 ? "" : "s"} picked</span></div>`; }
+    if (q.type === "aim") {
+      const m = q.ms[st.mi];
+      h = `<div class="aim"><div class="eqbig">${eqHTML(m, st.cv)}</div>
+        <div class="steps"><div class="stepper"><small>Gradient ${V("m")}</small><div class="row"><button data-s="m-" ${done ? "disabled" : ""}>−</button><span class="v">${mStr(m)}</span><button data-s="m+" ${done ? "disabled" : ""}>+</button></div></div>
+        <div class="stepper"><small>${V("y")}-intercept ${V("c")}</small><div class="row"><button data-s="c-" ${done ? "disabled" : ""}>−</button><span class="v">${N(st.cv)}</span><button data-s="c+" ${done ? "disabled" : ""}>+</button></div></div></div>
+        <div class="actions"><button class="btn big game" id="beamBtn" ${done ? "disabled" : ""}>✨ Beam</button><span class="energy" title="Beams left">${[0, 1, 2].map((i) => `<span class="${i < st.attempts - st.shots && !done ? "" : "used"}">🔋</span>`).join("")}</span></div></div>`;
+    }
+    if (q.type === "warp") h = `<p style="color:var(--muted)">Tap where the grid lines cross. Remember: ${V("x")} first (across), then ${V("y")} (up or down).</p>`;
+    $("ctrl").innerHTML = h;
+    const bb = $("beamBtn"); bb && (bb.onclick = beam);
+  }
+
+  /* ================= input ================= */
+  $("ctrl").addEventListener("click", (e) => {
+    if (!st || st.phase !== "play") return;
+    const c = e.target.closest("[data-o]"); if (c) return choose(+c.dataset.o);
+    const s = e.target.closest("[data-s]"); if (s) step(s.dataset.s);
+  });
+  function step(k) {
+    const q = st.q;
+    if (k === "m-") st.mi = Math.max(0, st.mi - 1);
+    if (k === "m+") st.mi = Math.min(q.ms.length - 1, st.mi + 1);
+    if (k === "c-") st.cv = Math.max(-6, st.cv - 1);
+    if (k === "c+") st.cv = Math.min(6, st.cv + 1);
+    MI.sound("tick"); paintCtrl();
+  }
+  $("board").addEventListener("click", (e) => {
+    if (!st || st.phase !== "play") return;
+    const svg = $("board"), p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    const g = p.matrixTransform(svg.getScreenCTM().inverse());
+    const gx = (g.x - O) / U, gy = (O - g.y) / U, x = Math.round(gx), y = Math.round(gy);
+    if (Math.hypot(gx - x, gy - y) > .42 || Math.abs(x) > 6 || Math.abs(y) > 6) return;
+    if (st.q.type === "warp") return warp(x, y);
+    if (st.q.type === "online") { const s = st.q.stars.find((s) => s.x === x && s.y === y); if (s) { s.sel = !s.sel; MI.sound("pop"); drawBoard(); paintCtrl(); } }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!st || $("scrPlay").hidden) return;
+    if (st.phase !== "play") { if (e.key === "Enter" && $("nextBtn")) $("nextBtn").click(); return; }
+    const t = st.q.type;
+    if ((t === "name" || t === "eqn") && /^[1-4]$/.test(e.key)) choose(+e.key - 1);
+    if (t === "aim") { const k = { ArrowLeft: "m-", ArrowRight: "m+", ArrowDown: "c-", ArrowUp: "c+" }[e.key]; if (k) { e.preventDefault(); step(k); } }
+    if ((t === "aim" || t === "online") && e.key === "Enter") beam();
+  });
+
+  /* ================= answers ================= */
+  function choose(i) {
+    const q = st.q, o = q.opts[i];
+    const ok = q.type === "name" ? o[0] === q.ans[0] && o[1] === q.ans[1] : near(o[0], q.m) && near(o[1], q.c);
+    q.tried = (q.tried || []).concat(i);
+    document.querySelectorAll(".choice")[i].classList.add(ok ? "right" : "wrong");
+    if (q.type === "eqn") { st.q.beams.push({ m: o[0], c: o[1], cls: ok ? "" : "old" }); addBeam({ m: o[0], c: o[1], cls: ok ? "" : "old" }, true); }
+    if (q.type === "name") $("shipG").innerHTML = `<g transform="translate(${X(o[0])} ${Y(o[1])})">${SHIP}</g>`;
+    resolve(ok, ok ? 10 : 0);
+  }
+  function warp(x, y) {
+    const [ax, ay] = st.q.ans, ok = x === ax && y === ay;
+    $("shipG").innerHTML = `<g transform="translate(${X(x)} ${Y(y)})">${SHIP}</g>`;
+    if (!ok) $("marks").innerHTML = `<circle cx="${X(ax)}" cy="${Y(ay)}" r="14" fill="none" stroke="#69db7c" stroke-width="3" stroke-dasharray="5 4"/>`;
+    st.tapped = [x, y];
+    resolve(ok, ok ? 10 : 0);
+  }
+  function beam() {
+    if (st.phase !== "play") return;
+    const q = st.q;
+    if (q.type === "online") {
+      const sel = q.stars.filter((s) => s.sel);
+      if (!sel.length) { MI.toast("Tap the stars you think are on the line first"); return; }
+      const ok = q.stars.every((s) => !!s.sel === onLine(s, q.m, q.c));
+      q.stars.forEach((s) => { const on = onLine(s, q.m, q.c); s.lit = on; s.bad = s.sel && !on; s.missed = on && !s.sel; });
+      drawBoard(); addBeam({ m: q.m, c: q.c }, true); q.beams.push({ m: q.m, c: q.c });
+      return resolve(ok, ok ? 10 : 0);
+    }
+    if (q.type === "aim") {
+      const m = q.ms[st.mi], c = st.cv;
+      st.shots++;
+      q.beams.forEach((b) => (b.cls = "old"));
+      q.stars.forEach((s) => (s.lit = false));
+      drawBoard();
+      const seg = addBeam({ m, c }, true);
+      q.beams.push({ m, c });
+      const lit = q.stars.filter((s) => onLine(s, m, c) && seg && s.x <= seg.x1 + 1e-9);
+      lit.forEach((s) => { s.lit = true; const el = document.querySelector(`#board [data-i="${q.stars.indexOf(s)}"]`); setTimeout(() => el && el.classList.add("lit"), 250 + 450 * (s.x - seg.x0) / Math.max(1, seg.x1 - seg.x0)); });
+      MI.sound(lit.length ? "pop" : "whoosh");
+      if (lit.length >= 3) return resolve(true, [10, 7, 4][Math.min(2, st.shots - 1)]);
+      const left = st.attempts - st.shots;
+      const msg = (seg && seg.blocked ? "🪐 The planet blocked your beam! " : "") + `Your beam lit ${lit.length} star${lit.length === 1 ? "" : "s"}.`;
+      if (left > 0) { $("fb").innerHTML = `<div class="feedback-box bad"><div class="head">${msg} ${left} beam${left > 1 ? "s" : ""} left.</div><div class="reason">Pick two of the three stars in a row and work out rise ÷ run.</div></div>`; MI.sound("bad"); paintCtrl(); }
+      else resolve(false, 0, msg);
+    }
+  }
+
+  /* ================= working shown after each mission ================= */
+  function grad(a, b) { return `${V("m")} = ${fr(`${N(b.y)} − ${P(a.y)}`, `${N(b.x)} − ${P(a.x)}`)} = ${fr(N(b.y - a.y), N(b.x - a.x))}`; }
+  function working() {
+    const q = st.q;
+    if (q.type === "name" || q.type === "warp") {
+      const [x, y] = q.ans;
+      const across = x === 0 ? "do not move across (it is on the <i class=\"m\">y</i>-axis)" : `go <b>${Math.abs(x)} ${x < 0 ? "left" : "right"}</b>`;
+      const up = y === 0 ? "do not move up or down (it is on the <i class=\"m\">x</i>-axis)" : `go <b>${Math.abs(y)} ${y < 0 ? "down" : "up"}</b>`;
+      return `${pt(x, y)}: start at the origin, ${across}, then ${up}.`;
+    }
+    if (q.type === "online") {
+      return `Substitute each star's ${V("x")} into ${eqHTML(q.m, q.c)}:<div class="work">` + q.stars.slice().sort((a, b) => a.x - b.x).map((s) => {
+        const y = q.m * s.x + q.c, on = near(y, s.y);
+        return `${pt(s.x, s.y)}: <span class="mx">${mStr(q.m)} × ${P(s.x)}${q.c ? ` ${q.c < 0 ? "−" : "+"} ${Math.abs(q.c)}` : ""} = ${Number.isInteger(y) ? N(y) : mStr(y)} </span> ${on ? `<span class="ok">✓ on the line</span>` : `<span class="no">≠ ${N(s.y)}, not on the line</span>`}`;
+      }).join("<br>") + "</div>";
+    }
+    const [a, b] = q.type === "aim" ? [q.target[0], q.target[2]] : q.two;
+    return `<div class="work">Gradient: ${grad(a, b)} = ${mStr(q.m)}<br>
+      ${V("y")}-intercept: ${N(a.y)} = ${mStr(q.m)} × ${P(a.x)} + ${V("c")}, so ${V("c")} = ${N(q.c)}<br>Line: ${eqHTML(q.m, q.c)}</div>`;
+  }
+
+  function resolve(ok, base, extra) {
+    const team = st.mode === "team", q = st.q;
+    st.phase = "done";
+    let pts = 0;
+    if (ok) {
+      pts = team ? (st.stealing ? 5 : base) : base + Math.ceil(st.tLeft / 5);
+      if (team) st[st.turn] += pts; else { st.score += pts; st.correct++; }
+      MI.sound("good"); GK.burst($("board"), 18); GK.popText($("ctrl").parentElement, "+" + pts);
+    } else MI.sound("bad");
+    // steal: the other team gets one go
+    if (team && !ok && !st.stealing) {
+      st.stealing = true; st.turn = st.turn === "red" ? "blue" : "red"; st.phase = "play";
+      st.tMax = st.tLeft = 25; st.attempts = 1; st.shots = 0;
+      if (q.type === "online") q.stars.forEach((s) => { s.lit = s.bad = s.missed = false; s.sel = false; }), (q.beams = []);
+      if (q.type === "aim") q.stars.forEach((s) => (s.lit = false));
+      if (q.type === "warp") $("marks").innerHTML = "";
+      $("fb").innerHTML = `<div class="feedback-box bad"><div class="head">${extra || "Not quite!"} ${GK.teamName(st.turn)}, you can steal this one for 5 points.</div></div>`;
+      paint();
+      if (q.type === "name" || q.type === "eqn") document.querySelectorAll(".choice").forEach((b, i) => { if (st.q.tried && st.q.tried.includes(i)) b.disabled = true; });
+      return;
+    }
+    if (!ok) {
+      if (q.type === "aim" || q.type === "eqn") { q.beams.push({ m: q.m, c: q.c, cls: "answer" }); addBeam({ m: q.m, c: q.c, cls: "answer" }, false); }
+      if (q.type === "online") { /* lit/missed already shown */ }
+    }
+    if (q.type === "aim" && ok) q.stars.forEach((s) => s.lit && GK.burst(document.querySelector(`[data-i="${q.stars.indexOf(s)}"]`) || $("board"), 6));
+    paintCtrl();
+    const head = ok ? pick(["⭐ Stars lit up!", "Brilliant flying!", "Spot on!", "Stellar work!"]) + ` +${pts}` : (extra ? extra + " " : "") + (st.phase === "done" && st.tLeft <= 0 ? "Time's up!" : "Not this time.");
+    $("fb").innerHTML = `<div class="feedback-box ${ok ? "good" : "bad"}"><div class="head">${head}</div><div>${working()}</div></div>
+      <div class="actions"><button class="btn big game" id="nextBtn">${st.round >= ROUNDS ? "See results ▶" : "Next mission ▶"}</button></div>`;
+    $("nextBtn").onclick = nextRound;
+    st.log.push({ q, ok, html: `${q.text.replace(/ Tap.*$| Set .*$/, "")}<div class="line">${working()}</div>` });
+    GK.teamHUD(st); $("score").textContent = st.score;
+  }
+
+  function tick() {
+    const now = performance.now(), dt = (now - lastTick) / 1000; lastTick = now;
+    if (!st || st.over || st.phase !== "play" || $("scrPlay").hidden) return;
+    st.tLeft = Math.max(0, st.tLeft - dt);
+    $("timeLeft").textContent = Math.ceil(st.tLeft) + "s";
+    $("timeFill").style.width = (100 * st.tLeft / st.tMax) + "%";
+    $("timeFill").classList.toggle("low", st.tLeft < 8);
+    $("timerLabel").textContent = st.stealing ? "Steal time" : "Time";
+    if (st.tLeft <= 0) {
+      const q = st.q;
+      if (q.type === "online") q.stars.forEach((s) => { s.lit = onLine(s, q.m, q.c); s.missed = s.lit && !s.sel; }), drawBoard();
+      if (q.type === "warp" || q.type === "name") $("marks").innerHTML = `<circle cx="${X(q.ans[0])}" cy="${Y(q.ans[1])}" r="14" fill="none" stroke="#69db7c" stroke-width="3" stroke-dasharray="5 4"/>`;
+      resolve(false, 0, "⏰");
+    }
+  }
+
+  function end() {
+    if (st.over) return;
+    st.over = true; clearInterval(timerId);
+    const review = `<h2 style="margin-top:30px">Mission log</h2><div class="review">${st.log.map((l, i) => `<div class="card"><b>${l.ok ? "✅" : "❌"} Mission ${i + 1}</b><div style="margin:4px 0">${l.html}</div></div>`).join("")}</div>`;
+    if (st.mode === "team") {
+      const w = st.red === st.blue ? "🤝 It's a draw!" : st.red > st.blue ? "🏆 Red team wins!" : "🏆 Blue team wins!";
+      GK.finish({ title: w, statsHTML: `<div class="pill"><small>Red</small>${st.red}</div><div class="pill"><small>Blue</small>${st.blue}</div>`, reviewHTML: review });
+    } else {
+      const c = st.correct, stars = c >= 9 ? 3 : c >= 7 ? 2 : c >= 5 ? 1 : 0;
+      GK.finish({ game: "star-beam", level: st.level.id, stars, title: stars ? "🚀 Mission complete!" : "Keep practising, pilot!",
+        starNote: "⭐ 5 missions · ⭐⭐ 7 missions · ⭐⭐⭐ 9 missions.",
+        statsHTML: `<div class="pill"><small>Score</small>${st.score}</div><div class="pill"><small>Missions</small>${c} / ${ROUNDS}</div>`, reviewHTML: review });
+    }
+  }
+  $("quitBtn").onclick = () => { if (st && !st.over) { st.round = ROUNDS; end(); } };
+
+  GK.setup({
+    game: "star-beam",
+    modes: [
+      { id: "solo", label: "🧑‍🚀 Solo pilot", desc: "10 missions against the clock. Earn ⭐ and squishies." },
+      { id: "team", label: "🔴🔵 Red vs Blue", desc: "Teams take turns on the projector. Miss, and the other team can steal." }
+    ],
+    levels: LEVELS, onStart: start
+  });
+  window.__sb = { GEN, onLine, segment, get st() { return st; }, choose, warp, beam, step };
+})();
+</script>
+</body>
+</html>

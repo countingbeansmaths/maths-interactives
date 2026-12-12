@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shape Impostor</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=13">
+<link rel="stylesheet" href="../../../assets/css/game.css?v=13">
+<style>
+  .rule { display: flex; align-items: center; gap: 14px; background: #1f2547; color: #fff; border-radius: 18px; padding: 14px 18px; margin-bottom: 14px; }
+  .rule .siren { font-size: 34px; animation: wob 1.6s infinite; }
+  @keyframes wob { 50% { transform: rotate(-12deg) scale(1.1); } }
+  .rule small { display: block; text-transform: uppercase; letter-spacing: .08em; font-size: 12px; opacity: .75; font-weight: 800; }
+  .rule b { font-size: 24px; }
+  .rule .q { margin-left: auto; text-align: right; font-weight: 800; opacity: .9; }
+  .crew { display: grid; gap: 14px; grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 1000px) { .crew { grid-template-columns: repeat(2, 1fr); } }
+  .mate { position: relative; background: #fff; border: 4px solid var(--line); border-radius: 20px; padding: 10px 10px 8px; cursor: pointer; font: inherit; color: var(--ink); text-align: center; transition: transform .12s, border-color .15s, box-shadow .15s; box-shadow: var(--shadow); }
+  .mate:hover:not(:disabled) { transform: translateY(-3px); border-color: #c4c8e4; }
+  .mate:disabled { cursor: default; }
+  .mate .who { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 17px; }
+  .mate .who svg { width: 38px; height: 38px; flex: none; }
+  .mate .key { margin-left: auto; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; }
+  .mate .shape { width: 100%; height: auto; display: block; }
+  .mate .nm { font-weight: 800; color: var(--muted); font-size: 15px; min-height: 20px; }
+  .mate .why { font-size: 14px; color: var(--ink); min-height: 0; margin-top: 4px; text-align: left; }
+  .mate .why .line { font-family: "Times New Roman", Times, serif; font-size: 16px; }
+  .mate.ok { border-color: var(--good); }
+  .mate.caught { border-color: var(--bad); box-shadow: 0 0 0 6px rgba(214,51,74,.18); animation: caught .6s; }
+  .mate.wrongpick { border-color: #e0a800; }
+  @keyframes caught { 30% { transform: rotate(-3deg) scale(1.04); } 60% { transform: rotate(3deg) scale(1.04); } }
+  .stamp { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%) rotate(-14deg); border: 4px solid var(--bad); color: var(--bad); background: rgba(255,255,255,.9); font-weight: 900; font-size: 18px; padding: 4px 12px; border-radius: 10px; letter-spacing: .06em; animation: stampIn .35s ease-out; pointer-events: none; }
+  @keyframes stampIn { from { transform: translate(-50%, -50%) rotate(-14deg) scale(2.2); opacity: 0; } }
+  .tick { position: absolute; right: 10px; top: 8px; font-size: 22px; background: #fff; }
+  .mate:disabled .key { visibility: hidden; }
+  .under { display: flex; gap: 12px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  .under .msg { font-size: 19px; font-weight: 800; flex: 1; }
+  .review .card svg { width: 160px; height: auto; float: right; margin-left: 8px; }
+  @media (max-width: 640px) { .rule { flex-wrap: wrap; gap: 8px 12px; } .rule b { font-size: 19px; } .rule .q { margin-left: 0; text-align: left; flex-basis: 100%; } }
+</style>
+</head>
+<body data-item="s2g1-shape-impostor" data-root="../../../">
+<div class="gwrap">
+
+  <section class="screen" id="scrStart">
+    <div class="start-hero">
+      <h1>🕵️ Shape Impostor</h1>
+      <p>Four shapes say they follow the crew rule. One of them is lying. Use the markings, the angles and the properties to catch the impostor!</p>
+      <a class="sq-link" id="sqLink" href="../../../squishies.html"></a>
+    </div>
+    <div class="pick-title">1. Choose a mode</div>
+    <div class="opts" id="modeOpts"></div>
+    <div class="pick-title">2. Choose a level</div>
+    <div class="opts" id="levelOpts"></div>
+    <div class="go-row"><button class="btn big game" id="goBtn">Start ▶</button></div>
+  </section>
+
+  <section class="screen" id="scrPlay" hidden>
+    <div class="hud">
+      <div class="teams" id="teamHud" hidden>
+        <div class="team red" id="tRed"><small>RED</small><span>0</span></div>
+        <div class="team blue" id="tBlue"><small>BLUE</small><span>0</span></div>
+      </div>
+      <div class="pill" id="scorePill"><small>Score</small><span id="score">0</span></div>
+      <div class="pill" id="roundPill"><small>Round</small><span id="round">1</span></div>
+      <div class="timer">
+        <div class="t"><span id="timerLabel">Time</span><span id="timeLeft">25s</span></div>
+        <div class="track"><div class="fill" id="timeFill" style="width:100%"></div></div>
+      </div>
+      <button class="btn ghost" id="quitBtn">End</button>
+    </div>
+    <div class="rule" id="ruleBox">
+      <span class="siren">🚨</span>
+      <div><small>Crew rule</small><b id="ruleText"></b></div>
+      <div class="q"><span class="turn-banner" id="turnBanner" hidden></span><div id="ruleHint">Tap the impostor</div></div>
+    </div>
+    <div class="crew" id="crew"></div>
+    <div class="under" id="under"></div>
+  </section>
+
+  <section class="screen end" id="scrEnd" hidden>
+    <h1 id="endTitle"></h1>
+    <div id="endStats"></div>
+    <div class="end-btns"><button class="btn big game" id="againBtn">Play again</button><button class="btn big ghost" id="menuBtn">Change level</button></div>
+    <div id="reviewWrap"></div>
+  </section>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=13"></script>
+<script src="../../../assets/js/common.js?v=13"></script>
+<script src="../../../assets/js/geo.js?v=13"></script>
+<script src="../../../assets/js/squishies.js?v=13"></script>
+<script src="../../../assets/js/gamekit.js?v=13"></script>
+<script>
+(function () {
+  const G = GEO, R = MI.rand, pick = MI.pick, shuffle = MI.shuffle;
+  const $ = (id) => document.getElementById(id);
+  const INK = "#1c2140", MUTE = "#5d6585";
+  const BOX = { w: 260, h: 190 };
+  const deg = (n) => `${n}°`;
+
+  /* ================= crew avatars (round space critters) ================= */
+  const NAMES = ["Ace", "Bix", "Coco", "Dot", "Echo", "Fizz", "Gigi", "Hex", "Ivy", "Jax", "Kiki", "Lulu", "Momo", "Nova", "Pip", "Quinn", "Rio", "Sol", "Tama", "Vee", "Wiz", "Yuki", "Zed", "Bop"];
+  const COLS = ["#ff6b6b", "#4dabf7", "#51cf66", "#fcc419", "#cc5de8", "#ff922b", "#20c997", "#f783ac"];
+  const avatar = (c) => `<svg viewBox="0 0 40 40"><line x1="20" y1="8" x2="20" y2="2" stroke="${c}" stroke-width="2.5"/><circle cx="20" cy="2.5" r="2.5" fill="${c}"/><ellipse cx="20" cy="23" rx="16" ry="14" fill="${c}"/><ellipse cx="14.5" cy="22" rx="2.6" ry="3.2" fill="#2b2233"/><ellipse cx="25.5" cy="22" rx="2.6" ry="3.2" fill="#2b2233"/><path d="M16.5 28 q3.5 3 7 0" stroke="#2b2233" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+
+  /* ================= drawing ================= */
+  const P2 = (p) => `${G.fmt(p.x)},${G.fmt(p.y)}`;
+  function fit(pts, box, pad = 34) {
+    const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const k = Math.min((box.w - 2 * pad) / (maxX - minX || 1), (box.h - 2 * pad) / (maxY - minY || 1));
+    const ox = (box.w - (maxX - minX) * k) / 2 - minX * k, oy = (box.h - (maxY - minY) * k) / 2 - minY * k;
+    return pts.map((p) => ({ x: p.x * k + ox, y: p.y * k + oy }));
+  }
+  const rot = (pts, a) => pts.map((p) => ({ x: p.x * Math.cos(a) - p.y * Math.sin(a), y: p.x * Math.sin(a) + p.y * Math.cos(a) }));
+  /* parallel-side arrows (n chevrons) at the middle of P→Q */
+  function arrows(P, Q, n) {
+    const u = G.unit(G.sub(Q, P)), nv = { x: -u.y, y: u.x }, m = G.mul(G.add(P, Q), .5);
+    let d = "";
+    for (let i = 0; i < n; i++) {
+      const c = G.add(m, G.mul(u, (i - (n - 1) / 2) * 9 + 4));
+      const a = G.add(G.add(c, G.mul(u, -8)), G.mul(nv, 6)), b = G.add(G.add(c, G.mul(u, -8)), G.mul(nv, -6));
+      d += `M ${P2(a)} L ${P2(c)} L ${P2(b)} `;
+    }
+    return d;
+  }
+
+  /* quadrilateral vertices (A B C D, anticlockwise on screen) for a type */
+  function quadPts(type) {
+    let p;
+    if (type === "square") { const s = 1; p = [[0, 0], [s, 0], [s, s], [0, s]]; }
+    else if (type === "rectangle") { const w = 1.5 + Math.random() * .7; p = [[0, 0], [w, 0], [w, 1], [0, 1]]; }
+    else if (type === "parallelogram") { const w = 1.4 + Math.random() * .5, k = (.45 + Math.random() * .35) * (Math.random() < .5 ? 1 : -1); p = [[0, 0], [w, 0], [w + k, 1], [k, 1]]; }
+    else if (type === "rhombus") { const t = (52 + R(0, 18)) * G.D2R; p = [[0, 0], [1, 0], [1 + Math.cos(t), Math.sin(t)], [Math.cos(t), Math.sin(t)]]; }
+    else if (type === "trapezium") { const w = 1.8, t = .7 + Math.random() * .5, o = Math.random() * (w - t); p = [[0, 0], [w, 0], [o + t, .9], [o, .9]]; }
+    else if (type === "kite") { const top = .45 + Math.random() * .25, bot = 1.05 + Math.random() * .3, q = .55 + Math.random() * .1; p = [[0, -top], [q, 0], [0, bot], [-q, 0]]; }
+    p = p.map(([x, y]) => ({ x, y: -y })); // y up -> screen
+    const tilt = (type === "kite" ? R(-25, 25) : pick([R(-28, 28), R(150, 210)])) * G.D2R;
+    return rot(p, tilt);
+  }
+  const MARKS = {
+    square: { ticks: [[0, 1, 1], [1, 2, 1], [2, 3, 1], [3, 0, 1]], right: [0, 1, 2, 3] },
+    rectangle: { ticks: [[0, 1, 1], [2, 3, 1], [1, 2, 2], [3, 0, 2]], right: [0, 1, 2, 3] },
+    parallelogram: { ticks: [[0, 1, 1], [2, 3, 1], [1, 2, 2], [3, 0, 2]], arrows: [[0, 1, 1], [3, 2, 1], [1, 2, 2], [0, 3, 2]] },
+    rhombus: { ticks: [[0, 1, 1], [1, 2, 1], [2, 3, 1], [3, 0, 1]], arrows: [[0, 1, 1], [3, 2, 1], [1, 2, 2], [0, 3, 2]] },
+    trapezium: { arrows: [[0, 1, 1], [3, 2, 1]] },
+    kite: { ticks: [[0, 1, 1], [0, 3, 1], [2, 1, 2], [2, 3, 2]] }
+  };
+  function drawQuad(type, opt = {}) {
+    const V = fit(quadPts(type), BOX, 30), M = MARKS[type];
+    let h = `<polygon points="${V.map(P2).join(" ")}" fill="#f3f4fb" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+    if (opt.diag) h += `<line x1="${V[0].x}" y1="${V[0].y}" x2="${V[2].x}" y2="${V[2].y}" stroke="${MUTE}" stroke-width="2" stroke-dasharray="6 5"/><line x1="${V[1].x}" y1="${V[1].y}" x2="${V[3].x}" y2="${V[3].y}" stroke="${MUTE}" stroke-width="2" stroke-dasharray="6 5"/>`;
+    (M.ticks || []).forEach(([a, b, n]) => (h += `<path d="${G.ticks(V[a], V[b], n, 7, 5)}" stroke="${INK}" stroke-width="2.5"/>`));
+    (M.arrows || []).forEach(([a, b, n]) => (h += `<path d="${arrows(V[a], V[b], n)}" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linejoin="round"/>`));
+    (M.right || []).forEach((i) => (h += `<path d="${G.rightMark(V[i], V[(i + 1) % 4], V[(i + 3) % 4], 11)}" fill="none" stroke="${INK}" stroke-width="2"/>`));
+    return h;
+  }
+  /* polygon with angle labels (triangle or quadrilateral); labels[i] = text or null */
+  function drawAngles(V, labels, opt = {}) {
+    const n = V.length;
+    let h = `<polygon points="${V.map(P2).join(" ")}" fill="#f3f4fb" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+    for (let i = 0; i < n; i++) {
+      if (!labels[i]) continue;
+      const U = V[(i + n - 1) % n], W = V[(i + 1) % n], a = G.angleAt(V[i], U, W);
+      h += `<path d="${G.arcPath(V[i], U, W, a > 115 ? 15 : 20)}" fill="none" stroke="${INK}" stroke-width="2"/>`;
+      const lp = G.bisectorPoint(V[i], U, W, Math.min(58, Math.max(30, 13 / Math.sin(Math.max(a, 10) * G.D2R / 2))));
+      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" fill="${INK}">${labels[i]}</text>`;
+    }
+    if (opt.hide != null) { // the unknown third angle: a small "?" marker
+      const i = opt.hide, U = V[(i + n - 1) % n], W = V[(i + 1) % n], a = G.angleAt(V[i], U, W);
+      const lp = G.bisectorPoint(V[i], U, W, Math.min(52, Math.max(28, 12 / Math.sin(Math.max(a, 10) * G.D2R / 2))));
+      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="800" fill="#e8590c">?</text>`;
+    }
+    return h;
+  }
+  /* triangle with angles (A apex, B, C base) fitted to BOX; returns [A,B,C] */
+  function triPts(B, C) { const T = G.triangleFromAngles(B, C, { ...BOX, pad: 34 }, { mirror: Math.random() < .4 }); return [T.A, T.B, T.C]; }
+
+  /* ================= puzzle generators =================
+     each returns { rule, cards:[{svg, name?, ok:boolean, why}] } with exactly one ok=false */
+  const NM = { square: "Square", rectangle: "Rectangle", parallelogram: "Parallelogram", rhombus: "Rhombus", trapezium: "Trapezium", kite: "Kite" };
+  const PROP = {
+    square: { perp: 1, eqd: 1, bis: 1, opp: 1, par: 2 }, rectangle: { perp: 0, eqd: 1, bis: 1, opp: 1, par: 2 },
+    parallelogram: { perp: 0, eqd: 0, bis: 1, opp: 1, par: 2 }, rhombus: { perp: 1, eqd: 0, bis: 1, opp: 1, par: 2 },
+    trapezium: { perp: 0, eqd: 0, bis: 0, opp: 0, par: 1 }, kite: { perp: 1, eqd: 0, bis: 0, opp: 0, par: 0 }
+  };
+  function build(rule, crewTypes, impTypes, why, opt = {}) {
+    const imp = pick(impTypes);
+    const cards = [0, 1, 2].map(() => ({ type: pick(crewTypes), ok: true })).concat([{ type: imp, ok: false }]);
+    return {
+      rule, cards: shuffle(cards).map((c) => ({ svg: drawQuad(c.type, opt), name: opt.names ? NM[c.type] : "", ok: c.ok, why: why(c.type, c.ok) }))
+    };
+  }
+  /* Level 2: properties shown by the markings (no names) */
+  const QUAD_MARK_RULES = [
+    () => build("We all have 4 equal sides.", ["square", "rhombus"], ["rectangle", "parallelogram", "kite"],
+      (t, ok) => ok ? "Every side has the same tick mark: 4 equal sides." : "The tick marks are different: the sides are not all equal."),
+    () => build("We all have 4 right angles.", ["square", "rectangle"], ["rhombus", "parallelogram", "trapezium"],
+      (t, ok) => ok ? "A right-angle mark at every corner." : "No right-angle marks, so the angles are not 90°."),
+    () => build("We all have exactly one pair of parallel sides.", ["trapezium"], ["parallelogram", "rhombus"],
+      (t, ok) => ok ? "Only one pair of sides has arrows." : "Two pairs of sides have arrows: two pairs of parallel sides."),
+    () => build("We all have two pairs of parallel sides.", ["parallelogram", "rhombus"], ["trapezium", "kite"],
+      (t, ok) => ok ? "Single arrows on one pair, double arrows on the other." : (t === "kite" ? "No arrows at all: a kite has no parallel sides." : "Only one pair of sides is parallel.")),
+    () => build("We are all kites.", ["kite"], ["parallelogram", "trapezium", "rectangle"],
+      (t, ok) => ok ? "Two pairs of equal sides that are next to each other." : "Its equal sides are opposite each other, or it has parallel sides. Not a kite."),
+    () => build("We are all rhombuses.", ["rhombus"], ["parallelogram", "kite", "rectangle"],
+      (t, ok) => ok ? "4 equal sides and two pairs of parallel sides." : (t === "kite" ? "Equal sides are next to each other, and no parallel sides: a kite." : "Its sides are not all equal.")),
+    () => build("We are all parallelograms.", ["parallelogram"], ["trapezium", "kite"],
+      (t, ok) => ok ? "Opposite sides are equal and parallel." : (t === "kite" ? "No parallel sides: a kite." : "Only one pair of parallel sides: a trapezium."))
+  ];
+  /* Level 3: diagonals and angles (names shown) */
+  const QUAD_PROP_RULES = [
+    () => build("Our diagonals cut each other at 90°.", ["square", "rhombus", "kite"], ["rectangle", "parallelogram"],
+      (t, ok) => ok ? `${NM[t]}: the diagonals are perpendicular.` : `${NM[t]}: the diagonals do <b>not</b> cut at 90°.`, { diag: true, names: true }),
+    () => build("Our diagonals are equal in length.", ["square", "rectangle"], ["rhombus", "parallelogram", "kite"],
+      (t, ok) => ok ? `${NM[t]}: the diagonals are equal.` : `${NM[t]}: one diagonal is longer than the other.`, { diag: true, names: true }),
+    () => build("Our diagonals bisect each other.", ["square", "rectangle", "parallelogram", "rhombus"], ["kite", "trapezium"],
+      (t, ok) => ok ? `${NM[t]}: each diagonal cuts the other in half.` : `${NM[t]}: the diagonals do <b>not</b> cut each other in half.`, { diag: true, names: true }),
+    () => build("Both pairs of our opposite angles are equal.", ["parallelogram", "rhombus", "rectangle"], ["kite", "trapezium"],
+      (t, ok) => ok ? `${NM[t]}: opposite angles are equal.` : (t === "kite" ? "Kite: only <b>one</b> pair of opposite angles is equal." : "Trapezium: opposite angles are not equal."), { names: true }),
+    () => build("We all have at least one pair of parallel sides.", ["trapezium", "parallelogram", "rectangle", "rhombus"], ["kite"],
+      (t, ok) => ok ? `${NM[t]}: has parallel sides.` : "Kite: no parallel sides at all.", { names: true })
+  ];
+
+  /* Level 1: triangle types from two given angles (work out the third) */
+  /* hide the angle that decides the type, so students must work it out:
+     the largest angle (right/obtuse/acute) or one of a pair of equal angles (isosceles) */
+  function keyAngle(vals) {
+    for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) if (vals[i] === vals[j]) return pick([i, j]);
+    return vals.indexOf(Math.max(...vals));
+  }
+  function triCard(B, C, ok, yes, no) {
+    const A = 180 - B - C, vals = [A, B, C], hide = Math.random() < .8 ? keyAngle(vals) : R(0, 2);
+    const labels = vals.map((v, i) => (i === hide ? null : deg(v)));
+    const given = vals.filter((_, i) => i !== hide);
+    const why = `<span class="line">3rd angle = 180° − ${given[0]}° − ${given[1]}° = ${vals[hide]}°</span><br>` + (ok ? `✓ ${yes}` : `✗ ${no}`);
+    return { svg: drawAngles(triPts(B, C), labels, { hide }), ok, why, vals };
+  }
+  const TRI_RULES = [
+    () => triRound("We are all isosceles triangles.",
+      (ok) => { if (ok) { const b = R(25, 75), a = 180 - 2 * b; return Math.random() < .5 ? [b, b] : [a, b]; } const a = R(25, 100); return [a, R(25, 130 - a)]; },
+      "two angles are equal, so it is isosceles", "no two angles are equal", (v) => new Set(v).size === 2),
+    () => triRound("We are all right-angled triangles.",
+      (ok) => { const a = R(20, 70); if (ok) return [a, 90 - a]; return [a, Math.max(15, 90 + pick([-1, 1]) * R(5, 18) - a)]; },
+      "one angle is 90°, so it is right-angled", "no angle is 90°", (v) => v.includes(90)),
+    () => triRound("We are all obtuse-angled triangles.",
+      (ok) => { const a = R(20, 48); return ok ? [a, R(20, 80 - a)] : [a, R(Math.max(22, 95 - a), 88)]; },
+      "one angle is more than 90°, so it is obtuse-angled", "every angle is less than 90°", (v) => Math.max(...v) > 90),
+    () => triRound("We are all acute-angled triangles.",
+      (ok) => { if (ok) { const a = R(35, 80); return [a, R(Math.max(35, 95 - a), 85)]; } const a = R(20, 50); return [a, R(20, 78 - a)]; },
+      "all three angles are less than 90°, so it is acute-angled", "one angle is more than 90°", (v) => Math.max(...v) < 90)
+  ];
+  function triRound(rule, mk, yes, no, test) {
+    const cards = [];
+    for (let i = 0; i < 4; i++) {
+      const ok = i < 3;
+      for (let tries = 0; ; tries++) {
+        const [p, q] = mk(ok), [B, C] = Math.random() < .5 ? [p, q] : [q, p];
+        if (B < 20 || C < 20 || 180 - B - C < 20) continue;
+        const v = [180 - B - C, B, C];
+        if (test(v) !== ok && tries < 200) continue;
+        cards.push(triCard(B, C, ok, yes, no)); break;
+      }
+    }
+    return { rule, cards: shuffle(cards) };
+  }
+
+  /* Level 4: angle-sum check (all angles shown; one shape's angles cannot be right) */
+  function randQuad() {
+    for (;;) {
+      const base = Math.random() * Math.PI * 2;
+      const angs = [0, 1, 2, 3].map((i) => base + i * Math.PI / 2 + (Math.random() - .5) * .9);
+      const pts = angs.map((a) => { const r = .7 + Math.random() * .6; return { x: r * Math.cos(a), y: r * Math.sin(a) }; });
+      const V = fit(pts, BOX, 38);
+      const raw = V.map((p, i) => G.angleAt(p, V[(i + 3) % 4], V[(i + 1) % 4]));
+      if (Math.abs(raw.reduce((a, b) => a + b, 0) - 360) > .5) continue; // not convex
+      if (Math.min(...raw) < 48 || Math.max(...raw) > 150) continue;
+      return { V, vals: G.roundToTotal(raw, 360) };
+    }
+  }
+  function sumRound() {
+    const cards = [];
+    for (let i = 0; i < 4; i++) {
+      const ok = i < 3, quad = Math.random() < .55;
+      let V, vals, total;
+      if (quad) { ({ V, vals } = randQuad()); total = 360; }
+      else { let a, b, c; do { a = R(25, 110); b = R(25, 150 - a); c = 180 - a - b; } while (c < 22); V = triPts(b, c); vals = [a, b, c]; total = 180; }
+      const shown = vals.slice();
+      if (!ok) { const k = R(0, shown.length - 1); shown[k] += pick([-1, 1]) * pick([10, 10, 15, 20]); }
+      const s = shown.reduce((x, y) => x + y, 0);
+      const why = `<span class="line">${shown.join("° + ")}° = ${s}°</span><br>` + (ok ? `✓ angles of a ${quad ? "quadrilateral" : "triangle"} add up to ${total}°` : `✗ should be ${total}°, so this shape cannot exist`);
+      cards.push({ svg: drawAngles(V, shown.map(deg)), ok, why });
+    }
+    return { rule: "Our angles add up correctly. We are real shapes!", cards: shuffle(cards) };
+  }
+
+  const LEVELS = [
+    { id: 1, name: "Triangle squad", desc: "Two angles given. Work out the third to name the triangle.", gen: () => pick(TRI_RULES)() },
+    { id: 2, name: "Read the markings", desc: "Tick marks, arrows and right angles tell you the shape.", gen: () => pick(QUAD_MARK_RULES)() },
+    { id: 3, name: "Diagonal detectives", desc: "Properties of diagonals and angles of special quadrilaterals.", gen: () => pick(QUAD_PROP_RULES)() },
+    { id: 4, name: "Angle sum check", desc: "180° in a triangle, 360° in a quadrilateral. Spot the fake!", gen: () => sumRound() },
+    { id: 0, tag: "ALL LEVELS", name: "Mixed", desc: "A bit of everything.", gen: () => pick([...TRI_RULES, ...QUAD_MARK_RULES, ...QUAD_PROP_RULES, sumRound])() }
+  ];
+
+  /* ================= game ================= */
+  let st = null, timerId = null, lastTick = 0;
+  const SOLO_T = 30, TEAM_T = 45, STEAL_T = 15;
+
+  function start(mode, level) {
+    st = { mode, level, n: 0, rounds: mode === "solo" ? 10 : 8, score: 0, correct: 0, red: 0, blue: 0, turn: "red", missed: [], over: false };
+    $("teamHud").hidden = mode !== "team";
+    $("scorePill").hidden = mode === "team";
+    GK.show("scrPlay");
+    next();
+    clearInterval(timerId); lastTick = performance.now(); timerId = setInterval(tick, 200);
+  }
+  function next() {
+    st.n++; st.locked = false; st.stealing = false;
+    if (st.mode === "team") st.turn = st.n % 2 ? "red" : "blue";
+    st.time = st.total = st.mode === "solo" ? SOLO_T : TEAM_T;
+    st.p = st.level.gen();
+    st.names = shuffle(NAMES).slice(0, 4); st.cols = shuffle(COLS).slice(0, 4);
+    $("ruleText").textContent = st.p.rule;
+    $("round").textContent = `${st.n} / ${st.rounds}`;
+    $("crew").innerHTML = st.p.cards.map((c, i) => `
+      <button class="mate" data-i="${i}">
+        <div class="who">${avatar(st.cols[i])}<span>${st.names[i]}</span><span class="key">${i + 1}</span></div>
+        <svg class="shape" viewBox="0 0 ${BOX.w} ${BOX.h}">${c.svg}</svg>
+        <div class="nm">${c.name || ""}</div><div class="why"></div>
+      </button>`).join("");
+    $("under").innerHTML = "";
+    paintHud();
+  }
+  function paintHud() {
+    $("score").textContent = st.score;
+    GK.teamHUD(st);
+    const b = $("turnBanner");
+    b.hidden = st.mode !== "team";
+    if (st.mode === "team") { b.className = "turn-banner " + st.turn; b.textContent = (st.stealing ? "STEAL! " : "🚨 Emergency meeting: ") + GK.teamName(st.turn); }
+    $("ruleHint").textContent = st.mode === "team" ? "Discuss, then tap" : "Tap the impostor";
+    $("timerLabel").textContent = st.mode === "team" ? (st.stealing ? "Steal time" : "Meeting time") : "Time";
+    paintTimer();
+  }
+  function paintTimer() {
+    $("timeLeft").textContent = Math.ceil(st.time) + "s";
+    $("timeFill").style.width = (100 * st.time / st.total) + "%";
+    $("timeFill").classList.toggle("low", st.time <= 8);
+  }
+  function tick() {
+    const now = performance.now(), dt = (now - lastTick) / 1000; lastTick = now;
+    if (!st || st.over || st.locked) return;
+    const before = Math.ceil(st.time);
+    st.time = Math.max(0, st.time - dt); paintTimer();
+    if (st.time <= 5 && Math.ceil(st.time) !== before) MI.sound("tick");
+    if (st.time <= 0) choose(-1);
+  }
+
+  function reveal(chosen, good) {
+    const cards = [...document.querySelectorAll(".mate")];
+    cards.forEach((el, i) => {
+      const c = st.p.cards[i];
+      el.disabled = true;
+      el.querySelector(".why").innerHTML = c.why;
+      if (!c.ok) { el.classList.add("caught"); el.insertAdjacentHTML("beforeend", `<div class="stamp">🎭 IMPOSTOR</div>`); }
+      else { el.classList.add(i === chosen ? "wrongpick" : "ok"); el.insertAdjacentHTML("beforeend", `<span class="tick">${i === chosen ? "🙋" : "✅"}</span>`); }
+    });
+    const imp = cards[st.p.cards.findIndex((c) => !c.ok)];
+    if (good) GK.burst(imp, 18);
+  }
+  function choose(i) {
+    if (!st || st.locked) return;
+    const impI = st.p.cards.findIndex((c) => !c.ok);
+    const good = i === impI;
+    if (st.mode === "solo") {
+      st.locked = true;
+      if (good) { const pts = 10 + Math.ceil(st.time / 6); st.score += pts; st.correct++; MI.sound("good"); GK.popText($("ruleBox"), "+" + pts); }
+      else { MI.sound("bad"); st.missed.push({ p: st.p, chosen: i }); }
+      reveal(i, good); paintHud();
+      afterRound(good ? "✅ Caught the impostor!" : i < 0 ? "⏰ Time's up! Here's the impostor." : "❌ That one follows the rule. Here's the real impostor.");
+    } else {
+      if (good) {
+        const pts = st.stealing ? 5 : 10; st[st.turn] += pts; st.locked = true;
+        MI.sound("good"); reveal(i, true); paintHud();
+        afterRound(`✅ ${GK.teamName(st.turn)} ${st.stealing ? "steals" : "scores"} ${pts} points!`);
+      } else if (!st.stealing) {
+        MI.sound("bad");
+        if (i >= 0) { const el = document.querySelectorAll(".mate")[i]; el.classList.add("wrongpick"); el.disabled = true; el.querySelector(".why").innerHTML = st.p.cards[i].why; }
+        st.stealing = true; st.turn = st.turn === "red" ? "blue" : "red"; st.time = st.total = STEAL_T;
+        MI.toast(`${GK.teamName(st.turn)}, steal for 5 points!`, 2200); paintHud();
+      } else {
+        st.locked = true; MI.sound("bad"); st.missed.push({ p: st.p, chosen: i }); reveal(i, false); paintHud();
+        afterRound("Nobody caught it this time. Here's the impostor.");
+      }
+    }
+  }
+  function afterRound(msg) {
+    const last = st.n >= st.rounds;
+    $("under").innerHTML = `<div class="msg">${msg}</div><button class="btn big game" id="nextBtn">${last ? "See results ▶" : "Next round ▶"}</button>`;
+    $("nextBtn").onclick = () => (last ? end() : next());
+    $("nextBtn").focus({ preventScroll: true });
+  }
+  $("crew").onclick = (e) => { const b = e.target.closest(".mate"); if (b && !b.disabled) choose(+b.dataset.i); };
+  document.addEventListener("keydown", (e) => {
+    if ($("scrPlay").hidden || !st) return;
+    if (/^[1-4]$/.test(e.key)) { const b = document.querySelectorAll(".mate")[+e.key - 1]; if (b && !b.disabled) choose(+e.key - 1); }
+    if (e.key === "Enter" && $("nextBtn")) { e.preventDefault(); $("nextBtn").click(); }
+  });
+
+  function end() {
+    st.over = true; clearInterval(timerId);
+    const review = st.missed.length ? `<h2 style="margin-top:30px">The impostors that got away</h2><div class="review">${st.missed.map((m) => {
+      const c = m.p.cards.find((x) => !x.ok);
+      return `<div class="card"><svg viewBox="0 0 ${BOX.w} ${BOX.h}">${c.svg}</svg><b>${m.p.rule}</b><div style="margin-top:6px">${c.name ? `<b>${c.name}.</b> ` : ""}${c.why}</div></div>`;
+    }).join("")}</div>` : "";
+    if (st.mode === "solo") {
+      const stars = st.correct >= 9 ? 3 : st.correct >= 7 ? 2 : st.correct >= 5 ? 1 : 0;
+      GK.finish({ game: "shape-impostor", level: st.level.id, stars, title: stars === 3 ? "🕵️ Master detective!" : "Case closed!",
+        starNote: "⭐ 5 caught · ⭐⭐ 7 caught · ⭐⭐⭐ 9 caught.",
+        statsHTML: `<div class="pill"><small>Caught</small>${st.correct} / ${st.rounds}</div><div class="pill"><small>Score</small>${st.score}</div>`, reviewHTML: review });
+    } else {
+      GK.finish({ title: st.red === st.blue ? "It's a draw! 🤝" : st.red > st.blue ? "🔴 Red team wins!" : "🔵 Blue team wins!",
+        statsHTML: `<div class="team red turn"><small>RED</small>${st.red}</div><div class="team blue turn"><small>BLUE</small>${st.blue}</div>`, reviewHTML: review });
+    }
+  }
+  $("quitBtn").onclick = () => st && !st.over && end();
+
+  GK.setup({
+    game: "shape-impostor",
+    modes: [
+      { id: "solo", label: "🕵️ Solo detective", desc: "10 rounds, 30 seconds each. Faster catches score more. Earn ⭐ and squishies." },
+      { id: "team", label: "🔴 Red vs 🔵 Blue", desc: "8 rounds. Hold an emergency meeting, then tap. Wrong? The other team can steal." }
+    ],
+    levels: LEVELS, onStart: start
+  });
+  window.__imp = { LEVELS, TRI_RULES, QUAD_MARK_RULES, QUAD_PROP_RULES, sumRound };
+})();
+</script>
+</body>
+</html>

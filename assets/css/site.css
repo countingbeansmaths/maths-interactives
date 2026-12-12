@@ -34,6 +34,9 @@
 .m { font-family: "Times New Roman", Times, serif; font-style: italic; font-size: 1.08em; }
 .mx, .frac { font-family: "Times New Roman", Times, serif; font-size: 1.08em; }
 .mx .m, .frac .m { font-size: 1em; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.1; margin: 0 2px; }
+.frac > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 3px; }
+.frac > span:last-child { padding: 0 3px; }
 html, body { margin: 0; }
 body {
   font-family: var(--font);
@@ -251,6 +254,8 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .4em; }
 .type-head .ico { font-size: 40px; }
 .type-head h1 { margin: 0; font-size: 32px; }
 .type-head .for { color: var(--muted); font-size: 16px; }
+.type-head .sq-chip { margin-left: auto; font-weight: 800; text-decoration: none; color: var(--game); background: var(--game-soft); padding: 8px 16px; border-radius: 999px; white-space: nowrap; }
+.type-head .sq-chip:hover { filter: brightness(.96); }
 
 .ch-group { margin-top: 26px; }
 .ch-group h2 { font-size: 18px; color: var(--muted); font-weight: 700; margin-bottom: 10px; }

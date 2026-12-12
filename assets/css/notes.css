@@ -37,9 +37,6 @@ table.tbl { width: 100%; border-collapse: collapse; background: #fff; border-rad
 .reveal.open .ans { display: block; }
 .reveal.open .btn { display: none; }
 .reveal .btn { font-size: 14px; padding: 6px 12px; }
-.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.1; margin: 0 2px; }
-.frac > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 3px; }
-.frac > span:last-child { padding: 0 3px; }
 @media print {
   .sheet { padding: 0; } .sheet h2 { margin-top: 18px; }
   .reveal .ans { display: block !important; } .reveal .btn { display: none !important; }

@@ -164,6 +164,15 @@ window.SITE = {
       minutes: 5
     },
     {
+      id: "s2g1-shape-impostor",
+      level: "sec2", course: "g1", chapter: 1, section: "1.3",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Shape Impostor",
+      blurb: "Four shapes, one crew rule, one impostor. Catch it using angles and properties.",
+      path: "sec2/g1/ch01-triangles-quadrilaterals/shape-impostor.html",
+      minutes: 10
+    },
+    {
       id: "s2g1-quad-explorer",
       level: "sec2", course: "g1", chapter: 1, section: "1.3",
       type: "manipulative", stages: ["Teach", "We do"],
@@ -180,12 +189,30 @@ window.SITE = {
       path: "sec2/g1/ch02-algebraic-expressions/algebra-discs.html"
     },
     {
+      id: "s2g1-term-merge",
+      level: "sec2", course: "g1", chapter: 2, section: "2.1",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Term Merge",
+      blurb: "Drop algebra tiles. Like terms merge, opposites vanish. Fill the orders before the board fills up.",
+      path: "sec2/g1/ch02-algebraic-expressions/term-merge.html",
+      minutes: 10
+    },
+    {
       id: "s2g1-balance-scale",
       level: "sec2", course: "g1", chapter: 3, section: "3.1",
       type: "manipulative", stages: ["Teach", "We do"],
       title: "Balance Scale",
       blurb: "Keep the scale balanced while you get the variable on its own.",
       path: "sec2/g1/ch03-linear-equations/balance-scale.html"
+    },
+    {
+      id: "s2g1-escape-the-lab",
+      level: "sec2", course: "g1", chapter: 3, section: "3.1",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Escape the Lab",
+      blurb: "Escape room: find clues, solve the equations and dial the codes to get out.",
+      path: "sec2/g1/ch03-linear-equations/escape-the-lab.html",
+      minutes: 15
     },
     {
       id: "s2g1-coordinate-artist",
@@ -202,6 +229,15 @@ window.SITE = {
       title: "Line Explorer",
       blurb: "Change the gradient and intercept, and watch the line move.",
       path: "sec2/g1/ch04-functions-graphs/line-explorer.html"
+    },
+    {
+      id: "s2g1-star-beam",
+      level: "sec2", course: "g1", chapter: 4, section: "4.3",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Star Beam",
+      blurb: "Read coordinates, test points on a line and aim a beam to light up a row of stars.",
+      path: "sec2/g1/ch04-functions-graphs/star-beam.html",
+      minutes: 15
     },
     {
       id: "s2g1-typing-rate",

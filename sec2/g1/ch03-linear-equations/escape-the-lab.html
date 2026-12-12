@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape the Lab</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=13">
+<link rel="stylesheet" href="../../../assets/css/game.css?v=13">
+<style>
+  .esc { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 980px) { .esc { grid-template-columns: 1fr; } }
+  .scene { background: #fff; border-radius: 20px; box-shadow: var(--shadow); border: 1px solid var(--line); overflow: hidden; position: relative; }
+  .scene svg { display: block; width: 100%; height: auto; }
+  .scene .cap { position: absolute; left: 12px; top: 10px; background: rgba(31,37,71,.85); color: #fff; font-weight: 800; padding: 4px 12px; border-radius: 10px; font-size: 15px; }
+  .hot { cursor: pointer; }
+  .hot:hover > .obj { filter: brightness(1.08) drop-shadow(0 0 6px #ffd43b); }
+  .hot .spark { animation: spark 1.4s infinite; transform-box: fill-box; transform-origin: center; }
+  .hot.found .spark { display: none; }
+  .hot.found > .obj { opacity: .75; }
+  @keyframes spark { 50% { transform: scale(1.35); opacity: .6; } }
+  .locky { display: flex; gap: 12px; align-items: flex-start; }
+  .locky svg { width: 64px; height: 64px; flex: none; }
+  .bubble { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 10px 14px; font-size: 17px; position: relative; flex: 1; }
+  .bubble:before { content: ""; position: absolute; left: -10px; top: 18px; border: 8px solid transparent; border-right-color: var(--line); }
+  .clues { display: grid; gap: 10px; margin-top: 12px; }
+  .clue { border-radius: 16px; border: 3px solid; background: #fff; padding: 10px 14px; }
+  .clue.new { animation: clueIn .35s; }
+  @keyframes clueIn { from { transform: scale(.9); opacity: 0; } }
+  .clue.c0 { border-color: #e5484d; } .clue.c1 { border-color: #2f7fe0; } .clue.c2 { border-color: #e09b00; }
+  .clue .hd { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; color: var(--muted); }
+  .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; flex: none; }
+  .d0 { background: #e5484d; } .d1 { background: #2f7fe0; } .d2 { background: #e09b00; }
+  .clue .eq { font-family: "Times New Roman", Times, serif; font-size: 24px; margin: 4px 0; }
+  .clue .txt { font-size: 17px; margin: 4px 0; }
+  .clue .hintbtn { margin-left: auto; font: inherit; font-size: 13px; font-weight: 800; border: 1px solid var(--line); background: #fff8e6; border-radius: 8px; padding: 3px 9px; cursor: pointer; }
+  .clue .hint, .clue .work { font-family: "Times New Roman", Times, serif; font-size: 19px; background: #f6f7fb; border-radius: 10px; padding: 6px 10px; margin-top: 6px; }
+  .clue .work { background: var(--good-soft); }
+  .clue.missing { border-style: dashed; color: var(--muted); font-size: 15px; animation: none; }
+  .lockbox { margin-top: 14px; background: #1f2547; border-radius: 18px; padding: 14px; color: #fff; text-align: center; }
+  .lockbox .lbl { font-weight: 800; letter-spacing: .08em; font-size: 13px; text-transform: uppercase; opacity: .8; margin-bottom: 8px; }
+  .dials { display: flex; justify-content: center; gap: 12px; }
+  .dial { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .dial button { width: 56px; height: 30px; border-radius: 10px; border: 0; background: rgba(255,255,255,.15); color: #fff; font-size: 16px; cursor: pointer; }
+  .dial .val { width: 64px; height: 72px; border-radius: 14px; background: #fff; color: var(--ink); font-size: 44px; font-weight: 900; display: grid; place-items: center; border: 5px solid; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .dial .val.sel { box-shadow: 0 0 0 4px #ffd43b; }
+  .dial .val.bad { background: #ffe0e4; animation: shake .35s; }
+  .dial.c0 .val { border-color: #e5484d; } .dial.c1 .val { border-color: #2f7fe0; } .dial.c2 .val { border-color: #e09b00; }
+  .lockbox .btn { margin-top: 12px; width: 100%; }
+  .lockbox.open { background: var(--good); }
+  .done-panel { text-align: center; padding: 10px 0 0; }
+  .unlocked { position: absolute; left: 50%; top: 50%; font-size: 90px; transform: translate(-50%, -50%); animation: unl .8s ease-out forwards; pointer-events: none; }
+  @keyframes unl { 0% { transform: translate(-50%, -50%) scale(0); } 60% { transform: translate(-50%, -50%) scale(1.3); } 100% { transform: translate(-50%, -50%) scale(1); opacity: .9; } }
+  .door-open { animation: doorOpen 1s ease-in forwards; transform-origin: left center; transform-box: fill-box; }
+  @keyframes doorOpen { to { transform: scaleX(.12); } }
+  .map { display: flex; gap: 6px; align-items: center; }
+  .map span { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-size: 14px; font-weight: 900; background: #e5e7f2; color: var(--muted); }
+  .map span.now { background: var(--game); color: #fff; }
+  .map span.ok { background: var(--good); color: #fff; }
+</style>
+</head>
+<body data-item="s2g1-escape-the-lab" data-root="../../../">
+<div class="gwrap">
+
+  <section class="screen" id="scrStart">
+    <div class="start-hero">
+      <h1>🔐 Escape the Lab</h1>
+      <p>You stayed back to finish your homework, and LOCKY, the lab's friendly smart lock, has locked every door for the night! Search each room for clues, solve the equations and dial in the codes to escape.</p>
+      <a class="sq-link" id="sqLink" href="../../../squishies.html"></a>
+    </div>
+    <div class="pick-title">1. Choose a mode</div>
+    <div class="opts" id="modeOpts"></div>
+    <div class="pick-title">2. Choose a lab</div>
+    <div class="opts" id="levelOpts"></div>
+    <div class="go-row"><button class="btn big game" id="goBtn">Enter the lab ▶</button></div>
+  </section>
+
+  <section class="screen" id="scrPlay" hidden>
+    <div class="hud">
+      <div class="pill"><small id="timeLbl">Time</small><span id="clock">0:00</span></div>
+      <div class="pill"><small>Hints used</small><span id="hints">0</span></div>
+      <div class="pill"><small>Rooms</small><div class="map" id="map"></div></div>
+      <div style="flex:1"></div>
+      <button class="btn ghost" id="quitBtn">Give up</button>
+    </div>
+    <div class="esc">
+      <div class="scene" id="scene"></div>
+      <div>
+        <div class="locky"><svg viewBox="0 0 64 64" id="lockyFace"></svg><div class="bubble" id="say"></div></div>
+        <div class="clues" id="clues"></div>
+        <div class="lockbox" id="lockbox"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen end" id="scrEnd" hidden>
+    <h1 id="endTitle"></h1>
+    <div id="endStats"></div>
+    <div class="end-btns"><button class="btn big game" id="againBtn">Play again</button><button class="btn big ghost" id="menuBtn">Choose another lab</button></div>
+    <div id="reviewWrap"></div>
+  </section>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=13"></script>
+<script src="../../../assets/js/common.js?v=13"></script>
+<script src="../../../assets/js/squishies.js?v=13"></script>
+<script src="../../../assets/js/gamekit.js?v=13"></script>
+<script>
+(function () {
+  const R = MI.rand, pick = MI.pick;
+  const $ = (id) => document.getElementById(id);
+
+  /* ================= maths text helpers ================= */
+  const V = (l) => `<i class="m">${l}</i>`;
+  const N = (n) => (n < 0 ? "−" + Math.abs(n) : String(n));
+  const T = (a, l) => (a === 1 ? V(l) : a === -1 ? "−" + V(l) : N(a) + V(l));       // ax
+  const plusN = (b) => (b < 0 ? ` − ${Math.abs(b)}` : ` + ${b}`);                   // " + b"
+  const plusT = (a, l) => (a < 0 ? ` − ${T(-a, l)}` : ` + ${T(a, l)}`);
+  const fr = (top, bot) => `<span class="frac"><span>${top}</span><span>${bot}</span></span>`;
+  const dig = () => R(1, 9);
+
+  /* ================= equation generators: { eq | txt, ans, steps[], hint } ================= */
+  const L = () => pick(["x", "x", "y", "p", "n", "k"]);
+  const G31 = [
+    () => { const l = L(), x = dig(), a = R(3, 15), b = x + a; return { eq: `${V(l)} + ${a} = ${b}`, ans: x, steps: [`${V(l)} = ${b} − ${a}`, `${V(l)} = ${x}`] }; },
+    () => { const l = L(), x = dig(), a = R(2, 9); return { eq: `${a}${V(l)} = ${a * x}`, ans: x, steps: [`${V(l)} = ${a * x} ÷ ${a}`, `${V(l)} = ${x}`] }; },
+    () => { const l = L(), [a, b] = pick([[2, 2], [2, 3], [2, 4], [3, 2], [3, 3], [4, 2]]); return { eq: `${fr(V(l), a)} = ${b}`, ans: a * b, steps: [`${V(l)} = ${b} × ${a}`, `${V(l)} = ${a * b}`] }; },
+    () => { const l = L(), x = dig(), a = R(2, 6), b = R(1, 12), c = a * x + b; return { eq: `${a}${V(l)} + ${b} = ${c}`, ans: x, steps: [`${a}${V(l)} = ${c} − ${b}`, `${a}${V(l)} = ${c - b}`, `${V(l)} = ${x}`] }; },
+    () => { const l = L(), x = dig(), a = R(2, 6), b = R(1, 9), c = a * x - b; return { eq: `${a}${V(l)} − ${b} = ${N(c)}`, ans: x, steps: [`${a}${V(l)} = ${N(c)} + ${b}`, `${a}${V(l)} = ${c + b}`, `${V(l)} = ${x}`] }; }
+  ];
+  const G31b = [ // unknowns on both sides, negatives, fractions
+    () => { const l = L(), x = dig(), c = R(1, 4), a = c + R(1, 4), b = R(1, 10), d = (a - c) * x + b; return { eq: `${a}${V(l)} + ${b} = ${T(c, l)} + ${d}`, ans: x, steps: [`${a}${V(l)} − ${T(c, l)} = ${d} − ${b}`, `${T(a - c, l)} = ${d - b}`, `${V(l)} = ${x}`] }; },
+    () => { const l = L(), x = dig(), b = R(2, 5), a = R(10, 30), c = a - b * x; return { eq: `${a} − ${b}${V(l)} = ${N(c)}`, ans: x, steps: [`−${b}${V(l)} = ${N(c)} − ${a}`, `−${b}${V(l)} = ${N(c - a)}`, `${V(l)} = ${fr(N(c - a), "−" + b)} = ${x}`] }; },
+    () => { const l = L(), [a, x] = pick([[2, 4], [2, 6], [2, 8], [3, 3], [3, 6], [3, 9], [4, 4], [4, 8]]), b = R(1, 9), c = x / a + b; return { eq: `${fr(V(l), a)} + ${b} = ${c}`, ans: x, steps: [`${fr(V(l), a)} = ${c} − ${b} = ${c - b}`, `${V(l)} = ${c - b} × ${a}`, `${V(l)} = ${x}`] }; },
+    () => { const l = L(), x = dig(), a = R(2, 5), c = a + R(1, 4), b = R(2, 9), d = b + (c - a) * x; return { eq: `${a}${V(l)} + ${d} = ${c}${V(l)} + ${b}`, ans: x, steps: [`${d} − ${b} = ${c}${V(l)} − ${T(a, l)}`, `${d - b} = ${T(c - a, l)}`, `${V(l)} = ${x}`] }; }
+  ];
+  const G32 = [
+    () => { const l = L(), x = dig(), a = R(2, 6), b = R(1, 6), c = a * (x + b); return { eq: `${a}(${V(l)} + ${b}) = ${c}`, ans: x, steps: [`${a}${V(l)} + ${a * b} = ${c}`, `${a}${V(l)} = ${c - a * b}`, `${V(l)} = ${x}`] }; },
+    () => { const l = L(), x = dig(), a = R(2, 6), b = R(1, 9), c = a * (x - b); return { eq: `${a}(${V(l)} − ${b}) = ${N(c)}`, ans: x, steps: [`${a}${V(l)} − ${a * b} = ${N(c)}`, `${a}${V(l)} = ${N(c)} + ${a * b} = ${c + a * b}`, `${V(l)} = ${x}`] }; },
+    () => { const l = L(), x = dig(), a = R(2, 5), b = R(1, 6), c = R(1, 8), e = (a - 1) * x + a * b - c; return { eq: `${a}(${V(l)} + ${b}) − (${V(l)} + ${c}) = ${N(e)}`, ans: x, steps: [`${a}${V(l)} + ${a * b} − ${V(l)} − ${c} = ${N(e)}`, `${T(a - 1, l)}${a * b - c ? plusN(a * b - c) : ""} = ${N(e)}`, `${T(a - 1, l)} = ${N(e - (a * b - c))}`, `${V(l)} = ${x}`] }; },
+    () => { const l = L(), x = dig(), a = R(2, 4), b = R(1, 5), k = R(2, 4), m = R(1, 3); const lhs = a * (x + b), rest = lhs - k * x; if (rest <= 0) return G32[0](); return { eq: `${a}(${V(l)} + ${b}) = ${k}${V(l)} + ${rest}`, ans: x, steps: [`${a}${V(l)} + ${a * b} = ${k}${V(l)} + ${rest}`, `${a}${V(l)} − ${k}${V(l)} = ${rest} − ${a * b}`, `${T(a - k, l)} = ${N(rest - a * b)}`, `${V(l)} = ${x}`].map((s) => s), check: a !== k }; }
+  ].map((g) => () => { for (;;) { const q = g(); if (q.check !== false) return q; } });
+  const G33 = [
+    () => { const x = dig(), a = R(2, 6), b = R(2, 15), c = a * x + b; return { txt: `I think of a number. I multiply it by ${a}, then add ${b}. The answer is ${c}. What is my number?`, ans: x, steps: [`Let the number be ${V("n")}.`, `${a}${V("n")} + ${b} = ${c}`, `${a}${V("n")} = ${c - b}`, `${V("n")} = ${x}`] }; },
+    () => { const x = R(1, 5), k = R(3, 6), f = R(2, 9), tot = k * x + f; return { txt: `${k} pens and a $${f} file cost $${tot} altogether. How many dollars does one pen cost?`, ans: x, steps: [`Let one pen cost $${V("p")}.`, `${k}${V("p")} + ${f} = ${tot}`, `${k}${V("p")} = ${tot - f}`, `${V("p")} = ${x}`] }; },
+    () => { const n = dig(), S = 3 * n + 3; return { txt: `The sum of three consecutive whole numbers is ${S}. What is the smallest number?`, ans: n, steps: [`Let the smallest be ${V("n")}.`, `${V("n")} + (${V("n")} + 1) + (${V("n")} + 2) = ${S}`, `3${V("n")} + 3 = ${S}`, `${V("n")} = ${n}`] }; },
+    () => { const w = R(2, 9), d = R(2, 6), P = 2 * (2 * w + d); return { txt: `A rectangle is ${d} cm longer than it is wide. Its perimeter is ${P} cm. How wide is it, in cm?`, ans: w, steps: [`Let the width be ${V("w")} cm.`, `2(${V("w")} + ${V("w")} + ${d}) = ${P}`, `4${V("w")} + ${2 * d} = ${P}`, `${V("w")} = ${w}`] }; },
+    () => { const x = R(3, 9), d = R(2, 6), S = 2 * x + d; return { txt: `Jun is ${d} years older than his little sister. Their ages add up to ${S}. How old is his sister?`, ans: x, steps: [`Let the sister be ${V("s")} years old.`, `${V("s")} + (${V("s")} + ${d}) = ${S}`, `2${V("s")} + ${d} = ${S}`, `${V("s")} = ${x}`] }; }
+  ];
+  /* exit door: each answer is used in the next clue */
+  function chain(hard) {
+    const x = dig(), c = R(1, 3), a = c + R(1, 3), b = R(1, 9), d = (a - c) * x + b;
+    let y; do { y = dig(); } while (y === x);
+    const k = 2 * y - x;
+    let z; do { z = dig(); } while (z === y);
+    const c1 = { eq: `${a}${V("x")} + ${b} = ${T(c, "x")} + ${d}`, ans: x, steps: [`${T(a - c, "x")} = ${d - b}`, `${V("x")} = ${x}`] };
+    const c2 = { txt: `Use your ${V("x")} from the red clue.`, eq: `2${V("y")} − ${V("x")} = ${N(k)}`, ans: y, steps: [`2${V("y")} − ${x} = ${N(k)}`, `2${V("y")} = ${k + x}`, `${V("y")} = ${y}`] };
+    let c3;
+    if (hard) { const m = R(2, 4), nn = m * (z - y); c3 = { txt: `Use your ${V("y")} from the blue clue.`, eq: `${m}(${V("z")} − ${V("y")}) = ${N(nn)}`, ans: z, steps: [`${m}(${V("z")} − ${y}) = ${N(nn)}`, `${m}${V("z")} − ${m * y} = ${N(nn)}`, `${m}${V("z")} = ${nn + m * y}`, `${V("z")} = ${z}`] }; }
+    else { const nn = 3 * z - y; c3 = { txt: `Use your ${V("y")} from the blue clue.`, eq: `3${V("z")} − ${V("y")} = ${N(nn)}`, ans: z, steps: [`3${V("z")} − ${y} = ${N(nn)}`, `3${V("z")} = ${nn + y}`, `${V("z")} = ${z}`] }; }
+    return [c1, c2, c3];
+  }
+  const three = (gens) => { const g = MI.shuffle(gens); return [g[0](), g[1](), g[2 % g.length]()]; };
+
+  /* ================= scenes (800 × 440) with three clue hotspots ================= */
+  const spark = (x, y) => `<g class="spark"><circle cx="${x}" cy="${y}" r="13" fill="#ffd43b" opacity=".9"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-size="16">✨</text></g>`;
+  const hot = (i, inner, sx, sy) => `<g class="hot" data-i="${i}"><g class="obj">${inner}</g>${spark(sx, sy)}</g>`;
+  const room = (wall, floor) => `<rect width="800" height="440" fill="${wall}"/><rect y="340" width="800" height="100" fill="${floor}"/><rect y="334" width="800" height="8" fill="#00000014"/>`;
+  const SCENES = {
+    entrance: {
+      name: "The lab entrance", where: ["Notice board", "Doormat", "Plant pot"],
+      svg: () => room("#e3eef0", "#c8b495") +
+        `<g id="door"><rect x="330" y="96" width="150" height="244" rx="6" fill="#8d6e63"/><rect x="350" y="116" width="110" height="80" rx="6" fill="#bfe3ef"/><circle cx="460" cy="230" r="8" fill="#ffd43b"/><rect x="448" y="244" width="24" height="22" rx="4" fill="#5d6585"/><path d="M452 244 v-8 a8 8 0 0 1 16 0 v8" fill="none" stroke="#5d6585" stroke-width="4"/></g>` +
+        `<text x="405" y="86" text-anchor="middle" font-size="20" font-weight="800" fill="#1c2140">MATHS LAB</text>` +
+        hot(0, `<rect x="60" y="110" width="200" height="140" rx="8" fill="#d4a373"/><rect x="72" y="122" width="80" height="56" fill="#fff"/><rect x="160" y="130" width="86" height="60" fill="#fff3bf"/><rect x="84" y="186" width="96" height="52" fill="#e7f5ff"/><circle cx="112" cy="124" r="5" fill="#e5484d"/><circle cx="203" cy="132" r="5" fill="#2f7fe0"/>`, 252, 112) +
+        hot(1, `<rect x="320" y="336" width="170" height="30" rx="8" fill="#6a994e"/><text x="405" y="357" text-anchor="middle" font-size="16" font-weight="800" fill="#e9f5db">WELCOME</text>`, 490, 336) +
+        hot(2, `<path d="M590 340 l12-70 h76 l12 70z" fill="#e07a5f"/><path d="M640 270 q-50-60-10-110 q10 50 10 110 q0-70 40-100 q20 50-40 100" fill="#52b788"/><path d="M640 270 q-30-40-60-40 q20 30 60 40" fill="#40916c"/>`, 690, 150)
+    },
+    chem: {
+      name: "The chemistry bench", where: ["Red beaker", "Blue beaker", "Yellow beaker"],
+      svg: () => room("#eaf4ea", "#b9a88f") +
+        `<rect x="40" y="250" width="520" height="22" rx="6" fill="#6d597a"/><rect x="60" y="272" width="16" height="68" fill="#6d597a"/><rect x="524" y="272" width="16" height="68" fill="#6d597a"/>` +
+        `<rect x="40" y="70" width="190" height="110" rx="8" fill="#fff" stroke="#c9cde3" stroke-width="3"/><text x="135" y="112" text-anchor="middle" font-size="18" font-weight="800" fill="#2b9348">SAFETY FIRST</text><text x="135" y="140" text-anchor="middle" font-size="15" fill="#5d6585">Goggles on 🥽</text>` +
+        `<g id="door"><rect x="600" y="90" width="160" height="250" rx="8" fill="#adb5bd"/><rect x="616" y="110" width="128" height="100" rx="6" fill="#dee2e6"/><rect x="616" y="220" width="128" height="100" rx="6" fill="#dee2e6"/><rect x="660" y="150" width="40" height="26" rx="4" fill="#1f2547"/></g>` +
+        [["#ff6b6b", 110], ["#4dabf7", 260], ["#fcc419", 410]].map(([c, x], i) => hot(i, `<path d="M${x - 30} 160 h60 v10 h-6 v62 q0 18-18 18 h-12 q-18 0-18-18 v-62 h-6z" fill="#ffffffcc" stroke="#868e96" stroke-width="3"/><path d="M${x - 22} 200 h44 v32 q0 12-12 12 h-20 q-12 0-12-12z" fill="${c}"/><circle cx="${x - 6}" cy="214" r="4" fill="#fff" opacity=".7"/><rect x="${x - 26}" y="176" width="52" height="16" rx="3" fill="#fff" stroke="#868e96"/>`, x + 34, 152)).join("")
+    },
+    computer: {
+      name: "The computer corner", where: ["Sticky note", "Printer", "Mug"],
+      svg: () => room("#eef0ff", "#b8a6a0") +
+        `<rect x="140" y="250" width="520" height="22" rx="6" fill="#495057"/><rect x="160" y="272" width="16" height="68" fill="#495057"/><rect x="624" y="272" width="16" height="68" fill="#495057"/>` +
+        `<g id="door"><rect x="300" y="90" width="220" height="150" rx="10" fill="#1f2547"/><rect x="314" y="104" width="192" height="118" rx="4" fill="#2f7fe0"/><text x="410" y="160" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">🔒 PASSCODE</text><text x="410" y="186" text-anchor="middle" font-size="14" fill="#d0ebff">3 digits needed</text><rect x="396" y="240" width="28" height="12" fill="#1f2547"/></g>` +
+        hot(0, `<rect x="474" y="100" width="58" height="52" fill="#ffe066" transform="rotate(8 503 126)"/><path d="M484 118 h36 M484 130 h30" stroke="#c99400" stroke-width="3" transform="rotate(8 503 126)"/>`, 540, 96) +
+        hot(1, `<rect x="160" y="192" width="110" height="58" rx="8" fill="#ced4da"/><rect x="176" y="168" width="78" height="30" fill="#fff" stroke="#adb5bd"/><rect x="176" y="226" width="78" height="6" fill="#495057"/>`, 268, 168) +
+        hot(2, `<path d="M560 200 h46 v40 q0 10-10 10 h-26 q-10 0-10-10z" fill="#ff8787"/><path d="M606 210 q16 0 16 12 q0 12-16 12" fill="none" stroke="#ff8787" stroke-width="6"/><path d="M572 190 q4-10 0-18 M590 190 q4-10 0-18" stroke="#adb5bd" stroke-width="3" fill="none"/>`, 620, 186)
+    },
+    robot: {
+      name: "The robot workshop", where: ["Blueprint", "Toolbox", "Tablet"],
+      svg: () => room("#fff4e6", "#a8a29e") +
+        `<rect x="420" y="260" width="340" height="20" rx="6" fill="#8d6e63"/><rect x="440" y="280" width="14" height="60" fill="#8d6e63"/><rect x="726" y="280" width="14" height="60" fill="#8d6e63"/>` +
+        `<g id="door"><rect x="220" y="170" width="130" height="120" rx="24" fill="#74c0fc"/><rect x="240" y="96" width="90" height="74" rx="18" fill="#a5d8ff"/><circle cx="268" cy="130" r="8" fill="#1f2547"/><circle cx="302" cy="130" r="8" fill="#1f2547"/><path d="M262 150 q23 10 46 0" stroke="#1f2547" stroke-width="4" fill="none"/><rect x="250" y="200" width="70" height="44" rx="8" fill="#1f2547"/><text x="285" y="228" text-anchor="middle" font-size="14" font-weight="800" fill="#69db7c">CODE?</text><rect x="236" y="290" width="30" height="50" rx="8" fill="#74c0fc"/><rect x="304" y="290" width="30" height="50" rx="8" fill="#74c0fc"/><text x="350" y="96" font-size="22" fill="#5d6585">z z z</text><text x="285" y="78" text-anchor="middle" font-size="16" font-weight="800" fill="#1c2140">BOLT the robot</text></g>` +
+        hot(0, `<rect x="40" y="60" width="150" height="110" rx="6" fill="#1c7ed6"/><path d="M60 140 h50 v-40 h40 v40 M70 100 h20" stroke="#d0ebff" stroke-width="3" fill="none"/><circle cx="140" cy="80" r="12" fill="none" stroke="#d0ebff" stroke-width="3"/>`, 186, 58) +
+        hot(1, `<rect x="470" y="212" width="130" height="48" rx="6" fill="#e5484d"/><rect x="510" y="198" width="50" height="16" rx="6" fill="none" stroke="#c92a2a" stroke-width="6"/><rect x="470" y="228" width="130" height="6" fill="#c92a2a"/>`, 600, 200) +
+        hot(2, `<rect x="640" y="214" width="80" height="46" rx="8" fill="#343a40"/><rect x="648" y="221" width="64" height="32" rx="4" fill="#a9e34b"/>`, 720, 206)
+    },
+    exit: {
+      name: "The exit door", where: ["Whiteboard", "Clock", "Umbrella stand"],
+      svg: () => room("#e7f5ff", "#c8b495") +
+        `<g id="door"><rect x="470" y="90" width="170" height="250" rx="6" fill="#2b8a3e"/><rect x="490" y="110" width="130" height="90" rx="6" fill="#b2f2bb"/><rect x="600" y="220" width="26" height="34" rx="4" fill="#1f2547"/><circle cx="607" cy="230" r="2" fill="#69db7c"/><circle cx="619" cy="230" r="2" fill="#69db7c"/><circle cx="607" cy="242" r="2" fill="#69db7c"/><circle cx="619" cy="242" r="2" fill="#69db7c"/></g>` +
+        `<rect x="510" y="50" width="90" height="30" rx="6" fill="#2b8a3e"/><text x="555" y="72" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">EXIT</text>` +
+        hot(0, `<rect x="50" y="80" width="260" height="150" rx="8" fill="#fff" stroke="#adb5bd" stroke-width="6"/><path d="M80 130 q30-20 60 0 t60 0" stroke="#e5484d" stroke-width="4" fill="none"/><path d="M80 170 h120" stroke="#2f7fe0" stroke-width="4"/><rect x="60" y="230" width="240" height="10" fill="#adb5bd"/>`, 306, 80) +
+        hot(1, `<circle cx="390" cy="100" r="38" fill="#fff" stroke="#495057" stroke-width="6"/><path d="M390 100 v-24 M390 100 h18" stroke="#1c2140" stroke-width="4" stroke-linecap="round"/>`, 428, 66) +
+        hot(2, `<rect x="690" y="270" width="56" height="70" rx="8" fill="#868e96"/><path d="M704 270 v-60 q0-10 10-10 M732 270 v-70 q0-10-10-10" stroke="#e8590c" stroke-width="6" fill="none" stroke-linecap="round"/>`, 750, 200)
+    }
+  };
+  const LOCKY = `<rect x="6" y="14" width="52" height="44" rx="12" fill="#1f2547"/><path d="M18 14 v-4 a14 14 0 0 1 28 0 v4" fill="none" stroke="#1f2547" stroke-width="6"/><circle cx="24" cy="32" r="6" fill="#69db7c"/><circle cx="40" cy="32" r="6" fill="#69db7c"/><path d="M24 46 q8 6 16 0" stroke="#69db7c" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+
+  /* ================= labs (levels) ================= */
+  const LEVELS = [
+    { id: 1, name: "Lab 1: Getting started", desc: "3 rooms. Solving linear equations (3.1).", rooms: () => [["entrance", three(G31)], ["chem", three(G31b)], ["exit", chain(false)]], countdown: 12 },
+    { id: 2, name: "Lab 2: Brackets", desc: "4 rooms. Equations with brackets (3.1 to 3.2).", rooms: () => [["entrance", three(G31)], ["chem", three(G31b)], ["computer", three(G32)], ["exit", chain(true)]], countdown: 16 },
+    { id: 3, name: "Lab 3: The great escape", desc: "5 rooms, including word problems (3.1 to 3.3).", rooms: () => [["entrance", three(G31.concat(G31b))], ["chem", three(G32)], ["computer", three(G31b.concat(G32))], ["robot", three(G33)], ["exit", chain(true)]], countdown: 20 }
+  ];
+  const SAY = {
+    start: ["Beep boop! I'm LOCKY. I locked every door when the lab closed. 🔒", "Find the ✨ sparkles to collect clues. Each clue's answer is one digit of my code."],
+    entrance: "Room 1! Three clues are hiding near the door. The colours tell you which dial each answer goes on.",
+    chem: "The cabinet is locked. Each beaker has an equation on its label. Remember: do the same to both sides!",
+    computer: "My computer needs a passcode. These equations have brackets: expand them first!",
+    robot: "My friend BOLT is asleep. Solve the word problems to find the code that wakes him up. Start with “Let …”.",
+    exit: "The last door! Be careful: each clue uses the answer from the clue before it."
+  };
+
+  /* ================= game ================= */
+  let st = null, timerId = null;
+  function start(mode, level) {
+    st = { mode, level, rooms: level.rooms(), r: 0, hints: 0, wrong: 0, penalty: 0, t0: performance.now(), over: false };
+    GK.show("scrPlay");
+    $("lockyFace").innerHTML = LOCKY;
+    loadRoom();
+    clearInterval(timerId); timerId = setInterval(paintClock, 250); paintClock();
+  }
+  const elapsed = () => (performance.now() - st.t0) / 1000 + st.penalty;
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  function paintClock() {
+    if (!st || st.over) return;
+    const e = elapsed();
+    if (st.mode === "class") {
+      const left = st.level.countdown * 60 - e;
+      $("timeLbl").textContent = "Time left"; $("clock").textContent = mmss(Math.max(0, left));
+      if (left <= 0) end(false);
+    } else { $("timeLbl").textContent = "Time"; $("clock").textContent = mmss(e); }
+    $("hints").textContent = st.hints;
+  }
+  function loadRoom() {
+    const [key, clues] = st.rooms[st.r];
+    st.key = key; st.clues = clues; st.found = [false, false, false]; st.digits = [null, null, null]; st.sel = 0; st.solved = false;
+    $("map").innerHTML = st.rooms.map((_, i) => `<span class="${i < st.r ? "ok" : i === st.r ? "now" : ""}">${i < st.r ? "✓" : i + 1}</span>`).join("");
+    const S = SCENES[key];
+    $("scene").innerHTML = `<svg viewBox="0 0 800 440">${S.svg()}</svg><div class="cap">Room ${st.r + 1}: ${S.name}</div>`;
+    say(st.r === 0 ? SAY.start.join(" ") + " " + SAY[key] : SAY[key]);
+    paintClues(); paintLock();
+  }
+  function say(t) { $("say").innerHTML = t; }
+  function paintClues() {
+    const S = SCENES[st.key];
+    const html = st.clues.map((c, i) => st.found[i] ? `
+      <div class="clue c${i} ${st.justFound === i ? "new" : ""}">
+        <div class="hd"><span class="dot d${i}"></span>Clue from the ${S.where[i].toLowerCase()} ${!st.solved ? `<button class="hintbtn" data-h="${i}">${c.hinted ? "Hint shown" : "💡 Hint (+30 s)"}</button>` : ""}</div>
+        ${c.txt ? `<div class="txt">${c.txt}</div>` : ""}${c.eq ? `<div class="eq">Solve ${c.eq}</div>` : ""}
+        ${c.hinted && !st.solved ? `<div class="hint">${c.steps[0]}</div>` : ""}
+        ${st.solved ? `<div class="work">${c.steps.join("<br>")}</div>` : ""}
+      </div>` : `<div class="clue missing">🔎 Clue ${i + 1}: find the <b>${S.where[i].toLowerCase()}</b> in the room</div>`).join("");
+    $("clues").innerHTML = html; st.justFound = -1;
+  }
+  function paintLock() {
+    if (st.solved) {
+      const last = st.r === st.rooms.length - 1;
+      $("lockbox").className = "lockbox open";
+      $("lockbox").innerHTML = `<div class="done-panel"><div style="font-size:26px;font-weight:900">🔓 Unlocked!</div><button class="btn big" id="nextRoom" style="background:#fff;color:var(--good)">${last ? "Walk out ▶" : "Next room ▶"}</button></div>`;
+      $("nextRoom").onclick = () => { if (last) end(true); else { st.r++; loadRoom(); } };
+      return;
+    }
+    $("lockbox").className = "lockbox";
+    $("lockbox").innerHTML = `<div class="lbl">🔒 Dial the 3-digit code</div><div class="dials">${[0, 1, 2].map((i) => `
+      <div class="dial c${i}"><button data-u="${i}">▲</button><div class="val ${st.sel === i ? "sel" : ""}" data-s="${i}">${st.digits[i] ?? ""}</div><button data-d="${i}">▼</button></div>`).join("")}</div>
+      <button class="btn big game" id="tryBtn">Try the code</button>`;
+    $("tryBtn").onclick = tryCode;
+  }
+  $("lockbox").addEventListener("click", (e) => {
+    const t = e.target;
+    if (t.dataset.u) { const i = +t.dataset.u; st.digits[i] = ((st.digits[i] ?? 0) % 9) + 1; st.sel = i; MI.sound("tick"); paintLock(); }
+    if (t.dataset.d) { const i = +t.dataset.d; st.digits[i] = st.digits[i] == null || st.digits[i] <= 1 ? 9 : st.digits[i] - 1; st.sel = i; MI.sound("tick"); paintLock(); }
+    if (t.dataset.s) { st.sel = +t.dataset.s; paintLock(); }
+  });
+  $("scene").addEventListener("click", (e) => {
+    const h = e.target.closest(".hot"); if (!h || st.solved) return;
+    const i = +h.dataset.i;
+    if (!st.found[i]) { st.found[i] = true; st.justFound = i; h.classList.add("found"); MI.sound("pop"); GK.burst(h, 10); paintClues(); say(`You found a clue in the ${SCENES[st.key].where[i].toLowerCase()}! ${st.found.every(Boolean) ? "That's all three. Solve them and dial the code." : ""}`); }
+  });
+  $("clues").addEventListener("click", (e) => {
+    const b = e.target.closest(".hintbtn"); if (!b) return;
+    const c = st.clues[+b.dataset.h]; if (c.hinted) return;
+    c.hinted = true; st.hints++; st.penalty += 30; MI.sound("whoosh"); paintClues(); paintClock();
+  });
+  document.addEventListener("keydown", (e) => {
+    if ($("scrPlay").hidden || !st || st.solved || st.over) return;
+    if (/^[1-9]$/.test(e.key)) { st.digits[st.sel] = +e.key; st.sel = Math.min(2, st.sel + 1); MI.sound("tick"); paintLock(); }
+    else if (e.key === "Backspace") { st.digits[st.sel] = null; st.sel = Math.max(0, st.sel - 1); paintLock(); }
+    else if (e.key === "ArrowLeft") { st.sel = Math.max(0, st.sel - 1); paintLock(); }
+    else if (e.key === "ArrowRight") { st.sel = Math.min(2, st.sel + 1); paintLock(); }
+    else if (e.key === "Enter") tryCode();
+  });
+  function tryCode() {
+    if (st.digits.some((d) => d == null)) { MI.toast("Set all three dials first"); return; }
+    if (!st.found.every(Boolean)) { MI.toast("Find all three clues first! Look for the ✨ sparkles."); return; }
+    const wrong = st.digits.map((d, i) => d !== st.clues[i].ans);
+    if (!wrong.some(Boolean)) {
+      st.solved = true; MI.sound("win"); GK.burst($("lockbox"), 24);
+      const door = document.querySelector("#scene #door"); if (door && ["entrance", "chem", "exit"].includes(st.key)) door.classList.add("door-open");
+      $("scene").insertAdjacentHTML("beforeend", `<div class="unlocked">🔓</div>`);
+      say(pick(["Beep! Correct code. You're one step closer!", "Woohoo! The lock clicks open. 🔓", "Brilliant solving! On to the next one."]));
+      paintClues(); paintLock();
+    } else {
+      st.wrong++; if (st.mode === "solo") st.penalty += 15;
+      MI.sound("bad");
+      const cols = ["red", "blue", "yellow"].filter((_, i) => wrong[i]);
+      say(`Bzzt! The <b>${cols.join(" and ")}</b> dial${cols.length > 1 ? "s are" : " is"} wrong. Check ${cols.length > 1 ? "those clues" : "that clue"} again.${st.mode === "solo" ? " (+15 s)" : ""}`);
+      paintLock();
+      document.querySelectorAll(".dial .val").forEach((el, i) => wrong[i] && el.classList.add("bad"));
+    }
+  }
+
+  function end(escaped) {
+    if (st.over) return;
+    st.over = true; clearInterval(timerId);
+    const t = elapsed(), n = st.rooms.length;
+    const review = `<h2 style="margin-top:30px">All the clues and their working</h2><div class="review">${st.rooms.map(([k, cl], ri) => cl.map((c, i) => `
+      <div class="card"><b><span class="dot d${i}"></span> Room ${ri + 1}, ${SCENES[k].where[i].toLowerCase()}</b>
+      ${c.txt ? `<div style="margin:4px 0">${c.txt}</div>` : ""}${c.eq ? `<div class="line">${c.eq}</div>` : ""}<div class="line" style="color:var(--good)">${c.steps.join("<br>")}</div></div>`).join("")).join("")}</div>`;
+    const stats = `<div class="pill"><small>Time</small>${mmss(t)}</div><div class="pill"><small>Rooms</small>${st.r + (escaped ? 1 : 0)} / ${n}</div><div class="pill"><small>Hints</small>${st.hints}</div><div class="pill"><small>Wrong codes</small>${st.wrong}</div>`;
+    if (st.mode === "solo") {
+      const stars = !escaped ? 0 : t <= n * 150 && st.hints <= 1 ? 3 : t <= n * 240 ? 2 : 1;
+      GK.finish({ game: "escape-the-lab", level: st.level.id, stars, title: escaped ? "🎉 You escaped!" : "LOCKY says: try again!",
+        starNote: `⭐ escape · ⭐⭐ under ${mmss(n * 240)} · ⭐⭐⭐ under ${mmss(n * 150)} with at most 1 hint.`, statsHTML: stats, reviewHTML: review });
+    } else {
+      GK.finish({ title: escaped ? "🎉 The class escaped!" : "⏰ Time's up! The caretaker let you out.", statsHTML: stats, reviewHTML: review });
+    }
+  }
+  $("quitBtn").onclick = () => st && !st.over && end(false);
+
+  GK.setup({
+    game: "escape-the-lab",
+    modes: [
+      { id: "solo", label: "🧑‍🔬 Solo escape", desc: "Beat the clock. Wrong codes add 15 s, hints add 30 s. Earn ⭐ and squishies." },
+      { id: "class", label: "🏫 Whole class", desc: "On the projector, with a countdown. The class solves on whiteboards and calls out the code." }
+    ],
+    levels: LEVELS, onStart: start
+  });
+  window.__esc = { G31, G31b, G32, G33, chain, LEVELS, get st() { return st; } };
+})();
+</script>
+</body>
+</html>

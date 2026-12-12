@@ -13,9 +13,10 @@
   bar.className = "act-bar";
   let backHref = root + "index.html";
   let backLabel = "Home";
-  if (item) {
-    backHref = `${root}index.html#/${item.type}`;
-    backLabel = S.types[item.type].label;
+  const backType = item ? item.type : body.dataset.back;
+  if (S && S.types[backType]) {
+    backHref = `${root}index.html#/${backType}`;
+    backLabel = S.types[backType].label;
   }
   const t = item ? S.types[item.type] : null;
   bar.innerHTML = `

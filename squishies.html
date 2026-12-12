@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Squishies</title>
+<link rel="stylesheet" href="assets/css/site.css?v=13">
+<link rel="stylesheet" href="assets/css/game.css?v=13">
+<style>
+  .sq-top { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 6px 0 22px; }
+  @media (max-width: 760px) { .sq-top { grid-template-columns: 1fr; } }
+  .sq-top .card { padding: 16px 18px; }
+  .big-num { font-size: 40px; font-weight: 900; line-height: 1; }
+  .big-num small { font-size: 16px; color: var(--muted); font-weight: 700; }
+  .from { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .from td { padding: 5px 4px; border-bottom: 1px solid var(--line); }
+  .from td:last-child { text-align: right; color: #e7b400; font-weight: 800; white-space: nowrap; }
+  .from a { color: var(--ink); font-weight: 700; text-decoration: none; }
+  .from a:hover { color: var(--game); }
+  .muted { color: var(--muted); font-size: 14px; }
+  .sq-card .lock { font-weight: 800; color: var(--muted); }
+</style>
+</head>
+<body data-item="" data-back="game" data-root="./">
+<div class="gwrap">
+  <div class="start-hero">
+    <h1>🫧 My Squishies</h1>
+    <p>Earn ⭐ in the solo games to unlock new squishies. Your best stars on each level count. Tap a squishy to give it a squish!</p>
+  </div>
+  <div class="sq-top">
+    <div class="card">
+      <div class="big-num" id="tot"></div>
+      <div class="sq-progress"><div id="bar"></div></div>
+      <div class="muted" id="nextTxt"></div>
+    </div>
+    <div class="card">
+      <b>Where your stars come from</b>
+      <table class="from" id="from"></table>
+    </div>
+  </div>
+  <div class="sq-grid" id="grid"></div>
+  <p class="muted" style="text-align:center;margin-top:22px">Stars and squishies are saved in this browser on this device only.</p>
+</div>
+
+<script src="assets/js/catalog.js?v=13"></script>
+<script src="assets/js/common.js?v=13"></script>
+<script src="assets/js/squishies.js?v=13"></script>
+<script src="assets/js/gamekit.js?v=13"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const t = SQUISH.total(), L = SQUISH.LIST, got = SQUISH.unlocked(t), nx = SQUISH.next(t);
+  $("tot").innerHTML = `⭐ ${t} <small>stars · ${got.length} of ${L.length} squishies</small>`;
+  const prev = got.length ? got[got.length - 1].at : 0;
+  $("bar").style.width = nx ? (100 * (t - prev) / (nx.at - prev)) + "%" : "100%";
+  $("nextTxt").textContent = nx ? `${nx.at - t} more ⭐ until your next squishy.` : "You have collected every squishy. Amazing!";
+
+  // stars per game, from the catalogue's games (ids are "s2g1-" + game id)
+  const games = SITE.items.filter((i) => i.type === "game");
+  const rows = games.map((g) => {
+    const id = g.id.replace(/^s\dg\d-/, ""), lv = [1, 2, 3, 4, 5].map((l) => SQUISH.best(id, l)).reduce((a, b) => a + b, 0) + SQUISH.best(id, 0);
+    return { g, lv };
+  }).filter((r) => r.lv || ["shape-impostor", "term-merge", "escape-the-lab", "star-beam"].includes(r.g.id.replace(/^s\dg\d-/, "")));
+  $("from").innerHTML = rows.map((r) => `<tr><td>Ch ${r.g.chapter} · <a href="${r.g.path}">${r.g.title}</a></td><td>⭐ ${r.lv}</td></tr>`).join("");
+
+  $("grid").innerHTML = L.map((q, i) => {
+    const has = t >= q.at;
+    return `<div class="sq-card ${has ? "" : "locked"}" data-i="${i}">${SQUISH.svg(q, !has)}
+      ${has ? `<b>${q.name}</b><span>Unlocked at ⭐ ${q.at}</span>` : `<b class="lock">🔒 ???</b><span>Unlocks at ⭐ ${q.at}</span>`}</div>`;
+  }).join("");
+  $("grid").addEventListener("click", (e) => {
+    const c = e.target.closest(".sq-card"); if (!c || c.classList.contains("locked")) return;
+    c.classList.remove("squish"); void c.offsetWidth; c.classList.add("squish");
+    MI.sound("pop"); GK.burst(c.querySelector("svg"), 8);
+  });
+})();
+</script>
+</body>
+</html>
