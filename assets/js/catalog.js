@@ -261,99 +261,323 @@ window.SITE = {
     },
     {
       id: "s2g1-notes-1-2",
-      level: "sec2", course: "g1", chapter: 1, section: "1.2–1.5",
+      level: "sec2", course: "g1", chapter: 1, section: "1.2",
       type: "notes", stages: ["Teach", "Reinforce"],
-      title: "Notes: Constructions and Quadrilaterals",
-      blurb: "Constructing triangles, special quadrilaterals, bisectors.",
-      path: "sec2/g1/ch01-triangles-quadrilaterals/notes-1-2-to-1-5.html"
+      title: "Notes: Constructing triangles",
+      blurb: "Three facts you need, and how to use ruler, protractor and compasses.",
+      path: "sec2/g1/ch01-triangles-quadrilaterals/notes-1-2.html"
     },
     {
-      id: "s2g1-notes-2",
-      level: "sec2", course: "g1", chapter: 2, section: "2.1–2.3",
+      id: "s2g1-notes-1-3",
+      level: "sec2", course: "g1", chapter: 1, section: "1.3",
       type: "notes", stages: ["Teach", "Reinforce"],
-      title: "Notes: Linear Algebraic Expressions",
-      blurb: "Like terms, expanding brackets, algebraic fractions.",
-      path: "sec2/g1/ch02-algebraic-expressions/notes-2.html"
+      title: "Notes: Properties of special quadrilaterals",
+      blurb: "The 360° angle sum and the properties of each special quadrilateral.",
+      path: "sec2/g1/ch01-triangles-quadrilaterals/notes-1-3.html"
     },
     {
-      id: "s2g1-notes-3",
-      level: "sec2", course: "g1", chapter: 3, section: "3.1–3.3",
+      id: "s2g1-notes-1-4",
+      level: "sec2", course: "g1", chapter: 1, section: "1.4",
       type: "notes", stages: ["Teach", "Reinforce"],
-      title: "Notes: Linear Equations",
-      blurb: "Balance method, brackets and word problems.",
-      path: "sec2/g1/ch03-linear-equations/notes-3.html"
+      title: "Notes: Perpendicular bisectors and angle bisectors",
+      blurb: "Constructing bisectors, and the equal-distance property.",
+      path: "sec2/g1/ch01-triangles-quadrilaterals/notes-1-4.html"
     },
     {
-      id: "s2g1-notes-4",
-      level: "sec2", course: "g1", chapter: 4, section: "4.1–4.4",
+      id: "s2g1-notes-1-5",
+      level: "sec2", course: "g1", chapter: 1, section: "1.5",
       type: "notes", stages: ["Teach", "Reinforce"],
-      title: "Notes: Functions and Graphs",
-      blurb: "Coordinates, straight-line graphs, gradient and y-intercept.",
-      path: "sec2/g1/ch04-functions-graphs/notes-4.html"
+      title: "Notes: Constructing quadrilaterals",
+      blurb: "Step-by-step constructions of rectangles, parallelograms and trapeziums.",
+      path: "sec2/g1/ch01-triangles-quadrilaterals/notes-1-5.html"
     },
     {
-      id: "s2g1-notes-5",
-      level: "sec2", course: "g1", chapter: 5, section: "5.1–5.2",
+      id: "s2g1-notes-2-1",
+      level: "sec2", course: "g1", chapter: 2, section: "2.1",
       type: "notes", stages: ["Teach", "Reinforce"],
-      title: "Notes: Proportion",
-      blurb: "Direct and inverse proportion with the unitary method.",
-      path: "sec2/g1/ch05-proportion/notes-5.html"
+      title: "Notes: Adding and subtracting linear expressions",
+      blurb: "Like terms, coefficients and constant terms.",
+      path: "sec2/g1/ch02-algebraic-expressions/notes-2-1.html"
     },
     {
-      id: "s2g1-notes-6",
-      level: "sec2", course: "g1", chapter: 6, section: "6.1–6.3",
+      id: "s2g1-notes-2-2",
+      level: "sec2", course: "g1", chapter: 2, section: "2.2",
       type: "notes", stages: ["Teach", "Reinforce"],
-      title: "Notes: Rate and Speed",
-      blurb: "Average rate, average speed and converting units.",
-      path: "sec2/g1/ch06-rate-speed/notes-6.html"
+      title: "Notes: Expanding brackets",
+      blurb: "Expanding brackets, including a minus sign in front.",
+      path: "sec2/g1/ch02-algebraic-expressions/notes-2-2.html"
     },
     {
-      id: "s2g1-notes-7",
-      level: "sec2", course: "g1", chapter: 7, section: "7.1–7.5",
+      id: "s2g1-notes-2-3",
+      level: "sec2", course: "g1", chapter: 2, section: "2.3",
       type: "notes", stages: ["Teach", "Reinforce"],
-      title: "Notes: Maths in Practical Situations",
-      blurb: "Exchange, interest, instalments, tax and bills.",
-      path: "sec2/g1/ch07-practical-situations/notes-7.html"
+      title: "Notes: Simplifying algebraic fractions",
+      blurb: "Adding and subtracting fractions using the LCM.",
+      path: "sec2/g1/ch02-algebraic-expressions/notes-2-3.html"
     },
     {
-      id: "s2g1-notes-8",
-      level: "sec2", course: "g1", chapter: 8, section: "8.1–8.2",
+      id: "s2g1-notes-3-1",
+      level: "sec2", course: "g1", chapter: 3, section: "3.1",
       type: "notes", stages: ["Teach", "Reinforce"],
-      title: "Notes: Congruence and Similarity",
-      blurb: "Same shape and size, or same shape and scaled.",
-      path: "sec2/g1/ch08-congruence-similarity/notes-8.html"
+      title: "Notes: Solving linear equations",
+      blurb: "The balance method: do the same to both sides.",
+      path: "sec2/g1/ch03-linear-equations/notes-3-1.html"
     },
     {
-      id: "s2g1-notes-9",
-      level: "sec2", course: "g1", chapter: 9, section: "9.1–9.2",
+      id: "s2g1-notes-3-2",
+      level: "sec2", course: "g1", chapter: 3, section: "3.2",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Equations with brackets",
+      blurb: "Expand the brackets first, then solve.",
+      path: "sec2/g1/ch03-linear-equations/notes-3-2.html"
+    },
+    {
+      id: "s2g1-notes-3-3",
+      level: "sec2", course: "g1", chapter: 3, section: "3.3",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Solving word problems",
+      blurb: "Let, form, solve, answer.",
+      path: "sec2/g1/ch03-linear-equations/notes-3-3.html"
+    },
+    {
+      id: "s2g1-notes-4-1",
+      level: "sec2", course: "g1", chapter: 4, section: "4.1",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Cartesian coordinates",
+      blurb: "Plotting and reading points on the Cartesian plane.",
+      path: "sec2/g1/ch04-functions-graphs/notes-4-1.html"
+    },
+    {
+      id: "s2g1-notes-4-2",
+      level: "sec2", course: "g1", chapter: 4, section: "4.2",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Graphs of linear functions",
+      blurb: "Tables of values and drawing straight-line graphs.",
+      path: "sec2/g1/ch04-functions-graphs/notes-4-2.html"
+    },
+    {
+      id: "s2g1-notes-4-3",
+      level: "sec2", course: "g1", chapter: 4, section: "4.3",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Gradient and Intercept",
+      blurb: "How steep a line is and where it cuts the vertical axis.",
+      path: "sec2/g1/ch04-functions-graphs/notes-4-3.html"
+    },
+    {
+      id: "s2g1-notes-4-4",
+      level: "sec2", course: "g1", chapter: 4, section: "4.4",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Graphs in practical situations",
+      blurb: "Reading cost graphs and other real-life graphs.",
+      path: "sec2/g1/ch04-functions-graphs/notes-4-4.html"
+    },
+    {
+      id: "s2g1-notes-5-1",
+      level: "sec2", course: "g1", chapter: 5, section: "5.1",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Direct proportion",
+      blurb: "The unitary method and value for money.",
+      path: "sec2/g1/ch05-proportion/notes-5-1.html"
+    },
+    {
+      id: "s2g1-notes-5-2",
+      level: "sec2", course: "g1", chapter: 5, section: "5.2",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Inverse proportion",
+      blurb: "More workers, less time: the product stays the same.",
+      path: "sec2/g1/ch05-proportion/notes-5-2.html"
+    },
+    {
+      id: "s2g1-notes-6-1",
+      level: "sec2", course: "g1", chapter: 6, section: "6.1",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Rate and average rate",
+      blurb: "Rates, and why average rate is total ÷ total.",
+      path: "sec2/g1/ch06-rate-speed/notes-6-1.html"
+    },
+    {
+      id: "s2g1-notes-6-2",
+      level: "sec2", course: "g1", chapter: 6, section: "6.2",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Speed and average speed",
+      blurb: "Distance, speed and time, including rest stops.",
+      path: "sec2/g1/ch06-rate-speed/notes-6-2.html"
+    },
+    {
+      id: "s2g1-notes-6-3",
+      level: "sec2", course: "g1", chapter: 6, section: "6.3",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Converting rates",
+      blurb: "Switching between km/h and m/s.",
+      path: "sec2/g1/ch06-rate-speed/notes-6-3.html"
+    },
+    {
+      id: "s2g1-notes-7-1",
+      level: "sec2", course: "g1", chapter: 7, section: "7.1",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Money exchange",
+      blurb: "Converting currencies through 1 unit.",
+      path: "sec2/g1/ch07-practical-situations/notes-7-1.html"
+    },
+    {
+      id: "s2g1-notes-7-2",
+      level: "sec2", course: "g1", chapter: 7, section: "7.2",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Simple interest",
+      blurb: "Interest that is the same every year.",
+      path: "sec2/g1/ch07-practical-situations/notes-7-2.html"
+    },
+    {
+      id: "s2g1-notes-7-3",
+      level: "sec2", course: "g1", chapter: 7, section: "7.3",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Instalments",
+      blurb: "Deposit plus instalments versus the cash price.",
+      path: "sec2/g1/ch07-practical-situations/notes-7-3.html"
+    },
+    {
+      id: "s2g1-notes-7-4",
+      level: "sec2", course: "g1", chapter: 7, section: "7.4",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Taxation",
+      blurb: "GST, service charge and income tax bands.",
+      path: "sec2/g1/ch07-practical-situations/notes-7-4.html"
+    },
+    {
+      id: "s2g1-notes-7-5",
+      level: "sec2", course: "g1", chapter: 7, section: "7.5",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Utilities bills",
+      blurb: "Water, electricity and gas bills with GST.",
+      path: "sec2/g1/ch07-practical-situations/notes-7-5.html"
+    },
+    {
+      id: "s2g1-notes-8-1",
+      level: "sec2", course: "g1", chapter: 8, section: "8.1",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Congruent figures",
+      blurb: "Same shape and size, named in the right order.",
+      path: "sec2/g1/ch08-congruence-similarity/notes-8-1.html"
+    },
+    {
+      id: "s2g1-notes-8-2",
+      level: "sec2", course: "g1", chapter: 8, section: "8.2",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Similar figures",
+      blurb: "Equal angles, sides in the same ratio.",
+      path: "sec2/g1/ch08-congruence-similarity/notes-8-2.html"
+    },
+    {
+      id: "s2g1-notes-9-1",
+      level: "sec2", course: "g1", chapter: 9, section: "9.1",
       type: "notes", stages: ["Teach", "Reinforce"],
       title: "Notes: Pythagoras' Theorem",
-      blurb: "Finding sides and testing for a right angle.",
-      path: "sec2/g1/ch09-pythagoras/notes-9.html"
+      blurb: "Finding the hypotenuse or a shorter side.",
+      path: "sec2/g1/ch09-pythagoras/notes-9-1.html"
     },
     {
-      id: "s2g1-notes-10",
-      level: "sec2", course: "g1", chapter: 10, section: "10.1–10.3",
+      id: "s2g1-notes-9-2",
+      level: "sec2", course: "g1", chapter: 9, section: "9.2",
       type: "notes", stages: ["Teach", "Reinforce"],
-      title: "Notes: Data Analysis",
-      blurb: "Dot diagrams, histograms, mode, mean and median.",
-      path: "sec2/g1/ch10-data-analysis/notes-10.html"
+      title: "Notes: Is it a right-angled triangle?",
+      blurb: "Testing whether a triangle has a right angle.",
+      path: "sec2/g1/ch09-pythagoras/notes-9-2.html"
     },
     {
-      id: "s2g1-notes-11",
-      level: "sec2", course: "g1", chapter: 11, section: "11.1–11.5",
+      id: "s2g1-notes-10-1",
+      level: "sec2", course: "g1", chapter: 10, section: "10.1",
       type: "notes", stages: ["Teach", "Reinforce"],
-      title: "Notes: Probability",
-      blurb: "Outcomes, the 0 to 1 scale and probability from data.",
-      path: "sec2/g1/ch11-probability/notes-11.html"
+      title: "Notes: Dot diagrams",
+      blurb: "One dot per value, and spotting outliers.",
+      path: "sec2/g1/ch10-data-analysis/notes-10-1.html"
     },
     {
-      id: "s2g1-notes-12",
-      level: "sec2", course: "g1", chapter: 12, section: "12.1–12.4",
+      id: "s2g1-notes-10-2",
+      level: "sec2", course: "g1", chapter: 10, section: "10.2",
       type: "notes", stages: ["Teach", "Reinforce"],
-      title: "Notes: Prisms and Cylinders",
-      blurb: "Surface area and volume, including composite solids.",
-      path: "sec2/g1/ch12-prisms-cylinders/notes-12.html"
+      title: "Notes: Histograms",
+      blurb: "Grouped data in equal class intervals, with no gaps.",
+      path: "sec2/g1/ch10-data-analysis/notes-10-2.html"
+    },
+    {
+      id: "s2g1-notes-10-3",
+      level: "sec2", course: "g1", chapter: 10, section: "10.3",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Mode, mean and median",
+      blurb: "Three averages, and what an outlier does to them.",
+      path: "sec2/g1/ch10-data-analysis/notes-10-3.html"
+    },
+    {
+      id: "s2g1-notes-11-1",
+      level: "sec2", course: "g1", chapter: 11, section: "11.1",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Listing possible outcomes",
+      blurb: "Outcomes and events.",
+      path: "sec2/g1/ch11-probability/notes-11-1.html"
+    },
+    {
+      id: "s2g1-notes-11-2",
+      level: "sec2", course: "g1", chapter: 11, section: "11.2",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Probability as a measure of chance",
+      blurb: "Favourable outcomes over total outcomes, from 0 to 1.",
+      path: "sec2/g1/ch11-probability/notes-11-2.html"
+    },
+    {
+      id: "s2g1-notes-11-3",
+      level: "sec2", course: "g1", chapter: 11, section: "11.3",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Sure and impossible events",
+      blurb: "Probabilities of 1 and 0.",
+      path: "sec2/g1/ch11-probability/notes-11-3.html"
+    },
+    {
+      id: "s2g1-notes-11-4",
+      level: "sec2", course: "g1", chapter: 11, section: "11.4",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Probability of an event not happening",
+      blurb: "One minus the probability that it happens.",
+      path: "sec2/g1/ch11-probability/notes-11-4.html"
+    },
+    {
+      id: "s2g1-notes-11-5",
+      level: "sec2", course: "g1", chapter: 11, section: "11.5",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Probability from data",
+      blurb: "Estimating probability from experiments.",
+      path: "sec2/g1/ch11-probability/notes-11-5.html"
+    },
+    {
+      id: "s2g1-notes-12-1",
+      level: "sec2", course: "g1", chapter: 12, section: "12.1",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Prisms and cylinders",
+      blurb: "What makes a solid a prism or a cylinder.",
+      path: "sec2/g1/ch12-prisms-cylinders/notes-12-1.html"
+    },
+    {
+      id: "s2g1-notes-12-2",
+      level: "sec2", course: "g1", chapter: 12, section: "12.2",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Surface area",
+      blurb: "The total area of the net.",
+      path: "sec2/g1/ch12-prisms-cylinders/notes-12-2.html"
+    },
+    {
+      id: "s2g1-notes-12-3",
+      level: "sec2", course: "g1", chapter: 12, section: "12.3",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Volume",
+      blurb: "Base area × height, and converting to litres.",
+      path: "sec2/g1/ch12-prisms-cylinders/notes-12-3.html"
+    },
+    {
+      id: "s2g1-notes-12-4",
+      level: "sec2", course: "g1", chapter: 12, section: "12.4",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Composite solids",
+      blurb: "Splitting solids, and leaving out hidden faces.",
+      path: "sec2/g1/ch12-prisms-cylinders/notes-12-4.html"
     }
   ]
 };
