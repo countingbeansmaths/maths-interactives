@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 11.2: Probability as a measure of chance</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-11-2" data-root="../../../">
 <div class="sheet">
@@ -22,12 +23,29 @@
    <div class="math">(a) <i>P</i>(blue) = <span class="frac"><span>3</span><span>8</span></span><br>(b) <i>P</i>(red) = <span class="frac"><span>4</span><span>8</span></span> = 50%</div></div>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> A letter is chosen at random from the word GRAPHS. Find <i class="m">P</i>(vowel).<div class="reveal"><div class="ans math">Only A is a vowel.<br><i class="m">P</i>(vowel) = <span class="frac"><span>1</span><span>6</span></span></div></div></div><div class="card"><b>Q2.</b> A fair die is rolled. Find <i class="m">P</i>(an even number).<div class="reveal"><div class="ans math">Even numbers: 2, 4, 6<br><i class="m">P</i> = <span class="frac"><span>3</span><span>6</span></span> = <span class="frac"><span>1</span><span>2</span></span></div></div></div><div class="card"><b>Q3.</b> A bag has 5 red and 7 blue beads. One is picked at random. Find <i class="m">P</i>(red).<div class="reveal"><div class="ans math"><i class="m">P</i>(red) = <span class="frac"><span>5</span><span>12</span></span></div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-11-1.html">← 11.1 Listing possible outcomes</a><a class="btn ghost" href="notes-11-3.html">11.3 Sure and impossible events →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { const W = pick(["GRAPHS", "PENCIL", "SQUARE", "GARDEN", "PLANET", "TRIANGLE", "SCHOOL"]), v = [...W].filter((c) => "AEIOU".includes(c)).length;
+  return { q: `A letter is chosen at random from the word <b>${W}</b>. Find {P}(vowel). Give your answer as a fraction.`, a: { num: v / W.length, rel: 0.005 },
+    w: `${v} of the ${W.length} letters are vowels.<br>{P}(vowel) = ${frac(v, W.length)}` }; },
+() => { const E = pick([["an even number", [2, 4, 6]], ["a prime number", [2, 3, 5]], ["a number greater than 4", [5, 6]], ["a multiple of 3", [3, 6]], ["a factor of 6", [1, 2, 3, 6]], ["a 5", [5]]]);
+  return { q: `A fair die is rolled. Find {P}(${E[0]}). Give your answer as a fraction.`, a: { num: E[1].length / 6, rel: 0.005 },
+    w: `Favourable outcomes: ${E[1].join(", ")}<br>{P} = [[${E[1].length}|6]]${gcd(E[1].length, 6) > 1 ? ` = ${frac(E[1].length, 6)}` : ""}` }; },
+() => { const r = R(2, 9), b = R(2, 9), g = R(1, 6), T = r + b + g, [nm, k] = pick([["red", r], ["blue", b], ["green", g]]);
+  return { q: `A bag has ${r} red, ${b} blue and ${g} green marbles. One is picked at random. Find {P}(${nm}). Give your answer as a fraction.`, a: { num: k / T, rel: 0.005 },
+    w: `Total = ${r} + ${b} + ${g} = ${T}<br>{P}(${nm}) = [[${k}|${T}]]${gcd(k, T) > 1 ? ` = ${frac(k, T)}` : ""}` }; },
+]);
+})();
+</script>
 </body>
 </html>

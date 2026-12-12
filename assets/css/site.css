@@ -31,7 +31,9 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 /* maths letters (variables, vertices) are italic serif, as in print */
-.m { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-style: italic; font-size: 1.08em; }
+.m { font-family: "Times New Roman", Times, serif; font-style: italic; font-size: 1.08em; }
+.mx, .frac { font-family: "Times New Roman", Times, serif; font-size: 1.08em; }
+.mx .m, .frac .m { font-size: 1em; }
 html, body { margin: 0; }
 body {
   font-family: var(--font);

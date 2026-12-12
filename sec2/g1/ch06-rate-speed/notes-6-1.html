@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 6.1: Rate and average rate</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-6-1" data-root="../../../">
 <div class="sheet">
@@ -18,18 +19,36 @@
   <p class="math" style="margin:0">Average rate = <span class="frac"><span>Total amount</span><span>Total time</span></span></p></div>
   <div class="two">
   <div class="card we"><span class="lbl">Worked example</span><p class="q">1850 cars passed a junction from 08 00 to 09 00, and 3070 cars from 09 00 to 10 30. Find the average rate per hour.</p>
-   <div class="math">Total cars = 1850 + 3070 = 4920<br>Total time = 2.5 h<br>Average rate = 4920 ÷ 2.5 = 1968 cars/h</div></div>
+   <div class="math">Total cars = <span class="mx">1850 + 3070 = 4920</span><br>Total time = 2.5 h<br>Average rate = <span class="mx">4920 ÷ 2.5 = 1968</span> cars/h</div></div>
   <div class="card we"><span class="lbl">Worked example</span><p class="q">A printer prints 48 pages in 40 s. How many pages in 5 min?</p>
-   <div class="math">Rate = 48 ÷ 40 = 1.2 pages/s<br>5 min = 300 s<br>1.2 × 300 = 360 pages</div></div></div>
+   <div class="math">Rate = <span class="mx">48 ÷ 40 = 1.2</span> pages/s<br>5 min = 300 s<br><span class="mx">1.2 × 300 = 360</span> pages</div></div></div>
   <div class="warn">⚠️ Average rate is <b>not</b> the average of the two rates. Always use total ÷ total.</div>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> A tap fills 225 litres in 9 min. Find its rate in litres per minute.<div class="reveal"><div class="ans math">225 ÷ 9 = 25 litres/min</div></div></div><div class="card"><b>Q2.</b> Siti types 120 words in 3 min, then 150 words in 2 min. Find her average typing rate.<div class="reveal"><div class="ans math">Total words = 270<br>Total time = 5 min<br>Average rate = 270 ÷ 5 = 54 words/min</div></div></div><div class="card"><b>Q3.</b> A machine fills 840 bottles in 1.5 hours. Find its rate in bottles per minute.<div class="reveal"><div class="ans math">1.5 h = 90 min<br>840 ÷ 90 = 9.33 bottles/min <span class='rs'>(3 s.f.)</span></div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><span></span><a class="btn ghost" href="notes-6-2.html">6.2 Speed and average speed →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { const r = R(12, 40), t = R(3, 12);
+  return { q: `A tap fills ${r * t} litres in ${t} min. Find its rate in litres per minute.`, a: { num: r, unit: "litres/min" },
+    w: `Rate = ${r * t} ÷ ${t} = ${r} litres/min` }; },
+() => { const t1 = R(1, 4), t2 = R(1, 4), r1 = R(30, 60), r2 = R(30, 60), W = r1 * t1 + r2 * t2, T = t1 + t2, who = pick(["Siti", "Arjun", "Mei Ling", "Daniel"]);
+  return { q: `${who} types ${r1 * t1} words in ${t1} min, then ${r2 * t2} words in ${t2} min. Find the average typing rate in words per minute. (Give your answer to 1 decimal place if needed.)`,
+    a: { num: W / T, unit: "words/min", tol: 0.051 },
+    w: `Total words = ${r1 * t1} + ${r2 * t2} = ${W}<br>Total time = ${T} min<br>Average rate = ${W} ÷ ${T} = ${n(W / T, 1)} words/min<br><span class="rs">Not the average of the two rates!</span>` }; },
+() => { const r = R(5, 20), h = pick([0.5, 1.5, 2, 2.5]), N = r * h * 60;
+  return { q: `A machine fills ${N} bottles in ${n(h, 1)} hours. Find its rate in bottles per minute.`, a: { num: r, unit: "bottles/min" },
+    w: `${n(h, 1)} h = ${h * 60} min<br>Rate = ${N} ÷ ${h * 60} = ${r} bottles/min` }; },
+]);
+})();
+</script>
 </body>
 </html>

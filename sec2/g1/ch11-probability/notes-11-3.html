@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 11.3: Sure and impossible events</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-11-3" data-root="../../../">
 <div class="sheet">
@@ -14,16 +15,35 @@
   <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button></div>
 
   <div class="two"><div class="card we"><span class="lbl">Sure event</span><p>Always happens. <i class="m">P</i> = 1.<br>A bag has only red marbles: <i class="m">P</i>(red) = 1.</p></div>
-  <div class="card we"><span class="lbl">Impossible event</span><p>Never happens. <i class="m">P</i> = 0.<br>Rolling a 7 on a normal die: <i class="m">P</i>(7) = 0.</p></div></div>
+  <div class="card we"><span class="lbl">Impossible event</span><p>Never happens. <i class="m">P</i> = 0.<br>Rolling a 7 on a normal die: <i class="m">P</i><span class="mx">(7) = 0</span>.</p></div></div>
   <div class="tip">💡 Every probability is between 0 and 1: 0 ≤ <i class="m">P</i>(<i class="m">E</i>) ≤ 1. An answer of 1.2 or −0.3 means something went wrong!</div>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> A bag has only blue beads. Find <i class="m">P</i>(blue) and <i class="m">P</i>(red).<div class="reveal"><div class="ans math"><i class="m">P</i>(blue) = 1 (sure)<br><i class="m">P</i>(red) = 0 (impossible)</div></div></div><div class="card"><b>Q2.</b> Is "rolling a number less than 7 on a normal die" sure, impossible or neither?<div class="reveal"><div class="ans math">Sure: every outcome is less than 7, so <i class="m">P</i> = 1.</div></div></div><div class="card"><b>Q3.</b> Can a probability be 1.3? Explain.<div class="reveal"><div class="ans math">No. Every probability is between 0 and 1.</div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-11-2.html">← 11.2 Probability as a measure of chance</a><a class="btn ghost" href="notes-11-4.html">11.4 Probability of an event not happening →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { const S = [["rolling a 7 on a normal die", 1], ["rolling a number less than 7 on a normal die", 0], ["rolling an even number on a normal die", 2], ["picking a red ball from a bag of only blue balls", 1],
+    ["picking a blue ball from a bag of only blue balls", 0], ["tossing a coin and getting a head", 2], ["picking a vowel from the letters of the word AREA", 2], ["picking a consonant from the letters of the word AIEOU", 1]];
+  const [s, k] = pick(S);
+  return { q: `Is ${s} a sure event, an impossible event or neither?`, a: { mcq: ["Sure ({P} = 1)", "Impossible ({P} = 0)", "Neither"], ans: k, keep: true },
+    w: ["It always happens, so {P} = 1.", "It can never happen, so {P} = 0.", "It may or may not happen, so 0 &lt; {P} &lt; 1."][k] }; },
+() => { const c = pick(["blue", "red", "green", "yellow"]), o = pick(["blue", "red", "green", "yellow"].filter((x) => x !== c)), N = R(5, 15), same = Math.random() < .5;
+  return { q: `A bag has ${N} ${c} beads and nothing else. One bead is picked. Find {P}(${same ? c : o}).`, a: { num: same ? 1 : 0 },
+    w: same ? `Every bead is ${c}: sure event, {P} = 1.` : `There are no ${o} beads: impossible event, {P} = 0.` }; },
+() => { const bad = pick(["1.3", "−0.2", "[[5|4]]", "120%"]), good = shuffle(["0", "1", "0.65", "[[3|8]]", "45%"]).slice(0, 3);
+  return { q: "Which of these <b>cannot</b> be a probability?", a: { mcq: [bad, ...good] },
+    w: `Every probability is from 0 to 1. ${bad} is outside this range.` }; },
+]);
+})();
+</script>
 </body>
 </html>

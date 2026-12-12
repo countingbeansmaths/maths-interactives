@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 2.2: Expanding brackets</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-2-2" data-root="../../../">
 <div class="sheet">
@@ -20,21 +21,40 @@
   <p class="math">4(3<i>x</i> − 2) = 12<i>x</i> − 8</p>
   <table class="tbl c" style="max-width:420px"><tr><th>×</th><th>+</th><th>−</th></tr><tr><th>+</th><td>+</td><td>−</td></tr><tr><th>−</th><td>−</td><td>+</td></tr></table>
   <div class="two">
-  <div class="card we"><span class="lbl">Worked example</span><p class="q">Expand −3(2<i class="m">x</i> − 5).</p>
+  <div class="card we"><span class="lbl">Worked example</span><p class="q">Expand <span class="mx">−3(2<i class="m">x</i> − 5)</span>.</p>
    <div class="math">= (−3)(2<i>x</i>) + (−3)(−5)<br>= −6<i>x</i> + 15</div></div>
-  <div class="card we"><span class="lbl">Worked example</span><p class="q">Simplify 2(<i class="m">x</i> + 5) − 3(4<i class="m">y</i> − <i class="m">x</i>).</p>
-   <div class="math">= 2<i>x</i> + 10 − 12<i>y</i> + 3<i>x</i><br>= 5<i>x</i> − 12<i>y</i> + 10</div></div></div>
-  <div class="warn">⚠️ A minus sign in front of a bracket changes <b>every</b> sign inside: −(<i class="m">a</i> − 3<i class="m">b</i> + 2) = −<i class="m">a</i> + 3<i class="m">b</i> − 2.</div>
+  <div class="card we"><span class="lbl">Worked example</span><p class="q">Simplify <span class="mx">2(<i class="m">x</i> + 5) − 3(4<i class="m">y</i> − <i class="m">x</i>)</span>.</p>
+   <div class="math">= 2<i>x</i> + <span class="mx">10 − 12</span><i>y</i> + 3<i>x</i><br>= 5<i>x</i> − 12<i>y</i> + 10</div></div></div>
+  <div class="warn">⚠️ A minus sign in front of a bracket changes <b>every</b> sign inside: <span class="mx">−(<i class="m">a</i> − 3<i class="m">b</i> + 2) = −<i class="m">a</i> + 3<i class="m">b</i> − 2</span>.</div>
   <div class="card we" style="margin-top:12px"><span class="lbl">Word problem</span><p class="q">Farah has $<i class="m">x</i>. Wei Ming has three times as much as Farah. Kumar has $5 less than Farah. How much do they have altogether?</p>
    <div class="math">Total = <i>x</i> + 3<i>x</i> + (<i>x</i> − 5)<br>= $(5<i>x</i> − 5)</div></div>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> Expand and simplify 9 − 3(2<i class="m">x</i> − 5).<div class="reveal"><div class="ans math">= 9 − 6<i class="m">x</i> + 15<br>= 24 − 6<i class="m">x</i></div></div></div><div class="card"><b>Q2.</b> Expand −4(<i class="m">a</i> − 2<i class="m">b</i>).<div class="reveal"><div class="ans math">= −4<i class="m">a</i> + 8<i class="m">b</i></div></div></div><div class="card"><b>Q3.</b> Simplify 5(<i class="m">x</i> − 1) + 2(3 − <i class="m">x</i>).<div class="reveal"><div class="ans math">= 5<i class="m">x</i> − 5 + 6 − 2<i class="m">x</i><br>= 3<i class="m">x</i> + 1</div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-2-1.html">← 2.1 Adding and subtracting linear expressions</a><a class="btn ghost" href="notes-2-3.html">2.3 Simplifying algebraic fractions →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { const k = nz(-6, 6), a = R(1, 6), b = nz(-9, 9), v = pick(["x", "y", "a"]);
+  return { q: `Expand ${k === -1 ? "−" : n(k)}(${lin([[a, v], [b, ""]])}).`, a: { expr: plain([[k * a, v], [k * b, ""]]) },
+    w: `= (${n(k)})(${lin([[a, v]])}) + (${n(k)})(${n(b)})<br>= ${lin([[k * a, v], [k * b, ""]])}` }; },
+() => { const c = R(2, 15), k = R(2, 5), a = R(1, 5), b = nz(-8, 8);
+  return { q: `Expand and simplify ${c} − ${k}(${lin([[a, "x"], [b, ""]])}).`, a: { expr: plain([[-k * a, "x"], [c - k * b, ""]]) },
+    w: `= ${c} ${lin([[-k * a, "x"], [-k * b, ""]]).replace(/^−/, "− ").replace(/^(\d)/, "+ $1")}<br>= ${lin([[-k * a, "x"], [c - k * b, ""]])}` }; },
+() => { let k1, k2, a1, a2, b1, b2; do { k1 = R(2, 6); k2 = nz(-5, 5); a1 = nz(-3, 4); a2 = nz(-3, 4); b1 = nz(-7, 7); b2 = nz(-7, 7); } while (k1 * a1 + k2 * a2 === 0 || k1 * b1 + k2 * b2 === 0);
+  const sgn = k2 < 0 ? " − " : " + ";
+  return { q: `Simplify ${k1}(${lin([[a1, "x"], [b1, ""]])})${sgn}${Math.abs(k2) === 1 ? "" : Math.abs(k2)}(${lin([[a2, "x"], [b2, ""]])}).`,
+    a: { expr: plain([[k1 * a1 + k2 * a2, "x"], [k1 * b1 + k2 * b2, ""]]) },
+    w: `= ${lin([[k1 * a1, "x"], [k1 * b1, ""], [k2 * a2, "x"], [k2 * b2, ""]])}<br>= ${lin([[k1 * a1 + k2 * a2, "x"], [k1 * b1 + k2 * b2, ""]])}` }; },
+]);
+})();
+</script>
 </body>
 </html>

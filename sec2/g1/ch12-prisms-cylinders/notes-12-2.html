@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 12.2: Surface area</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-12-2" data-root="../../../">
 <div class="sheet">
@@ -18,18 +19,35 @@
   <p class="math" style="margin:0">Cylinder: 2π<i>r</i>² + 2π<i>rh</i></p></div>
   <div class="two">
   <div class="card we"><span class="lbl">Triangular prism</span><p class="q">The cross-section is a right-angled triangle with sides 6 cm, 8 cm and 10 cm. The prism is 12 cm long. Find its total surface area.</p>
-   <div class="math">2 triangles: 2 × <span class="frac"><span>1</span><span>2</span></span> × 6 × 8 = 48 cm²<br>3 rectangles: (6 + 8 + 10) × 12 = 288 cm²<br>Total = 336 cm²</div></div>
+   <div class="math">2 triangles: 2 × <span class="frac"><span>1</span><span>2</span></span> × <span class="mx">6 × 8 = 48</span> cm²<br>3 rectangles: <span class="mx">(6 + 8 + 10) × 12 = 288</span> cm²<br>Total = 336 cm²</div></div>
   <div class="card we"><span class="lbl">Cylinder</span><p class="q">Find the total surface area of a cylinder with radius 14 cm and height 5 cm. (Take π = <span class="frac"><span>22</span><span>7</span></span>.)</p>
-   <div class="math">2π<i>r</i>² = 2 × <span class="frac"><span>22</span><span>7</span></span> × 14² = 1232 cm²<br>2π<i>rh</i> = 2 × <span class="frac"><span>22</span><span>7</span></span> × 14 × 5 = 440 cm²<br>Total = 1672 cm²</div></div></div>
+   <div class="math">2π<i>r</i>² = 2 × <span class="frac"><span>22</span><span>7</span></span> × 14² = 1232 cm²<br>2π<i>rh</i> = 2 × <span class="frac"><span>22</span><span>7</span></span> × <span class="mx">14 × 5 = 440</span> cm²<br>Total = 1672 cm²</div></div></div>
   <div class="tip">💡 Unroll the curved surface of a cylinder: it is a rectangle with width = circumference 2π<i class="m">r</i> and height <i class="m">h</i>.</div>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> A cuboid is 6 cm by 5 cm by 2 cm. Find its total surface area.<div class="reveal"><div class="ans math">2(6×5 + 6×2 + 5×2)<br>= 2(30 + 12 + 10) = 104 cm²</div></div></div><div class="card"><b>Q2.</b> Find the curved surface area of a cylinder with <i class="m">r</i> = 4 cm and <i class="m">h</i> = 9 cm. (Use π = 3.142.)<div class="reveal"><div class="ans math">2 × 3.142 × 4 × 9 = 226.224 cm²</div></div></div><div class="card"><b>Q3.</b> Find the total surface area of a cube of side 4 cm.<div class="reveal"><div class="ans math">6 × 4² = 96 cm²</div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-12-1.html">← 12.1 Prisms and cylinders</a><a class="btn ghost" href="notes-12-3.html">12.3 Volume →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { const l = R(3, 12), w = R(2, 10), h = R(2, 9), S = 2 * (l * w + l * h + w * h);
+  return { q: `A cuboid is ${l} cm by ${w} cm by ${h} cm. Find its total surface area.`, a: { num: S, unit: "cm²" },
+    w: `2(${l}×${w} + ${l}×${h} + ${w}×${h})<br>= 2(${l * w} + ${l * h} + ${w * h}) = ${S} cm²` }; },
+() => { const r = R(2, 10), h = R(3, 15), tot = Math.random() < .5, S = tot ? 2 * 3.142 * r * r + 2 * 3.142 * r * h : 2 * 3.142 * r * h;
+  return { q: `Find the ${tot ? "total" : "curved"} surface area of a cylinder with radius ${r} cm and height ${h} cm. (Use π = 3.142 and give your answer to 3 significant figures.)`, a: { num: S, unit: "cm²", rel: 0.005 },
+    w: (tot ? `2π{r}² + 2π{r}{h}<br>= 2 × 3.142 × ${r}² + 2 × 3.142 × ${r} × ${h}` : `2π{r}{h} = 2 × 3.142 × ${r} × ${h}`) + `<br>= ${n(S, 3)} cm² ≈ ${Number(S.toPrecision(3))} cm²` }; },
+() => { const T = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15]]), L = R(5, 15), tri = T[0] * T[1], rect = (T[0] + T[1] + T[2]) * L;
+  return { q: `A prism has a right-angled triangle as its cross-section, with sides ${T[0]} cm, ${T[1]} cm and ${T[2]} cm. It is ${L} cm long. Find its total surface area.`, a: { num: tri + rect, unit: "cm²" },
+    w: `2 triangles: 2 × [[1|2]] × ${T[0]} × ${T[1]} = ${tri} cm²<br>3 rectangles: (${T[0]} + ${T[1]} + ${T[2]}) × ${L} = ${rect} cm²<br>Total = ${tri + rect} cm²` }; },
+]);
+})();
+</script>
 </body>
 </html>

@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 7.4: Taxation</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-7-4" data-root="../../../">
 <div class="sheet">
@@ -21,15 +22,33 @@
   <div class="card we"><span class="lbl">Income tax</span>
    <p>Tax is charged in bands on <b>chargeable income</b> = total income − reliefs.</p>
    <table class="tbl"><tr><th>Chargeable income</th><th>Rate</th></tr><tr><td>First $20 000</td><td>0%</td></tr><tr><td>Next $10 000</td><td>2%</td></tr><tr><td>Next $10 000</td><td>3.5%</td></tr><tr><td>Next $40 000</td><td>7%</td></tr></table>
-   <div class="math">Income $34 000: 0 + 2% × $10 000 + 3.5% × $4000<br>= $200 + $140 = $340</div></div></div>
+   <div class="math">Income $34 000: <span class="mx">0 + 2</span>% × $<span class="mx">10 000 + 3.5</span>% × $4000<br>= $200 + $140 = $340</div></div></div>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> A bag costs $80 before 9% GST. Find the price with GST.<div class="reveal"><div class="ans math">109% × $80 = $87.20</div></div></div><div class="card"><b>Q2.</b> A meal costs $40. Find the bill with a 10% service charge and 9% GST.<div class="reveal"><div class="ans math">110% × $40 = $44<br>109% × $44 = $47.96</div></div></div><div class="card"><b>Q3.</b> Use the tax table to find the tax on a chargeable income of $28 000.<div class="reveal"><div class="ans math">First $20 000: $0<br>Next $8000: 2% × $8000 = $160<br>Tax = $160</div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-7-3.html">← 7.3 Instalments</a><a class="btn ghost" href="notes-7-5.html">7.5 Utilities bills →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { const P = R(20, 400) / 2, G = Math.round(P * 109) / 100;
+  return { q: `An item costs ${money(P)} before 9% GST. Find the price with GST.`, a: { num: G, pre: "$", tol: 0.006 },
+    w: `Price with GST = 109% × ${money(P)}<br>= ${money(G)} <span class="rs">(nearest cent)</span>` }; },
+() => { const P = R(30, 160) / 2, S = Math.round(P * 110) / 100, G = Math.round(S * 109) / 100;
+  return { q: `A meal costs ${money(P)}. There is a 10% service charge, then 9% GST. Find the total bill.`, a: { num: G, pre: "$", tol: 0.011 },
+    w: `With service charge: 110% × ${money(P)} = ${money(S)}<br>With GST: 109% × ${money(S)} = ${money(G)}` }; },
+() => { const I = R(21, 79) * 1000, b1 = Math.min(Math.max(I - 20000, 0), 10000), b2 = Math.min(Math.max(I - 30000, 0), 10000), b3 = Math.min(Math.max(I - 40000, 0), 40000);
+  const tax = b1 * 0.02 + b2 * 0.035 + b3 * 0.07;
+  return { q: `Use the tax table above to find the income tax on a chargeable income of $${n(I)}.`, a: { num: tax, pre: "$", tol: 0.006 },
+    w: `First $20 000: $0` + (b1 ? `<br>Next $${n(b1)}: 2% × $${n(b1)} = ${money(b1 * 0.02)}` : "") + (b2 ? `<br>Next $${n(b2)}: 3.5% × $${n(b2)} = ${money(b2 * 0.035)}` : "") + (b3 ? `<br>Next $${n(b3)}: 7% × $${n(b3)} = ${money(b3 * 0.07)}` : "") + `<br>Tax = ${money(tax)}` }; },
+]);
+})();
+</script>
 </body>
 </html>

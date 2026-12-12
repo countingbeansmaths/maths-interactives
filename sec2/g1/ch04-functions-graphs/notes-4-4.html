@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 4.4: Graphs in practical situations</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-4-4" data-root="../../../">
 <div class="sheet">
@@ -15,15 +16,32 @@
 
   <div class="key"><div class="big">Read across, read down</div>
   <p>For a graph like cost against number of items: find the value on one axis, go to the line, then across to the other axis. Always check the <b>scale</b> and the <b>units</b>.</p></div>
-  <p>Example: a bowl of noodles costs $5, so <i class="m">c</i> = 5<i class="m">n</i>. When <i class="m">n</i> = 4, <i class="m">c</i> = 20. The gradient 5 is the cost per bowl.</p>
+  <p>Example: a bowl of noodles costs $5, so <span class="mx"><i class="m">c</i> = 5<i class="m">n</i></span>. When <span class="mx"><i class="m">n</i> = 4</span>, <span class="mx"><i class="m">c</i> = 20</span>. The gradient 5 is the cost per bowl.</p>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> A taxi charges $4 plus $0.60 per km. Write a formula for the cost $<i class="m">C</i> of a <i class="m">d</i> km trip.<div class="reveal"><div class="ans math"><i class="m">C</i> = 0.6<i class="m">d</i> + 4</div></div></div><div class="card"><b>Q2.</b> Use your formula to find the cost of a 10 km trip.<div class="reveal"><div class="ans math"><i class="m">C</i> = 0.6 × 10 + 4 = 10<br>The trip costs $10.</div></div></div><div class="card"><b>Q3.</b> A straight-line graph of cost against number of cups goes through (0, 0) and (6, 18). What does 1 cup cost?<div class="reveal"><div class="ans math">18 ÷ 6 = $3 (this is the gradient).</div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-4-3.html">← 4.3 Gradient and y-intercept</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { const b = R(3, 5), r = R(5, 9) / 10, d = R(4, 20), C = r * d + b;
+  return { q: `A taxi charges $${b} plus ${money(r)} per km. Find the cost of a ${d} km trip.`, a: { num: C, pre: "$", tol: 0.001 },
+    w: `Cost = ${n(r)} × ${d} + ${b}<br>= ${money(C)}` }; },
+() => { const b = R(2, 6), r = R(3, 9) / 10;
+  return { q: "A taxi charges $" + b + " plus " + money(r) + " per km. Write a formula for the cost ${C} of a {d} km trip.", a: { label: "{C} =", expr: `${r}*d+${b}` },
+    w: `Cost = rate × distance + fixed charge<br>{C} = ${n(r)}{d} + ${b}` }; },
+() => { const p = pick([1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]), k = R(2, 8);
+  return { q: `A straight-line graph of cost against number of cups passes through (0, 0) and (${k}, ${n(p * k)}). What does 1 cup cost?`, a: { num: p, pre: "$", tol: 0.001 },
+    w: `Gradient = [[${n(p * k)}|${k}]] = ${n(p)}<br>1 cup costs ${money(p)}.` }; },
+]);
+})();
+</script>
 </body>
 </html>

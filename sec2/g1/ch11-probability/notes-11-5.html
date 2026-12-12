@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 11.5: Probability from data</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-11-5" data-root="../../../">
 <div class="sheet">
@@ -18,12 +19,29 @@
   <div class="card we"><span class="lbl">Worked example</span><p class="q">In 120 games, Jun Hao won 84 times. Estimate the probability that he wins his next game.</p><div class="math"><i>P</i>(win) ≈ <span class="frac"><span>84</span><span>120</span></span> = 0.7</div></div>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> A coin is tossed 1000 times and lands heads 489 times. Is the coin unfair?<div class="reveal"><div class="ans math">Not necessarily. 489 ÷ 1000 = 0.489, which is close to 0.5.</div></div></div><div class="card"><b>Q2.</b> A drawing pin is dropped 50 times and lands point up 18 times. Estimate <i class="m">P</i>(point up).<div class="reveal"><div class="ans math"><span class="frac"><span>18</span><span>50</span></span> = 0.36</div></div></div><div class="card"><b>Q3.</b> It rained on 74 of the last 200 days. Estimate the probability that it rains on a given day.<div class="reveal"><div class="ans math"><span class="frac"><span>74</span><span>200</span></span> = 0.37</div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-11-4.html">← 11.4 Probability of an event not happening</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { const N = pick([50, 80, 100, 200, 250, 400, 500]), k = R(Math.round(N * 0.15), Math.round(N * 0.85)), what = pick(["a drawing pin lands point up", "a paper cup lands on its side", "a basketball shot goes in"]);
+  return { q: `In ${N} trials, ${what} ${k} times. Estimate the probability that this happens on the next trial.`, a: { num: k / N, tol: 1e-6 },
+    w: `Experimental probability = [[${k}|${N}]] = ${n(k / N, 4)}` }; },
+() => { const N = pick([50, 100, 200, 250]), k = R(Math.round(N * 0.2), Math.round(N * 0.8)), M = pick([1000, 2000, 500]);
+  return { q: `In ${N} spins of a spinner, it landed on blue ${k} times. About how many times would you expect blue in ${M} spins?`, a: { num: (k / N) * M },
+    w: `{P}(blue) ≈ [[${k}|${N}]] = ${n(k / N, 4)}<br>Expected ≈ ${n(k / N, 4)} × ${M} = ${n((k / N) * M)}` }; },
+() => { const fair = Math.random() < .5, h = fair ? R(470, 530) : pick([R(620, 750), R(250, 380)]);
+  return { q: `A coin is tossed 1000 times and lands heads ${h} times. What can you say about the coin?`, a: { mcq: ["It is probably fair", "It is probably biased"], ans: fair ? 0 : 1, keep: true },
+    w: `[[${h}|1000]] = ${n(h / 1000, 3)}. ${fair ? "This is close to 0.5, so the coin is probably fair." : "This is far from 0.5 after many tosses, so the coin is probably biased."}` }; },
+]);
+})();
+</script>
 </body>
 </html>

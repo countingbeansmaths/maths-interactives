@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 3.2: Equations with brackets</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-3-2" data-root="../../../">
 <div class="sheet">
@@ -15,16 +16,33 @@
 
   <div class="key"><div class="big">Expand first, then solve</div></div>
   <div class="two">
-  <div class="card we"><span class="lbl">Example</span><p class="q">Solve 4(<i class="m">x</i> − 3) = 20</p><div class="math">4<i>x</i> − 12 = 20<br>4<i>x</i> = 32<br><i>x</i> = 8</div></div>
-  <div class="card we"><span class="lbl">Example</span><p class="q">Solve 3(2<i class="m">x</i> + 1) − (<i class="m">x</i> − 5) = 23</p><div class="math">6<i>x</i> + 3 − <i>x</i> + 5 = 23<br>5<i>x</i> + 8 = 23<br>5<i>x</i> = 15<br><i>x</i> = 3</div></div></div>
+  <div class="card we"><span class="lbl">Example</span><p class="q">Solve <span class="mx">4(<i class="m">x</i> − 3) = 20</span></p><div class="math">4<i>x</i> − <span class="mx">12 = 20</span><br>4<i>x</i> = 32<br><i>x</i> = 8</div></div>
+  <div class="card we"><span class="lbl">Example</span><p class="q">Solve <span class="mx">3(2<i class="m">x</i> + 1) − (<i class="m">x</i> − 5) = 23</span></p><div class="math">6<i>x</i> + 3 − <i>x</i> + <span class="mx">5 = 23</span><br>5<i>x</i> + <span class="mx">8 = 23</span><br>5<i>x</i> = 15<br><i>x</i> = 3</div></div></div>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> Solve 4(3 − <i class="m">x</i>) = 2<i class="m">x</i> − 6.<div class="reveal"><div class="ans math">12 − 4<i class="m">x</i> = 2<i class="m">x</i> − 6<br>18 = 6<i class="m">x</i><br><i class="m">x</i> = 3</div></div></div><div class="card"><b>Q2.</b> Solve 5(<i class="m">y</i> + 2) = 35.<div class="reveal"><div class="ans math">5<i class="m">y</i> + 10 = 35<br>5<i class="m">y</i> = 25<br><i class="m">y</i> = 5</div></div></div><div class="card"><b>Q3.</b> Solve 3(2<i class="m">x</i> − 1) = 2(<i class="m">x</i> + 4) + 1.<div class="reveal"><div class="ans math">6<i class="m">x</i> − 3 = 2<i class="m">x</i> + 9<br>4<i class="m">x</i> = 12<br><i class="m">x</i> = 3</div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-3-1.html">← 3.1 Solving linear equations</a><a class="btn ghost" href="notes-3-3.html">3.3 Solving word problems →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { const x = R(-3, 10), k = R(2, 6), b = R(1, 8), c = k * (x - b);
+  return { q: `Solve ${k}({x} − ${b}) = ${n(c)}.`, a: { label: "{x} =", num: x },
+    w: `${k}{x} − ${k * b} = ${n(c)}<br>${k}{x} = ${n(c + k * b)}<br>{x} = ${n(x)}` }; },
+() => { const x = R(-4, 7), k = R(2, 5), b = R(1, 6), m = R(1, 5), c = k * (b - x) - m * x;
+  return { q: `Solve ${k}(${b} − {x}) = ${lin([[m, "x"], [c, ""]])}.`, a: { label: "{x} =", num: x },
+    w: `${k * b} − ${k}{x} = ${lin([[m, "x"], [c, ""]])}<br>${k * b} − (${n(c)}) = ${lin([[m, "x"]])} + ${k}{x}<br>${n(k * b - c)} = ${m + k}{x}<br>{x} = ${n(x)}` }; },
+() => { const x = R(-3, 6), a = R(2, 4), p = R(1, 3), q = nz(-5, 5), r = nz(-6, 6), s = a * (p * x + q) - (x + r);
+  return { q: `Solve ${a}(${lin([[p, "x"], [q, ""]])}) − (${lin([[1, "x"], [r, ""]])}) = ${n(s)}.`, a: { label: "{x} =", num: x },
+    w: `${lin([[a * p, "x"], [a * q, ""], [-1, "x"], [-r, ""]])} = ${n(s)}<br>${lin([[a * p - 1, "x"], [a * q - r, ""]])} = ${n(s)}<br>${a * p - 1 === 1 ? "" : a * p - 1}{x} = ${n(s - (a * q - r))}<br>{x} = ${n(x)}` }; },
+]);
+})();
+</script>
 </body>
 </html>

@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 2.3: Simplifying algebraic fractions</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-2-3" data-root="../../../">
 <div class="sheet">
@@ -18,17 +19,35 @@
   <div class="two">
   <div class="card we"><span class="lbl">Worked example</span><p class="q">Simplify <span class="frac"><span><i class="m">x</i></span><span>2</span></span> + <span class="frac"><span><i class="m">x</i></span><span>5</span></span>.</p>
    <div class="math">= <span class="frac"><span>5<i>x</i></span><span>10</span></span> + <span class="frac"><span>2<i>x</i></span><span>10</span></span><br>= <span class="frac"><span>7<i>x</i></span><span>10</span></span></div></div>
-  <div class="card we"><span class="lbl">Worked example</span><p class="q">Simplify <span class="frac"><span><i class="m">x</i> + 3</span><span>4</span></span> − <span class="frac"><span><i class="m">x</i> − 1</span><span>3</span></span>.</p>
-   <div class="math">= <span class="frac"><span>3(<i>x</i> + 3)</span><span>12</span></span> − <span class="frac"><span>4(<i>x</i> − 1)</span><span>12</span></span><br>= <span class="frac"><span>3<i>x</i> + 9 − 4<i>x</i> + 4</span><span>12</span></span><br>= <span class="frac"><span>13 − <i>x</i></span><span>12</span></span></div></div></div>
+  <div class="card we"><span class="lbl">Worked example</span><p class="q">Simplify <span class="frac"><span><span class="mx"><i class="m">x</i> + 3</span></span><span>4</span></span> − <span class="frac"><span><span class="mx"><i class="m">x</i> − 1</span></span><span>3</span></span>.</p>
+   <div class="math">= <span class="frac"><span>3(<i>x</i> + 3)</span><span>12</span></span> − <span class="frac"><span>4(<i>x</i> − 1)</span><span>12</span></span><br>= <span class="frac"><span>3<i>x</i> + <span class="mx">9 − 4</span><i>x</i> + 4</span><span>12</span></span><br>= <span class="frac"><span>13 − <i>x</i></span><span>12</span></span></div></div></div>
   <div class="warn">⚠️ Put the numerator in brackets before you subtract. The minus sign applies to the <b>whole</b> numerator.</div>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> Simplify <span class="frac"><span>3<i class="m">x</i></span><span>4</span></span> − <span class="frac"><span><i class="m">x</i></span><span>3</span></span>.<div class="reveal"><div class="ans math">= <span class="frac"><span>9<i class="m">x</i></span><span>12</span></span> − <span class="frac"><span>4<i class="m">x</i></span><span>12</span></span><br>= <span class="frac"><span>5<i class="m">x</i></span><span>12</span></span></div></div></div><div class="card"><b>Q2.</b> Simplify <span class="frac"><span><i class="m">x</i></span><span>6</span></span> + <span class="frac"><span>2<i class="m">x</i></span><span>3</span></span>.<div class="reveal"><div class="ans math">= <span class="frac"><span><i class="m">x</i></span><span>6</span></span> + <span class="frac"><span>4<i class="m">x</i></span><span>6</span></span><br>= <span class="frac"><span>5<i class="m">x</i></span><span>6</span></span></div></div></div><div class="card"><b>Q3.</b> Simplify <span class="frac"><span><i class="m">x</i> + 2</span><span>5</span></span> − <span class="frac"><span><i class="m">x</i> − 4</span><span>2</span></span>.<div class="reveal"><div class="ans math">= <span class="frac"><span>2(<i class="m">x</i> + 2) − 5(<i class="m">x</i> − 4)</span><span>10</span></span><br>= <span class="frac"><span>2<i class="m">x</i> + 4 − 5<i class="m">x</i> + 20</span><span>10</span></span><br>= <span class="frac"><span>24 − 3<i class="m">x</i></span><span>10</span></span></div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-2-2.html">← 2.2 Expanding brackets</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { let a, b; do { a = R(2, 7); b = R(2, 7); } while (a === b); const add = Math.random() < .6, L = lcm(a, b), m1 = L / a, m2 = L / b, top = add ? m1 + m2 : m1 - m2;
+  return { q: `Simplify [[{x}|${a}]] ${add ? "+" : "−"} [[{x}|${b}]].`, a: { expr: `${top}*x/${L}` },
+    w: `= [[${m1}{x}|${L}]] ${add ? "+" : "−"} [[${m2}{x}|${L}]]<br>= ${top < 0 ? "−" : ""}[[${Math.abs(top) === 1 ? "" : Math.abs(top)}{x}|${L}]]${gcd(top, L) > 1 ? `<br>= ${frac(top, L)}{x}` : ""}` }; },
+() => { let a, b; do { a = R(2, 6); b = R(2, 6); } while (a === b); const p = R(1, 6), q = R(1, 6), L = lcm(a, b), m1 = L / a, m2 = L / b;
+  const X = m1 - m2, C = m1 * p + m2 * q;
+  return { q: `Simplify [[{x} + ${p}|${a}]] − [[{x} − ${q}|${b}]].`, a: { expr: `(${X}*x+${C})/${L}` },
+    w: `= [[${m1}({x} + ${p}) − ${m2}({x} − ${q})|${L}]]<br>= [[${m1}{x} + ${m1 * p} − ${m2}{x} + ${m2 * q}|${L}]]<br>= [[${lin([[X, "x"], [C, ""]])}|${L}]]` }; },
+() => { const [a, b] = pick([[4, 6], [6, 8], [3, 5], [4, 10], [6, 9], [8, 12], [3, 4], [5, 6]]);
+  return { q: `What is the LCM of the denominators in [[{x}|${a}]] + [[{x}|${b}]]?`, a: { num: lcm(a, b) },
+    w: `Multiples of ${a} and ${b}: the smallest common one is ${lcm(a, b)}.` }; },
+]);
+})();
+</script>
 </body>
 </html>

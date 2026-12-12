@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 6.3: Converting rates</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-6-3" data-root="../../../">
 <div class="sheet">
@@ -16,17 +17,34 @@
   <div class="key"><div class="big">Change units before you compare</div>
   <p>Nadia runs at 6 m/s. Hafiz runs at 20 km/h. Who is faster? Convert to the same unit first.</p></div>
   <div class="two">
-  <div class="card we"><span class="lbl">km/h → m/s</span><div class="math">20 km/h = <span class="frac"><span>20 × 1000 m</span><span>3600 s</span></span><br>≈ 5.56 m/s</div><p>Nadia (6 m/s) is faster!</p></div>
-  <div class="card we"><span class="lbl">m/s → km/h</span><div class="math">6 m/s = <span class="frac"><span>6 ÷ 1000 km</span><span>1 ÷ 3600 h</span></span><br>= 21.6 km/h</div></div></div>
+  <div class="card we"><span class="lbl">km/h → m/s</span><div class="math">20 km/h = <span class="frac"><span><span class="mx">20 × 1000</span> m</span><span>3600 s</span></span><br>≈ 5.56 m/s</div><p>Nadia (6 m/s) is faster!</p></div>
+  <div class="card we"><span class="lbl">m/s → km/h</span><div class="math">6 m/s = <span class="frac"><span><span class="mx">6 ÷ 1000</span> km</span><span><span class="mx">1 ÷ 3600</span> h</span></span><br>= 21.6 km/h</div></div></div>
   <div class="tip">💡 1 km = 1000 m, 1 h = 60 min = 3600 s. Shortcut: km/h ÷ 3.6 = m/s and m/s × 3.6 = km/h.</div>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> Convert 54 km/h to m/s.<div class="reveal"><div class="ans math">54 × 1000 ÷ 3600 = 15 m/s</div></div></div><div class="card"><b>Q2.</b> Convert 12 m/s to km/h.<div class="reveal"><div class="ans math">12 × 3.6 = 43.2 km/h</div></div></div><div class="card"><b>Q3.</b> Water flows from a pipe at 3 litres per second. Convert this to litres per minute.<div class="reveal"><div class="ans math">3 × 60 = 180 litres/min</div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-6-2.html">← 6.2 Speed and average speed</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { const v = R(5, 30);
+  return { q: `Convert ${n(v * 3.6, 1)} km/h to m/s.`, a: { num: v, unit: "m/s", tol: 0.001 },
+    w: `${n(v * 3.6, 1)} km/h = [[${n(v * 3.6, 1)} × 1000 m|3600 s]]<br>= ${v} m/s` }; },
+() => { const v = R(4, 50) / 2;
+  return { q: `Convert ${n(v, 1)} m/s to km/h.`, a: { num: v * 3.6, unit: "km/h", tol: 0.001 },
+    w: `${n(v, 1)} m/s = [[${n(v, 1)} ÷ 1000 km|1 ÷ 3600 h]]<br>= ${n(v, 1)} × 3.6 = ${n(v * 3.6, 2)} km/h` }; },
+() => { const r = R(2, 9), k = Math.random() < .5;
+  return k ? { q: `Water flows from a pipe at ${r} litres per second. Convert this to litres per minute.`, a: { num: r * 60, unit: "litres/min" }, w: `1 min = 60 s<br>${r} × 60 = ${r * 60} litres/min` }
+    : { q: `A printer prints ${r * 3} pages per minute. How many pages is that per hour?`, a: { num: r * 180, unit: "pages/h" }, w: `1 h = 60 min<br>${r * 3} × 60 = ${r * 180} pages/h` }; },
+]);
+})();
+</script>
 </body>
 </html>

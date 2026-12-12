@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 7.2: Simple interest</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-7-2" data-root="../../../">
 <div class="sheet">
@@ -23,12 +24,29 @@
    <div class="math">Rate = <span class="frac"><span>1150</span><span>46 000</span></span> × 100%<br>= 2.5% per annum</div></div></div>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> Find the simple interest on $6000 at 3% p.a. for 4 years.<div class="reveal"><div class="ans math"><i class="m">I</i> = 6000 × 3 × 4 ÷ 100 = $720</div></div></div><div class="card"><b>Q2.</b> $4000 is saved at 1.5% p.a. simple interest for 2 years. Find the total amount.<div class="reveal"><div class="ans math"><i class="m">I</i> = 4000 × 1.5 × 2 ÷ 100 = $120<br>Total = $4000 + $120 = $4120</div></div></div><div class="card"><b>Q3.</b> $2500 earns $150 simple interest in 3 years. Find the rate.<div class="reveal"><div class="ans math">Interest per year = $150 ÷ 3 = $50<br>Rate = <span class="frac"><span>50</span><span>2500</span></span> × 100% = 2% p.a.</div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-7-1.html">← 7.1 Money exchange</a><a class="btn ghost" href="notes-7-3.html">7.3 Instalments →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { const P = R(2, 20) * 500, r = pick([1.5, 2, 2.5, 3, 3.5, 4]), T = R(2, 6), I = (P * r * T) / 100;
+  return { q: `Find the simple interest on $${P} at ${r}% per annum for ${T} years.`, a: { num: I, pre: "$", tol: 0.006 },
+    w: `{I} = [[{P}{R}{T}|100]] = [[${P} × ${r} × ${T}|100]]<br>= ${money(I)}` }; },
+() => { const P = R(2, 16) * 500, r = pick([1.2, 1.5, 1.8, 2, 2.5]), T = R(2, 5), I = (P * r * T) / 100;
+  return { q: `$${P} is saved at ${r}% per annum simple interest for ${T} years. Find the total amount at the end.`, a: { num: P + I, pre: "$", tol: 0.006 },
+    w: `{I} = [[${P} × ${r} × ${T}|100]] = ${money(I)}<br>Total = $${P} + ${money(I)} = ${money(P + I)}` }; },
+() => { const P = R(4, 30) * 500, r = pick([1.5, 2, 2.5, 3, 4]), T = R(2, 5), I = (P * r * T) / 100;
+  return { q: `$${P} earns ${money(I)} simple interest in ${T} years. Find the interest rate per annum.`, a: { num: r, unit: "%", tol: 0.001 },
+    w: `Interest per year = ${money(I)} ÷ ${T} = ${money(I / T)}<br>Rate = [[${n(I / T)}|${P}]] × 100% = ${r}% per annum` }; },
+]);
+})();
+</script>
 </body>
 </html>

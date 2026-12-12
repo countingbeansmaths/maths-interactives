@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 5.2: Inverse proportion</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-5-2" data-root="../../../">
 <div class="sheet">
@@ -17,21 +18,40 @@
   <p>More helpers → less time. The product <i>x</i> × <i>y</i> stays the same (the total amount of work).</p></div>
   <div class="two">
   <div class="card we"><span class="lbl">Worked example</span><p class="q">5 helpers take 12 hours to set up a stage. How long would 8 helpers take?</p>
-   <div class="math">5 helpers → 12 h<br>1 helper → 12 × 5 = 60 h <span class="rs">(fewer helpers, more time)</span><br>8 helpers → 60 ÷ 8 = 7.5 h</div></div>
+   <div class="math">5 helpers → 12 h<br>1 helper → <span class="mx">12 × 5 = 60</span> h <span class="rs">(fewer helpers, more time)</span><br>8 helpers → <span class="mx">60 ÷ 8 = 7.5</span> h</div></div>
   <div class="card we"><span class="lbl">Worked example</span><p class="q">Food lasts 15 campers for 8 days. How long does it last 20 campers?</p>
-   <div class="math">Total = 15 × 8 = 120 camper-days<br>120 ÷ 20 = 6 days</div></div></div>
+   <div class="math">Total = <span class="mx">15 × 8 = 120</span> camper-days<br><span class="mx">120 ÷ 20 = 6</span> days</div></div></div>
   <table class="tbl"><tr><th></th><th>Direct</th><th>Inverse</th></tr>
   <tr><td>When <i class="m">x</i> doubles…</td><td><i class="m">y</i> doubles</td><td><i class="m">y</i> halves</td></tr>
   <tr><td>What stays the same</td><td><span class="frac"><span><i>y</i></span><span><i>x</i></span></span></td><td><i class="m">x</i> × <i class="m">y</i></td></tr>
   <tr><td>Example</td><td>Number of tickets and total cost</td><td>Number of workers and time taken</td></tr></table>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> 3 taps fill a tank in 40 min. How long would 5 taps take?<div class="reveal"><div class="ans math">1 tap → 40 × 3 = 120 min<br>5 taps → 120 ÷ 5 = 24 min</div></div></div><div class="card"><b>Q2.</b> Direct or inverse? The speed of a car and the time taken for a fixed journey.<div class="reveal"><div class="ans math">Inverse: the faster the car, the less time it takes.</div></div></div><div class="card"><b>Q3.</b> A bag of rice feeds 8 people for 6 days. How many days would it feed 12 people?<div class="reveal"><div class="ans math">Total = 8 × 6 = 48 person-days<br>48 ÷ 12 = 4 days</div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-5-1.html">← 5.1 Direct proportion</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { let a, b; do { a = R(2, 8); b = R(2, 8); } while (a === b); const t = (b / gcd(a, b)) * R(3, 12), thing = pick([["taps", "fill a tank", "min"], ["workers", "paint a hall", "h"], ["machines", "print the booklets", "h"]]);
+  return { q: `${a} ${thing[0]} take ${t} ${thing[2]} to ${thing[1]}. How long would ${b} ${thing[0]} take?`, a: { num: (a * t) / b, unit: thing[2] },
+    w: `1 → ${t} × ${a} = ${a * t} ${thing[2]} <span class="rs">(fewer, so longer)</span><br>${b} → ${a * t} ÷ ${b} = ${n((a * t) / b)} ${thing[2]}` }; },
+() => { const S = [["the number of workers and the time to finish a job", 1], ["the speed of a car and the time for a fixed journey", 1], ["the number of tickets bought and the total cost", 0],
+    ["the number of people sharing a pizza equally and the size of each share", 1], ["the litres of petrol used and the distance travelled", 0], ["the number of taps filling a tank and the time taken", 1]];
+  const [s, inv] = pick(S);
+  return { q: `Direct or inverse proportion? ${s[0].toUpperCase() + s.slice(1)}.`, a: { mcq: ["Direct proportion", "Inverse proportion"], ans: inv, keep: true },
+    w: inv ? "Inverse: when one goes up, the other goes down, and their product stays the same." : "Direct: when one doubles, the other doubles." }; },
+() => { let p, q; do { p = R(4, 15); q = R(4, 15); } while (p === q); const d = (q / gcd(p, q)) * R(2, 6);
+  return { q: `A supply of food lasts ${p} campers for ${d} days. How many days would it last ${q} campers?`, a: { num: (p * d) / q, unit: "days" },
+    w: `Total = ${p} × ${d} = ${p * d} camper-days<br>${p * d} ÷ ${q} = ${n((p * d) / q)} days` }; },
+]);
+})();
+</script>
 </body>
 </html>

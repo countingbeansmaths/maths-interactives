@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 4.2: Graphs of linear functions</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-4-2" data-root="../../../">
 <div class="sheet">
@@ -16,15 +17,32 @@
   <div class="key"><div class="big"><i>y</i> = <i>ax</i> + <i>b</i> gives a straight line</div>
   <p>To draw it: make a <b>table of values</b>, plot the points, join them with a ruler.</p></div>
   <table class="tbl c" style="max-width:520px"><tr><th><i class="m">x</i></th><td>−2</td><td>−1</td><td>0</td><td>1</td><td>2</td></tr><tr><th><i class="m">y</i> = 2<i class="m">x</i> − 1</th><td>−5</td><td>−3</td><td>−1</td><td>1</td><td>3</td></tr></table>
-  <p>A point lies on the line if its coordinates fit the equation. Is (3, 5) on <i class="m">y</i> = 2<i class="m">x</i> − 1? 2(3) − 1 = 5 ✓ Yes.</p>
+  <p>A point lies on the line if its coordinates fit the equation. Is (3, 5) on <span class="mx"><i class="m">y</i> = 2<i class="m">x</i> − 1</span>? <span class="mx">2(3) − 1 = 5</span> ✓ Yes.</p>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> Does (3, 10) lie on <i class="m">y</i> = 4<i class="m">x</i> − 2?<div class="reveal"><div class="ans math">4(3) − 2 = 10 ✓ Yes</div></div></div><div class="card"><b>Q2.</b> Find <i class="m">y</i> on the line <i class="m">y</i> = 3 − <i class="m">x</i> when <i class="m">x</i> = −1, 0 and 2.<div class="reveal"><div class="ans math"><i class="m">x</i> = −1: <i class="m">y</i> = 4<br><i class="m">x</i> = 0: <i class="m">y</i> = 3<br><i class="m">x</i> = 2: <i class="m">y</i> = 1</div></div></div><div class="card"><b>Q3.</b> The point (<i class="m">k</i>, 7) lies on <i class="m">y</i> = 2<i class="m">x</i> + 1. Find <i class="m">k</i>.<div class="reveal"><div class="ans math">2<i class="m">k</i> + 1 = 7<br>2<i class="m">k</i> = 6<br><i class="m">k</i> = 3</div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-4-1.html">← 4.1 Cartesian coordinates</a><a class="btn ghost" href="notes-4-3.html">4.3 Gradient and y-intercept →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { const m = nz(-4, 4), c = R(-6, 6), p = R(-3, 4), on = Math.random() < .5, q = m * p + c + (on ? 0 : nz(-3, 3));
+  return { q: `Does the point (${n(p)}, ${n(q)}) lie on the line {y} = ${lin([[m, "x"], [c, ""]])}?`, a: { mcq: ["Yes", "No"], ans: on ? 0 : 1, keep: true },
+    w: `When {x} = ${n(p)}: {y} = ${m === 1 ? "" : m === -1 ? "−" : n(m)}(${n(p)})${c ? (c < 0 ? " − " : " + ") + Math.abs(c) : ""} = ${n(m * p + c)}<br>${on ? `${n(q)} ✓ <b>Yes</b>` : `${n(m * p + c)} ≠ ${n(q)}, so <b>no</b>`}` }; },
+() => { const m = nz(-4, 5), c = R(-6, 6), x = R(-3, 4);
+  return { q: `Find the value of {y} on the line {y} = ${lin([[m, "x"], [c, ""]])} when {x} = ${n(x)}.`, a: { label: "{y} =", num: m * x + c },
+    w: `{y} = ${m === 1 ? "" : m === -1 ? "−" : n(m)}(${n(x)})${c ? (c < 0 ? " − " : " + ") + Math.abs(c) : ""}<br>= ${n(m * x + c)}` }; },
+() => { const k = R(-4, 6), m = R(2, 5), c = R(-6, 6), y = m * k + c;
+  return { q: `The point ({k}, ${n(y)}) lies on the line {y} = ${lin([[m, "x"], [c, ""]])}. Find {k}.`, a: { label: "{k} =", num: k },
+    w: `${n(y)} = ${m}{k}${c ? (c < 0 ? " − " : " + ") + Math.abs(c) : ""}<br>${m}{k} = ${n(y - c)}<br>{k} = ${n(k)}` }; },
+]);
+})();
+</script>
 </body>
 </html>

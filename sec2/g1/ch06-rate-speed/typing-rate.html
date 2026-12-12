@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Typing Rate Challenge</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/manip.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=10">
 <style>
 
   .tw { padding: 26px; display: flex; flex-direction: column; gap: 16px; min-height: 480px; }
@@ -55,9 +55,9 @@
   </aside>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/geo.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/geo.js?v=10"></script>
 <script>
 (function () {
 
@@ -105,7 +105,7 @@ $("avgBtn").addEventListener("click", () => {
   if (res.length < 2) { $("avgFb").innerHTML = `<div class="feedback info">Type both sentences first.</div>`; return; }
   const N = res[0].n + res[1].n, T = res[0].t + res[1].t, avg = N / T, wrong = (res[0].n / res[0].t + res[1].n / res[1].t) / 2;
   const v = parseFloat($("avgIn").value);
-  const work = `<div class="math" style="font-family:'Cambria Math',Cambria,serif;font-size:17px;margin-top:6px">Average rate = [total characters] ÷ [total time]<br>= (${res[0].n} + ${res[1].n}) ÷ (${f1(res[0].t)} + ${f1(res[1].t)})<br>= ${N} ÷ ${f1(T)}<br>= ${f2(avg)} characters/s</div>`.replace(/\[|\]/g, "");
+  const work = `<div class="math" style="font-family:'Times New Roman',Times,serif;font-size:17px;margin-top:6px">Average rate = [total characters] ÷ [total time]<br>= (${res[0].n} + ${res[1].n}) ÷ (${f1(res[0].t)} + ${f1(res[1].t)})<br>= ${N} ÷ ${f1(T)}<br>= ${f2(avg)} characters/s</div>`.replace(/\[|\]/g, "");
   if (Math.abs(v - avg) < 0.06) { MI.sound("good"); MI.confetti && MI.confetti(); $("avgFb").innerHTML = `<div class="feedback good">✓ Correct!</div>${work}`; $("saveBtn").disabled = false; }
   else if (Math.abs(v - wrong) < 0.06) { MI.sound("bad"); $("avgFb").innerHTML = `<div class="feedback bad">That is the average of the two rates. But you spent longer on sentence 2! Use total characters ÷ total time.</div>`; }
   else { MI.sound("bad"); $("avgFb").innerHTML = `<div class="feedback bad">Not quite. Here's how:</div>${work}`; $("saveBtn").disabled = false; }

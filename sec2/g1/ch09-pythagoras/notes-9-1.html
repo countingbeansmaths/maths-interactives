@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 9.1: Pythagoras' Theorem</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-9-1" data-root="../../../">
 <div class="sheet">
@@ -18,22 +19,39 @@
   <p>The <b>hypotenuse</b> <i class="m">c</i> is the side opposite the right angle. It is always the <b>longest</b> side.</p></div>
   <div class="card"><svg viewBox="0 0 300 220"><polygon points="60,170 220,170 60,50" fill="#f0ebff" stroke="#1c2140" stroke-width="3" stroke-linejoin="round"/>
 <path d="M60 152 H78 V170" fill="none" stroke="#1c2140" stroke-width="2"/>
-<text x="140" y="195" font-size="20" text-anchor="middle"><tspan font-style="italic" font-family="Cambria,serif">a</tspan></text><text x="40" y="115" font-size="20"><tspan font-style="italic" font-family="Cambria,serif">b</tspan></text><text x="150" y="100" font-size="20" fill="#e8590c" font-weight="700"><tspan font-style="italic" font-family="Cambria,serif">c</tspan></text>
+<text x="140" y="195" font-size="20" text-anchor="middle"><tspan font-style="italic" font-family="Times New Roman, Times, serif">a</tspan></text><text x="40" y="115" font-size="20"><tspan font-style="italic" font-family="Times New Roman, Times, serif">b</tspan></text><text x="150" y="100" font-size="20" fill="#e8590c" font-weight="700"><tspan font-style="italic" font-family="Times New Roman, Times, serif">c</tspan></text>
 <text x="160" y="130" font-size="13" fill="#e8590c">hypotenuse</text></svg></div></div>
   <div class="two">
-  <div class="card we"><span class="lbl">Find the hypotenuse</span><p class="q"><i class="m">a</i> = 8 cm, <i class="m">b</i> = 15 cm. Find <i class="m">c</i>.</p>
-   <div class="math"><i>c</i>² = 8² + 15² <span class="rs">(Pythagoras' Theorem)</span><br>= 64 + 225 = 289<br><i>c</i> = √289 = 17 cm</div></div>
+  <div class="card we"><span class="lbl">Find the hypotenuse</span><p class="q"><span class="mx"><i class="m">a</i> = 8</span> cm, <span class="mx"><i class="m">b</i> = 15</span> cm. Find <i class="m">c</i>.</p>
+   <div class="math"><i>c</i>² = 8² + 15² <span class="rs">(Pythagoras' Theorem)</span><br>= <span class="mx">64 + 225 = 289</span><br><i>c</i> = √<span class="mx">289 = 17</span> cm</div></div>
   <div class="card we"><span class="lbl">Find a shorter side</span><p class="q">A 7.5 m ladder leans on a wall. Its foot is 2.1 m from the wall. How high up the wall does it reach?</p>
-   <div class="math"><i>h</i>² + 2.1² = 7.5²<br><i>h</i>² = 56.25 − 4.41 = 51.84<br><i>h</i> = √51.84 = 7.2 m</div></div></div>
+   <div class="math"><i>h</i>² + 2.1² = 7.5²<br><i>h</i>² = <span class="mx">56.25 − 4.41 = 51.84</span><br><i>h</i> = √<span class="mx">51.84 = 7.2</span> m</div></div></div>
   <div class="tip">💡 Finding the hypotenuse: <b>add</b> the squares. Finding a shorter side: <b>subtract</b> from the hypotenuse squared.</div>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> A right-angled triangle has shorter sides 12 cm and 16 cm. Find the hypotenuse.<div class="reveal"><div class="ans math"><i class="m">c</i>² = 144 + 256 = 400<br><i class="m">c</i> = 20 cm</div></div></div><div class="card"><b>Q2.</b> The hypotenuse is 26 cm and one side is 10 cm. Find the other side.<div class="reveal"><div class="ans math"><i class="m">b</i>² = 676 − 100 = 576<br><i class="m">b</i> = 24 cm</div></div></div><div class="card"><b>Q3.</b> A rectangle is 9 cm by 12 cm. Find the length of its diagonal.<div class="reveal"><div class="ans math"><i class="m">d</i>² = 81 + 144 = 225<br><i class="m">d</i> = 15 cm</div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><span></span><a class="btn ghost" href="notes-9-2.html">9.2 Is it a right-angled triangle? →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { const T = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 12, 15], [6, 8, 10]]), k = pick([1, 1, 2]), [a, b, c] = T.map((v) => v * k);
+  return { q: `A right-angled triangle has shorter sides ${a} cm and ${b} cm. Find the hypotenuse.`, a: { num: c, unit: "cm" },
+    w: `{c}² = ${a}² + ${b}² <span class="rs">(Pythagoras' Theorem)</span><br>= ${a * a} + ${b * b} = ${c * c}<br>{c} = √${c * c} = ${c} cm` }; },
+() => { const T = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [9, 40, 41], [12, 16, 20]]), k = pick([1, 2]), [a, b, c] = T.map((v) => v * k), [g, f] = shuffle([a, b]);
+  return { q: `The hypotenuse of a right-angled triangle is ${c} cm and one side is ${g} cm. Find the other side.`, a: { num: f, unit: "cm" },
+    w: `{b}² = ${c}² − ${g}² = ${c * c} − ${g * g} = ${f * f}<br>{b} = √${f * f} = ${f} cm` }; },
+() => { const L = R(30, 80) / 10, f = R(8, Math.floor(L * 4)) / 10, h = Math.sqrt(L * L - f * f);
+  return { q: `A ${n(L, 1)} m ladder leans against a wall. Its foot is ${n(f, 1)} m from the wall. How high up the wall does it reach? (Give your answer to 1 decimal place.)`, a: { num: +h.toFixed(1), unit: "m", tol: 0.051 },
+    w: `{h}² + ${n(f, 1)}² = ${n(L, 1)}²<br>{h}² = ${n(L * L, 2)} − ${n(f * f, 2)} = ${n(L * L - f * f, 2)}<br>{h} = ${n(h, 3)} = ${n(h, 1)} m <span class="rs">(1 d.p.)</span>` }; },
+]);
+})();
+</script>
 </body>
 </html>

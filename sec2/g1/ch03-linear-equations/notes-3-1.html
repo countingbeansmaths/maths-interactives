@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 3.1: Solving linear equations</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-3-1" data-root="../../../">
 <div class="sheet">
@@ -18,18 +19,35 @@
   <table class="tbl"><tr><th>To undo…</th><th>do this to both sides</th></tr>
   <tr><td>+ 3</td><td>− 3</td></tr><tr><td>− 5</td><td>+ 5</td></tr><tr><td>× 2 (as in 2<i class="m">x</i>)</td><td>÷ 2</td></tr><tr><td>÷ 4 (as in <span class="frac"><span><i class="m">x</i></span><span>4</span></span>)</td><td>× 4</td></tr></table>
   <div class="three">
-  <div class="card we"><span class="lbl">Example</span><p class="q">Solve 7 + <i class="m">y</i> = 10.5</p><div class="math">7 − 7 + <i>y</i> = 10.5 − 7<br><i>y</i> = 3.5</div></div>
-  <div class="card we"><span class="lbl">Example</span><p class="q">Solve 6 − 4<i class="m">x</i> = 4</p><div class="math">−4<i>x</i> = 4 − 6<br>−4<i>x</i> = −2<br><i>x</i> = <span class="frac"><span>−2</span><span>−4</span></span> = 0.5</div></div>
-  <div class="card we"><span class="lbl">Example</span><p class="q">Solve 7<i class="m">y</i> + 2 = 3<i class="m">y</i> + 14</p><div class="math">7<i>y</i> − 3<i>y</i> = 14 − 2<br>4<i>y</i> = 12<br><i>y</i> = 3</div></div></div>
+  <div class="card we"><span class="lbl">Example</span><p class="q">Solve <span class="mx">7 + <i class="m">y</i> = 10.5</span></p><div class="math"><span class="mx">7 − 7</span> + <i>y</i> = <span class="mx">10.5 − 7</span><br><i>y</i> = 3.5</div></div>
+  <div class="card we"><span class="lbl">Example</span><p class="q">Solve <span class="mx">6 − 4<i class="m">x</i> = 4</span></p><div class="math">−4<i>x</i> = <span class="mx">4 − 6</span><br>−4<i>x</i> = −2<br><i>x</i> = <span class="frac"><span>−2</span><span>−4</span></span> = 0.5</div></div>
+  <div class="card we"><span class="lbl">Example</span><p class="q">Solve <span class="mx">7<i class="m">y</i> + 2 = 3<i class="m">y</i> + 14</span></p><div class="math">7<i>y</i> − 3<i>y</i> = <span class="mx">14 − 2</span><br>4<i>y</i> = 12<br><i>y</i> = 3</div></div></div>
   <div class="tip">💡 Variables to one side, numbers to the other. Check by substituting your answer back: does LHS = RHS?</div>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> Solve 6<i class="m">x</i> − 5 = 2<i class="m">x</i> + 7.<div class="reveal"><div class="ans math">6<i class="m">x</i> − 2<i class="m">x</i> = 7 + 5<br>4<i class="m">x</i> = 12<br><i class="m">x</i> = 3</div></div></div><div class="card"><b>Q2.</b> Solve 9 − <i class="m">y</i> = 4.<div class="reveal"><div class="ans math">−<i class="m">y</i> = 4 − 9<br>−<i class="m">y</i> = −5<br><i class="m">y</i> = 5</div></div></div><div class="card"><b>Q3.</b> Solve <span class="frac"><span><i class="m">x</i></span><span>3</span></span> = 7.<div class="reveal"><div class="ans math"><i class="m">x</i> = 7 × 3 <span class='rs'>(× 3 on both sides)</span><br><i class="m">x</i> = 21</div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><span></span><a class="btn ghost" href="notes-3-2.html">3.2 Equations with brackets →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { const x = R(-4, 9); let a, c; do { a = R(2, 9); c = R(1, 8); } while (a === c); const b = nz(-10, 10), d = (a - c) * x + b;
+  return { q: `Solve ${lin([[a, "x"], [b, ""]])} = ${lin([[c, "x"], [d, ""]])}.`, a: { label: "{x} =", num: x },
+    w: `${a}{x} − ${c === 1 ? "" : c}{x} = ${n(d)} − (${n(b)})<br>${lin([[a - c, "x"]])} = ${n(d - b)}<br>{x} = ${n(x)}` }; },
+() => { const x = R(-5, 8), a = R(2, 6), b = R(5, 20), c = b - a * x;
+  return { q: `Solve ${b} − ${a}{x} = ${n(c)}.`, a: { label: "{x} =", num: x },
+    w: `−${a}{x} = ${n(c)} − ${b}<br>−${a}{x} = ${n(c - b)}<br>{x} = [[${n(c - b)}|−${a}]] = ${n(x)}` }; },
+() => { const a = R(2, 6), x = a * R(-3, 8), b = nz(-9, 9), c = x / a + b;
+  return { q: `Solve [[{x}|${a}]] ${b < 0 ? "−" : "+"} ${Math.abs(b)} = ${n(c)}.`, a: { label: "{x} =", num: x },
+    w: `[[{x}|${a}]] = ${n(c)} ${b < 0 ? "+" : "−"} ${Math.abs(b)} = ${n(c - b)}<br>{x} = ${n(c - b)} × ${a} <span class="rs">(× ${a} on both sides)</span><br>{x} = ${n(x)}` }; },
+]);
+})();
+</script>
 </body>
 </html>

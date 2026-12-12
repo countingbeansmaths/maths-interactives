@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 11.1: Listing possible outcomes</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-11-1" data-root="../../../">
 <div class="sheet">
@@ -19,12 +20,30 @@
    <div class="math">Outcomes: {1, 2, 3, 4, 5}<br>Odd number: {1, 3, 5}, so 3 favourable outcomes</div></div>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> List all the outcomes when a spinner numbered 1 to 8 is spun.<div class="reveal"><div class="ans math">{1, 2, 3, 4, 5, 6, 7, 8}</div></div></div><div class="card"><b>Q2.</b> For the spinner in Q1, list the outcomes for the event "a prime number".<div class="reveal"><div class="ans math">{2, 3, 5, 7}</div></div></div><div class="card"><b>Q3.</b> A letter card is picked from the cards S, C, H, O, O, L. How many possible outcomes are there?<div class="reveal"><div class="ans math">6 (one for each card).</div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><span></span><a class="btn ghost" href="notes-11-2.html">11.2 Probability as a measure of chance →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { const N = R(5, 12);
+  return { q: `A spinner has ${N} equal sectors numbered 1 to ${N}. How many possible outcomes are there?`, a: { num: N },
+    w: `Outcomes: 1, 2, …, ${N}, so there are ${N}.` }; },
+() => { const N = R(8, 12), E = pick([["a prime number", (v) => [2, 3, 5, 7, 11].includes(v)], ["an even number", (v) => v % 2 === 0], ["a multiple of 3", (v) => v % 3 === 0], ["a number greater than 6", (v) => v > 6]]);
+  const L = Array.from({ length: N }, (_, i) => i + 1).filter(E[1]);
+  return { q: `A spinner has ${N} equal sectors numbered 1 to ${N}. How many outcomes are in the event "${E[0]}"?`, a: { num: L.length },
+    w: `&#123;${L.join(", ")}&#125;, so ${L.length} outcomes.` }; },
+() => { const W = pick(["SCHOOL", "PENCIL", "GARDEN", "PLANET", "TEACHER", "NUMBERS", "MATHS"]), v = [...W].filter((c) => "AEIOU".includes(c));
+  return { q: `Letter cards spell <b>${W}</b>. One card is picked. How many outcomes are in the event "a vowel"?`, a: { num: v.length },
+    w: `Vowels: ${v.join(", ")}, so ${v.length} outcome${v.length > 1 ? "s" : ""} (one per card).` }; },
+]);
+})();
+</script>
 </body>
 </html>

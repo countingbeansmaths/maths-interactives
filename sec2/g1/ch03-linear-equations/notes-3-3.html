@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 3.3: Solving word problems</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-3-3" data-root="../../../">
 <div class="sheet">
@@ -16,15 +17,32 @@
   <div class="key"><div class="big">Let, form, solve, answer</div>
   <p>1. <b>Let</b> the unknown be <i class="m">x</i> (say what <i class="m">x</i> stands for).<br>2. <b>Form</b> an equation from the story.<br>3. <b>Solve</b> it.<br>4. <b>Answer</b> the question in a sentence, with units.</p></div>
   <div class="card we"><span class="lbl">Worked example</span><p class="q">Aisha is <i class="m">y</i> years old. Her brother is 3 years older. The sum of twice Aisha's age and her brother's age is 30. Find Aisha's age.</p>
-   <div class="math">Brother's age = (<i>y</i> + 3) years<br>2<i>y</i> + (<i>y</i> + 3) = 30<br>3<i>y</i> + 3 = 30<br>3<i>y</i> = 27<br><i>y</i> = 9</div><p>Aisha is 9 years old.</p></div>
+   <div class="math">Brother's age = (<i>y</i> + 3) years<br>2<i>y</i> + (<i>y</i> + 3) = 30<br>3<i>y</i> + <span class="mx">3 = 30</span><br>3<i>y</i> = 27<br><i>y</i> = 9</div><p>Aisha is 9 years old.</p></div>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> A pen costs $3 more than a pencil. 4 pencils and 1 pen cost $8. Find the cost of a pencil.<div class="reveal"><div class="ans math">Let a pencil cost $<i class="m">p</i>.<br>4<i class="m">p</i> + (<i class="m">p</i> + 3) = 8<br>5<i class="m">p</i> = 5, <i class="m">p</i> = 1<br>A pencil costs $1.</div></div></div><div class="card"><b>Q2.</b> The sum of three consecutive whole numbers is 72. Find the numbers.<div class="reveal"><div class="ans math">Let the smallest be <i class="m">n</i>.<br><i class="m">n</i> + (<i class="m">n</i> + 1) + (<i class="m">n</i> + 2) = 72<br>3<i class="m">n</i> + 3 = 72, <i class="m">n</i> = 23<br>The numbers are 23, 24 and 25.</div></div></div><div class="card"><b>Q3.</b> A rectangle is 4 cm longer than it is wide. Its perimeter is 32 cm. Find its width.<div class="reveal"><div class="ans math">Let the width be <i class="m">w</i> cm.<br>2(<i class="m">w</i> + <i class="m">w</i> + 4) = 32<br>4<i class="m">w</i> + 8 = 32, <i class="m">w</i> = 6<br>The width is 6 cm.</div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-3-2.html">← 3.2 Equations with brackets</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { const p = R(2, 9) * 0.5, d = R(1, 4), m = R(2, 5), tot = m * p + p + d;
+  return { q: `A pen costs $${d} more than a pencil. ${m} pencils and 1 pen cost ${money(tot)} altogether. Find the cost of a pencil.`, a: { num: p, pre: "$", tol: 0.001 },
+    w: "Let a pencil cost ${p}." + `<br>${m}{p} + ({p} + ${d}) = ${n(tot)}<br>${m + 1}{p} = ${n(tot - d)}<br>{p} = ${n(p)}<br>A pencil costs ${money(p)}.` }; },
+() => { const k = pick([3, 4]), s = R(8, 60), sum = k * s + (k === 3 ? 3 : 6);
+  return { q: `The sum of ${k} consecutive whole numbers is ${sum}. Find the smallest number.`, a: { num: s },
+    w: `Let the smallest be {n}.<br>${Array.from({ length: k }, (_, i) => (i ? `({n} + ${i})` : "{n}")).join(" + ")} = ${sum}<br>${k}{n} + ${k === 3 ? 3 : 6} = ${sum}<br>{n} = ${s}<br>The numbers are ${Array.from({ length: k }, (_, i) => s + i).join(", ")}.` }; },
+() => { const w = R(3, 12), d = R(2, 7), P = 2 * (2 * w + d);
+  return { q: `A rectangle is ${d} cm longer than it is wide. Its perimeter is ${P} cm. Find its width.`, a: { num: w, unit: "cm" },
+    w: `Let the width be {w} cm.<br>2({w} + {w} + ${d}) = ${P}<br>4{w} + ${2 * d} = ${P}<br>4{w} = ${P - 2 * d}<br>{w} = ${w}` }; },
+]);
+})();
+</script>
 </body>
 </html>

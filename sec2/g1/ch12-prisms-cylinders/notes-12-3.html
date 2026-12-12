@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 12.3: Volume</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-12-3" data-root="../../../">
 <div class="sheet">
@@ -16,16 +17,32 @@
   <div class="key"><div class="big">Volume = base area × height (length)</div>
   <p class="math" style="margin:0">Cylinder: <i>V</i> = π<i>r</i>²<i>h</i> &nbsp;&nbsp; 1 litre = 1000 cm³</p></div>
   <div class="two">
-  <div class="card we"><span class="lbl">Prism</span><p class="q">A triangular prism has a right-angled triangle cross-section with sides 6 cm, 8 cm and 10 cm. It is 12 cm long. Find its volume.</p><div class="math">Base area = <span class="frac"><span>1</span><span>2</span></span> × 6 × 8 = 24 cm²<br><i>V</i> = 24 × 12 = 288 cm³</div></div>
-  <div class="card we"><span class="lbl">Cylinder</span><p class="q">A can has radius 4 cm and height 12 cm. Find its capacity in ml. (Use π = 3.142.)</p><div class="math"><i>V</i> = 3.142 × 4² × 12<br>= 603.264 cm³ ≈ 603 ml</div></div></div>
+  <div class="card we"><span class="lbl">Prism</span><p class="q">A triangular prism has a right-angled triangle cross-section with sides 6 cm, 8 cm and 10 cm. It is 12 cm long. Find its volume.</p><div class="math">Base area = <span class="frac"><span>1</span><span>2</span></span> × <span class="mx">6 × 8 = 24</span> cm²<br><i>V</i> = <span class="mx">24 × 12 = 288</span> cm³</div></div>
+  <div class="card we"><span class="lbl">Cylinder</span><p class="q">A can has radius 4 cm and height 12 cm. Find its capacity in ml. (Use π = 3.142.)</p><div class="math"><i>V</i> = <span class="mx">3.142 × 4² × 12</span><br>= 603.264 cm³ ≈ 603 ml</div></div></div>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> A prism has a cross-section of area 18 cm² and length 7 cm. Find its volume.<div class="reveal"><div class="ans math">18 × 7 = 126 cm³</div></div></div><div class="card"><b>Q2.</b> Find the volume of a cylinder with radius 5 cm and height 8 cm. (Use π = 3.142.)<div class="reveal"><div class="ans math">3.142 × 5² × 8 = 628.4 cm³</div></div></div><div class="card"><b>Q3.</b> A tank holds 24 000 cm³ of water. How many litres is that?<div class="reveal"><div class="ans math">24 000 ÷ 1000 = 24 litres</div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-12-2.html">← 12.2 Surface area</a><a class="btn ghost" href="notes-12-4.html">12.4 Composite solids →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { const A = R(6, 40), L = R(3, 15);
+  return { q: `A prism has a cross-section of area ${A} cm² and is ${L} cm long. Find its volume.`, a: { num: A * L, unit: "cm³" }, w: `{V} = ${A} × ${L} = ${A * L} cm³` }; },
+() => { const r = R(2, 10), h = R(3, 20), V = 3.142 * r * r * h;
+  return { q: `Find the volume of a cylinder with radius ${r} cm and height ${h} cm. (Use π = 3.142 and give your answer to 3 significant figures.)`, a: { num: V, unit: "cm³", rel: 0.005 },
+    w: `{V} = π{r}²{h} = 3.142 × ${r}² × ${h}<br>= ${n(V, 3)} cm³ ≈ ${Number(V.toPrecision(3))} cm³` }; },
+() => { const toL = Math.random() < .5, v = toL ? R(2, 90) * 500 : R(3, 40) / 2;
+  return toL ? { q: `A tank holds ${n(v)} cm³ of water. How many litres is that?`, a: { num: v / 1000, unit: "litres", tol: 1e-6 }, w: `1 litre = 1000 cm³<br>${n(v)} ÷ 1000 = ${n(v / 1000, 3)} litres` }
+    : { q: `A bottle holds ${n(v, 1)} litres. How many cm³ is that?`, a: { num: v * 1000, unit: "cm³" }, w: `1 litre = 1000 cm³<br>${n(v, 1)} × 1000 = ${n(v * 1000)} cm³` }; },
+]);
+})();
+</script>
 </body>
 </html>

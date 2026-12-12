@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 9.2: Is it a right-angled triangle?</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-9-2" data-root="../../../">
 <div class="sheet">
@@ -16,17 +17,36 @@
   <div class="key"><div class="big">Test: is (longest side)² = sum of the other two squared?</div>
   <p>If yes, the triangle has a right angle (opposite the longest side). If no, it does not, even if it <b>looks</b> right-angled!</p></div>
   <div class="two">
-  <div class="card we"><span class="lbl">Sides 5 cm, 6 cm, 8 cm</span><div class="math">5² + 6² = 25 + 36 = 61<br>8² = 64<br>61 ≠ 64, so it is <b>not</b> right-angled.</div></div>
-  <div class="card we"><span class="lbl">Sides 7 cm, 24 cm, 25 cm</span><div class="math">7² + 24² = 49 + 576 = 625<br>25² = 625 ✓<br>It is right-angled.</div></div></div>
+  <div class="card we"><span class="lbl">Sides 5 cm, 6 cm, 8 cm</span><div class="math"><span class="mx">5² + 6² = 25 + 36 = 61</span><br>8² = 64<br><span class="mx">61 ≠ 64</span>, so it is <b>not</b> right-angled.</div></div>
+  <div class="card we"><span class="lbl">Sides 7 cm, 24 cm, 25 cm</span><div class="math"><span class="mx">7² + 24² = 49 + 576 = 625</span><br>25² = 625 ✓<br>It is right-angled.</div></div></div>
   <p><b>Pythagorean triples</b> (whole-number sides of right-angled triangles): 3, 4, 5 · 5, 12, 13 · 8, 15, 17 · 7, 24, 25. Multiples work too: 6, 8, 10.</p>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> Is a triangle with sides 7 cm, 8 cm and 10 cm right-angled?<div class="reveal"><div class="ans math">7² + 8² = 113, 10² = 100<br>113 ≠ 100, so no.</div></div></div><div class="card"><b>Q2.</b> Is a triangle with sides 9 cm, 40 cm and 41 cm right-angled?<div class="reveal"><div class="ans math">9² + 40² = 81 + 1600 = 1681<br>41² = 1681 ✓ Yes</div></div></div><div class="card"><b>Q3.</b> A triangle has sides 10 cm, 6 cm and 8 cm. Where is the right angle?<div class="reveal"><div class="ans math">6² + 8² = 100 = 10²<br>The right angle is opposite the 10 cm side.</div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-9-1.html">← 9.1 Pythagoras' Theorem</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { const T = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [9, 40, 41]]), k = pick([1, 2]), right = Math.random() < .5;
+  let [a, b, c] = T.map((v) => v * k); if (!right) c += pick([-1, 1]);
+  return { q: `Is a triangle with sides ${a} cm, ${b} cm and ${c} cm right-angled?`, a: { mcq: ["Yes", "No"], ans: right ? 0 : 1, keep: true },
+    w: `${a}² + ${b}² = ${a * a} + ${b * b} = ${a * a + b * b}<br>${c}² = ${c * c}<br>${right ? "They are equal, so <b>yes</b>, it is right-angled." : `${a * a + b * b} ≠ ${c * c}, so <b>no</b>.`}` }; },
+() => { const T = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [6, 8, 10]]), k = pick([1, 2, 3]), good = T.map((v) => v * k);
+  const bad = shuffle([[4, 5, 6], [5, 6, 8], [6, 7, 9], [7, 8, 11], [5, 9, 10], [8, 9, 12]]).slice(0, 3);
+  return { q: "Which of these triangles is right-angled?", a: { mcq: [good, ...bad].map((s) => s.join(" cm, ") + " cm") },
+    w: `${good[0]}² + ${good[1]}² = ${good[0] ** 2 + good[1] ** 2} = ${good[2]}² ✓<br>For the others, (longest side)² is not equal to the sum of the other two squares.` }; },
+() => { const T = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [6, 8, 10]]), k = pick([1, 2]), s = shuffle(T.map((v) => v * k)), c = Math.max(...s);
+  return { q: `A triangle has sides ${s.join(" cm, ")} cm. It is right-angled. Which side is opposite the right angle?`, a: { mcq: s.map((v) => `The ${v} cm side`), ans: s.indexOf(c), keep: true },
+    w: `The right angle is opposite the <b>longest</b> side, the hypotenuse: ${c} cm.` }; },
+]);
+})();
+</script>
 </body>
 </html>

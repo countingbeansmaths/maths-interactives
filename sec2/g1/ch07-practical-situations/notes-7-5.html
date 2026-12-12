@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 7.5: Utilities bills</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-7-5" data-root="../../../">
 <div class="sheet">
@@ -15,16 +16,33 @@
 
   <div class="key"><div class="big">Charge each part at its own rate, then add GST</div></div>
   <div class="card we"><span class="lbl">Worked example</span><p class="q">Water costs $2.80 per m³ for the first 40 m³ and $3.50 per m³ after that (before GST). Find the bill for 48 m³ with 9% GST.</p>
-   <div class="math">First 40 m³: $2.80 × 40 = $112.00<br>Next 8 m³: $3.50 × 8 = $28.00<br>Before GST: $140.00<br>With GST: 109% × $140.00 = $152.60</div></div>
+   <div class="math">First 40 m³: $<span class="mx">2.80 × 40</span> = $112.00<br>Next 8 m³: $<span class="mx">3.50 × 8</span> = $28.00<br>Before GST: $140.00<br>With GST: 109% × $140.00 = $152.60</div></div>
   <div class="tip">💡 Electricity is charged per kWh, gas per kWh or unit, water per m³. Read the units on the bill.</div>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> Electricity costs 30 cents per kWh before GST. A home uses 350 kWh in a month. Find the bill before GST.<div class="reveal"><div class="ans math">350 × $0.30 = $105</div></div></div><div class="card"><b>Q2.</b> Find the bill in Q1 with 9% GST.<div class="reveal"><div class="ans math">109% × $105 = $114.45</div></div></div><div class="card"><b>Q3.</b> Water costs $2.80 per m³ for the first 40 m³. A home uses 25 m³. Find the bill before GST.<div class="reveal"><div class="ans math">25 × $2.80 = $70</div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-7-4.html">← 7.4 Taxation</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { const c = R(25, 33), U = R(15, 60) * 10, B = (c * U) / 100;
+  return { q: `Electricity costs ${c} cents per kWh before GST. A home uses ${U} kWh in a month. Find the bill before GST.`, a: { num: B, pre: "$", tol: 0.006 },
+    w: `${U} × $0.${c} = ${money(B)}` }; },
+() => { const c = R(25, 33), U = R(15, 60) * 10, B = (c * U) / 100, G = Math.round(B * 109) / 100;
+  return { q: `Electricity costs ${c} cents per kWh before GST. A home uses ${U} kWh in a month. Find the bill with 9% GST.`, a: { num: G, pre: "$", tol: 0.011 },
+    w: `Before GST: ${U} × $0.${c} = ${money(B)}<br>With GST: 109% × ${money(B)} = ${money(G)}` }; },
+() => { const r1 = pick([2.6, 2.8, 3]), r2 = r1 + pick([0.5, 0.7, 0.9]), U = R(42, 60), B = r1 * 40 + r2 * (U - 40);
+  return { q: `Water costs ${money(r1)} per m³ for the first 40 m³ and ${money(r2)} per m³ after that. A home uses ${U} m³. Find the bill before GST.`, a: { num: B, pre: "$", tol: 0.006 },
+    w: `First 40 m³: ${money(r1)} × 40 = ${money(r1 * 40)}<br>Next ${U - 40} m³: ${money(r2)} × ${U - 40} = ${money(r2 * (U - 40))}<br>Total = ${money(B)}` }; },
+]);
+})();
+</script>
 </body>
 </html>

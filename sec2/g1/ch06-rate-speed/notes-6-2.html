@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 6.2: Speed and average speed</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-6-2" data-root="../../../">
 <div class="sheet">
@@ -17,15 +18,33 @@
   <p class="math" style="margin:0">Distance = Speed × Time &nbsp;&nbsp;&nbsp; Time = <span class="frac"><span>Distance</span><span>Speed</span></span></p>
   <p class="math" style="margin:0">Average speed = <span class="frac"><span>Total distance</span><span>Total time</span></span></p></div>
   <div class="card we"><span class="lbl">Worked example</span><p class="q">Priya cycles 10 km in 45 min, rests for 15 min, then cycles 14 km in 1 h. Find her average speed for the whole trip in km/h.</p>
-   <div class="math">Total distance = 10 + 14 = 24 km<br>Total time = 45 min + 15 min + 1 h = 2 h <span class="rs">(include the rest!)</span><br>Average speed = 24 ÷ 2 = 12 km/h</div></div>
+   <div class="math">Total distance = <span class="mx">10 + 14 = 24</span> km<br>Total time = 45 min + 15 min + 1 h = 2 h <span class="rs">(include the rest!)</span><br>Average speed = <span class="mx">24 ÷ 2 = 12</span> km/h</div></div>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> A bus travels 36 km at 48 km/h. How long does it take, in minutes?<div class="reveal"><div class="ans math">Time = 36 ÷ 48 = 0.75 h = 45 min</div></div></div><div class="card"><b>Q2.</b> A runner covers 400 m in 80 s. Find her speed.<div class="reveal"><div class="ans math">400 ÷ 80 = 5 m/s</div></div></div><div class="card"><b>Q3.</b> A car travels 120 km in 1.5 h, then 60 km in 0.5 h. Find its average speed.<div class="reveal"><div class="ans math">Total distance = 180 km<br>Total time = 2 h<br>Average speed = 180 ÷ 2 = 90 km/h</div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-6-1.html">← 6.1 Rate and average rate</a><a class="btn ghost" href="notes-6-3.html">6.3 Converting rates →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { let s, t; do { s = pick([36, 40, 45, 48, 50, 60, 72, 80, 90]); t = R(1, 11) * 5; } while ((s * t) % 60); const d = (s * t) / 60;
+  return { q: `A bus travels ${d} km at ${s} km/h. How long does it take, in minutes?`, a: { num: t, unit: "min" },
+    w: `Time = [[${d}|${s}]] h = ${n(d / s, 4)} h<br>= ${n(d / s, 4)} × 60 = ${t} min` }; },
+() => { const v = R(6, 18) / 2, t = R(4, 24) * 5, who = pick(["a runner", "a cyclist", "a swimmer"]);
+  return { q: `${who[0].toUpperCase() + who.slice(1)} covers ${n(v * t)} m in ${t} s. Find the speed in m/s.`, a: { num: v, unit: "m/s", tol: 0.001 },
+    w: `Speed = [[${n(v * t)}|${t}]] = ${n(v)} m/s` }; },
+() => { const t1 = pick([0.5, 1, 1.5, 2]), t2 = pick([0.5, 1, 1.5]), s1 = R(8, 18) * 5, s2 = R(8, 18) * 5, rest = pick([0, 0, 0.5]), D = s1 * t1 + s2 * t2, T = t1 + t2 + rest;
+  return { q: `A car travels ${n(s1 * t1)} km in ${n(t1, 1)} h${rest ? `, stops for ${rest * 60} min,` : ","} then travels ${n(s2 * t2)} km in ${n(t2, 1)} h. Find its average speed for the whole journey. (Give your answer to 1 decimal place if needed.)`,
+    a: { num: D / T, unit: "km/h", tol: 0.051 },
+    w: `Total distance = ${n(s1 * t1)} + ${n(s2 * t2)} = ${n(D)} km<br>Total time = ${n(t1, 1)} + ${rest ? `${rest} + ` : ""}${n(t2, 1)} = ${n(T, 1)} h${rest ? ' <span class="rs">(include the stop)</span>' : ""}<br>Average speed = ${n(D)} ÷ ${n(T, 1)} = ${n(D / T, 1)} km/h` }; },
+]);
+})();
+</script>
 </body>
 </html>

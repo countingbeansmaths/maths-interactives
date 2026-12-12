@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 7.1: Money exchange</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=9">
-<link rel="stylesheet" href="../../../assets/css/notes.css?v=9">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=10">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=10">
 </head>
 <body data-item="s2g1-notes-7-1" data-root="../../../">
 <div class="sheet">
@@ -16,17 +17,36 @@
   <div class="key"><div class="big">Go through "1 unit" of currency</div>
   <p>Exchange rates tell you what 1 unit of one currency is worth in another. Use the unitary method.</p></div>
   <div class="two">
-  <div class="card we"><span class="lbl">MYR → SGD</span><p class="q">1 MYR = 0.30 SGD. Convert 400 MYR to SGD.</p><div class="math">400 MYR = 0.30 × 400<br>= 120 SGD</div></div>
+  <div class="card we"><span class="lbl">MYR → SGD</span><p class="q">1 MYR = 0.30 SGD. Convert 400 MYR to SGD.</p><div class="math">400 MYR = <span class="mx">0.30 × 400</span><br>= 120 SGD</div></div>
   <div class="card we"><span class="lbl">SGD → MYR</span><p class="q">Convert 150 SGD to MYR.</p><div class="math">0.30 SGD = 1 MYR<br>1 SGD = <span class="frac"><span>1</span><span>0.30</span></span> MYR<br>150 SGD = <span class="frac"><span>150</span><span>0.30</span></span> = 500 MYR</div></div></div>
   <div class="tip">💡 Ask: "Should my answer be a bigger or smaller number?" 1 SGD buys about 3 MYR, so SGD → MYR gives a bigger number.</div>
 
   <h2><span class="n">✓</span> Quick check</h2>
-<div class="check"><div class="card"><b>Q1.</b> 1 SGD = 0.75 USD. Convert 320 SGD to USD.<div class="reveal"><div class="ans math">0.75 × 320 = 240 USD</div></div></div><div class="card"><b>Q2.</b> 100 THB = 4.00 SGD. Convert 250 SGD to THB.<div class="reveal"><div class="ans math">1 SGD = 100 ÷ 4 = 25 THB<br>250 SGD = 250 × 25 = 6250 THB</div></div></div><div class="card"><b>Q3.</b> Shop A gives 3.30 MYR for 1 SGD. Shop B gives 3.25 MYR for 1 SGD. Where should you change your SGD?<div class="reveal"><div class="ans math">Shop A: each SGD buys more ringgit.</div></div></div></div>
+<div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><span></span><a class="btn ghost" href="notes-7-2.html">7.2 Simple interest →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=9"></script>
-<script src="../../../assets/js/common.js?v=9"></script>
-<script src="../../../assets/js/notes.js?v=9"></script>
+<script src="../../../assets/js/catalog.js?v=10"></script>
+<script src="../../../assets/js/common.js?v=10"></script>
+<script src="../../../assets/js/notes.js?v=10"></script>
+<script src="../../../assets/js/quiz.js?v=10"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+QZ.mount(document.getElementById("check"), [
+() => { const [c, k] = pick([["USD", 0.75], ["HKD", 5.9], ["MYR", 3.3], ["THB", 25], ["JPY", 115]]), S = R(4, 60) * 10;
+  return { q: `1 SGD = ${n(k)} ${c}. Convert ${S} SGD to ${c}.`, a: { num: S * k, unit: c, tol: 0.006 },
+    w: `${S} SGD = ${n(k)} × ${S}<br>= ${n(S * k)} ${c}` }; },
+() => { const [c, r] = pick([["MYR", 0.3], ["AUD", 0.88], ["EUR", 1.45], ["GBP", 1.7]]), A = R(5, 80) * 10, S = +(A * r).toFixed(2);
+  return { q: `1 ${c} = ${n(r)} SGD. How many ${c} do you get for ${n(S)} SGD?`, a: { num: A, unit: c, tol: 0.006 },
+    w: `${n(r)} SGD = 1 ${c}<br>1 SGD = [[1|${n(r)}]] ${c}<br>${n(S)} SGD = [[${n(S)}|${n(r)}]] = ${A} ${c}` }; },
+() => { let a, b; do { a = R(320, 345) / 100; b = R(320, 345) / 100; } while (a === b); const toMYR = Math.random() < .5;
+  const best = toMYR ? (a > b ? 0 : 1) : (a < b ? 0 : 1);
+  return { q: `Shop A gives ${n(a)} MYR for 1 SGD. Shop B gives ${n(b)} MYR for 1 SGD. You want to change ${toMYR ? "SGD into MYR" : "MYR into SGD"}. Which shop is better?`,
+    a: { mcq: ["Shop A", "Shop B"], ans: best, keep: true },
+    w: toMYR ? `You want as many ringgit as possible for each SGD: ${n(Math.max(a, b))} MYR is more.` : `You want to pay as few ringgit as possible for each SGD: ${n(Math.min(a, b))} MYR is fewer.` }; },
+]);
+})();
+</script>
 </body>
 </html>

@@ -31,7 +31,7 @@
 .slider-row { display: grid; grid-template-columns: 70px 1fr 56px; align-items: center; gap: 8px; font-size: 17px; padding: 4px 0; }
 .slider-row input { width: 100%; accent-color: var(--manip); }
 .slider-row output { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
-.eq-big { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 28px; text-align: center; padding: 6px 0; }
+.eq-big { font-family: "Times New Roman", Times, serif; font-size: 28px; text-align: center; padding: 6px 0; }
 .feedback { border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 15px; }
 .feedback.good { background: var(--good-soft); color: var(--good); }
 .feedback.bad { background: var(--bad-soft); color: var(--bad); }
