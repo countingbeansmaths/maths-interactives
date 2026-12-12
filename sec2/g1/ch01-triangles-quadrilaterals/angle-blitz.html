@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Missing Angle Blitz</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=6">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=7">
 <style>
   .blitz { max-width: 1240px; margin: 0 auto; padding: 18px; }
   .screen[hidden] { display: none; }
@@ -100,7 +100,7 @@
   <section class="screen" id="scrStart">
     <div class="start-hero">
       <h1>⚡ Missing Angle Blitz</h1>
-      <p>Find x as fast as you can. Every wrong answer shows you the working, so you learn as you play.</p>
+      <p>Find <i class="m">x</i> as fast as you can. Every wrong answer shows you the working, so you learn as you play.</p>
     </div>
 
     <div class="pick-title">1. Choose a mode</div>
@@ -135,14 +135,14 @@
       <div class="qcard">
         <div class="flash" id="flash"></div>
         <div class="qhead">
-          <div class="qprompt" id="qPrompt">Find x.</div>
+          <div class="qprompt" id="qPrompt">Find <i class="m">x</i>.</div>
           <div><span class="turn-banner" id="turnBanner" hidden></span> <span class="qnum" id="qNum"></span></div>
         </div>
         <svg id="diagram" viewBox="0 0 640 400"></svg>
       </div>
 
       <div class="answer">
-        <div class="ans-box" id="ansBox"><span>x =</span><span class="val" id="ansVal"></span><span id="ansUnit">°</span></div>
+        <div class="ans-box" id="ansBox"><span><i class="m">x</i> =</span><span class="val" id="ansVal"></span><span id="ansUnit">°</span></div>
         <div class="keypad" id="keypad">
           <button>7</button><button>8</button><button>9</button>
           <button>4</button><button>5</button><button>6</button>
@@ -167,9 +167,9 @@
   </section>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=6"></script>
-<script src="../../../assets/js/common.js?v=6"></script>
-<script src="../../../assets/js/geo.js?v=6"></script>
+<script src="../../../assets/js/catalog.js?v=7"></script>
+<script src="../../../assets/js/common.js?v=7"></script>
+<script src="../../../assets/js/geo.js?v=7"></script>
 <script>
 (function () {
   const G = window.GEO;
@@ -182,7 +182,7 @@
     { id: 1, name: "Angle sum", desc: "Two angles given. Find the third.", gen: () => genAngleSum() },
     { id: 2, name: "Isosceles & equilateral", desc: "Use equal base angles.", gen: () => genIsosceles() },
     { id: 3, name: "Perimeter", desc: "Find the unknown side.", gen: () => genPerimeter() },
-    { id: 4, name: "Straight lines", desc: "BCD is a straight line. Two steps!", gen: () => genStraight() },
+    { id: 4, name: "Straight lines", desc: '<i class="m">BCD</i> is a straight line. Two steps!', gen: () => genStraight() },
     { id: 0, name: "Mixed", desc: "A bit of everything.", gen: () => pick([genAngleSum, genIsosceles, genPerimeter, genStraight])() }
   ];
 
@@ -219,7 +219,7 @@
         if (spec.eqArcs?.includes(k)) h += `<path d="${G.arcPath(P[k], P[u], P[w], r + 6)}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
       }
       const lp = G.bisectorPoint(P[k], P[u], P[w], G.labelDist(deg) + 12);
-      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="${isX ? 900 : 700}" fill="${col}">${lab}</text>`;
+      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="${isX ? 900 : 700}" fill="${col}">${G.lab(lab)}</text>`;
     }
     // exterior angle at C (angle ACD)
     if (spec.ext && spec.extLabel) {
@@ -228,14 +228,14 @@
       const deg = G.angleAt(P.C, P.D, P.A);
       h += `<path d="${G.arcPath(P.C, P.D, P.A, 26)}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
       const lp = G.bisectorPoint(P.C, P.D, P.A, G.labelDist(deg) + 14);
-      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="${isX ? 900 : 700}" fill="${col}">${spec.extLabel}</text>`;
+      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="${isX ? 900 : 700}" fill="${col}">${G.lab(spec.extLabel)}</text>`;
     }
     // equal side ticks
     (spec.ticks || []).forEach(([p, q, n]) => { h += `<path d="${G.ticks(P[p], P[q], n || 1, 10)}" stroke="${INK}" stroke-width="2.5"/>`; });
     // side labels
     (spec.sides || []).forEach(([p, q, lab, isX]) => {
       const lp = G.sideLabelPoint(P[p], P[q], cen, 26);
-      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="23" font-weight="${isX ? 900 : 700}" fill="${isX ? X : INK}">${lab}</text>`;
+      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="23" font-weight="${isX ? 900 : 700}" fill="${isX ? X : INK}">${G.lab(lab)}</text>`;
     });
     // vertex names
     if (spec.names) {
@@ -243,7 +243,7 @@
         let away = k === "D" ? { x: 0, y: 1 } : G.unit(G.sub(P[k], cen));
         if (k === "C" && spec.ext) away = { x: 0, y: 1 };
         const lp = G.add(P[k], G.mul(away, 26));
-        h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#5d6585">${k}</text>`;
+        h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="700" fill="#5d6585" ${G.ITAL}>${k}</text>`;
       }
     }
     if (spec.note) h += `<text x="${box.w / 2}" y="${box.h - 14}" text-anchor="middle" font-size="24" font-weight="800" fill="#2c2f7a">${spec.note}</text>`;
@@ -471,7 +471,7 @@
     st.stealing = false;
     st.paused = false;
     if (st.mode === "team") { st.time = st.total = 45; }
-    $("qPrompt").textContent = q.prompt;
+    $("qPrompt").innerHTML = MI.m(q.prompt);
     $("diagram").innerHTML = diagram(q.spec);
     $("ansUnit").textContent = q.unit === "°" ? "°" : q.unit;
     $("ansVal").textContent = "";
@@ -529,8 +529,8 @@
   const fmtAns = (n) => (Math.round(n * 100) / 100).toString();
 
   function workingHTML(item, head) {
-    return `${head ? `<div class="head">${head}</div>` : ""}` + item.working.map(([l, r]) =>
-      `<div><span class="line">${l}</span> ${r ? `<span class="reason">(${r})</span>` : ""}</div>`).join("");
+    return `${head ? `<div class="head">${MI.m(head)}</div>` : ""}` + item.working.map(([l, r]) =>
+      `<div><span class="line">${MI.m(l)}</span> ${r ? `<span class="reason">(${r})</span>` : ""}</div>`).join("");
   }
 
   function check() {

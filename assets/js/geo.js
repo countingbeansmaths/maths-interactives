@@ -115,7 +115,14 @@
     return floors;
   }
 
+  /* SVG: italic serif for maths letters, e.g. vertex names, x, a, b, c */
+  const ITAL = `font-style="italic" font-family="Cambria, 'Times New Roman', serif"`;
+  const ital = (t) => `<tspan ${ITAL}>${t}</tspan>`;
+  /* label like "x°", "a" or "35°": italicise a leading single letter */
+  const lab = (l) => String(l).replace(/^([a-zA-Z])(?=°|$)/, (m) => ital(m));
+
   window.GEO = {
+    ITAL, ital, lab,
     D2R, sub, add, mul, len, dist, unit, dir, norm, fmt,
     angleAt, sweepOf, arcPath, sectorPath, bisectorPoint, labelDist, arcRadius,
     rightMark, ticks, sideLabelPoint, triangleFromAngles, roundToTotal

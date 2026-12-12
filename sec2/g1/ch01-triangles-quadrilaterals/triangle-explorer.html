@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Triangle Explorer</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=6">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=7">
 <style>
   .wrap { display: grid; grid-template-columns: 1fr 340px; gap: 18px; padding: 18px; max-width: 1400px; margin: 0 auto; }
   @media (max-width: 980px) { .wrap { grid-template-columns: 1fr; } }
@@ -26,12 +26,11 @@
   .readout .row b { font-size: 24px; font-variant-numeric: tabular-nums; }
   .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
   .total { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: #f3f4fa; border: 2px dashed #c9cde3; color: var(--muted); font-weight: 800; display: flex; align-items: center; gap: 10px; }
-  .total > div { flex: 1; }
+  .total .t2 { flex: 1; white-space: nowrap; }
   .total.shown { background: var(--good-soft); color: var(--good); border: 2px solid transparent; }
   .total .reveal { font: inherit; font-size: 13px; font-weight: 800; border: 0; border-radius: 9px; padding: 6px 10px; background: #fff; color: var(--brand); cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.1); }
   .total .t1 { font-size: 15px; opacity: .85; }
   .total .t2 { font-size: 22px; font-variant-numeric: tabular-nums; }
-  .total.shown .t2 { font-size: 18px; white-space: nowrap; }
   .types { display: flex; flex-direction: column; gap: 6px; font-size: 16px; }
   .types .tag { display: inline-block; padding: 3px 10px; border-radius: 8px; font-weight: 800; background: #eef0ff; color: var(--brand); }
   .types small { color: var(--muted); }
@@ -96,10 +95,10 @@
     <div id="paneExplore" class="panel">
       <div class="card readout">
         <h3>Angles</h3>
-        <div class="row"><span><span class="dot" style="background:var(--ang-a)"></span>∠A = a</span><b id="ra">–</b></div>
-        <div class="row"><span><span class="dot" style="background:var(--ang-b)"></span>∠B = b</span><b id="rb">–</b></div>
-        <div class="row"><span><span class="dot" style="background:var(--ang-c)"></span>∠C = c</span><b id="rc">–</b></div>
-        <div class="total" id="totalBox"><div><div class="t1">a + b + c =</div><div class="t2" id="rsum">?</div></div><button class="reveal" id="revealBtn">Reveal</button></div>
+        <div class="row"><span><span class="dot" style="background:var(--ang-a)"></span>∠<i class="m">A</i> = <i class="m">a</i></span><b id="ra">–</b></div>
+        <div class="row"><span><span class="dot" style="background:var(--ang-b)"></span>∠<i class="m">B</i> = <i class="m">b</i></span><b id="rb">–</b></div>
+        <div class="row"><span><span class="dot" style="background:var(--ang-c)"></span>∠<i class="m">C</i> = <i class="m">c</i></span><b id="rc">–</b></div>
+        <div class="total" id="totalBox"><span class="t2"><i class="m">a</i> + <i class="m">b</i> + <i class="m">c</i> = <span id="rsum">?</span></span><button class="reveal" id="revealBtn">Reveal</button></div>
       </div>
 
       <div class="card">
@@ -143,9 +142,9 @@
   </aside>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=6"></script>
-<script src="../../../assets/js/common.js?v=6"></script>
-<script src="../../../assets/js/geo.js?v=6"></script>
+<script src="../../../assets/js/catalog.js?v=7"></script>
+<script src="../../../assets/js/common.js?v=7"></script>
+<script src="../../../assets/js/geo.js?v=7"></script>
 <script>
 (function () {
   const G = window.GEO;
@@ -168,7 +167,7 @@
   function paintTotal() {
     const box = document.getElementById("totalBox");
     box.classList.toggle("shown", revealed);
-    document.getElementById("rsum").textContent = revealed ? `${info.shown.join("° + ")}° = 180°` : "?";
+    document.getElementById("rsum").textContent = revealed ? "180°" : "?";
     document.getElementById("revealBtn").textContent = revealed ? "Hide" : "Reveal";
   }
   let info = null;
@@ -249,7 +248,7 @@
       const P = V[i];
       const away = G.unit(G.sub(P, cen));
       const lp = G.add(P, G.mul(away, 30));
-      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="900" fill="#1c2140">${NAMES[i]}</text>`;
+      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="26" font-weight="700" fill="#1c2140" ${G.ITAL}>${NAMES[i]}</text>`;
     }
     gTri.innerHTML = h;
 
@@ -364,7 +363,7 @@
             </g>`;
       const mid = rot + s / 2;
       const ld = r * 0.62;
-      h += `<text x="${x + ld * Math.cos(mid)}" y="${y + ld * Math.sin(mid)}" text-anchor="middle" dominant-baseline="central" font-size="${s < .5 ? 15 : 20}" font-weight="900" fill="#fff">${LOWER[g.i]}</text>`;
+      h += `<text x="${x + ld * Math.cos(mid)}" y="${y + ld * Math.sin(mid)}" text-anchor="middle" dominant-baseline="central" font-size="${s < .5 ? 15 : 20}" font-weight="700" fill="#fff" ${G.ITAL}>${LOWER[g.i]}</text>`;
     });
     gPieces.innerHTML = h;
   }
@@ -404,7 +403,7 @@
     const tWas = [0, 1, 2].map((k) => clamp01(3 * was - k));
     t.forEach((v, k) => { if (v >= 1 && tWas[k] < 1 && p < 1) MI.sound("pop"); });
     drawPieces(geoCache, t);
-    drawLine(true, p >= 1 ? `a + b + c = ${info.shown.join("° + ")}° = 180°` : "");
+    drawLine(true, p >= 1 ? `${G.ital("a")} + ${G.ital("b")} + ${G.ital("c")} = ${info.shown.join("° + ")}° = 180°` : "");
     if (p >= 1 && was < 1) MI.sound("win");
     paintPlay();
   }

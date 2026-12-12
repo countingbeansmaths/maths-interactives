@@ -30,6 +30,8 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* maths letters (variables, vertices) are italic serif, as in print */
+.m { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-style: italic; font-size: 1.08em; }
 html, body { margin: 0; }
 body {
   font-family: var(--font);

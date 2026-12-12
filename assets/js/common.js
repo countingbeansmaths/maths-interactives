@@ -91,8 +91,14 @@
     toastTimer = setTimeout(() => toastEl.classList.remove("show"), ms);
   }
 
+  /* italicise maths in an HTML string: the letter x and vertex groups after ∠ */
+  const m = (s) => String(s)
+    .replace(/∠([A-Z]{1,3})/g, '∠<i class="m">$1</i>')
+    .replace(/(^|[^A-Za-z>])([A-D]{2,3})(?![A-Za-z<])/g, '$1<i class="m">$2</i>')
+    .replace(/(^|[^A-Za-z])x(?![A-Za-z])/g, '$1<i class="m">x</i>');
+
   window.MI = {
-    item,
+    item, m,
     sound: (k) => { if (soundOn && sounds[k]) try { sounds[k](); } catch (e) { /* audio blocked */ } },
     confetti,
     toast,

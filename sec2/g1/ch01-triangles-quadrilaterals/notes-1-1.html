@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes: Properties of Triangles</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=6">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=7">
 <style>
   .sheet { max-width: 980px; margin: 0 auto; padding: 24px 22px 60px; }
   .sheet h1 { font-size: 34px; }
@@ -63,7 +63,7 @@
     <div>
       <div class="big">Angle sum of a triangle = 180°</div>
       <p>Tear off the three corners of <b>any</b> triangle. They fit together on a straight line. Angles on a straight line add up to 180°, so the three angles of a triangle always add up to 180°.</p>
-      <p class="math" style="margin:0">a° + b° + c° = 180°</p>
+      <p class="math" style="margin:0"><i>a</i>° + <i>b</i>° + <i>c</i>° = 180°</p>
     </div>
     <svg id="svgKey" viewBox="0 0 300 200"></svg>
   </div>
@@ -88,12 +88,12 @@
   <div class="card we">
     <svg id="svgWE" viewBox="0 0 640 400"></svg>
     <div>
-      <p style="margin-top:0"><b>BCD is a straight line. Find the size of x.</b></p>
+      <p style="margin-top:0"><b><i class="m">BCD</i> is a straight line. Find the size of <i class="m">x</i>.</b></p>
       <div class="math">
-        ∠ACB = 180° − 80° − 25° <span class="rs">(angle sum of a triangle)</span><br>
+        ∠<i>ACB</i> = 180° − 80° − 25° <span class="rs">(angle sum of a triangle)</span><br>
         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= 75°<br>
-        x° = 180° − 75° <span class="rs">(angles on a straight line)</span><br>
-        x = 105
+        <i>x</i>° = 180° − 75° <span class="rs">(angles on a straight line)</span><br>
+        <i>x</i> = 105
       </div>
     </div>
   </div>
@@ -102,9 +102,9 @@
   <div class="check" id="check"></div>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=6"></script>
-<script src="../../../assets/js/common.js?v=6"></script>
-<script src="../../../assets/js/geo.js?v=6"></script>
+<script src="../../../assets/js/catalog.js?v=7"></script>
+<script src="../../../assets/js/common.js?v=7"></script>
+<script src="../../../assets/js/geo.js?v=7"></script>
 <script>
 (function () {
   const G = window.GEO, INK = "#1c2140", X = "#e8590c";
@@ -128,19 +128,19 @@
         h += `<path d="${G.arcPath(P[k], P[u], P[w], G.arcRadius(d) + (o.shade ? 4 : 0))}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
       }
       const lp = G.bisectorPoint(P[k], P[u], P[w], G.labelDist(d) + (o.lab || 12));
-      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="${o.fs || 24}" font-weight="800" fill="${col}">${lab}</text>`;
+      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="${o.fs || 24}" font-weight="800" fill="${col}">${G.lab(lab)}</text>`;
     }
     if (o.ext && o.extLabel) {
       const d = G.angleAt(P.C, P.D, P.A);
       h += `<path d="${G.arcPath(P.C, P.D, P.A, 26)}" fill="none" stroke="${X}" stroke-width="2.5"/>`;
       const lp = G.bisectorPoint(P.C, P.D, P.A, G.labelDist(d) + 14);
-      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="900" fill="${X}">${o.extLabel}</text>`;
+      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="900" fill="${X}">${G.lab(o.extLabel)}</text>`;
     }
     (o.ticks || []).forEach(([p, q]) => (h += `<path d="${G.ticks(P[p], P[q], 1, 10)}" stroke="${INK}" stroke-width="2.5"/>`));
     if (o.names) for (const k of Object.keys(P)) {
       const away = (k === "C" || k === "D") && o.ext ? { x: 0, y: 1 } : G.unit(G.sub(P[k], cen));
       const lp = G.add(P[k], G.mul(away, 26));
-      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#5d6585">${k}</text>`;
+      h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="700" fill="#5d6585" ${G.ITAL}>${k}</text>`;
     }
     return h;
   }
@@ -154,7 +154,7 @@
       const e = s + d * G.D2R;
       const p1 = { x: O.x + r * Math.cos(s), y: O.y + r * Math.sin(s) }, p2 = { x: O.x + r * Math.cos(e), y: O.y + r * Math.sin(e) };
       h += `<path d="M${O.x} ${O.y} L${p1.x} ${p1.y} A${r} ${r} 0 0 1 ${p2.x} ${p2.y} Z" fill="${c}" stroke="#fff" stroke-width="2"/>`;
-      const m = (s + e) / 2; h += `<text x="${O.x + 28 * Math.cos(m)}" y="${O.y + 28 * Math.sin(m)}" text-anchor="middle" dominant-baseline="central" fill="#fff" font-weight="900" font-size="15">${l}</text>`;
+      const m = (s + e) / 2; h += `<text x="${O.x + 28 * Math.cos(m)}" y="${O.y + 28 * Math.sin(m)}" text-anchor="middle" dominant-baseline="central" fill="#fff" font-weight="700" font-size="17" ${G.ITAL}>${l}</text>`;
       s = e;
     });
     h += `<line x1="60" y1="185" x2="240" y2="185" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
@@ -174,7 +174,7 @@
   /* 3. marks */
   const MARKS = [
     [`<line x1="10" y1="45" x2="80" y2="45" stroke="${INK}" stroke-width="3"/><path d="M45 35 L45 55" stroke="${INK}" stroke-width="3"/>`, "<b>Tick mark</b> on a side", "Sides with the same tick marks are equal."],
-    [`<path d="M10 70 L85 70 M10 70 L70 15" stroke="${INK}" stroke-width="3" fill="none"/><path d="${G.arcPath({ x: 10, y: 70 }, { x: 85, y: 70 }, { x: 70, y: 15 }, 30)}" stroke="${X}" stroke-width="3" fill="none"/>`, "<b>Arc</b> at a corner", "Shows which angle we mean, e.g. 40° or x°."],
+    [`<path d="M10 70 L85 70 M10 70 L70 15" stroke="${INK}" stroke-width="3" fill="none"/><path d="${G.arcPath({ x: 10, y: 70 }, { x: 85, y: 70 }, { x: 70, y: 15 }, 30)}" stroke="${X}" stroke-width="3" fill="none"/>`, "<b>Arc</b> at a corner", "Shows which angle we mean, e.g. 40° or <i class=\"m\">x</i>°."],
     [`<path d="M15 75 L85 75 M15 75 L15 10" stroke="${INK}" stroke-width="3" fill="none"/><path d="M15 59 L31 59 L31 75" stroke="${INK}" stroke-width="2.5" fill="none"/>`, "<b>Small square</b>", "A right angle (90°). We don't write 90°."]
   ];
   document.getElementById("marks").innerHTML = MARKS.map(([s, t, p]) => `<div class="card"><svg viewBox="0 0 95 90">${s}</svg><div>${t}<br><span style="color:var(--muted);font-size:14px">${p}</span></div></div>`).join("");
@@ -185,12 +185,12 @@
   /* 6. quick check */
   const qbox = { w: 640, h: 400, pad: 56 };
   const CHECK = [
-    [tri(35, 75, qbox, { ang: { A: "x°", B: "35°", C: "75°" } }), "x° = 180° − 35° − 75° <i>(angle sum of a triangle)</i><br>x = 70"],
-    [tri(50, 50, qbox, { ang: { A: "x°", B: "50°" }, ticks: [["A", "B"], ["A", "C"]] }), "∠C = 50° <i>(base angles of an isosceles triangle)</i><br>x° = 180° − 50° − 50°<br>x = 80"],
-    [tri(90, 28, qbox, { ang: { A: "x°", C: "28°" }, right: "B", sq: 20 }), "x° = 180° − 90° − 28° <i>(angle sum of a triangle)</i><br>x = 62"]
+    [tri(35, 75, qbox, { ang: { A: "x°", B: "35°", C: "75°" } }), "<i>x</i>° = 180° − 35° − 75° <span class=\"rs\">(angle sum of a triangle)</span><br><i>x</i> = 70"],
+    [tri(50, 50, qbox, { ang: { A: "x°", B: "50°" }, ticks: [["A", "B"], ["A", "C"]] }), "∠<i>C</i> = 50° <span class=\"rs\">(base angles of an isosceles triangle)</span><br><i>x</i>° = 180° − 50° − 50°<br><i>x</i> = 80"],
+    [tri(90, 28, qbox, { ang: { A: "x°", C: "28°" }, right: "B", sq: 20 }), "<i>x</i>° = 180° − 90° − 28° <span class=\"rs\">(angle sum of a triangle)</span><br><i>x</i> = 62"]
   ];
   document.getElementById("check").innerHTML = CHECK.map(([s, a], i) => `
-    <div class="card"><b>Q${i + 1}. Find x.</b><svg viewBox="0 0 640 400">${s}</svg>
+    <div class="card"><b>Q${i + 1}. Find <i class="m">x</i>.</b><svg viewBox="0 0 640 400">${s}</svg>
       <div class="reveal"><button class="btn ghost" onclick="this.parentNode.classList.add('open')">Show answer</button><div class="ans math" style="font-size:17px">${a}</div></div></div>`).join("");
 })();
 </script>
