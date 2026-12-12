@@ -60,12 +60,12 @@
 const $ = (id) => document.getElementById(id);
 /* rate: 1 unit of foreign currency = r SGD (per = how many foreign units the textbook quotes) */
 const CUR = [
-  { c: "MYR", name: "Malaysian ringgit", per: 1, r: 0.34 },
-  { c: "USD", name: "US dollar", inv: true, k: 0.74 },
-  { c: "THB", name: "Thai baht", per: 100, r: 4.33 },
-  { c: "HKD", name: "Hong Kong dollar", inv: true, k: 5.80 },
-  { c: "AUD", name: "Australian dollar", per: 1, r: 0.97 },
-  { c: "IDR", name: "Indonesian rupiah", per: 1000, r: 0.096 },
+  { c: "MYR", name: "Malaysian ringgit", per: 1, r: 0.30 },
+  { c: "USD", name: "US dollar", inv: true, k: 0.75 },
+  { c: "THB", name: "Thai baht", per: 100, r: 4.00 },
+  { c: "HKD", name: "Hong Kong dollar", inv: true, k: 5.90 },
+  { c: "AUD", name: "Australian dollar", per: 1, r: 0.88 },
+  { c: "IDR", name: "Indonesian rupiah", per: 1000, r: 0.082 },
 ];
 let cur = CUR[0], fwd = true, sel = "C1", cells = {};
 const COLS = ["A", "B", "C", "D", "E", "F"], ROWS = 8;

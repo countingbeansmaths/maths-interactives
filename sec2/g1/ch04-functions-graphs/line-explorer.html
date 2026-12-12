@@ -114,9 +114,9 @@ svg.addEventListener("pointerup", () => { if (drag) MI.sound("tick"); drag = fal
 $("pinBtn").addEventListener("click", () => { if (pins.length >= 4) pins.shift(); pins.push({ a, b }); MI.sound("pop"); draw(); });
 $("clearPins").addEventListener("click", () => { pins = []; draw(); });
 const SETS = [
-  { name: "Change <i class='m'>a</i>", lines: [[-2, 1], [-3, 1], [-4, 1]], q: "All three lines pass through (0, 1). Which one is steepest? Why?" },
-  { name: "Change <i class='m'>b</i>", lines: [[1, -2], [1, 0], [1, 2]], q: "The three lines are parallel. Where does each one cut the <i class='m'>y</i>-axis?" },
-  { name: "Flat and upright", lines: [[0, 2], [0, 4], ["v", -3], ["v", 5]], q: "<i class='m'>y</i> = 2 and <i class='m'>y</i> = 4 are horizontal. <i class='m'>x</i> = −3 and <i class='m'>x</i> = 5 are vertical. Why?" },
+  { name: "Change <i class='m'>a</i>", lines: [[-1, 2], [-2, 2], [-3, 2]], q: "All three lines pass through (0, 2). Which one is steepest? Why?" },
+  { name: "Change <i class='m'>b</i>", lines: [[2, -3], [2, 0], [2, 3]], q: "The three lines are parallel. Where does each one cut the <i class='m'>y</i>-axis?" },
+  { name: "Flat and upright", lines: [[0, 1], [0, 3], ["v", -4], ["v", 2]], q: "<i class='m'>y</i> = 1 and <i class='m'>y</i> = 3 are horizontal. <i class='m'>x</i> = −4 and <i class='m'>x</i> = 2 are vertical. Why?" },
 ];
 $("sets").innerHTML = SETS.map((s, i) => `<button class="btn ghost" data-i="${i}">${s.name}</button>`).join("");
 $("sets").addEventListener("click", (e) => { const bt = e.target.closest(".btn"); if (!bt) return; const s = SETS[+bt.dataset.i]; pins = s.lines.map(([a, b]) => ({ a, b })); $("think").innerHTML = `<b>🤔 Let's Think:</b> ${s.q}`; MI.sound("whoosh"); draw(); });

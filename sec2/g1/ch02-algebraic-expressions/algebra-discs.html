@@ -112,8 +112,8 @@ const exprStr = (terms) => { let s = "", first = true; terms.forEach(([c, v]) =>
 
 /* ---------- EXPAND ---------- */
 const PRE = [
-  { k: 3, t: [[2, "x"], [1, ""]] }, { k: 4, t: [[1, ""], [-1, "y"]] }, { k: -3, t: [[2, ""], [1, "x"]] },
-  { k: -2, t: [[1, ""], [-3, "y"]] }, { k: 2, t: [[3, "x"], [-1, ""]] }, { k: -1, t: [[1, "y"], [-2, ""]] },
+  { k: 2, t: [[3, "x"], [2, ""]] }, { k: 3, t: [[2, ""], [-1, "y"]] }, { k: -2, t: [[3, ""], [1, "x"]] },
+  { k: -3, t: [[1, ""], [-2, "y"]] }, { k: 3, t: [[2, "x"], [-1, ""]] }, { k: -1, t: [[2, "y"], [-3, ""]] },
 ];
 let E = null, step = 0, discs = [];
 const kOf = (c, v) => (c < 0 ? "-" : "") + (v || "1");
@@ -228,7 +228,7 @@ function build(s) {
 }
 $("buildBtn").addEventListener("click", () => build($("exprIn").value));
 $("exprIn").addEventListener("keydown", (e) => { if (e.key === "Enter") build($("exprIn").value); });
-const PRES = ["4 + 2x + 3y + x + 2y − 3", "5x − 2 − 3x + 4", "x + y − 2x + 3y", "3 − 2y + 4y − 5"];
+const PRES = ["5 + 3x + 2y + x + 3y − 2", "4x − 3 − 2x + 5", "2x + y − 3x + 2y", "2 − 3y + 5y − 4"];
 $("presetsS").innerHTML = PRES.map((p) => `<button class="btn ghost" data-p="${p}">${p.replace(/([xy])/g, '<i class="m">$1</i>')}</button>`).join("");
 $("presetsS").addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (b) { $("exprIn").value = b.dataset.p; build(b.dataset.p); } });
 const ROWS = ["x", "-x", "y", "-y", "1", "-1"];

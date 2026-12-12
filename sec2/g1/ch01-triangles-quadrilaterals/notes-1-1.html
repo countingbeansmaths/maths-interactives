@@ -90,7 +90,7 @@
     <div>
       <p style="margin-top:0"><b><i class="m">BCD</i> is a straight line. Find the size of <i class="m">x</i>.</b></p>
       <div class="math">
-        ∠<i>ACB</i> = 180° − 80° − 25° <span class="rs">(angle sum of a triangle)</span><br>
+        ∠<i>ACB</i> = 180° − 70° − 35° <span class="rs">(angle sum of a triangle)</span><br>
         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= 75°<br>
         <i>x</i>° = 180° − 75° <span class="rs">(angles on a straight line)</span><br>
         <i>x</i> = 105
@@ -180,14 +180,14 @@
   document.getElementById("marks").innerHTML = MARKS.map(([s, t, p]) => `<div class="card"><svg viewBox="0 0 95 90">${s}</svg><div>${t}<br><span style="color:var(--muted);font-size:14px">${p}</span></div></div>`).join("");
 
   /* 5. worked example */
-  document.getElementById("svgWE").innerHTML = tri(25, 75, { w: 640, h: 400, pad: 50 }, { ext: true, names: true, ang: { A: "80°", B: "25°" }, extLabel: "x°" });
+  document.getElementById("svgWE").innerHTML = tri(35, 75, { w: 640, h: 400, pad: 50 }, { ext: true, names: true, ang: { A: "70°", B: "35°" }, extLabel: "x°" });
 
   /* 6. quick check */
   const qbox = { w: 640, h: 400, pad: 56 };
   const CHECK = [
-    [tri(35, 75, qbox, { ang: { A: "x°", B: "35°", C: "75°" } }), "<i>x</i>° = 180° − 35° − 75° <span class=\"rs\">(angle sum of a triangle)</span><br><i>x</i> = 70"],
-    [tri(50, 50, qbox, { ang: { A: "x°", B: "50°" }, ticks: [["A", "B"], ["A", "C"]] }), "∠<i>C</i> = 50° <span class=\"rs\">(base angles of an isosceles triangle)</span><br><i>x</i>° = 180° − 50° − 50°<br><i>x</i> = 80"],
-    [tri(90, 28, qbox, { ang: { A: "x°", C: "28°" }, right: "B", sq: 20 }), "<i>x</i>° = 180° − 90° − 28° <span class=\"rs\">(angle sum of a triangle)</span><br><i>x</i> = 62"]
+    [tri(40, 65, qbox, { ang: { A: "x°", B: "40°", C: "65°" } }), "<i>x</i>° = 180° − 40° − 65° <span class=\"rs\">(angle sum of a triangle)</span><br><i>x</i> = 75"],
+    [tri(55, 55, qbox, { ang: { A: "x°", B: "55°" }, ticks: [["A", "B"], ["A", "C"]] }), "∠<i>C</i> = 55° <span class=\"rs\">(base angles of an isosceles triangle)</span><br><i>x</i>° = 180° − 55° − 55°<br><i>x</i> = 70"],
+    [tri(90, 33, qbox, { ang: { A: "x°", C: "33°" }, right: "B", sq: 20 }), "<i>x</i>° = 180° − 90° − 33° <span class=\"rs\">(angle sum of a triangle)</span><br><i>x</i> = 57"]
   ];
   document.getElementById("check").innerHTML = CHECK.map(([s, a], i) => `
     <div class="card"><b>Q${i + 1}. Find <i class="m">x</i>.</b><svg viewBox="0 0 640 400">${s}</svg>
