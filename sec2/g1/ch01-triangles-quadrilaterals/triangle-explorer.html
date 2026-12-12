@@ -4,12 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Triangle Explorer</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=5">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=6">
 <style>
   .wrap { display: grid; grid-template-columns: 1fr 340px; gap: 18px; padding: 18px; max-width: 1400px; margin: 0 auto; }
   @media (max-width: 980px) { .wrap { grid-template-columns: 1fr; } }
-  .stage { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--line); overflow: hidden; }
-  #board { display: block; width: 100%; height: auto; touch-action: none; user-select: none; }
+  .stage { align-self: start; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--line); overflow: hidden; }
+  #board { display: block; width: 100%; height: auto; max-height: calc(100vh - 190px); touch-action: none; user-select: none; }
+  .tear-bar { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-top: 1px solid var(--line); background: #fafbff; }
+  .tear-bar .lbl { font-weight: 800; white-space: nowrap; }
+  .tear-bar .ends { font-size: 13px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .tear-bar input[type=range] { flex: 1; accent-color: var(--manip); height: 28px; cursor: pointer; }
+  .tear-bar .btn { padding: 8px 14px; font-size: 15px; white-space: nowrap; min-width: 118px; }
+  @media (max-width: 560px) { .tear-bar { flex-wrap: wrap; } .tear-bar .lbl { width: 100%; } }
   .handle { cursor: grab; }
   .handle:active { cursor: grabbing; }
   .panel { display: flex; flex-direction: column; gap: 14px; }
@@ -19,9 +25,13 @@
   .readout .row { display: flex; align-items: center; justify-content: space-between; font-size: 20px; padding: 6px 0; border-bottom: 1px solid var(--line); }
   .readout .row b { font-size: 24px; font-variant-numeric: tabular-nums; }
   .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
-  .total { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--good-soft); color: var(--good); font-weight: 800; }
+  .total { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: #f3f4fa; border: 2px dashed #c9cde3; color: var(--muted); font-weight: 800; display: flex; align-items: center; gap: 10px; }
+  .total > div { flex: 1; }
+  .total.shown { background: var(--good-soft); color: var(--good); border: 2px solid transparent; }
+  .total .reveal { font: inherit; font-size: 13px; font-weight: 800; border: 0; border-radius: 9px; padding: 6px 10px; background: #fff; color: var(--brand); cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.1); }
   .total .t1 { font-size: 15px; opacity: .85; }
   .total .t2 { font-size: 22px; font-variant-numeric: tabular-nums; }
+  .total.shown .t2 { font-size: 18px; white-space: nowrap; }
   .types { display: flex; flex-direction: column; gap: 6px; font-size: 16px; }
   .types .tag { display: inline-block; padding: 3px 10px; border-radius: 8px; font-weight: 800; background: #eef0ff; color: var(--brand); }
   .types small { color: var(--muted); }
@@ -67,6 +77,13 @@
       <g id="gPieces"></g>
       <g id="gHandles"></g>
     </svg>
+    <div class="tear-bar no-print">
+      <span class="lbl">✂️ Tear off the corners</span>
+      <span class="ends">Triangle</span>
+      <input type="range" id="tearSlider" min="0" max="100" value="0" aria-label="Tear off the corners">
+      <span class="ends">Straight line</span>
+      <button class="btn manipulative" id="playBtn">▶ Play</button>
+    </div>
   </div>
 
   <aside class="panel">
@@ -82,7 +99,7 @@
         <div class="row"><span><span class="dot" style="background:var(--ang-a)"></span>∠A = a</span><b id="ra">–</b></div>
         <div class="row"><span><span class="dot" style="background:var(--ang-b)"></span>∠B = b</span><b id="rb">–</b></div>
         <div class="row"><span><span class="dot" style="background:var(--ang-c)"></span>∠C = c</span><b id="rc">–</b></div>
-        <div class="total"><div class="t1">a + b + c =</div><div class="t2" id="rsum">180°</div></div>
+        <div class="total" id="totalBox"><div><div class="t1">a + b + c =</div><div class="t2" id="rsum">?</div></div><button class="reveal" id="revealBtn">Reveal</button></div>
       </div>
 
       <div class="card">
@@ -95,7 +112,6 @@
         </div>
       </div>
 
-      <button class="btn big manipulative" id="tearBtn">✂️ Tear off the corners</button>
 
       <div class="card">
         <h3>Try a shape</h3>
@@ -112,7 +128,7 @@
         </div>
       </div>
 
-      <div class="prompt"><b>Ask the class:</b> Drag any corner. What changes? What <i>always stays the same</i>?</div>
+      <div class="prompt"><b>Ask the class:</b> Add up a, b and c. Now drag a corner and add again. What do you notice?</div>
     </div>
 
     <!-- ===== Challenges ===== -->
@@ -127,9 +143,9 @@
   </aside>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=5"></script>
-<script src="../../../assets/js/common.js?v=5"></script>
-<script src="../../../assets/js/geo.js?v=5"></script>
+<script src="../../../assets/js/catalog.js?v=6"></script>
+<script src="../../../assets/js/common.js?v=6"></script>
+<script src="../../../assets/js/geo.js?v=6"></script>
 <script>
 (function () {
   const G = window.GEO;
@@ -148,6 +164,13 @@
 
   let V = [{ x: 430, y: 90 }, { x: 220, y: 340 }, { x: 680, y: 340 }];
   let torn = false, animating = false;
+  let revealed = false;
+  function paintTotal() {
+    const box = document.getElementById("totalBox");
+    box.classList.toggle("shown", revealed);
+    document.getElementById("rsum").textContent = revealed ? `${info.shown.join("° + ")}° = 180°` : "?";
+    document.getElementById("revealBtn").textContent = revealed ? "Hide" : "Reveal";
+  }
   let info = null;
 
   /* ---------- measurements ---------- */
@@ -236,7 +259,7 @@
 
     // panel
     ["ra", "rb", "rc"].forEach((id, i) => (document.getElementById(id).textContent = info.shown[i] + "°"));
-    document.getElementById("rsum").textContent = `${info.shown.join("° + ")}° = 180°`;
+    paintTotal();
     document.getElementById("tSides").textContent = info.bySides;
     document.getElementById("tSidesWhy").textContent = {
       Equilateral: "All sides are equal. All angles are 60°.",
@@ -303,7 +326,7 @@
     }
   };
   document.querySelectorAll("[data-preset]").forEach((b) => b.onclick = () => {
-    if (torn || animating) return;
+    if (torn) { stopPlay(); setProgress(0); }
     V = PRESETS[b.dataset.preset](); MI.sound("pop"); draw();
   });
   ["optSnap", "optSides"].forEach((id) => document.getElementById(id).onchange = draw);
@@ -360,47 +383,55 @@
       <text x="${cx + half}" y="${y - 12}" text-anchor="end" font-size="15" font-weight="700" fill="#5d6585">straight line = 180°</text>` : ""}`;
   }
 
-  function animate(dir) {
-    animating = true;
-    const geo = piecesGeometry();
-    const dur = 900, stagger = 450;
-    const t0 = performance.now();
-    if (dir > 0) drawLine(true, "");
-    MI.sound("whoosh");
-    function frame(now) {
-      const el = now - t0;
-      const t = geo.map((_, k) => {
-        const local = (el - (dir > 0 ? k : 2 - k) * stagger) / dur;
-        return dir > 0 ? local : 1 - local;
-      });
-      drawPieces(geo, t);
-      const done = dir > 0 ? el >= dur + 2 * stagger : el >= dur + 2 * stagger;
-      if (!done) return requestAnimationFrame(frame);
-      animating = false;
-      if (dir > 0) {
-        drawPieces(geo, [1, 1, 1]);
-        drawLine(true, `a + b + c = ${info.shown.join("° + ")}° = 180°`);
-        MI.sound("win");
-      } else {
-        gPieces.innerHTML = ""; drawLine(false); torn = false; draw();
-      }
-    }
-    requestAnimationFrame(frame);
-  }
+  /* progress 0 = corners in the triangle, 1 = all three on the straight line.
+     The corners move one after another: a, then b, then c. */
+  const slider = document.getElementById("tearSlider");
+  const playBtn = document.getElementById("playBtn");
+  let progress = 0, playRaf = 0, geoCache = null;
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
-  const tearBtn = document.getElementById("tearBtn");
-  tearBtn.onclick = () => {
-    if (animating) return;
-    if (!torn) {
-      torn = true; draw();
-      tearBtn.textContent = "↩ Put the corners back";
-      animate(1);
-    } else {
-      tearBtn.textContent = "✂️ Tear off the corners";
-      gLine.querySelectorAll("text").forEach((t) => t.remove());
-      animate(-1);
+  function setProgress(p) {
+    p = clamp01(p);
+    const was = progress;
+    progress = p;
+    slider.value = Math.round(p * 1000) / 10;
+    if (p === 0) {
+      if (torn) { torn = false; geoCache = null; gPieces.innerHTML = ""; drawLine(false); draw(); }
+      paintPlay(); return;
     }
+    if (!torn) { torn = true; draw(); geoCache = piecesGeometry(); }
+    const t = [0, 1, 2].map((k) => clamp01(3 * p - k));
+    const tWas = [0, 1, 2].map((k) => clamp01(3 * was - k));
+    t.forEach((v, k) => { if (v >= 1 && tWas[k] < 1 && p < 1) MI.sound("pop"); });
+    drawPieces(geoCache, t);
+    drawLine(true, p >= 1 ? `a + b + c = ${info.shown.join("° + ")}° = 180°` : "");
+    if (p >= 1 && was < 1) MI.sound("win");
+    paintPlay();
+  }
+  function paintPlay() {
+    playBtn.textContent = playRaf ? "⏸ Pause" : progress >= 1 ? "↩ Put back" : "▶ Play";
+  }
+  function stopPlay() { cancelAnimationFrame(playRaf); playRaf = 0; paintPlay(); }
+  function play(target) {
+    const SECONDS_FULL = 6; // whole tear takes 6 s, 2 s per corner
+    let last = performance.now();
+    const step = (now) => {
+      const dp = (now - last) / 1000 / SECONDS_FULL; last = now;
+      const next = target > progress ? Math.min(target, progress + dp) : Math.max(target, progress - dp * 2);
+      setProgress(next);
+      if (next === target) { playRaf = 0; paintPlay(); return; }
+      playRaf = requestAnimationFrame(step);
+    };
+    playRaf = requestAnimationFrame(step);
+    paintPlay();
+  }
+  playBtn.onclick = () => {
+    if (playRaf) return stopPlay();
+    play(progress >= 1 ? 0 : 1);
   };
+  slider.addEventListener("input", () => { stopPlay(); setProgress(slider.value / 100); });
+  document.getElementById("revealBtn").onclick = () => { revealed = !revealed; paintTotal(); MI.sound("pop"); };
+
 
   /* ---------- challenges ("We do") ---------- */
   const CHALLENGES = [
