@@ -35,7 +35,7 @@
 .feedback { border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 15px; }
 .feedback.good { background: var(--good-soft); color: var(--good); }
 .feedback.bad { background: var(--bad-soft); color: var(--bad); }
-.feedback.info { background: #eef0ff; color: var(--brand); }
+.feedback.info { background: #e6edeb; color: var(--brand); }
 .handle { cursor: grab; }
 .handle:active { cursor: grabbing; }
 .num-in { font: inherit; font-size: 20px; font-weight: 800; width: 100%; padding: 8px 10px; border: 2px solid var(--line); border-radius: 10px; }
