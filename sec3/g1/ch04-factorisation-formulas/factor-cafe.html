@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factor Café</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=17">
+<link rel="stylesheet" href="../../../assets/css/game.css?v=17">
+<style>
+  .fc-counter { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; background: linear-gradient(#fff7ec, #ffe8cc); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); }
+  .fc-cust { font-size: 64px; line-height: 1; animation: fcBob 2s ease-in-out infinite; }
+  @keyframes fcBob { 50% { transform: translateY(-5px); } }
+  .fc-bubble { background: #fff; border: 3px solid #f2c48d; border-radius: 20px; padding: 10px 18px; position: relative; text-align: center; }
+  .fc-bubble:before { content: ""; position: absolute; left: -14px; top: 26px; border: 8px solid transparent; border-right-color: #f2c48d; }
+  .fc-bubble small { display: block; font-weight: 800; color: #b26b1d; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+  .fc-bubble .ord { font-family: "Times New Roman", Times, serif; font-size: 32px; font-weight: 700; }
+  .fc-plate { margin: 18px auto 0; text-align: center; }
+  .fc-build { display: inline-flex; align-items: center; gap: 2px; font-family: "Times New Roman", Times, serif; font-size: 34px; font-weight: 700; background: #fff; border: 3px solid var(--line); border-radius: 999px; padding: 8px 26px; box-shadow: var(--shadow); flex-wrap: wrap; justify-content: center; }
+  .fc-slot { min-width: 64px; height: 50px; border-radius: 14px; border: 3px dashed #c9cde3; display: inline-grid; place-items: center; cursor: pointer; font-family: var(--font); font-size: 24px; font-weight: 900; margin: 0 4px; padding: 0 6px; color: var(--ink); background: #fafbff; }
+  .fc-slot.full { border-style: solid; border-color: #f2a65a; background: #fff3e4; }
+  .fc-slot.next { border-color: var(--game); }
+  .fc-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+  .fc-chips .lab { width: 100%; text-align: center; font-weight: 800; color: var(--muted); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+  .fc-chip { font: inherit; font-weight: 900; font-size: 20px; min-width: 56px; padding: 8px 10px; border-radius: 999px; border: 0; cursor: pointer; color: #fff; box-shadow: inset 0 -4px 0 rgba(0,0,0,.15); transition: transform .08s; }
+  .fc-chip:hover { transform: translateY(-2px) scale(1.05); }
+  .fc-chip.pos { background: #4dabf7; } .fc-chip.neg { background: #f06595; } .fc-chip.k { background: #20c997; }
+  .fc-chip:disabled { opacity: .35; cursor: default; transform: none; }
+</style>
+</head>
+<body data-item="s3g1-factor-cafe" data-root="../../../">
+<div class="gwrap" id="rk"></div>
+
+<script src="../../../assets/js/catalog.js?v=17"></script>
+<script src="../../../assets/js/common.js?v=17"></script>
+<script src="../../../assets/js/squishies.js?v=17"></script>
+<script src="../../../assets/js/gamekit.js?v=17"></script>
+<script src="../../../assets/js/roundkit.js?v=17"></script>
+<script>
+(function () {
+  const R = MI.rand, pick = MI.pick, { num, MINUS } = RK;
+  const x = `<i class="m">x</i>`;
+  const CUST = ["🐱", "🐰", "🐻", "🐼", "🐨", "🦊", "🐸", "🐧", "🐹", "🦔"];
+  const DISH = ["noodle bowl", "waffle stack", "bubble tea", "toast set", "rice bowl", "pancake tower"];
+
+  const term = (c, v, first) => {
+    if (c === 0) return "";
+    const s = c < 0 ? (first ? MINUS : ` ${MINUS} `) : first ? "" : " + ";
+    const a = Math.abs(c);
+    return s + (v ? (a === 1 ? "" : a) + v : a);
+  };
+  const quad = (A, B, C) => term(A, x + "²", true) + term(B, x) + term(C, "");
+  const br = (p) => `(${x}${p < 0 ? ` ${MINUS} ${-p}` : ` + ${p}`})`;
+
+  const LEVELS = [
+    { id: 1, name: "Plus orders", desc: '<i class="m">x</i>² + <i class="m">bx</i> + <i class="m">c</i> with <i class="m">b</i> and <i class="m">c</i> positive.' },
+    { id: 2, name: "Minus at the end", desc: '<i class="m">c</i> is negative, so the two numbers have different signs.' },
+    { id: 3, name: "Minus in the middle", desc: '<i class="m">b</i> is negative. Think carefully about both signs.' },
+    { id: 4, name: "Chef's special", desc: 'Take out the common factor first, e.g. 2<i class="m">x</i>² + 10<i class="m">x</i> + 12.' }
+  ];
+
+  function makeRound(L) {
+    let p, q, k = 1;
+    for (;;) {
+      if (L.id === 1) { p = R(1, 9); q = R(1, 9); }
+      else if (L.id === 2) { p = R(1, 9); q = -R(1, 9); }
+      else if (L.id === 3) { if (Math.random() < .5) { p = -R(1, 9); q = -R(1, 9); } else { p = R(1, 8); q = -R(p + 1, 10); } }
+      else { k = pick([2, 3, 4, 5]); p = R(1, 7) * pick([1, -1]); q = R(1, 7) * pick([1, 1, -1]); }
+      if (p + q !== 0 && Math.abs(p * q) <= 60) break;
+    }
+    const b = p + q, c = p * q;
+    const order = quad(k, k * b, k * c);
+    // chips: divisors of |c| with both signs
+    const divs = []; for (let d = 1; d <= Math.abs(c); d++) if (Math.abs(c) % d === 0) divs.push(d);
+    let chips = divs.flatMap((d) => [d, -d]);
+    if (chips.length > 16) chips = MI.shuffle(chips.filter((v) => v !== p && v !== q)).slice(0, 14).concat([p, q]);
+    chips.sort((u, v) => Math.abs(u) - Math.abs(v) || v - u);
+    const kChips = [2, 3, 4, 5, 6];
+    const slots = L.id === 4 ? ["k", "a", "b"] : ["a", "b"];
+    const val = {};
+    let el;
+
+    function slotHTML(s) {
+      const v = val[s];
+      const nextS = slots.find((t) => val[t] == null);
+      const cls = `fc-slot ${v != null ? "full" : ""} ${s === nextS ? "next" : ""}`;
+      return `<span class="${cls}" data-s="${s}">${v != null ? (v < 0 ? MINUS + -v : (s === "k" ? "" : "+") + v) : "?"}</span>`;
+    }
+    function paint() {
+      const b = el.querySelector(".fc-build");
+      b.innerHTML = (L.id === 4 ? slotHTML("k") : "") + `(${x}${slotHTML("a")})(${x}${slotHTML("b")})`;
+      el.querySelectorAll(".fc-chip").forEach((c) => {
+        const s = c.dataset.k ? "k" : null;
+        c.disabled = s ? val.k != null : (val.a != null && val.b != null);
+      });
+    }
+    const name = pick(CUST), dish = pick(DISH);
+    return {
+      prompt: `Order up! Factorise the order completely.`,
+      short: `Factorise ${order}`,
+      mount(host) {
+        el = host;
+        host.innerHTML = `<div class="fc-counter"><div class="fc-cust">${name}</div><div class="fc-bubble"><small>One ${dish}, factorised please!</small><div class="ord">${order}</div></div></div>
+          <div class="fc-plate"><div class="fc-build"></div></div>
+          ${L.id === 4 ? `<div class="fc-chips"><div class="lab">Common factor</div>${kChips.map((v) => `<button class="fc-chip k" data-k="1" data-v="${v}">${v}</button>`).join("")}</div>` : ""}
+          <div class="fc-chips"><div class="lab">Number chips · tap a chip to add it, tap a slot to clear it</div>${chips.map((v) => `<button class="fc-chip ${v < 0 ? "neg" : "pos"}" data-v="${v}">${v < 0 ? MINUS + -v : "+" + v}</button>`).join("")}</div>`;
+        paint();
+        host.addEventListener("click", (e) => {
+          if (this._locked) return;
+          const chip = e.target.closest(".fc-chip");
+          if (chip) {
+            const v = +chip.dataset.v;
+            if (chip.dataset.k) val.k = v;
+            else { const s = val.a == null ? "a" : val.b == null ? "b" : null; if (!s) return; val[s] = v; }
+            MI.sound("pop"); paint(); return;
+          }
+          const sl = e.target.closest(".fc-slot");
+          if (sl && val[sl.dataset.s] != null) { delete val[sl.dataset.s]; MI.sound("tick"); paint(); }
+        });
+      },
+      check() {
+        if (slots.some((s) => val[s] == null)) return { retry: "Fill every slot with a chip." };
+        const okPair = (val.a === p && val.b === q) || (val.a === q && val.b === p);
+        return { ok: okPair && (L.id !== 4 || val.k === k) };
+      },
+      lock() { this._locked = true; el.querySelectorAll(".fc-chip").forEach((c) => (c.disabled = true)); },
+      solution() {
+        const lines = [];
+        let inner = quad(1, b, c);
+        if (L.id === 4) lines.push(`${order} = ${k}(${inner})`, `Take out the HCF ${k} first.`);
+        lines.push(`For ${inner}: two numbers with product ${num(c)} and sum ${num(b)}: <b>${num(p)}</b> and <b>${num(q)}</b>`);
+        lines.push(`${order} = <b>${L.id === 4 ? k : ""}${br(p)}${br(q)}</b>`);
+        return { lines, reason: c < 0 ? "A negative product means one number is positive and one is negative." : b < 0 ? "Positive product but negative sum: both numbers are negative." : "Positive product and positive sum: both numbers are positive." };
+      }
+    };
+  }
+
+  RK.start({
+    game: "factor-cafe", icon: "🧇", name: "Factor Café",
+    pitch: "Cute customers, tricky orders! Each order is a quadratic expression. Pick the number chips that multiply to the last number and add to the middle number, and serve it up factorised.",
+    levels: LEVELS, time: 50, teamTime: 50,
+    help: '<b>Recipe:</b> for <i class="m">x</i>² + <i class="m">bx</i> + <i class="m">c</i>, find two numbers that multiply to make <i class="m">c</i> and add to make <i class="m">b</i>.',
+    makeRound
+  });
+})();
+</script>
+</body>
+</html>

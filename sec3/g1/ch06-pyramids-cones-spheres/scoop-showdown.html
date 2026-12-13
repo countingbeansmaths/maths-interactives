@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scoop Showdown</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=17">
+<link rel="stylesheet" href="../../../assets/css/game.css?v=17">
+<style>
+  .ss-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 760px) { .ss-row { grid-template-columns: minmax(0, 1fr); } }
+  .ss-card { position: relative; font: inherit; color: var(--ink); background: #fff; border: 3px solid var(--line); border-radius: 22px; padding: 10px 10px 12px; cursor: pointer; text-align: center; box-shadow: var(--shadow); transition: transform .1s, border-color .1s; }
+  .ss-card:hover:not(:disabled) { transform: translateY(-3px); border-color: #c4c8e4; }
+  .ss-card svg { width: 100%; max-width: 230px; height: auto; display: block; margin: 0 auto; }
+  .ss-card .nm { font-weight: 900; font-size: 18px; }
+  .ss-card .ds { color: var(--muted); font-size: 15px; }
+  .ss-card .rank { position: absolute; top: -14px; right: -10px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 22px; color: #fff; background: var(--game); box-shadow: 0 4px 10px rgba(0,0,0,.18); animation: rkPop .25s; }
+  @keyframes rkPop { from { transform: scale(0); } }
+  .ss-card.c0 { background: #fff5f8; } .ss-card.c1 { background: #f2f9ff; } .ss-card.c2 { background: #f5fff2; }
+  .ss-card.right { border-color: var(--good); } .ss-card.wrong { border-color: var(--bad); }
+  .ss-card .val { font-weight: 800; color: var(--brand-2); margin-top: 4px; min-height: 22px; }
+  .ss-tip { text-align: center; color: var(--muted); margin-top: 10px; font-size: 15px; }
+</style>
+</head>
+<body data-item="s3g1-scoop-showdown" data-root="../../../">
+<div class="gwrap" id="rk"></div>
+
+<script src="../../../assets/js/catalog.js?v=17"></script>
+<script src="../../../assets/js/common.js?v=17"></script>
+<script src="../../../assets/js/squishies.js?v=17"></script>
+<script src="../../../assets/js/gamekit.js?v=17"></script>
+<script src="../../../assets/js/roundkit.js?v=17"></script>
+<script>
+(function () {
+  const R = MI.rand, pick = MI.pick, { num, fr } = RK, PI = Math.PI;
+  const NAMES = ["Strawberry tub", "Blueberry tub", "Matcha tub", "Mango tub", "Choc-chip tub", "Yam tub", "Coconut tub", "Lychee tub"];
+  const TRIPLES = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25], [12, 5, 13], [4, 3, 5], [8, 6, 10]];
+  const ink = "#1c2140";
+  const T = (x, y, s, anchor = "middle", col = ink) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="15" font-weight="800" fill="${col}" paint-order="stroke" stroke="#fff" stroke-width="4">${s}</text>`;
+  const fill = ["#ffc2d4", "#bfe3ff", "#c9f2c0"];
+
+  /* ---------- shapes: volume, surface area, drawing, working ---------- */
+  const SH = {
+    cuboid: (d) => ({ name: "Cuboid", dims: `${d.l} cm × ${d.w} cm × ${d.h} cm`,
+      V: d.l * d.w * d.h, S: 2 * (d.l * d.w + d.l * d.h + d.w * d.h),
+      vw: `${d.l} × ${d.w} × ${d.h}`, sw: `2(${d.l}×${d.w} + ${d.l}×${d.h} + ${d.w}×${d.h})`,
+      svg: (c) => `<path d="M40 70 h100 v80 h-100z" fill="${c}" stroke="${ink}" stroke-width="2"/><path d="M40 70 l30 -30 h100 l-30 30z" fill="#fff" fill-opacity=".6" stroke="${ink}" stroke-width="2"/><path d="M140 70 l30 -30 v80 l-30 30z" fill="${c}" fill-opacity=".7" stroke="${ink}" stroke-width="2"/>${T(90, 172, d.l + " cm")}${T(34, 115, d.h + " cm", "end")}${T(170, 148, d.w + " cm", "start")}` }),
+    pyramid: (d) => ({ name: "Square pyramid", dims: `base ${d.s} cm, height ${d.h} cm${d.l ? `, slant height ${d.l} cm` : ""}`,
+      V: d.s * d.s * d.h / 3, S: d.s * d.s + 2 * d.s * d.l,
+      vw: `${fr(1, 3)} × ${d.s}² × ${d.h}`, sw: `${d.s}² + 4 × ${fr(1, 2)} × ${d.s} × ${d.l}`,
+      svg: (c) => `<path d="M30 140 l40 -25 h100 l-40 25z" fill="${c}" fill-opacity=".5" stroke="${ink}" stroke-width="2"/><path d="M100 30 L30 140 L130 140 Z" fill="${c}" stroke="${ink}" stroke-width="2"/><path d="M100 30 L130 140 L170 115 Z" fill="${c}" fill-opacity=".75" stroke="${ink}" stroke-width="2"/><path d="M100 30 L70 115" stroke="${ink}" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <line x1="100" y1="30" x2="100" y2="128" stroke="${ink}" stroke-width="1.5" stroke-dasharray="4 4"/>${T(104, 92, d.h + " cm", "start")}${T(80, 162, d.s + " cm")}${d.l ? `<line x1="100" y1="30" x2="150" y2="128" stroke="#c2410c" stroke-width="2.5"/>${T(150, 80, d.l + " cm", "start", "#c2410c")}` : ""}` }),
+    cylinder: (d) => ({ name: "Cylinder", dims: `radius ${d.r} cm, height ${d.h} cm`,
+      V: PI * d.r * d.r * d.h, S: 2 * PI * d.r * d.r + 2 * PI * d.r * d.h,
+      vw: `π × ${d.r}² × ${d.h}`, sw: `2π(${d.r})² + 2π(${d.r})(${d.h})`,
+      svg: (c) => `<path d="M45 45 v100 a55 16 0 0 0 110 0 v-100" fill="${c}" stroke="${ink}" stroke-width="2"/><ellipse cx="100" cy="45" rx="55" ry="16" fill="#fff" fill-opacity=".7" stroke="${ink}" stroke-width="2"/><line x1="100" y1="45" x2="155" y2="45" stroke="${ink}" stroke-width="2"/>${T(128, 38, d.r + " cm")}${T(165, 100, d.h + " cm", "start")}` }),
+    cone: (d) => ({ name: "Cone", dims: `radius ${d.r} cm, height ${d.h} cm${d.l ? `, slant height ${d.l} cm` : ""}`,
+      V: PI * d.r * d.r * d.h / 3, S: PI * d.r * d.r + PI * d.r * d.l,
+      vw: `${fr(1, 3)} × π × ${d.r}² × ${d.h}`, sw: `π(${d.r})² + π(${d.r})(${d.l})`,
+      svg: (c) => `<path d="M100 22 L45 140 a55 16 0 0 0 110 0 Z" fill="${c}" stroke="${ink}" stroke-width="2"/><ellipse cx="100" cy="140" rx="55" ry="16" fill="${c}" fill-opacity=".6" stroke="${ink}" stroke-width="2" stroke-dasharray="4 3"/>
+        <line x1="100" y1="22" x2="100" y2="140" stroke="${ink}" stroke-width="1.5" stroke-dasharray="4 4"/><line x1="100" y1="140" x2="155" y2="140" stroke="${ink}" stroke-width="2"/>${T(94, 90, d.h + " cm", "end")}${T(128, 170, d.r + " cm")}${d.l ? T(132, 78, d.l + " cm", "start", "#c2410c") : ""}` }),
+    sphere: (d) => ({ name: "Sphere", dims: `radius ${d.r} cm`,
+      V: 4 / 3 * PI * d.r ** 3, S: 4 * PI * d.r * d.r,
+      vw: `${fr(4, 3)} × π × ${d.r}³`, sw: `4π(${d.r})²`,
+      svg: (c) => `<circle cx="100" cy="92" r="66" fill="${c}" stroke="${ink}" stroke-width="2"/><ellipse cx="100" cy="92" rx="66" ry="16" fill="none" stroke="${ink}" stroke-width="1.5" stroke-dasharray="4 4"/><ellipse cx="76" cy="62" rx="16" ry="9" fill="#fff" opacity=".55"/><line x1="100" y1="92" x2="166" y2="92" stroke="${ink}" stroke-width="2"/>${T(133, 86, d.r + " cm")}` }),
+    hemisphere: (d) => ({ name: "Hemisphere", dims: `radius ${d.r} cm`,
+      V: 2 / 3 * PI * d.r ** 3, S: 3 * PI * d.r * d.r,
+      vw: `${fr(2, 3)} × π × ${d.r}³`, sw: `2π(${d.r})² + π(${d.r})²`,
+      svg: (c) => `<path d="M34 70 a66 66 0 0 0 132 0" fill="${c}" stroke="${ink}" stroke-width="2"/><ellipse cx="100" cy="70" rx="66" ry="18" fill="#fff" fill-opacity=".75" stroke="${ink}" stroke-width="2"/><line x1="100" y1="70" x2="166" y2="70" stroke="${ink}" stroke-width="2"/>${T(133, 63, d.r + " cm")}` })
+  };
+
+  function gen(type, slant) {
+    const t = () => pick(TRIPLES);
+    if (type === "cuboid") return SH.cuboid({ l: R(3, 12), w: R(3, 10), h: R(3, 12) });
+    if (type === "pyramid") {
+      if (slant) { const s = 2 * R(3, 8), l = R(s / 2 + 2, s / 2 + 9); return SH.pyramid({ s, h: +Math.sqrt(l * l - s * s / 4).toFixed(1), l }); }
+      return SH.pyramid({ s: R(4, 14), h: R(5, 18) });
+    }
+    if (type === "cylinder") return SH.cylinder({ r: R(2, 8), h: R(3, 14) });
+    if (type === "cone") { if (slant) { const [r, h, l] = t(); return SH.cone({ r, h, l }); } return SH.cone({ r: R(3, 10), h: R(4, 18) }); }
+    if (type === "sphere") return SH.sphere({ r: R(2, 8) });
+    return SH.hemisphere({ r: R(3, 10) });
+  }
+
+  const LEVELS = [
+    { id: 1, name: "Pyramid tubs", desc: "Pyramids and cuboids. Volume of a pyramid = ⅓ × base area × height.", types: ["pyramid", "pyramid", "cuboid"], q: "V" },
+    { id: 2, name: "Cone tubs", desc: "Cones and cylinders. A cone is ⅓ of its cylinder.", types: ["cone", "cone", "cylinder", "pyramid"], q: "V" },
+    { id: 3, name: "Scoop shapes", desc: "Spheres and hemispheres join in.", types: ["sphere", "hemisphere", "cone", "cylinder", "sphere"], q: "V" },
+    { id: 4, name: "Gift wrap", desc: "Rank by total surface area instead of volume.", types: ["cone", "sphere", "hemisphere", "cylinder", "pyramid", "cuboid"], q: "S" }
+  ];
+
+  function makeRound(L) {
+    let items;
+    for (let g = 0; g < 500; g++) {
+      const types = MI.shuffle(L.types).slice(0, 3);
+      items = types.map((ty) => gen(ty, L.q === "S"));
+      const v = items.map((it) => it[L.q]).sort((a, b) => a - b);
+      if (v[1] / v[0] > 1.04 && v[2] / v[1] > 1.04 && v[2] / v[0] < 2.6) break;
+    }
+    const names = MI.shuffle(NAMES).slice(0, 3);
+    items.forEach((it, i) => { it.label = names[i]; it.i = i; });
+    const order = items.slice().sort((a, b) => b[L.q] - a[L.q]).map((it) => it.i);
+    const pickOrder = [];
+    let el;
+    const what = L.q === "V" ? "holds the most ice cream" : "needs the most wrapping paper";
+    const unit = L.q === "V" ? "cm³" : "cm²";
+
+    function paint(final) {
+      el.querySelectorAll(".ss-card").forEach((c) => {
+        const i = +c.dataset.i, k = pickOrder.indexOf(i);
+        c.querySelector(".rank")?.remove();
+        if (k >= 0) c.insertAdjacentHTML("beforeend", `<span class="rank">${k + 1}</span>`);
+        if (final) { c.disabled = true; c.querySelector(".val").innerHTML = `${L.q === "V" ? "V" : "Total SA"} ≈ ${num(items[i][L.q], 1, true)} ${unit}`; c.classList.add(order.indexOf(i) === k ? "right" : "wrong"); }
+      });
+    }
+    return {
+      prompt: `Rank the tubs: tap the one that ${what} first, then 2nd, then 3rd.<span class="sub">Not drawn to scale. Use a calculator.</span>`,
+      short: `Rank by ${L.q === "V" ? "volume" : "total surface area"}: ${items.map((it) => `${it.name.toLowerCase()} (${it.dims})`).join("; ")}`,
+      mount(host) {
+        el = host;
+        host.innerHTML = `<div class="ss-row">${items.map((it, i) => `<button class="ss-card c${i}" data-i="${i}"><svg viewBox="-14 0 232 186">${it.svg(fill[i])}</svg><div class="nm">${it.label}</div><div class="ds">${it.name}</div><div class="val"></div></button>`).join("")}</div>
+          <div class="ss-tip">Tap a tub again to undo.</div>`;
+        host.querySelector(".ss-row").onclick = (e) => {
+          const c = e.target.closest(".ss-card"); if (!c || this._locked) return;
+          const i = +c.dataset.i, k = pickOrder.indexOf(i);
+          if (k >= 0) pickOrder.splice(k); else pickOrder.push(i);
+          MI.sound("pop"); paint();
+        };
+        paint();
+      },
+      check() { return pickOrder.length < 3 ? { retry: "Rank all three tubs first." } : { ok: pickOrder.every((v, k) => v === order[k]) }; },
+      lock() { this._locked = true; paint(true); },
+      solution() {
+        const lines = items.map((it) => `${it.label} (${it.name.toLowerCase()}): ${L.q === "V" ? "V" : "SA"} = ${L.q === "V" ? it.vw : it.sw} ≈ ${num(it[L.q], 1, true)} ${unit}`);
+        lines.push(`Order: <b>${order.map((i) => items[i].label).join(" &gt; ")}</b>`);
+        const reason = L.q === "V"
+          ? 'Pyramid and cone: ⅓ × base area × height. Sphere: ⁴⁄₃π<i class="m">r</i>³. Hemisphere: half a sphere, ²⁄₃π<i class="m">r</i>³.'
+          : 'Cone: π<i class="m">r</i>² + π<i class="m">rl</i> (<i class="m">l</i> is the slant height). Sphere: 4π<i class="m">r</i>². Solid hemisphere: 2π<i class="m">r</i>² curved + π<i class="m">r</i>² flat = 3π<i class="m">r</i>².';
+        return { lines, reason };
+      }
+    };
+  }
+
+  RK.start({
+    game: "scoop-showdown", icon: "🍨", name: "Scoop Showdown",
+    pitch: "The ice cream parlour has tubs of every shape: pyramids, cones, spheres and more. Your eyes can trick you, so calculate! Rank three tubs from most to least.",
+    levels: LEVELS, time: 120, teamTime: 120,
+    help: "<b>Tip:</b> a cone holds ⅓ of the cylinder with the same base and height. Pictures are not drawn to scale.",
+    makeRound
+  });
+})();
+</script>
+</body>
+</html>

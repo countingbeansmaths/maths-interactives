@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattern Garden</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=17">
+<link rel="stylesheet" href="../../../assets/css/game.css?v=17">
+<style>
+  .pg-bed { background: linear-gradient(#eaf7ff, #f3fbe9 70%, #d9c3a5 70%, #cfb48f); border-radius: 22px; padding: 16px 12px 10px; box-shadow: var(--shadow); display: flex; justify-content: center; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+  .pg-fig { text-align: center; }
+  .pg-fig svg { display: block; margin: 0 auto; }
+  .pg-fig .pot { width: 74px; margin: 2px auto 0; background: #e0895a; color: #fff; font-weight: 900; font-size: 20px; border-radius: 6px 6px 16px 16px; padding: 4px 0 6px; box-shadow: inset 0 -4px 0 rgba(0,0,0,.12); }
+  .pg-fig small { display: block; font-weight: 800; font-size: 12px; color: #6b5135; margin-top: 4px; }
+  .pg-fig.q .pot { background: #b9bfd8; }
+  .pg-dots { font-size: 30px; font-weight: 900; color: #8b6f4e; align-self: center; }
+  .pg-key { text-align: center; color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .pg-key span { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin: 0 3px 0 10px; }
+  .pg-ans { text-align: center; margin-top: 16px; }
+  .pg-rule { display: inline-flex; align-items: center; gap: 8px; font-family: "Times New Roman", Times, serif; font-size: 30px; font-weight: 700; flex-wrap: wrap; justify-content: center; }
+  .pg-rule .rk-in { width: 96px; font-family: var(--font); }
+</style>
+</head>
+<body data-item="s3g1-pattern-garden" data-root="../../../">
+<div class="gwrap" id="rk"></div>
+
+<script src="../../../assets/js/catalog.js?v=17"></script>
+<script src="../../../assets/js/common.js?v=17"></script>
+<script src="../../../assets/js/squishies.js?v=17"></script>
+<script src="../../../assets/js/gamekit.js?v=17"></script>
+<script src="../../../assets/js/roundkit.js?v=17"></script>
+<script>
+(function () {
+  const R = MI.rand, pick = MI.pick, { num, m, signed, MINUS } = RK;
+  const COLS = ["#ff8fab", "#74c0fc", "#ffd43b", "#8ce99a", "#b197fc", "#ffa94d"];
+  const T = (a, b, n) => a * n + b;
+  const ruleHTML = (a, b) => `${a === 1 ? "" : a === -1 ? MINUS : num(a)}${m("n")}${b ? signed(b) : ""}`;
+  const Tn = (k) => `<i class="m">T</i><sub>${typeof k === "string" ? `<i class="m">${k}</i>` : k}</sub>`;
+
+  const LEVELS = [
+    { id: 1, name: "Growing patterns", desc: "The pattern grows by the same amount each time. Find the <i class='m'>n</i>th term." },
+    { id: 2, name: "Shrinking patterns", desc: "The terms go down each time. Watch the sign!" },
+    { id: 3, name: "Far-away terms", desc: "Use the <i class='m'>n</i>th term to find the 50th term, or which term a number is." },
+    { id: 4, name: "Is it in the pattern?", desc: "Decide if a number belongs to the sequence, and where." }
+  ];
+
+  /* one term drawn as blocks in rows of 5; groups = [[count, colour], ...] */
+  function blocks(v, groups, maxV) {
+    const s = maxV > 30 ? 9 : 11, g = 2, rows = Math.ceil(maxV / 5);
+    const w = 5 * (s + g), h = rows * (s + g);
+    const seq = [];
+    groups.forEach(([c, col]) => { for (let i = 0; i < c; i++) seq.push(col); });
+    while (seq.length < v) seq.push(COLS[1]);
+    let out = "";
+    seq.slice(0, v).forEach((col, i) => {
+      const r = Math.floor(i / 5), c = i % 5;
+      out += `<rect x="${c * (s + g)}" y="${h - (r + 1) * (s + g)}" width="${s}" height="${s}" rx="2.5" fill="${col}"/>`;
+    });
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${out}</svg>`;
+  }
+
+  function garden(a, b, structured, showQ) {
+    const vals = [1, 2, 3, 4].map((n) => T(a, b, n));
+    const maxV = Math.max(...vals);
+    const draw = maxV <= 40 && Math.min(...vals) > 0;
+    const figs = vals.map((v, i) => {
+      const n = i + 1;
+      const groups = structured ? [[b, "#c9ced6"], ...Array.from({ length: n }, (_, k) => [a, COLS[k % COLS.length]])] : [[v, COLS[1]]];
+      return `<div class="pg-fig">${draw ? blocks(v, groups, maxV) : ""}<div class="pot">${num(v)}</div><small>Term ${n}</small></div>`;
+    }).join("");
+    const q = showQ ? `<div class="pg-dots">…</div><div class="pg-fig q"><div class="pot">?</div><small>Term ${m("n")}</small></div>` : `<div class="pg-dots">…</div>`;
+    const key = "";
+    return `<div class="pg-bed">${figs}${q}</div>${key}`;
+  }
+
+  function findRuleLines(a, b) {
+    const t1 = T(a, b, 1);
+    return [
+      `Common difference = ${a > 0 ? "+" : MINUS}${Math.abs(a)}, so ${Tn("n")} = ${ruleHTML(a, 0)} + ?`,
+      `${Tn(1)} = ${num(a)}(1) + ? = ${num(t1)}, so ? = ${num(t1)} ${a < 0 ? "+ " + Math.abs(a) : MINUS + " " + a} = ${num(b)}`,
+      `${Tn("n")} = <b>${ruleHTML(a, b)}</b>`
+    ];
+  }
+
+  function makeRound(L) {
+    let a, b;
+    if (L.id === 1) { a = R(2, 6); b = R(0, 6); }
+    else if (L.id === 2) { a = -R(2, 6); b = R(20, 36); }
+    else { a = pick([R(2, 9), R(2, 9), -R(2, 5)]); b = a > 0 ? R(-5, 9) : R(40, 70); if (T(a, b, 1) < 1) b += 6; }
+    const seqTxt = [1, 2, 3, 4].map((n) => num(T(a, b, n))).join(", ") + ", …";
+    let el, ia, ib, inp, ch, prompt, short, answer, solve, kind;
+
+    if (L.id <= 2) {
+      kind = "rule";
+      prompt = `Find the ${m("n")}th term of this pattern.`;
+      short = `${seqTxt} &nbsp;Find ${Tn("n")}.`;
+      solve = () => ({ lines: findRuleLines(a, b), reason: `The common difference goes in front of ${m("n")}. Then check with term 1 to find the number to add or subtract.` });
+    } else if (L.id === 3) {
+      kind = "num";
+      const showRule = Math.random() < .4;
+      if (Math.random() < .5) {
+        const k = pick([20, 25, 30, 40, 50, 60, 75, 100]);
+        answer = T(a, b, k);
+        prompt = showRule ? `The ${m("n")}th term of a sequence is ${Tn("n")} = ${ruleHTML(a, b)}. Find term ${k}, ${Tn(k)}.` : `Find term ${k} of this sequence.`;
+        short = `${showRule ? `${Tn("n")} = ${ruleHTML(a, b)}` : seqTxt} &nbsp;Find ${Tn(k)}.`;
+        solve = () => ({ lines: [...(showRule ? [] : findRuleLines(a, b)), `${Tn(k)} = ${num(a)}(${k})${signed(b)} = <b>${num(answer)}</b>`], reason: `Put ${m("n")} = ${k} into the ${m("n")}th term. Writing out ${k} terms would take ages!` });
+      } else {
+        const k = R(12, 60), X = T(a, b, k);
+        answer = k;
+        prompt = showRule ? `The ${m("n")}th term of a sequence is ${Tn("n")} = ${ruleHTML(a, b)}. Which term is ${num(X)}?` : `Which term of this sequence is ${num(X)}?`;
+        short = `${showRule ? `${Tn("n")} = ${ruleHTML(a, b)}` : seqTxt} &nbsp;Which term is ${num(X)}?`;
+        solve = () => ({ lines: [...(showRule ? [] : findRuleLines(a, b)), `${ruleHTML(a, b)} = ${num(X)}`, `${ruleHTML(a, 0)} = ${num(X - b)}`, `${m("n")} = ${num(X - b)} ÷ ${num(a)} = ${k}, so it is <b>term ${k}</b>`], reason: `Set the ${m("n")}th term equal to the number and solve for ${m("n")}.` });
+      }
+    } else {
+      kind = "mcq";
+      const inSeq = Math.random() < .5;
+      const k = R(15, 50);
+      const X = inSeq ? T(a, b, k) : T(a, b, k) + pick([1, -1]) * R(1, Math.abs(a) - 1 || 1);
+      const exact = (X - b) / a;
+      const lo = Math.floor(exact), hi = lo + 1;
+      const opts = inSeq ? [`Yes, it is term ${k}`, `Yes, it is term ${k + 1}`, "No, it is not a term"] : [`Yes, it is term ${lo}`, `Yes, it is term ${hi}`, "No, it is not a term"];
+      const order = MI.shuffle([0, 1, 2]);
+      answer = order.indexOf(inSeq ? 0 : 2);
+      prompt = `Is ${num(X)} a term of this sequence?`;
+      short = `${seqTxt} &nbsp;Is ${num(X)} a term?`;
+      const optsShown = order.map((i) => opts[i]);
+      solve = () => ({ lines: [...findRuleLines(a, b), `${ruleHTML(a, b)} = ${num(X)} gives ${m("n")} = ${num(X - b)} ÷ ${num(a)} = ${inSeq ? k : num(exact, 2)}`, inSeq ? `${m("n")} is a whole number, so <b>yes, ${num(X)} is term ${k}</b>.` : `${m("n")} is not a whole number, so <b>${num(X)} is not a term</b>.`], reason: `A number is in the sequence only if ${m("n")} comes out as a positive whole number.` });
+      makeRound._opts = optsShown;
+    }
+    const optsShown = makeRound._opts;
+
+    return {
+      prompt, short,
+      mount(host) {
+        el = host;
+        host.innerHTML = garden(a, b, L.id === 1, kind === "rule") + `<div class="pg-ans" id="pgAns"></div>`;
+        const ans = host.querySelector("#pgAns");
+        if (kind === "rule") {
+          ans.innerHTML = `<div class="pg-rule">${Tn("n")} = <span id="slotA"></span>${m("n")} + <span id="slotB"></span></div><div class="mq-note" style="color:var(--muted);font-size:14px;margin-top:6px">Type a negative number with a minus sign, e.g. −3.</div>`;
+          ia = RK.input(ans.querySelector("#slotA"), { placeholder: "" });
+          ib = RK.input(ans.querySelector("#slotB"), { placeholder: "" });
+        } else if (kind === "num") inp = RK.input(ans, { before: L.id === 3 && /Which term/.test(prompt) ? "Term" : "" });
+        else ch = RK.choices(ans, optsShown);
+      },
+      check() {
+        if (kind === "rule") {
+          const va = ia.value(), vb = ib.raw() === "" ? 0 : ib.value();
+          if (isNaN(va) || isNaN(vb)) return { retry: "Fill in the number in front of n (and the number after it)." };
+          return { ok: va === a && vb === b };
+        }
+        if (kind === "num") { const v = inp.value(); return isNaN(v) ? { retry: "Type a number first." } : { ok: v === answer }; }
+        return ch.value() < 0 ? { retry: "Pick an answer." } : { ok: ch.value() === answer };
+      },
+      lock(ok) {
+        if (kind === "rule") { ia.lock(ia.value() === a); ib.lock((ib.raw() === "" ? 0 : ib.value()) === b); }
+        else if (kind === "num") inp.lock(ok);
+        else ch.lock(answer);
+      },
+      solution: solve
+    };
+  }
+
+  RK.start({
+    game: "pattern-garden", icon: "🌱", name: "Pattern Garden",
+    pitch: "Every pot in this garden follows a rule. Spot the common difference, write the <i class='m'>n</i>th term, and use it to see far into the pattern: the 50th pot, the 100th pot, or whether a number grows here at all.",
+    levels: LEVELS, time: 70, teamTime: 70,
+    help: "<b>Tip:</b> the common difference goes in front of " + RK.m("n") + ". Check your rule with term 1.",
+    makeRound
+  });
+})();
+</script>
+</body>
+</html>

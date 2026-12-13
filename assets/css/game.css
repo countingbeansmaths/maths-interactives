@@ -92,3 +92,34 @@
   .end h1 { font-size: 34px; }
   .stars { font-size: 52px; }
 }
+
+/* ---- round games (roundkit.js) ---- */
+.rk-turn { min-height: 6px; margin-bottom: 8px; }
+.rk-prompt { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 14px 20px; font-size: 22px; font-weight: 700; text-align: center; }
+.rk-prompt .sub { display: block; font-size: 16px; font-weight: 600; color: var(--muted); margin-top: 4px; }
+.rk-stage { margin-top: 14px; }
+.rk-bar { text-align: center; margin-top: 16px; }
+.rk-help { color: var(--muted); font-size: 15px; text-align: center; margin-top: 16px; }
+.rk-inrow { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.rk-lbl { font-size: 22px; font-weight: 700; }
+.rk-in { font: inherit; font-size: 26px; font-weight: 800; width: 170px; text-align: center; padding: 8px 10px; border: 3px solid var(--line); border-radius: 14px; color: var(--ink); background: #fff; }
+.rk-in:focus { outline: none; border-color: var(--game); }
+.rk-in.right { border-color: var(--good); background: var(--good-soft); }
+.rk-in.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.rk-unit { font-size: 20px; font-weight: 700; color: var(--muted); }
+.rk-choices { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); max-width: 900px; margin: 0 auto; }
+.rk-ch { font: inherit; font-size: 21px; font-weight: 700; background: #fff; border: 3px solid var(--line); border-radius: 16px; padding: 12px 14px; cursor: pointer; color: var(--ink); transition: transform .08s, border-color .1s; }
+.rk-ch:hover:not(:disabled) { border-color: #c4c8e4; transform: translateY(-2px); }
+.rk-ch.on { border-color: var(--game); background: var(--game-soft); }
+.rk-ch.right { border-color: var(--good); background: var(--good-soft); }
+.rk-ch.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.rk-ch:disabled { cursor: default; }
+.rk-rev { border-left: 6px solid var(--good); }
+.rk-rev.no { border-left-color: var(--bad); }
+.rk-rev-h { font-weight: 900; font-size: 14px; color: var(--muted); }
+.rk-rev-q { font-weight: 700; margin: 2px 0 6px; }
+.rk-rev-q svg, .rk-rev-q .noreview { display: none; }
+sup { line-height: 0; }
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .85em; line-height: 1.1; margin: 0 2px; }
+.fr > span:first-child { border-bottom: 2px solid currentColor; padding: 0 2px; }
+.serif { font-family: "Times New Roman", Times, serif; }

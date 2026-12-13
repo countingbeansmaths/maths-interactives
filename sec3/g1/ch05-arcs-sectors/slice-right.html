@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slice Right</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=17">
+<link rel="stylesheet" href="../../../assets/css/game.css?v=17">
+<style>
+  .sr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: center; }
+  @media (max-width: 860px) { .sr { grid-template-columns: minmax(0, 1fr); } }
+  .sr-board { background: radial-gradient(circle at 50% 45%, #fff8ee, #ffe9cf); border-radius: 24px; box-shadow: var(--shadow); padding: 10px; }
+  .sr-board svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; touch-action: none; user-select: none; }
+  .sr-side { text-align: center; display: grid; gap: 12px; justify-items: center; }
+  .sr-read { background: #1f2547; color: #fff; border-radius: 16px; padding: 10px 20px; font-weight: 800; font-size: 18px; }
+  .sr-read b { font-size: 34px; display: block; }
+  .sr-note { color: var(--muted); font-size: 14px; }
+  .sr-nudge { display: flex; gap: 8px; }
+  .sr-ticket { background: #fff; border: 2px dashed #f2a65a; border-radius: 14px; padding: 8px 16px; font-size: 18px; font-weight: 700; }
+  .sr-ticket .serif { font-size: 22px; }
+</style>
+</head>
+<body data-item="s3g1-slice-right" data-root="../../../">
+<div class="gwrap" id="rk"></div>
+
+<script src="../../../assets/js/catalog.js?v=17"></script>
+<script src="../../../assets/js/common.js?v=17"></script>
+<script src="../../../assets/js/squishies.js?v=17"></script>
+<script src="../../../assets/js/gamekit.js?v=17"></script>
+<script src="../../../assets/js/roundkit.js?v=17"></script>
+<script>
+(function () {
+  const R = MI.rand, pick = MI.pick, { num, m } = RK;
+  const th = `<i class="m">θ</i>`, PI = Math.PI;
+  const CX = 200, CY = 200, RP = 150;                 // pizza drawn with radius 150 px
+  const FLAV = ["🍄 mushroom", "🍍 pineapple", "🧀 four-cheese", "🌽 sweet corn", "🥦 veggie", "🍅 margherita"];
+  const TOP = Array.from({ length: 16 }, (_, i) => { const a = i * 2.4, r = 30 + (i * 37) % 95; return [CX + r * Math.cos(a), CY + r * Math.sin(a)]; });
+  const r1 = (v) => Math.round(v * 10) / 10;
+
+  const LEVELS = [
+    { id: 1, name: "Crust length", desc: "Turn the cutter so the slice has the right arc length." },
+    { id: 2, name: "Slice size", desc: "Turn the cutter so the slice has the right area." },
+    { id: 3, name: "Box it up", desc: "Find the perimeter of a slice: arc + 2 radii." },
+    { id: 4, name: "Mystery pizza", desc: "Work backwards to find the radius of the pizza." }
+  ];
+
+  const pt = (deg, r = RP) => { const a = (deg - 90) * PI / 180; return [CX + r * Math.cos(a), CY + r * Math.sin(a)]; };
+  function sectorPath(deg, r = RP) {
+    if (deg >= 359.9) return `M${CX - r} ${CY} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0`;
+    const [x1, y1] = pt(0, r), [x2, y2] = pt(deg, r);
+    return `M${CX} ${CY} L${x1} ${y1} A${r} ${r} 0 ${deg > 180 ? 1 : 0} 1 ${x2} ${y2} Z`;
+  }
+  function pizza() {
+    return `<circle cx="${CX}" cy="${CY}" r="${RP + 8}" fill="#e7a94b"/><circle cx="${CX}" cy="${CY}" r="${RP}" fill="#f7d070"/>
+      <circle cx="${CX}" cy="${CY}" r="${RP - 10}" fill="#ffe08a"/>
+      ${TOP.map(([x, y], i) => i % 3 === 0 ? `<circle cx="${x}" cy="${y}" r="11" fill="#e8590c" opacity=".85"/>` : i % 3 === 1 ? `<ellipse cx="${x}" cy="${y}" rx="9" ry="6" fill="#6cbf4b" transform="rotate(${i * 40} ${x} ${y})"/>` : `<circle cx="${x}" cy="${y}" r="5" fill="#fff" opacity=".9"/>`).join("")}`;
+  }
+  /* the chosen slice: highlighted and nudged outwards */
+  function slice(deg, labels) {
+    const mid = (deg / 2 - 90) * PI / 180, off = deg < 300 ? 12 : 0;
+    const dx = off * Math.cos(mid), dy = off * Math.sin(mid);
+    const [ax, ay] = pt(deg / 2, 46), [lx, ly] = pt(deg / 2, RP + 30), [rx, ry] = pt(0, RP / 2);
+    return `<g transform="translate(${dx} ${dy})"><path d="${sectorPath(deg)}" fill="rgba(255,255,255,.35)" stroke="#1c2140" stroke-width="3" stroke-linejoin="round"/>
+      <path d="${deg >= 359.9 ? "" : `M${pt(0, 28).join(" ")} A28 28 0 ${deg > 180 ? 1 : 0} 1 ${pt(deg, 28).join(" ")}`}" fill="none" stroke="#1c2140" stroke-width="2"/>
+      ${labels.angle ? `<text x="${ax}" y="${ay + 6}" text-anchor="middle" font-size="17" font-weight="800" fill="#1c2140" paint-order="stroke" stroke="#fff" stroke-width="4">${labels.angle}</text>` : ""}
+      ${labels.r ? `<text x="${rx - 10}" y="${ry}" text-anchor="end" font-size="17" font-weight="800" fill="#1c2140" paint-order="stroke" stroke="#fff" stroke-width="4">${labels.r}</text>` : ""}
+      ${labels.arc ? `<text x="${lx}" y="${ly + 6}" text-anchor="middle" font-size="17" font-weight="800" fill="#c2410c" paint-order="stroke" stroke="#fff" stroke-width="4">${labels.arc}</text>` : ""}</g>`;
+  }
+
+  function makeRound(L) {
+    const flav = pick(FLAV);
+    let r = R(6, 20), deg = R(6, 60) * 5;              // 30° to 300°
+    if (deg === 180 || deg === 90) deg += 5;
+    const arc = deg / 360 * 2 * PI * r, area = deg / 360 * PI * r * r;
+    let kind, prompt, short, answer, tol, unit, labels = {}, solve;
+    let cut = 0, el, inp;
+
+    if (L.id === 1) {
+      kind = "dial"; const A = r1(arc); answer = deg; tol = 1;
+      prompt = `A customer wants a ${flav} slice with a crust (arc) length of <b>${num(A, 1)} cm</b>. The pizza has radius <b>${r} cm</b>. Turn the cutter to the right angle.`;
+      short = `Radius ${r} cm, arc ${num(A, 1)} cm. Find ${th}.`;
+      solve = () => ({ lines: [`arc length = ${RK.fr(th, 360)} × 2π${m("r")}`, `${num(A, 1)} = ${RK.fr(th, 360)} × 2π(${r})`, `${th} = ${num(A, 1)} × 360 ÷ (2π × ${r}) = ${num(A * 360 / (2 * PI * r), 2)} ≈ <b>${deg}°</b>`], reason: `The slice is ${th}/360 of the whole circle, so its arc is ${th}/360 of the circumference.` });
+    } else if (L.id === 2) {
+      kind = "dial"; const A = r1(area); answer = deg; tol = 1;
+      prompt = `A customer wants a ${flav} slice with an area of <b>${num(A, 1)} cm²</b>. The pizza has radius <b>${r} cm</b>. Turn the cutter to the right angle.`;
+      short = `Radius ${r} cm, sector area ${num(A, 1)} cm². Find ${th}.`;
+      solve = () => ({ lines: [`sector area = ${RK.fr(th, 360)} × π${m("r")}²`, `${num(A, 1)} = ${RK.fr(th, 360)} × π(${r})²`, `${th} = ${num(A, 1)} × 360 ÷ (π × ${r * r}) = ${num(A * 360 / (PI * r * r), 2)} ≈ <b>${deg}°</b>`], reason: `The slice is ${th}/360 of the whole circle, so its area is ${th}/360 of π${m("r")}².` });
+    } else if (L.id === 3) {
+      kind = "num"; answer = 2 * r + arc; tol = 0.1; unit = "cm";
+      labels = { angle: `${deg}°`, r: `${r} cm` };
+      prompt = `The slice needs a box that fits around its edge. Find the <b>perimeter</b> of the slice.<span class="sub">Give your answer to 1 decimal place.</span>`;
+      short = `Sector: radius ${r} cm, angle ${deg}°. Find the perimeter.`;
+      solve = () => ({ lines: [`arc = ${RK.fr(deg, 360)} × 2π(${r}) = ${num(arc, 3)} cm`, `perimeter = arc + 2 radii = ${num(arc, 3)} + 2(${r}) = <b>${num(answer, 1, true)} cm</b>`], reason: `Don't forget the two straight edges! The perimeter of a sector is arc length + 2${m("r")}.` });
+    } else {
+      kind = "num"; tol = 0.1; unit = "cm"; answer = r;
+      const useArea = Math.random() < .5;
+      const A = useArea ? r1(area) : r1(arc);
+      labels = { angle: `${deg}°`, arc: useArea ? "" : `arc ${num(A, 1)} cm` };
+      prompt = useArea ? `A slice with angle <b>${deg}°</b> has an area of <b>${num(A, 1)} cm²</b>. Find the radius of the pizza.<span class="sub">Give your answer to 1 decimal place.</span>`
+        : `A slice with angle <b>${deg}°</b> has a crust (arc) length of <b>${num(A, 1)} cm</b>. Find the radius of the pizza.<span class="sub">Give your answer to 1 decimal place.</span>`;
+      short = `Angle ${deg}°, ${useArea ? `area ${num(A, 1)} cm²` : `arc ${num(A, 1)} cm`}. Find ${m("r")}.`;
+      solve = () => useArea
+        ? { lines: [`${num(A, 1)} = ${RK.fr(deg, 360)} × π${m("r")}²`, `${m("r")}² = ${num(A, 1)} × 360 ÷ (${deg}π) = ${num(A * 360 / (deg * PI), 2)}`, `${m("r")} = √${num(A * 360 / (deg * PI), 2)} = <b>${num(Math.sqrt(A * 360 / (deg * PI)), 1, true)} cm</b>`], reason: `Make ${m("r")}² the subject, then take the square root.` }
+        : { lines: [`${num(A, 1)} = ${RK.fr(deg, 360)} × 2π${m("r")}`, `${m("r")} = ${num(A, 1)} × 360 ÷ (2π × ${deg}) = <b>${num(A * 360 / (2 * PI * deg), 1, true)} cm</b>`], reason: `Put the numbers you know into the arc length formula, then solve for ${m("r")}.` };
+    }
+
+    function draw() {
+      const svg = el.querySelector("svg");
+      const show = kind === "dial" ? cut : deg;
+      svg.innerHTML = pizza() + (show > 0 ? slice(show, kind === "dial" ? { angle: `${show}°`, r: `${r} cm` } : labels) : `<line x1="${CX}" y1="${CY}" x2="${CX}" y2="${CY - RP}" stroke="#1c2140" stroke-width="3"/>`) +
+        (kind === "dial" ? `<g><circle cx="${pt(cut, RP + 16)[0]}" cy="${pt(cut, RP + 16)[1]}" r="14" fill="#e8590c" stroke="#fff" stroke-width="3"/><text x="${pt(cut, RP + 16)[0]}" y="${pt(cut, RP + 16)[1] + 5}" text-anchor="middle" font-size="14">🔪</text></g>` : "");
+      const rd = el.querySelector("#srDeg"); if (rd) rd.textContent = cut + "°";
+    }
+    return {
+      prompt, short,
+      mount(host) {
+        el = host;
+        host.innerHTML = `<div class="sr"><div class="sr-board"><svg viewBox="0 0 400 400"></svg></div><div class="sr-side" id="srSide"></div></div>`;
+        const side = host.querySelector("#srSide");
+        if (kind === "dial") {
+          side.innerHTML = `<div class="sr-ticket">Pizza radius <span class="serif">${m("r")} = ${r} cm</span></div><div class="sr-read">Cutter angle<b id="srDeg">0°</b></div>
+            <div class="sr-nudge"><button class="btn ghost" data-d="-5">−5°</button><button class="btn ghost" data-d="-1">−1°</button><button class="btn ghost" data-d="1">+1°</button><button class="btn ghost" data-d="5">+5°</button></div>
+            <div class="sr-note">Drag the 🔪 round the pizza, or use ← → for 1° steps. Use a calculator!</div>`;
+          side.querySelector(".sr-nudge").onclick = (e) => { const b = e.target.closest("button"); if (!b || this._locked) return; cut = Math.max(0, Math.min(359, cut + +b.dataset.d)); draw(); };
+          const svg = host.querySelector("svg");
+          const toLocal = (e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+          let drag = false;
+          const move = (e) => { if (this._locked) return; const p = toLocal(e); let a = Math.atan2(p.y - CY, p.x - CX) * 180 / PI + 90; if (a < 0) a += 360; cut = Math.min(359, Math.max(1, Math.round(a))); draw(); };
+          svg.addEventListener("pointerdown", (e) => { drag = true; svg.setPointerCapture(e.pointerId); move(e); });
+          svg.addEventListener("pointermove", (e) => drag && move(e));
+          svg.addEventListener("pointerup", () => (drag = false));
+        } else {
+          side.innerHTML = `<div class="sr-note">Use a calculator. Use the π button.</div>`;
+          inp = RK.input(side, { unit, before: L.id === 4 ? `${m("r")} =` : "Perimeter =" });
+        }
+        draw();
+      },
+      onKey(e) {
+        if (kind !== "dial") return;
+        if (e.key === "ArrowRight" || e.key === "ArrowUp") { cut = Math.min(359, cut + 1); draw(); e.preventDefault(); }
+        if (e.key === "ArrowLeft" || e.key === "ArrowDown") { cut = Math.max(0, cut - 1); draw(); e.preventDefault(); }
+      },
+      check() {
+        if (kind === "dial") return cut === 0 ? { retry: "Turn the cutter first." } : { ok: Math.abs(cut - answer) <= tol, note: Math.abs(cut - answer) <= tol ? "" : `(you cut ${cut}°)` };
+        const v = inp.value(); return isNaN(v) ? { retry: "Type a number first." } : { ok: Math.abs(v - answer) <= tol + 1e-9 };
+      },
+      lock(ok) {
+        this._locked = true;
+        if (kind === "dial") { cut = answer; draw(); } else inp.lock(ok);
+      },
+      solution: solve
+    };
+  }
+
+  RK.start({
+    game: "slice-right", icon: "🍕", name: "Slice Right",
+    pitch: "Welcome to the pizza counter! Customers want slices with just the right crust length or size. Turn the cutter to the exact angle, box up slices, and solve mystery pizzas. A slice is just a sector!",
+    levels: LEVELS, time: 90, teamTime: 90,
+    help: `<b>Key formulas:</b> arc length = ${RK.fr(th, 360)} × 2π${RK.m("r")} &nbsp;·&nbsp; sector area = ${RK.fr(th, 360)} × π${RK.m("r")}²`,
+    makeRound
+  });
+})();
+</script>
+</body>
+</html>

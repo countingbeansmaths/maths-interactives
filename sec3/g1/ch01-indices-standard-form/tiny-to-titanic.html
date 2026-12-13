@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiny to Titanic</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=17">
+<link rel="stylesheet" href="../../../assets/css/game.css?v=17">
+<style>
+  .tt-new { text-align: center; margin-bottom: 14px; }
+  .tt-new .tt-lbl { font-weight: 800; color: var(--muted); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
+  .tt-new .tt-card { animation: ttBob 1.6s ease-in-out infinite; }
+  @keyframes ttBob { 50% { transform: translateY(-6px) rotate(-1deg); } }
+  .tt-line { background: linear-gradient(90deg, #e0f2fe, #fef3c7 50%, #fde2e4); border-radius: 22px; padding: 18px 12px; box-shadow: var(--shadow); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }
+  .tt-end { font-weight: 900; color: var(--muted); font-size: 15px; white-space: nowrap; }
+  .tt-row { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+  .tt-card { position: relative; min-width: 150px; padding: 26px 14px 14px; border-radius: 20px; background: #fff; border: 3px solid #fff; box-shadow: 0 4px 0 rgba(0,0,0,.08); text-align: center; font-family: "Times New Roman", Times, serif; font-size: 26px; font-weight: 700; color: var(--ink); display: inline-block; }
+  .tt-card svg.face { position: absolute; left: 50%; top: -14px; width: 44px; height: 30px; transform: translateX(-50%); }
+  .tt-card.c0 { background: #ffe1ea; } .tt-card.c1 { background: #dff4ff; } .tt-card.c2 { background: #e6f9e3; } .tt-card.c3 { background: #fff1cc; } .tt-card.c4 { background: #efe5ff; }
+  .tt-card.right { border-color: var(--good); box-shadow: 0 0 0 4px var(--good-soft); }
+  .tt-card.wrong { border-color: var(--bad); box-shadow: 0 0 0 4px var(--bad-soft); }
+  .tt-gap { width: 46px; height: 74px; border-radius: 16px; border: 3px dashed #b9bfd8; background: rgba(255,255,255,.55); cursor: pointer; font: inherit; font-size: 26px; font-weight: 900; color: #8b93b5; display: grid; place-items: center; transition: transform .1s, border-color .1s, background .1s; }
+  .tt-gap:hover { border-color: var(--game); background: #fff; color: var(--game); transform: scale(1.08); }
+  .tt-gap.chosen { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
+  .tt-arrow { color: #9aa1c0; font-weight: 900; font-size: 20px; }
+  @media (max-width: 700px) {
+    .tt-line { grid-template-columns: 1fr; justify-items: center; background: linear-gradient(180deg, #e0f2fe, #fef3c7 50%, #fde2e4); }
+    .tt-row { flex-direction: column; flex-wrap: nowrap; }
+    .tt-card { min-width: 170px; font-size: 24px; }
+    .tt-gap { width: 150px; height: 40px; }
+    .tt-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body data-item="s3g1-tiny-to-titanic" data-root="../../../">
+<div class="gwrap" id="rk"></div>
+
+<script src="../../../assets/js/catalog.js?v=17"></script>
+<script src="../../../assets/js/common.js?v=17"></script>
+<script src="../../../assets/js/squishies.js?v=17"></script>
+<script src="../../../assets/js/gamekit.js?v=17"></script>
+<script src="../../../assets/js/roundkit.js?v=17"></script>
+<script>
+(function () {
+  const R = MI.rand, pick = MI.pick, { sup, fr, MINUS } = RK;
+  const NB = " ";
+
+  /* ---------- numbers ---------- */
+  const mant = () => R(10, 99) / 10;                       // 1.0 to 9.9
+  const sfHTML = (a, n) => `${a.toFixed(1).replace(/\.0$/, "")} × 10${sup(n)}`;
+  /* ordinary form of a × 10^n, grouped in threes: 45 000 and 0.000 45 */
+  function ordinary(a, n) {
+    let [i, d] = a.toFixed(1).split("."); d = d.replace(/0+$/, "");
+    const digits = i + d, pp = 1 + n;
+    let ip, dp;
+    if (pp <= 0) { ip = "0"; dp = "0".repeat(-pp) + digits; }
+    else if (pp >= digits.length) { ip = digits + "0".repeat(pp - digits.length); dp = ""; }
+    else { ip = digits.slice(0, pp); dp = digits.slice(pp); }
+    if (ip.length >= 5) ip = ip.replace(/\B(?=(\d{3})+(?!\d))/g, NB);
+    if (dp.length > 3) dp = dp.replace(/(\d{3})(?=\d)/g, "$1" + NB);
+    return ip + (dp ? "." + dp : "");
+  }
+
+  /* four standard-form values around power n0, with traps (same power; bigger front number but smaller power) */
+  function sfSet(n0) {
+    for (;;) {
+      const a1 = mant(); let a2 = mant(); while (Math.abs(a2 - a1) < .3) a2 = mant();
+      const a3 = Math.max(a1, a2) + .5 <= 9.9 ? +(R(Math.ceil((Math.max(a1, a2) + .5) * 10), 99) / 10).toFixed(1) : 9.9;
+      const vals = [[a1, n0], [a2, n0], [a3, n0 - 1], [mant(), pick([n0 + 1, n0 - 2, n0 + 2])]];
+      const keys = vals.map(([a, n]) => n * 100 + a * 10);
+      if (new Set(keys).size === 4) return vals;
+    }
+  }
+
+  /* level 4: index expressions */
+  const POW = [];
+  [2, 3, 4, 5, 10].forEach((b) => { for (let e = -3; e <= 3; e++) { if (b >= 5 && Math.abs(e) > 2) continue; if (b === 10 && e > 2) continue; POW.push({ b, e, v: Math.pow(b, e) }); } });
+  [2, 3].forEach((q) => [-3, -2, -1].forEach((e) => { if (q === 3 && e === -3) return; POW.push({ q, e, v: Math.pow(q, -e) }); }));
+  const powHTML = (p) => (p.q ? `(${fr(1, p.q)})` : p.b) + sup(p.e);
+  function powValueHTML(p) {
+    if (p.e === 0) return "1";
+    if (p.q) return `${p.q}${sup(-p.e)} = ${p.v}`;
+    if (p.e > 0) return String(p.v);
+    const den = Math.pow(p.b, -p.e);
+    return `${fr(1, `${p.b}${sup(-p.e)}`)} = ${fr(1, den)}`;
+  }
+
+  const LEVELS = [
+    { id: 1, name: "Big numbers", desc: "Standard form with positive powers of 10." },
+    { id: 2, name: "Small numbers", desc: "Standard form with negative powers of 10." },
+    { id: 3, name: "Mixed forms", desc: "Some numbers are in standard form, some are not." },
+    { id: 4, name: "Index values", desc: "Powers with zero and negative indices, like 2<sup>−3</sup> and 5<sup>0</sup>." }
+  ];
+
+  function makeItems(L) {
+    if (L.id === 4) {
+      for (;;) {
+        const set = MI.shuffle(POW).slice(0, 4);
+        const vs = set.map((p) => p.v);
+        if (new Set(vs.map((v) => v.toFixed(6))).size < 4) continue;
+        if (Math.max(...vs) > 200) continue;
+        if (!set.some((p) => p.e <= 0)) continue;
+        return set.map((p) => ({ v: p.v, html: powHTML(p), sol: `${powHTML(p)} = ${powValueHTML(p)}` }));
+      }
+    }
+    const n0 = L.id === 1 ? R(4, 9) : L.id === 2 ? R(-8, -3) : R(-3, 4);
+    return sfSet(n0).map(([a, n]) => {
+      const ord = L.id === 3 && n >= -5 && n <= 6 && Math.random() < .55;
+      const sf = sfHTML(a, n);
+      return { v: a * Math.pow(10, n), key: n * 100 + a, html: ord ? ordinary(a, n) : sf, sol: ord ? `${ordinary(a, n)} = ${sf}` : null, sf };
+    });
+  }
+
+  const face = `<svg class="face" viewBox="0 0 44 30"><ellipse cx="22" cy="20" rx="20" ry="10" fill="#fff"/><circle cx="15" cy="19" r="2.6" fill="#2b2233"/><circle cx="29" cy="19" r="2.6" fill="#2b2233"/><path d="M19 23 q3 3 6 0" stroke="#2b2233" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+  const card = (it, extra = "") => `<div class="tt-card c${it.col} ${extra}">${face}${it.html}</div>`;
+
+  function makeRound(L) {
+    const items = makeItems(L);
+    items.forEach((it, i) => (it.col = i));
+    const cmp = (a, b) => (a.key != null ? a.key - b.key : a.v - b.v);
+    const newIt = items[R(0, 3)];
+    const placed = items.filter((x) => x !== newIt).sort(cmp);
+    const right = placed.filter((x) => cmp(x, newIt) < 0).length;
+    let chosen = -1, el;
+
+    function draw(final) {
+      const row = el.querySelector(".tt-row");
+      if (!final) {
+        row.innerHTML = placed.map((it, k) => `<button class="tt-gap" data-k="${k}" title="Put it here">+</button>${card(it)}`).join("") + `<button class="tt-gap" data-k="3" title="Put it here">+</button>`;
+      } else {
+        const all = placed.slice(); all.splice(right, 0, newIt);
+        row.innerHTML = all.map((it) => card(it, it === newIt ? (chosen === right ? "right" : "wrong") : "")).join(`<span class="tt-arrow">&lt;</span>`);
+      }
+    }
+    return {
+      prompt: `Where does the new number go? Put it in order, from smallest to biggest.`,
+      short: `Place ${newIt.html} among ${placed.map((p) => p.html).join(", ")}`,
+      auto: true,
+      mount(host) {
+        el = host;
+        host.innerHTML = `<div class="tt-new"><div class="tt-lbl">New number</div>${card(newIt)}</div>
+          <div class="tt-line"><span class="tt-end">🐜 tiny</span><div class="tt-row"></div><span class="tt-end">titanic 🐋</span></div>`;
+        draw(false);
+        host.querySelector(".tt-row").onclick = (e) => {
+          const b = e.target.closest(".tt-gap"); if (!b) return;
+          chosen = +b.dataset.k; this._ctx && this._ctx.submit();
+        };
+      },
+      check() { return chosen < 0 ? { retry: "Tap a gap to place the card." } : { ok: chosen === right }; },
+      lock() { draw(true); el.querySelector(".tt-new").style.display = "none"; },
+      solution() {
+        const all = placed.slice(); all.splice(right, 0, newIt);
+        const lines = all.filter((it) => it.sol).map((it) => it.sol);
+        lines.push(all.map((it) => it.sf || it.html).join(" &lt; "));
+        const reason = L.id === 4
+          ? "Work out each power first. A negative index means one over: 2⁻³ = 1 ÷ 2³. Any non-zero number to the power 0 is 1."
+          : L.id === 3
+            ? "Change every number to standard form first. Then compare the powers of 10; only when the powers match do you compare the front numbers."
+            : L.id === 2
+              ? `Compare the powers of 10 first: 10${sup(-3)} is bigger than 10${sup(-5)} (${MINUS}3 is greater than ${MINUS}5). Only when the powers match do you compare the front numbers.`
+              : "Compare the powers of 10 first: the bigger power wins, whatever the front number. Only when the powers match do you compare the front numbers.";
+        return { lines, reason };
+      }
+    };
+  }
+
+  RK.start({
+    game: "tiny-to-titanic", icon: "🐋", name: "Tiny to Titanic",
+    pitch: "From specks of dust to whole galaxies! Slot each new number into its place on the size line, from tiniest to most titanic. Watch out for powers of 10 that trick the eye.",
+    levels: LEVELS, time: 40, teamTime: 40,
+    help: "<b>Tip:</b> in standard form, the power of 10 tells you the size first. Tap a gap to place the card.",
+    makeRound(L, ctx) { const r = makeRound(L); r._ctx = ctx; return r; }
+  });
+})();
+</script>
+</body>
+</html>

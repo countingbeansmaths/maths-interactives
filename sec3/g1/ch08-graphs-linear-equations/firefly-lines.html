@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firefly Lines</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=17">
+<link rel="stylesheet" href="../../../assets/css/game.css?v=17">
+<style>
+  .ff { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: center; }
+  @media (max-width: 900px) { .ff { grid-template-columns: minmax(0, 1fr); } }
+  .ff-graph { background: #14193a; border-radius: 22px; box-shadow: var(--shadow); padding: 8px; }
+  .ff-graph svg { display: block; width: 100%; max-width: 470px; height: auto; margin: 0 auto; touch-action: none; user-select: none; cursor: crosshair; }
+  .ff-side { text-align: center; display: grid; gap: 12px; justify-items: center; }
+  .ff-eq { background: #fff; border: 3px solid #ffe066; border-radius: 18px; padding: 10px 20px; font-family: "Times New Roman", Times, serif; font-size: 32px; font-weight: 700; box-shadow: 0 0 22px rgba(255, 224, 102, .45); }
+  .ff-note { color: var(--muted); font-size: 14px; max-width: 360px; }
+  .ff-pts { font-weight: 800; color: var(--ink); }
+  .ff-side .rk-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ff-side .rk-ch { font-family: "Times New Roman", Times, serif; font-size: 24px; }
+  @keyframes glow { 50% { opacity: .45; } }
+  .fly { animation: glow 1.6s ease-in-out infinite; }
+</style>
+</head>
+<body data-item="s3g1-firefly-lines" data-root="../../../">
+<div class="gwrap" id="rk"></div>
+
+<script src="../../../assets/js/catalog.js?v=17"></script>
+<script src="../../../assets/js/common.js?v=17"></script>
+<script src="../../../assets/js/squishies.js?v=17"></script>
+<script src="../../../assets/js/gamekit.js?v=17"></script>
+<script src="../../../assets/js/roundkit.js?v=17"></script>
+<script>
+(function () {
+  const R = MI.rand, pick = MI.pick, { num, MINUS } = RK;
+  const XMIN = -4, XMAX = 10, YMIN = -6, YMAX = 10, U = 32, PAD = 24;
+  const VW = (XMAX - XMIN) * U + 2 * PAD, VH = (YMAX - YMIN) * U + 2 * PAD;
+  const SX = (x) => PAD + (x - XMIN) * U, SY = (y) => PAD + (YMAX - y) * U;
+  const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+  const x = `<i class="m">x</i>`, y = `<i class="m">y</i>`;
+
+  /* line: A x + B y = C */
+  function eqHTML(L) {
+    if (!L.B) return `${x} = ${num(L.C / L.A)}`;
+    if (!L.A) return `${y} = ${num(L.C / L.B)}`;
+    const t = (c, v, first) => { const a = Math.abs(c); const s = c < 0 ? (first ? MINUS : ` ${MINUS} `) : first ? "" : " + "; return s + (a === 1 ? "" : a) + v; };
+    return `${t(L.A, x, true)}${t(L.B, y)} = ${num(L.C)}`;
+  }
+  /* line through intercepts (a, 0) and (0, b) */
+  function fromIntercepts(a, b) {
+    let A = b, B = a, C = a * b;
+    const g = gcd(gcd(Math.abs(A), Math.abs(B)), Math.abs(C)); A /= g; B /= g; C /= g;
+    if (A < 0) { A = -A; B = -B; C = -C; }
+    return { A, B, C, a, b };
+  }
+  const on = (L, px, py) => L.A * px + L.B * py === L.C;
+  function interceptLine() {
+    for (;;) {
+      const r = Math.random();
+      const a = r < .6 ? R(2, 9) : r < .8 ? R(2, 8) : -R(2, 4);
+      const b = r < .6 ? R(2, 9) : r < .8 ? -R(2, 6) : R(2, 9);
+      const L = fromIntercepts(a, b);
+      if (Math.abs(L.A) <= 9 && Math.abs(L.B) <= 9 && Math.abs(L.C) <= 60 && !(Math.abs(L.A) === 1 && Math.abs(L.B) === 1 && Math.random() < .6)) return L;
+    }
+  }
+
+  function grid() {
+    let g = `<rect x="0" y="0" width="${VW}" height="${VH}" rx="18" fill="#14193a"/>`;
+    for (let i = XMIN; i <= XMAX; i++) g += `<line x1="${SX(i)}" y1="${SY(YMAX)}" x2="${SX(i)}" y2="${SY(YMIN)}" stroke="${i === 0 ? "#cfd6ff" : "#2c3466"}" stroke-width="${i === 0 ? 2 : 1}"/>`;
+    for (let j = YMIN; j <= YMAX; j++) g += `<line x1="${SX(XMIN)}" y1="${SY(j)}" x2="${SX(XMAX)}" y2="${SY(j)}" stroke="${j === 0 ? "#cfd6ff" : "#2c3466"}" stroke-width="${j === 0 ? 2 : 1}"/>`;
+    for (let i = XMIN; i <= XMAX; i += 2) if (i) g += `<text x="${SX(i)}" y="${SY(0) + 17}" text-anchor="middle" font-size="13" fill="#cfd6ff">${num(i)}</text>`;
+    for (let j = YMIN; j <= YMAX; j += 2) if (j) g += `<text x="${SX(0) - 7}" y="${SY(j) + 4}" text-anchor="end" font-size="13" fill="#cfd6ff">${num(j)}</text>`;
+    g += `<text x="${SX(XMAX) - 4}" y="${SY(0) - 8}" text-anchor="end" font-size="16" font-style="italic" font-family="Times New Roman" fill="#fff">x</text><text x="${SX(0) + 8}" y="${SY(YMAX) + 14}" font-size="16" font-style="italic" font-family="Times New Roman" fill="#fff">y</text>`;
+    // drifting decoration fireflies (not on lattice points)
+    for (let k = 0; k < 7; k++) g += `<circle class="fly" cx="${R(20, VW - 20) + .5}" cy="${R(20, VH - 20) + .5}" r="2.2" fill="#ffe066" style="animation-delay:${k * .3}s" opacity=".7"/>`;
+    return g + `<g id="ffLine"></g><g id="ffPts"></g>`;
+  }
+  /* segment of the line across the visible grid */
+  function lineSeg(L) {
+    const pts = [];
+    if (L.B) { [XMIN, XMAX].forEach((xx) => { const yy = (L.C - L.A * xx) / L.B; if (yy >= YMIN - 1e-9 && yy <= YMAX + 1e-9) pts.push([xx, yy]); }); }
+    if (L.A) { [YMIN, YMAX].forEach((yy) => { const xx = (L.C - L.B * yy) / L.A; if (xx >= XMIN - 1e-9 && xx <= XMAX + 1e-9) pts.push([xx, yy]); }); }
+    pts.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    return [pts[0], pts[pts.length - 1]];
+  }
+  const lattice = (L) => { const out = []; for (let i = XMIN; i <= XMAX; i++) for (let j = YMIN; j <= YMAX; j++) if (on(L, i, j)) out.push([i, j]); return out; };
+  const flies = (L) => lattice(L).map(([i, j], k) => `<g class="fly" style="animation-delay:${k * .12}s"><circle cx="${SX(i)}" cy="${SY(j)}" r="11" fill="#ffe066" opacity=".25"/><circle cx="${SX(i)}" cy="${SY(j)}" r="5.5" fill="#fff59d"/></g>`).join("");
+
+  const LEVELS = [
+    { id: 1, name: "Straight across", desc: 'Draw lines like <i class="m">x</i> = 3 and <i class="m">y</i> = −2.' },
+    { id: 2, name: "Light the path", desc: 'Draw lines like 3<i class="m">x</i> + 2<i class="m">y</i> = 12. Find two points on it first.' },
+    { id: 3, name: "Name the line", desc: "Which equation matches the line on the grid?" },
+    { id: 4, name: "Missing firefly", desc: "A point lies on the line. Find its missing coordinate." }
+  ];
+
+  function makeRound(Lv) {
+    let L, kind, prompt, short, solve, opts, right, answer, P = [], el, inp, ch, hx, hy, askY;
+    if (Lv.id === 1) {
+      kind = "draw";
+      L = Math.random() < .5 ? { A: 1, B: 0, C: R(-3, 9) || 4 } : { A: 0, B: 1, C: R(-5, 9) || -3 };
+      prompt = `Draw the line ${eqHTML(L)}.<span class="sub">Tap two points on the grid that lie on the line.</span>`;
+      short = `Draw ${eqHTML(L)}`;
+      solve = () => ({ lines: [L.B ? `Every point on ${eqHTML(L)} has ${y}-coordinate ${num(L.C)}, e.g. (0, ${num(L.C)}) and (5, ${num(L.C)}).` : `Every point on ${eqHTML(L)} has ${x}-coordinate ${num(L.C)}, e.g. (${num(L.C)}, 0) and (${num(L.C)}, 4).`, L.B ? `So it is a <b>horizontal</b> line.` : `So it is a <b>vertical</b> line.`], reason: `${x} = a is vertical (parallel to the ${y}-axis). ${y} = b is horizontal (parallel to the ${x}-axis).` });
+    } else if (Lv.id === 2) {
+      kind = "draw"; L = interceptLine();
+      prompt = `Draw the line ${eqHTML(L)}.<span class="sub">Tap two points on the grid that lie on the line.</span>`;
+      short = `Draw ${eqHTML(L)}`;
+      solve = () => ({ lines: [`When ${x} = 0: ${num(L.B)}${y} = ${num(L.C)}, so ${y} = ${num(L.b)} → (0, ${num(L.b)})`, `When ${y} = 0: ${num(L.A)}${x} = ${num(L.C)}, so ${x} = ${num(L.a)} → (${num(L.a)}, 0)`, `Join (0, ${num(L.b)}) and (${num(L.a)}, 0).`], reason: `Easy points: put ${x} = 0 to find where the line cuts the ${y}-axis, and ${y} = 0 for the ${x}-axis.` });
+    } else if (Lv.id === 3) {
+      kind = "mcq"; L = interceptLine();
+      const cands = [L, fromIntercepts(L.b, L.a), fromIntercepts(-L.a, L.b), fromIntercepts(L.a, -L.b), fromIntercepts(L.a + (L.a > 0 ? 1 : -1), L.b)];
+      const seen = new Set(); opts = [];
+      cands.forEach((c) => { const h = eqHTML(c); if (!seen.has(h) && opts.length < 4) { seen.add(h); opts.push({ h, ok: c === L }); } });
+      opts = MI.shuffle(opts); right = opts.findIndex((o) => o.ok);
+      prompt = `Which equation is the glowing line?`;
+      short = `Line through (${num(L.a)}, 0) and (0, ${num(L.b)}): equation?`;
+      solve = () => ({ lines: [`The line passes through (${num(L.a)}, 0) and (0, ${num(L.b)}).`, `Check (${num(L.a)}, 0): ${num(L.A)}(${num(L.a)}) + ${num(L.B)}(0) = ${num(L.C)} ✓`, `Check (0, ${num(L.b)}): ${num(L.A)}(0) + ${num(L.B)}(${num(L.b)}) = ${num(L.C)} ✓`, `So the line is <b>${eqHTML(L)}</b>.`], reason: "Read two points off the line and check them in each equation. Both must work." });
+    } else {
+      kind = "num"; L = interceptLine();
+      const pts = lattice(L).filter(([i, j]) => i !== 0 && j !== 0);
+      const p = pts.length ? pick(pts) : [L.a, 0];
+      [hx, hy] = p; askY = Math.random() < .6;
+      answer = askY ? hy : hx;
+      prompt = askY ? `The point (${num(hx)}, ${RK.m("k")}) lies on the line ${eqHTML(L)}. Find ${RK.m("k")}.` : `The point (${RK.m("k")}, ${num(hy)}) lies on the line ${eqHTML(L)}. Find ${RK.m("k")}.`;
+      short = prompt;
+      solve = () => ({ lines: askY ? [`Put ${x} = ${num(hx)}: ${num(L.A)}(${num(hx)}) + ${num(L.B)}${RK.m("k")} = ${num(L.C)}`, `${num(L.B)}${RK.m("k")} = ${num(L.C - L.A * hx)}`, `${RK.m("k")} = <b>${num(hy)}</b>`] : [`Put ${y} = ${num(hy)}: ${num(L.A)}${RK.m("k")} + ${num(L.B)}(${num(hy)}) = ${num(L.C)}`, `${num(L.A)}${RK.m("k")} = ${num(L.C - L.B * hy)}`, `${RK.m("k")} = <b>${num(hx)}</b>`], reason: "A point lies on a line exactly when its coordinates make the equation true. Substitute what you know and solve." });
+    }
+
+    function drawPts() {
+      el.querySelector("#ffPts").innerHTML = P.map(([i, j]) => `<circle cx="${SX(i)}" cy="${SY(j)}" r="8" fill="#ff8fab" stroke="#fff" stroke-width="2.5"/>`).join("");
+      const ln = el.querySelector("#ffLine");
+      if (P.length === 2) {
+        const [[x1, y1], [x2, y2]] = P;
+        const T = { A: y2 - y1, B: x1 - x2, C: (y2 - y1) * x1 + (x1 - x2) * y1 };
+        const [s, e] = lineSeg(T);
+        ln.innerHTML = `<line x1="${SX(s[0])}" y1="${SY(s[1])}" x2="${SX(e[0])}" y2="${SY(e[1])}" stroke="#ff8fab" stroke-width="3.5" stroke-linecap="round"/>`;
+      } else ln.innerHTML = "";
+      const t = el.querySelector("#ffPtsTxt"); if (t) t.innerHTML = P.length ? "Your points: " + P.map(([i, j]) => `(${num(i)}, ${num(j)})`).join(" and ") : "Tap two grid points.";
+    }
+    return {
+      prompt, short,
+      mount(host) {
+        el = host;
+        host.innerHTML = `<div class="ff"><div class="ff-graph"><svg viewBox="0 0 ${VW} ${VH}">${grid()}</svg></div><div class="ff-side" id="ffSide"></div></div>`;
+        const svg = host.querySelector("svg"), side = host.querySelector("#ffSide");
+        if (kind === "draw") {
+          side.innerHTML = `<div class="ff-eq">${eqHTML(L)}</div><div class="ff-pts" id="ffPtsTxt"></div><div class="ff-note">Tap a third time to start again. When both points are right, the fireflies light up the path!</div>`;
+          const toLocal = (e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+          svg.addEventListener("pointerdown", (e) => {
+            if (this._locked) return;
+            const p = toLocal(e), i = Math.round((p.x - PAD) / U + XMIN), j = Math.round(YMAX - (p.y - PAD) / U);
+            if (i < XMIN || i > XMAX || j < YMIN || j > YMAX) return;
+            if (P.length === 2) P = [];
+            if (P.length === 1 && P[0][0] === i && P[0][1] === j) return;
+            P.push([i, j]); MI.sound("pop"); drawPts();
+          });
+          drawPts();
+        } else if (kind === "mcq") {
+          const [s, e] = lineSeg(L);
+          svg.querySelector("#ffLine").innerHTML = `<line x1="${SX(s[0])}" y1="${SY(s[1])}" x2="${SX(e[0])}" y2="${SY(e[1])}" stroke="#ffe066" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 6px #ffe066)"/>`;
+          ch = RK.choices(side, opts.map((o) => o.h));
+        } else {
+          side.innerHTML = `<div class="ff-eq">${eqHTML(L)}</div>`;
+          inp = RK.input(side, { before: `${RK.m("k")} =` });
+          side.insertAdjacentHTML("beforeend", `<div class="ff-note">The line appears once you answer.</div>`);
+        }
+      },
+      check() {
+        if (kind === "draw") return P.length < 2 ? { retry: "Tap two points on the grid." } : { ok: P.every(([i, j]) => on(L, i, j)) };
+        if (kind === "mcq") return ch.value() < 0 ? { retry: "Pick an equation." } : { ok: ch.value() === right };
+        const v = inp.value(); return isNaN(v) ? { retry: "Type a number first." } : { ok: v === answer };
+      },
+      lock(ok) {
+        this._locked = true;
+        const [s, e] = lineSeg(L);
+        el.querySelector("#ffLine").insertAdjacentHTML("afterbegin", `<line x1="${SX(s[0])}" y1="${SY(s[1])}" x2="${SX(e[0])}" y2="${SY(e[1])}" stroke="#ffe066" stroke-width="3" stroke-dasharray="${kind === "draw" && ok ? "0" : "8 6"}" opacity=".9"/>`);
+        el.querySelector("#ffPts").insertAdjacentHTML("beforeend", flies(L) + (kind === "num" ? `<circle cx="${SX(hx)}" cy="${SY(hy)}" r="9" fill="#ff8fab" stroke="#fff" stroke-width="2.5"/>` : ""));
+        if (kind === "mcq") ch.lock(right); if (kind === "num") inp.lock(ok);
+      },
+      solution: solve
+    };
+  }
+
+  RK.start({
+    game: "firefly-lines", icon: "✨", name: "Firefly Lines",
+    pitch: "At night, fireflies gather along straight lines. Draw each line from its equation, name the glowing lines, and find missing fireflies. Every point on a line makes its equation true!",
+    levels: LEVELS, time: 60, teamTime: 60,
+    help: `<b>Tip:</b> to draw <i class="m">Ax</i> + <i class="m">By</i> = <i class="m">C</i>, put <i class="m">x</i> = 0 and then <i class="m">y</i> = 0 to find two easy points.`,
+    makeRound
+  });
+})();
+</script>
+</body>
+</html>

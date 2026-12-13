@@ -752,6 +752,87 @@ window.SITE = {
       path: "sec3/g1/ch09-simultaneous-equations/two-lines.html"
     },
     {
+      id: "s3g1-tiny-to-titanic",
+      level: "sec3", course: "g1", chapter: 1, section: "1.3",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Tiny to Titanic",
+      blurb: "Put numbers in standard form in order, from tiny to titanic.",
+      path: "sec3/g1/ch01-indices-standard-form/tiny-to-titanic.html",
+      minutes: 10
+    },
+    {
+      id: "s3g1-map-quest",
+      level: "sec3", course: "g1", chapter: 2, section: "2.1",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Map Quest",
+      blurb: "Measure on an island map, use the scale and find real distances and areas.",
+      path: "sec3/g1/ch02-map-scales/map-quest.html",
+      minutes: 10
+    },
+    {
+      id: "s3g1-pattern-garden",
+      level: "sec3", course: "g1", chapter: 3, section: "3.4",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Pattern Garden",
+      blurb: "Find the {n}th term of growing patterns and use it to see far ahead.",
+      path: "sec3/g1/ch03-algebraic-expressions/pattern-garden.html",
+      minutes: 10
+    },
+    {
+      id: "s3g1-factor-cafe",
+      level: "sec3", course: "g1", chapter: 4, section: "4.2",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Factor Café",
+      blurb: "Serve each quadratic order factorised by picking the right pair of numbers.",
+      path: "sec3/g1/ch04-factorisation-formulas/factor-cafe.html",
+      minutes: 10
+    },
+    {
+      id: "s3g1-slice-right",
+      level: "sec3", course: "g1", chapter: 5, section: "5.2",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Slice Right",
+      blurb: "Cut pizza slices with exactly the right arc length or area.",
+      path: "sec3/g1/ch05-arcs-sectors/slice-right.html",
+      minutes: 10
+    },
+    {
+      id: "s3g1-scoop-showdown",
+      level: "sec3", course: "g1", chapter: 6, section: "6.3",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Scoop Showdown",
+      blurb: "Rank ice cream tubs of different shapes by volume or surface area.",
+      path: "sec3/g1/ch06-pyramids-cones-spheres/scoop-showdown.html",
+      minutes: 10
+    },
+    {
+      id: "s3g1-curve-detective",
+      level: "sec3", course: "g1", chapter: 7, section: "7.3",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Curve Detective",
+      blurb: "Read medians, quartiles and counts off cumulative frequency curves.",
+      path: "sec3/g1/ch07-cumulative-frequency/curve-detective.html",
+      minutes: 10
+    },
+    {
+      id: "s3g1-firefly-lines",
+      level: "sec3", course: "g1", chapter: 8, section: "8.1",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Firefly Lines",
+      blurb: "Draw and name lines like 3{x} + 2{y} = 12 to light up the fireflies.",
+      path: "sec3/g1/ch08-graphs-linear-equations/firefly-lines.html",
+      minutes: 10
+    },
+    {
+      id: "s3g1-hawker-hunt",
+      level: "sec3", course: "g1", chapter: 9, section: "9.2",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Hawker Hunt",
+      blurb: "Work out hawker prices from two receipts using elimination.",
+      path: "sec3/g1/ch09-simultaneous-equations/hawker-hunt.html",
+      minutes: 10
+    },
+    {
       id: "s3g1-notes-1-1",
       level: "sec3", course: "g1", chapter: 1, section: "1.1",
       type: "notes", stages: ["Teach", "Reinforce"],
