@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiplication Frame</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=14">
+<style>
+  .newcell { animation: popin .45s cubic-bezier(.3,1.5,.5,1); transform-box: fill-box; transform-origin: center; }
+  @keyframes popin { from { opacity: 0; transform: scale(.6); } }
+  .zp { opacity: .22; }
+  .expr { font-family: "Times New Roman", Times, serif; font-size: 28px; text-align: center; min-height: 40px; }
+  .work { font-family: "Times New Roman", Times, serif; font-size: 19px; line-height: 1.7; }
+  .ans-row { display: flex; align-items: center; gap: 4px; font-family: "Times New Roman", Times, serif; font-size: 22px; flex-wrap: wrap; }
+  .ans-row input { width: 52px; font: inherit; font-size: 20px; padding: 4px 6px; border: 2px solid var(--line); border-radius: 8px; text-align: center; }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: 15px; }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .legend svg { width: 30px; height: 30px; }
+  .pairs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pairs .btn { font-family: "Times New Roman", Times, serif; font-size: 18px; padding: 6px 10px; }
+  .pairs .btn.no { background: var(--bad-soft); border-color: #f3b7c0; color: var(--bad); }
+  .pairs .btn.yes { background: var(--good-soft); border-color: #9fd9b7; color: var(--good); }
+  .presets .btn { font-family: "Times New Roman", Times, serif; font-size: 17px; }
+</style>
+</head>
+<body data-item="s3g1-quadratic-frame" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage">
+    <svg id="board" class="board" viewBox="0 0 900 540" aria-label="Multiplication frame"></svg>
+    <div class="ctl-bar no-print" id="barE">
+      <span class="lbl">Step <span id="stepN">0</span> of <span id="stepT">0</span></span>
+      <span class="ends" id="msgE" style="flex:1;white-space:normal"></span>
+      <button class="btn ghost" id="resetBtn">↺ Start again</button>
+      <button class="btn manipulative" id="nextBtn">Next ▶</button>
+    </div>
+    <div class="ctl-bar no-print" id="barF" hidden>
+      <span class="ends" id="msgF" style="flex:1;white-space:normal"></span>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="tabs no-print"><button id="tabE" class="on">Expand</button><button id="tabF">Factorise</button></div>
+    <div id="paneE" class="panel">
+      <div class="card"><h3>Expand</h3><div class="expr" id="exprE"></div><div class="presets" id="preE" style="margin-top:8px"></div></div>
+      <div class="card"><h3>Build your own</h3>
+        <div class="expr" style="font-size:20px">(<i class="m">a</i><i class="m">x</i> + <i class="m">b</i>)(<i class="m">c</i><i class="m">x</i> + <i class="m">d</i>)</div>
+        <div class="slider-row"><span><i class="m">a</i></span><input type="range" id="sa" min="-3" max="3"><output id="oa"></output></div>
+        <div class="slider-row"><span><i class="m">b</i></span><input type="range" id="sb" min="-4" max="4"><output id="ob"></output></div>
+        <div class="slider-row"><span><i class="m">c</i></span><input type="range" id="sc" min="-3" max="3"><output id="oc"></output></div>
+        <div class="slider-row"><span><i class="m">d</i></span><input type="range" id="sd" min="-4" max="4"><output id="od"></output></div>
+      </div>
+      <div class="card"><h3>Your answer</h3>
+        <div class="ans-row"><input id="ansA" aria-label="x squared coefficient"><i class="m">x</i>² + <input id="ansB" aria-label="x coefficient"><i class="m">x</i> + <input id="ansC" aria-label="constant"><button class="btn manipulative" id="checkBtn" style="font-family:var(--font);font-size:15px;padding:7px 12px">Check</button></div>
+        <div id="ansFb" style="margin-top:8px"></div></div>
+    </div>
+    <div id="paneF" class="panel" hidden>
+      <div class="card"><h3>Factorise</h3><div class="expr" id="exprF"></div><div class="presets" id="preF" style="margin-top:8px"></div></div>
+      <div class="card"><h3>Factor pairs of <span id="cLbl"></span></h3><div class="pairs" id="pairs"></div>
+        <div style="font-size:14px;color:var(--muted);margin-top:6px">Pick a pair. Do the diagonal terms add up to the middle term?</div></div>
+      <div class="card"><h3>Answer</h3><div class="expr" id="ansF" style="font-size:24px">–</div></div>
+    </div>
+    <div class="card toggles"><label><input type="checkbox" id="optDiscs" checked> Use algebra discs</label></div>
+    <div class="card" id="legendCard"><h3>Discs</h3><div class="legend" id="legend"></div></div>
+    <div class="prompt" id="prompt"></div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=14"></script>
+<script src="../../../assets/js/common.js?v=14"></script>
+<script src="../../../assets/js/geo.js?v=14"></script>
+<script>
+(function () {
+
+const G = window.GEO, svg = document.getElementById("board"), $ = (id) => document.getElementById(id);
+const DISC = { 2: { r: 26, fill: "#74c0fc", ink: "#0b3a5c" }, 1: { r: 19, fill: "#ffd43b", ink: "#5c4400" }, 0: { r: 14, fill: "#ffe8a3", ink: "#5c4400" } };
+const NEG = { 2: "#e5484d", 1: "#e5484d", 0: "#ff8787" };
+const it = (v) => `<i class="m">${v}</i>`;
+const varH = (d) => d === 2 ? `${it("x")}²` : d === 1 ? it("x") : "";
+const varS = (d) => d === 2 ? `<tspan ${G.ITAL}>x</tspan>²` : d === 1 ? `<tspan ${G.ITAL}>x</tspan>` : "";
+/* term → HTML / SVG text */
+function termH(c, d, first = true, svgMode = false) {
+  if (!c) return "";
+  const s = c < 0 ? (first ? "−" : " − ") : (first ? "" : " + "), a = Math.abs(c);
+  return s + (d ? (a === 1 ? "" : a) + (svgMode ? varS(d) : varH(d)) : a);
+}
+function polyH(terms) { let s = "", f = true; terms.forEach(([c, d]) => { const t = termH(c, d, f); if (t) { s += t; f = false; } }); return s || "0"; }
+const bracket = (terms) => `(${polyH(terms)})`;
+const factorH = (t) => t.length === 1 ? (t[0][0] === -1 && t[0][1] ? "−" + varH(t[0][1]) : polyH(t)) : bracket(t);
+
+function discSVG(d, neg, x, y, cls = "") {
+  const D = DISC[d], lbl = (neg ? "−" : "") + (d === 2 ? `<tspan ${G.ITAL}>x</tspan>²` : d === 1 ? `<tspan ${G.ITAL}>x</tspan>` : "1");
+  return `<g class="${cls}" transform="translate(${x} ${y})"><circle r="${D.r}" fill="${neg ? NEG[d] : D.fill}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><text text-anchor="middle" dominant-baseline="central" font-size="${d === 0 ? 15 : 19}" font-weight="700" fill="${neg ? "#fff" : D.ink}">${lbl}</text></g>`;
+}
+/* lay out |c| discs of degree d inside a box, return svg */
+function discsIn(c, d, bx, by, bw, bh, zp = 0) {
+  const n = Math.abs(c), D = DISC[d], step = 2 * D.r + 8, k = Math.max(1, Math.floor((bw - 12) / step)), rows = Math.ceil(n / k);
+  let h = "";
+  for (let i = 0; i < n; i++) {
+    const row = Math.floor(i / k), inRow = Math.min(k, n - row * k), col = i % k;
+    const x = bx + bw / 2 + (col - (inRow - 1) / 2) * step, y = by + bh / 2 + (row - (rows - 1) / 2) * step;
+    h += discSVG(d, c < 0, x, y, i >= n - zp ? "zp" : "");
+  }
+  return h;
+}
+$("legend").innerHTML = [[2, 0], [2, 1], [1, 0], [1, 1], [0, 0], [0, 1]].map(([d, n]) => `<span><svg viewBox="-28 -28 56 56">${discSVG(d, n, 0, 0)}</svg>${n ? "−" : "+"}${d === 0 ? "1" : varH(d)}</span>`).join("");
+
+/* ---------- the frame ---------- */
+const X0 = 95, Y0 = 20, HW = 130, HH = 92, CW = 300, RH = 205;
+/* left, top: arrays of [c,d] or null (unknown); cells[i][j]: [c,d] or null; opts.hi: set of "i,j"; opts.zp: {"i,j": n} */
+function drawFrame(left, top, cells, opts = {}) {
+  const discs = $("optDiscs").checked, W = HW + top.length * CW, H = HH + left.length * RH;
+  let h = `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" rx="14" fill="#fafbff" stroke="#c9cde3" stroke-width="2"/>`;
+  h += `<text x="${X0 + HW / 2}" y="${Y0 + HH / 2}" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="800" fill="#5d6585">multiply</text>`;
+  for (let j = 1; j < top.length; j++) h += `<line x1="${X0 + HW + j * CW}" y1="${Y0}" x2="${X0 + HW + j * CW}" y2="${Y0 + H}" stroke="#c9cde3" stroke-width="2"/>`;
+  for (let i = 1; i < left.length; i++) h += `<line x1="${X0}" y1="${Y0 + HH + i * RH}" x2="${X0 + W}" y2="${Y0 + HH + i * RH}" stroke="#c9cde3" stroke-width="2"/>`;
+  h += `<line x1="${X0 + HW}" y1="${Y0}" x2="${X0 + HW}" y2="${Y0 + H}" stroke="#1c2140" stroke-width="3"/><line x1="${X0}" y1="${Y0 + HH}" x2="${X0 + W}" y2="${Y0 + HH}" stroke="#1c2140" stroke-width="3"/>`;
+  const head = (t, x, y, w, hh) => {
+    if (!t) return `<text x="${x + w / 2}" y="${y + hh / 2}" text-anchor="middle" dominant-baseline="central" font-size="36" font-weight="800" fill="#c9cde3">?</text>`;
+    if (!discs) return `<text x="${x + w / 2}" y="${y + hh / 2}" text-anchor="middle" dominant-baseline="central" font-size="34" font-family="'Times New Roman', Times, serif" font-weight="700">${termH(t[0], t[1], false, true).replace(/^ \+ /, "+").replace(/^ − /, "−")}</text>`;
+    return discsIn(t[0], t[1], x, y, w, hh);
+  };
+  top.forEach((t, j) => h += head(t, X0 + HW + j * CW, Y0, CW, HH));
+  left.forEach((t, i) => h += head(t, X0, Y0 + HH + i * RH, HW, RH));
+  cells.forEach((row, i) => row.forEach((c, j) => {
+    if (!c) return;
+    const x = X0 + HW + j * CW, y = Y0 + HH + i * RH, key = i + "," + j, isNew = opts.fresh === key;
+    let g = "";
+    if (opts.hi && opts.hi.has(key)) g += `<rect x="${x + 6}" y="${y + 6}" width="${CW - 12}" height="${RH - 12}" rx="12" fill="#fff3bf" stroke="#e8590c" stroke-width="3"/>`;
+    if (c[0] === 0) g += `<text x="${x + CW / 2}" y="${y + RH / 2}" text-anchor="middle" dominant-baseline="central" font-size="30" fill="#9aa1bd">0</text>`;
+    else if (discs) g += discsIn(c[0], c[1], x, y, CW, RH, (opts.zp && opts.zp[key]) || 0);
+    else g += `<text x="${x + CW / 2}" y="${y + RH / 2}" text-anchor="middle" dominant-baseline="central" font-size="38" font-family="'Times New Roman', Times, serif">${termH(c[0], c[1], false, true).replace(/^ \+ /, "").replace(/^ − /, "−")}</text>`;
+    if (discs && c[0]) g += `<text x="${x + CW - 12}" y="${y + RH - 12}" text-anchor="end" font-size="20" font-family="'Times New Roman', Times, serif" fill="#5d6585" font-weight="700">${termH(c[0], c[1], false, true).replace(/^ \+ /, "").replace(/^ − /, "−")}</text>`;
+    h += isNew ? `<g class="newcell">${g}</g>` : g;
+  }));
+  svg.innerHTML = h;
+}
+
+/* ---------- EXPAND ---------- */
+const PRE_E = [
+  { L: [[1, 1]], T: [[3, 1], [-2, 0]] },
+  { L: [[1, 1], [3, 0]], T: [[1, 1], [1, 0]] },
+  { L: [[1, 1], [-2, 0]], T: [[2, 1], [1, 0]] },
+  { L: [[-1, 1]], T: [[1, 1], [3, 0]] },
+  { L: [[2, 0], [-1, 1]], T: [[1, 1], [3, 0]] },
+  { L: [[1, 1], [2, 0]], T: [[1, 1], [-2, 0]] },
+  { L: [[1, 1], [-1, 0]], T: [[1, 1], [-1, 0]] },
+];
+let E, step = 0;
+const prodCells = () => E.L.map(([a, p]) => E.T.map(([b, q]) => [a * b, p + q]));
+function result() { const s = { 2: 0, 1: 0, 0: 0 }; prodCells().flat().forEach(([c, d]) => s[d] += c); return s; }
+const cellOrder = () => { const o = []; E.L.forEach((_, i) => E.T.forEach((__, j) => o.push([i, j]))); return o; };
+const combineKeys = () => { const by = {}; prodCells().forEach((r, i) => r.forEach(([c, d], j) => (by[d] = by[d] || []).push(i + "," + j))); return Object.values(by).find((k) => k.length > 1) || null; };
+const totalSteps = () => cellOrder().length + (combineKeys() ? 1 : 0) + 1;
+function exprE() { return E.L.length === 1 && E.L[0][0] === 1 && E.L[0][1] === 1 ? `${it("x")}${bracket(E.T)}` : `${factorH(E.L)}${bracket(E.T)}`; }
+function setE(spec) {
+  E = spec; step = 0;
+  $("exprE").innerHTML = exprE();
+  ["ansA", "ansB", "ansC"].forEach((i) => $(i).value = ""); $("ansFb").innerHTML = "";
+  /* sliders follow (ax + b)(cx + d) */
+  const get = (t, d) => (t.find((x) => x[1] === d) || [0])[0];
+  [["a", get(E.L, 1)], ["b", get(E.L, 0)], ["c", get(E.T, 1)], ["d", get(E.T, 0)]].forEach(([k, v]) => { $("s" + k).value = v; $("o" + k).textContent = v; });
+  paintE();
+}
+function paintE() {
+  const order = cellOrder(), T = totalSteps(), P = prodCells(), comb = combineKeys();
+  const cells = E.L.map(() => E.T.map(() => null));
+  order.slice(0, Math.min(step, order.length)).forEach(([i, j]) => cells[i][j] = P[i][j]);
+  const opts = {};
+  if (step >= 1 && step <= order.length) opts.fresh = order[step - 1].join(",");
+  let msg;
+  if (step === 0) msg = `Put ${factorH(E.L)} down the side and ${bracket(E.T)} along the top.`;
+  else if (step <= order.length) {
+    const [i, j] = order[step - 1], a = E.L[i], b = E.T[j], p = P[i][j];
+    const sh = (t) => t[0] < 0 ? `(${termH(t[0], t[1])})` : termH(t[0], t[1]);
+    msg = `${sh(a)} × ${sh(b)} = <b>${termH(p[0], p[1])}</b>`;
+  }
+  const isComb = comb && step === order.length + 1;
+  if (comb && step >= order.length + 1) {
+    opts.hi = new Set(comb);
+    const vals = comb.map((k) => { const [i, j] = k.split(",").map(Number); return P[i][j]; });
+    const pos = vals.filter(([c]) => c > 0).reduce((s, [c]) => s + c, 0), neg = -vals.filter(([c]) => c < 0).reduce((s, [c]) => s + c, 0), z = Math.min(pos, neg);
+    if (z) { opts.zp = {}; comb.forEach((k) => { const [i, j] = k.split(",").map(Number); opts.zp[k] = z; }); }
+    if (isComb) msg = `Like terms: ${vals.map(([c, d], n) => termH(c, d, n === 0)).join("")} = <b>${termH(vals.reduce((s, [c]) => s + c, 0), vals[0][1]) || "0"}</b>${z ? ` (${z} zero pair${z > 1 ? "s" : ""})` : ""}`;
+  }
+  if (step >= T) { const r = result(); msg = `${exprE()} = <b>${polyH([[r[2], 2], [r[1], 1], [r[0], 0]])}</b>`; }
+  drawFrame(E.L, E.T, cells, opts);
+  $("msgE").innerHTML = msg;
+  $("stepN").textContent = step; $("stepT").textContent = T;
+  $("nextBtn").disabled = step >= T; $("nextBtn").textContent = step >= T ? "✓ Done" : "Next ▶";
+}
+$("nextBtn").addEventListener("click", () => { if (step < totalSteps()) { step++; MI.sound(step >= totalSteps() ? "win" : "pop"); paintE(); } });
+$("resetBtn").addEventListener("click", () => { step = 0; paintE(); });
+$("preE").innerHTML = PRE_E.map((p, i) => { E = p; return `<button class="btn ghost" data-i="${i}"><span>${exprE()}</span></button>`; }).join("");
+$("preE").addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (!b) return; MI.sound("tick"); setE(PRE_E[+b.dataset.i]); });
+["a", "b", "c", "d"].forEach((k) => $("s" + k).addEventListener("input", () => {
+  const v = (id) => +$("s" + id).value, L = [], T = [];
+  if (v("a")) L.push([v("a"), 1]); if (v("b")) L.push([v("b"), 0]); if (v("c")) T.push([v("c"), 1]); if (v("d")) T.push([v("d"), 0]);
+  $("o" + k).textContent = v(k);
+  if (!L.length || !T.length) { $("msgE").innerHTML = "Each bracket needs at least one term."; return; }
+  E = { L, T }; step = 0; $("exprE").innerHTML = exprE(); $("ansFb").innerHTML = ""; paintE();
+}));
+$("checkBtn").addEventListener("click", () => {
+  const n = (id) => { const s = $(id).value.trim().replace("−", "-"); return s === "" ? 0 : s === "-" ? -1 : s === "+" ? 1 : parseInt(s, 10); };
+  const r = result(), ok = n("ansA") === r[2] && n("ansB") === r[1] && n("ansC") === r[0];
+  if (ok) { $("ansFb").innerHTML = `<div class="feedback good">✓ Correct! ${polyH([[r[2], 2], [r[1], 1], [r[0], 0]])}</div>`; MI.sound("good"); MI.confetti(); }
+  else { $("ansFb").innerHTML = `<div class="feedback bad">Not yet. Press Next ▶ to fill the frame and check.</div>`; MI.sound("bad"); }
+});
+
+/* ---------- FACTORISE (x² + bx + c) ---------- */
+const PRE_F = [[5, 4], [7, 10], [-7, 12], [2, -8], [-2, -15], [-9, 14], [3, -10]];
+let F = { b: 5, c: 4 }, tried = {}, solved = null, lastPair = null;
+const redrawF = () => { if (lastPair) tryPair(lastPair[0], lastPair[1], true); else setF(F.b, F.c); };
+const exprF = () => polyH([[1, 2], [F.b, 1], [F.c, 0]]);
+function pairsOf(c) {
+  const out = [], a = Math.abs(c);
+  for (let m = 1; m * m <= a; m++) if (a % m === 0) {
+    const n = a / m;
+    if (c > 0) { out.push([m, n]); out.push([-m, -n]); } else { out.push([m, -n]); if (m !== n) out.push([-m, n]); }
+  }
+  return out;
+}
+const nb = (v) => v < 0 ? `(−${-v})` : v;
+function setF(b, c) {
+  F = { b, c }; tried = {}; solved = null; lastPair = null;
+  $("exprF").innerHTML = exprF(); $("cLbl").textContent = String(c).replace("-", "−");
+  $("pairs").innerHTML = pairsOf(c).map(([m, n]) => `<button class="btn ghost" data-m="${m}" data-n="${n}"><span>${nb(m)} × ${nb(n)}</span></button>`).join("");
+  $("ansF").innerHTML = "–";
+  drawFrame([[1, 1], null], [[1, 1], null], [[[1, 2], null], [null, [c, 0]]]);
+  $("msgF").innerHTML = `Step 1: ${it("x")}² goes top-left and ${String(c).replace("-", "−")} goes bottom-right. Since ${it("x")}² = ${it("x")} × ${it("x")}, fill in the two ${it("x")}'s first.`;
+}
+function tryPair(m, n, quiet) {
+  const ok = m + n === F.b; lastPair = [m, n];
+  drawFrame([[1, 1], [n, 0]], [[1, 1], [m, 0]], [[[1, 2], [m, 1]], [[n, 1], [F.c, 0]]], { hi: new Set(["0,1", "1,0"]) });
+  const sum = `${termH(m, 1)}${termH(n, 1, false)} = ${termH(m + n, 1) || "0"}`;
+  tried[m + "," + n] = ok;
+  if (ok) {
+    solved = `(${polyH([[1, 1], [n, 0]])})(${polyH([[1, 1], [m, 0]])})`;
+    $("msgF").innerHTML = `Diagonals: ${sum} ✓ This matches ${termH(F.b, 1)}.`;
+    $("ansF").innerHTML = `${exprF()}<br>= ${solved}`;
+    if (!quiet) { MI.sound("win"); MI.confetti(); }
+  } else {
+    $("msgF").innerHTML = `Diagonals: ${sum} ✗ We need ${termH(F.b, 1)}. Try another pair.`;
+    if (!quiet) MI.sound("bad");
+  }
+  document.querySelectorAll("#pairs .btn").forEach((b) => { const k = b.dataset.m + "," + b.dataset.n; b.classList.toggle("yes", tried[k] === true); b.classList.toggle("no", tried[k] === false); });
+}
+$("pairs").addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (b) tryPair(+b.dataset.m, +b.dataset.n); });
+$("preF").innerHTML = PRE_F.map(([b, c], i) => `<button class="btn ghost" data-i="${i}"><span>${polyH([[1, 2], [b, 1], [c, 0]])}</span></button>`).join("") + `<button class="btn ghost" id="rndF" style="font-family:var(--font)">🎲 New</button>`;
+$("preF").addEventListener("click", (e) => {
+  const b = e.target.closest(".btn"); if (!b) return; MI.sound("tick");
+  if (b.id === "rndF") { let m, n; do { m = MI.rand(-7, 7); n = MI.rand(-7, 7); } while (!m || !n || m + n === 0 || Math.abs(m * n) > 24 || Math.abs(m * n) === 1); setF(m + n, m * n); }
+  else { const [bb, cc] = PRE_F[+b.dataset.i]; setF(bb, cc); }
+});
+
+/* ---------- tabs ---------- */
+const PROMPT = {
+  E: `<b>🤔 Let's Think:</b> Expand (${it("x")} + 2)(${it("x")} − 2). Why is there no ${it("x")}-term in the answer? Turn off the discs and expand again using only the frame.`,
+  F: `<b>🤔 Let's Think:</b> In ${it("x")}² + 7${it("x")} + 10, every sign is +. Which factor pairs can you skip? What if the constant is negative?`,
+};
+let mode = "E";
+function setMode(m) {
+  mode = m;
+  $("tabE").classList.toggle("on", m === "E"); $("tabF").classList.toggle("on", m === "F");
+  $("paneE").hidden = m !== "E"; $("paneF").hidden = m !== "F"; $("barE").hidden = m !== "E"; $("barF").hidden = m !== "F";
+  $("prompt").innerHTML = PROMPT[m];
+  const tt = document.querySelector(".act-title"); if (tt) tt.lastChild.textContent = m === "E" ? "Multiplication Frame: Expand" : "Multiplication Frame: Factorise";
+  if (m === "E") paintE(); else redrawF();
+}
+$("tabE").addEventListener("click", () => setMode("E")); $("tabF").addEventListener("click", () => setMode("F"));
+$("optDiscs").addEventListener("change", () => { $("legendCard").hidden = !$("optDiscs").checked; mode === "E" ? paintE() : redrawF(); });
+E = PRE_E[0]; setE(PRE_E[1]);
+setMode(location.hash === "#factorise" ? "F" : "E");
+
+})();
+</script>
+</body>
+</html>

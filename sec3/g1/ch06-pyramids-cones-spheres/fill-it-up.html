@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fill It Up</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=14">
+<style>
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.1; font-size: .85em; margin: 0 2px; }
+  .frac > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 3px; }
+  .work { font-family: "Times New Roman", Times, serif; font-size: 20px; line-height: 1.9; }
+  .work .tot { color: var(--good); font-weight: 700; }
+  .big-count { font-size: 46px; font-weight: 900; text-align: center; color: var(--manip); line-height: 1.1; }
+  .pred .btn { font-size: 20px; min-width: 56px; }
+  .reveal { float: right; font: inherit; font-size: 13px; font-weight: 800; border: 0; border-radius: 9px; padding: 4px 10px; background: #e6edeb; color: var(--brand); cursor: pointer; text-transform: none; letter-spacing: 0; }
+</style>
+</head>
+<body data-item="s3g1-fill-it-up" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage">
+    <svg id="board" class="board" viewBox="0 0 900 520" aria-label="Pouring beans from one solid into another">
+      <defs>
+        <pattern id="beans" width="22" height="16" patternUnits="userSpaceOnUse">
+          <rect width="22" height="16" fill="#9ccc65"/>
+          <ellipse cx="6" cy="5" rx="5" ry="3.2" fill="#7cb342" transform="rotate(-20 6 5)"/>
+          <ellipse cx="16" cy="11" rx="5" ry="3.2" fill="#689f38" transform="rotate(25 16 11)"/>
+          <ellipse cx="17" cy="3" rx="3" ry="2" fill="#aed581"/>
+        </pattern>
+        <clipPath id="scoopClip"><path id="scoopClipPath"/></clipPath>
+      </defs>
+      <g id="gCont"></g><g id="gScoop"></g><g id="gStream"></g><g id="gLbl"></g>
+    </svg>
+    <div class="ctl-bar no-print">
+      <span class="ends" id="msg" style="flex:1;white-space:normal"></span>
+      <button class="btn ghost" id="resetBtn">↺ Empty</button>
+      <button class="btn manipulative" id="pourBtn">🫘 Pour</button>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="card"><h3>Experiment</h3><div class="presets" id="exps"></div></div>
+    <div class="card pred"><h3>Predict first</h3><div style="font-size:15px;margin-bottom:6px" id="predQ"></div><div class="presets" id="pred"></div></div>
+    <div class="card"><h3>Pours</h3><div class="big-count" id="count">0</div></div>
+    <div class="card"><h3>So the formula is… <button class="reveal" id="revBtn">Reveal</button></h3><div class="work" id="work"></div></div>
+    <div class="prompt" id="prompt"></div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=14"></script>
+<script src="../../../assets/js/common.js?v=14"></script>
+<script>
+(function () {
+
+const $ = (id) => document.getElementById(id);
+const it = (s) => `<i class="m">${s}</i>`;
+const fr = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const ITAL = `font-style="italic" font-family="'Times New Roman', Times, serif"`;
+const STROKE = `stroke="#1c2140" stroke-width="3" stroke-linejoin="round"`;
+const EXP = {
+  pyr: { name: "Pyramid → cuboid", scoop: "pyramid", cont: "cuboid", need: 3, per: 1 / 3,
+    q: "How many pyramids of beans fill the cuboid? (Same base area, same height.)",
+    work: `3 pyramids fill 1 cuboid.<br>Volume of pyramid = ${fr(1, 3)} × volume of cuboid<br><span class="tot">= ${fr(1, 3)} × base area × height</span>`,
+    think: "The pyramid and cuboid have the same base area and height. Would the answer change for a pyramid with a triangular base?" },
+  cone: { name: "Cone → cylinder", scoop: "cone", cont: "cylinder", need: 3, per: 1 / 3,
+    q: "How many cones of beans fill the cylinder? (Same radius, same height.)",
+    work: `3 cones fill 1 cylinder.<br>Volume of cone = ${fr(1, 3)} × volume of cylinder<br><span class="tot">= ${fr(1, 3)}π${it("r")}²${it("h")}</span>`,
+    think: "Compare this with the pyramid experiment. What is the same? A cone is like a pyramid with a circular base." },
+  sph: { name: "Sphere → 2 cylinders", scoop: "sphere", cont: "two", need: 3, per: 2 / 3,
+    q: "Each cylinder has the same width and height as the sphere. How many spheres of beans fill <b>two</b> cylinders?",
+    work: `3 spheres fill 2 cylinders.<br>Volume of 1 cylinder = π${it("r")}² × 2${it("r")} = 2π${it("r")}³<br>3 spheres = 2 × 2π${it("r")}³ = 4π${it("r")}³<br><span class="tot">Volume of sphere = ${fr(4, 3)}π${it("r")}³</span>`,
+    think: "One sphere fills what fraction of one cylinder? Why does that make 3 spheres fill 2 cylinders?" },
+};
+let ex = "pyr", E = EXP.pyr, pours = 0, scoopLv = 1, contLv = [0, 0], busy = false, guess = null, show = false;
+
+/* ---------- geometry ---------- */
+const DX = 50, DY = -36;                      /* depth direction for the oblique drawing */
+function scoopGeom() {
+  if (E.scoop === "sphere") return { cx: 160, cy: 290, R: 100, top: 190, bot: 390 };
+  return { cx: 175, top: 160, bot: 420 };       /* rim at top (open), apex at bottom */
+}
+const sphereH = (f) => { let lo = 0, hi = 2; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; (m * m * (3 - m) / 4 < f ? (lo = m) : (hi = m)); } return lo; };
+
+function scoopSVG(level) {
+  const g = scoopGeom(); let out = "", clip = "", surf = "";
+  if (E.scoop === "pyramid") {
+    const x0 = g.cx - 125, y = g.top, ax = g.cx, ay = g.bot, c = { x: x0 + 125, y: y + DY / 2 };
+    const rim = [[x0, y], [x0 + 200, y], [x0 + 200 + DX, y + DY], [x0 + DX, y + DY]];
+    clip = `M ${rim[0]} L ${rim[3]} L ${rim[2]} L ${rim[1]} L ${ax} ${ay} Z`;
+    if (level > 0) {
+      const k = Math.cbrt(level), yl = ay - (ay - c.y) * k;
+      const P = rim.map(([px, py]) => [ax + (px - ax) * k, ay + (py - ay) * k]);
+      out += `<rect x="${x0 - 10}" y="${yl - 1}" width="${260}" height="${ay - yl + 2}" fill="url(#beans)" clip-path="url(#scoopClip)"/>`;
+      surf = `<polygon points="${P.join(" ")}" fill="#aed581" stroke="#689f38" stroke-width="1.5"/>`;
+    }
+    out += surf;
+    out += `<polygon points="${rim.join(" ")}" fill="none" ${STROKE}/>`;
+    [rim[0], rim[1], rim[2]].forEach(([px, py]) => out += `<line x1="${px}" y1="${py}" x2="${ax}" y2="${ay}" ${STROKE}/>`);
+    out += `<line x1="${rim[3][0]}" y1="${rim[3][1]}" x2="${ax}" y2="${ay}" stroke="#1c2140" stroke-width="2" stroke-dasharray="6 5"/>`;
+  } else if (E.scoop === "cone") {
+    const y = g.top, ax = g.cx, ay = g.bot;
+    clip = `M ${g.cx - 100} ${y} L ${ax} ${ay} L ${g.cx + 100} ${y} A 100 28 0 0 0 ${g.cx - 100} ${y} Z`;
+    if (level > 0) {
+      const k = Math.cbrt(level), yl = ay - (ay - y) * k;
+      out += `<rect x="${g.cx - 110}" y="${yl}" width="220" height="${ay - yl + 2}" fill="url(#beans)" clip-path="url(#scoopClip)"/>`;
+      out += `<ellipse cx="${g.cx}" cy="${yl}" rx="${100 * k}" ry="${28 * k}" fill="#aed581" stroke="#689f38" stroke-width="1.5"/>`;
+    }
+    out += `<ellipse cx="${g.cx}" cy="${y}" rx="100" ry="28" fill="none" ${STROKE}/><line x1="${g.cx - 100}" y1="${y}" x2="${ax}" y2="${ay}" ${STROKE}/><line x1="${g.cx + 100}" y1="${y}" x2="${ax}" y2="${ay}" ${STROKE}/>`;
+  } else {
+    clip = `M ${g.cx - g.R} ${g.cy} A ${g.R} ${g.R} 0 1 0 ${g.cx + g.R} ${g.cy} A ${g.R} ${g.R} 0 1 0 ${g.cx - g.R} ${g.cy} Z`;
+    if (level > 0) {
+      const hh = sphereH(level) * g.R, yl = g.bot - hh, half = Math.sqrt(Math.max(0, g.R * g.R - (g.cy - yl) ** 2));
+      out += `<rect x="${g.cx - g.R}" y="${yl}" width="${2 * g.R}" height="${hh + 2}" fill="url(#beans)" clip-path="url(#scoopClip)"/>`;
+      out += `<ellipse cx="${g.cx}" cy="${yl}" rx="${half}" ry="${half * 0.22}" fill="#aed581" stroke="#689f38" stroke-width="1.5"/>`;
+    }
+    out += `<circle cx="${g.cx}" cy="${g.cy}" r="${g.R}" fill="none" ${STROKE}/><path d="M ${g.cx - g.R} ${g.cy} A ${g.R} ${g.R * 0.25} 0 0 0 ${g.cx + g.R} ${g.cy}" fill="none" stroke="#1c2140" stroke-width="2" stroke-dasharray="6 5"/>`;
+    out += `<ellipse cx="${g.cx}" cy="${g.top + 6}" rx="26" ry="7" fill="#fff" ${STROKE}/>`;
+  }
+  $("scoopClipPath").setAttribute("d", clip);
+  return out;
+}
+
+function contSVG() {
+  let out = "";
+  const tank = (kind, cx, top, bot, lv, R = 100) => {
+    let s = "";
+    if (kind === "cuboid") {
+      const x0 = cx - 100, x1 = cx + 100, yl = bot - (bot - top) * lv;
+      s += `<polygon points="${x1},${top} ${x1 + DX},${top + DY} ${x1 + DX},${bot + DY} ${x1},${bot}" fill="#f3f5fb"/><polygon points="${x0},${top} ${x1},${top} ${x1 + DX},${top + DY} ${x0 + DX},${top + DY}" fill="#f8f9fd"/>`;
+      s += `<rect x="${x0}" y="${top}" width="200" height="${bot - top}" fill="#fbfcff" fill-opacity=".6"/>`;
+      if (lv > 0) s += `<rect x="${x0}" y="${yl}" width="200" height="${bot - yl}" fill="url(#beans)"/><polygon points="${x1},${yl} ${x1 + DX},${yl + DY} ${x1 + DX},${bot + DY} ${x1},${bot}" fill="url(#beans)" opacity=".8"/><polygon points="${x0},${yl} ${x1},${yl} ${x1 + DX},${yl + DY} ${x0 + DX},${yl + DY}" fill="#aed581" stroke="#689f38" stroke-width="1.5"/>`;
+      s += `<line x1="${x0 + DX}" y1="${top + DY}" x2="${x0 + DX}" y2="${bot + DY}" stroke="#1c2140" stroke-width="2" stroke-dasharray="6 5"/><line x1="${x0 + DX}" y1="${bot + DY}" x2="${x1 + DX}" y2="${bot + DY}" stroke="#1c2140" stroke-width="2" stroke-dasharray="6 5"/><line x1="${x0}" y1="${bot}" x2="${x0 + DX}" y2="${bot + DY}" stroke="#1c2140" stroke-width="2" stroke-dasharray="6 5"/>`;
+      s += `<polygon points="${x0},${top} ${x1},${top} ${x1},${bot} ${x0},${bot}" fill="none" ${STROKE}/><polygon points="${x0},${top} ${x0 + DX},${top + DY} ${x1 + DX},${top + DY} ${x1 + DX},${bot + DY} ${x1},${bot} ${x1},${top}" fill="none" ${STROKE}/>`;
+      for (let k = 1; k < 3; k++) { const y = bot - (bot - top) * k / 3; s += `<line x1="${x0 - 14}" y1="${y}" x2="${x0}" y2="${y}" stroke="#7048e8" stroke-width="2"/>`; }
+    } else {
+      const yl = bot - (bot - top) * lv, ry = R * 0.28;
+      s += `<rect x="${cx - R}" y="${top}" width="${2 * R}" height="${bot - top}" fill="#fbfcff" fill-opacity=".6"/>`;
+      if (lv > 0) s += `<path d="M ${cx - R} ${yl} L ${cx - R} ${bot} A ${R} ${ry} 0 0 0 ${cx + R} ${bot} L ${cx + R} ${yl} Z" fill="url(#beans)"/><ellipse cx="${cx}" cy="${yl}" rx="${R}" ry="${ry}" fill="#aed581" stroke="#689f38" stroke-width="1.5"/>`;
+      s += `<path d="M ${cx - R} ${bot} A ${R} ${ry} 0 0 1 ${cx + R} ${bot}" fill="none" stroke="#1c2140" stroke-width="2" stroke-dasharray="6 5"/>`;
+      s += `<ellipse cx="${cx}" cy="${top}" rx="${R}" ry="${ry}" fill="none" ${STROKE}/><path d="M ${cx - R} ${top} L ${cx - R} ${bot} A ${R} ${ry} 0 0 0 ${cx + R} ${bot} L ${cx + R} ${top}" fill="none" ${STROKE}/>`;
+      (E.cont === "two" ? [2 / 3, 1 / 3] : [1 / 3, 2 / 3]).forEach((m) => { const y = bot - (bot - top) * m; s += `<line x1="${cx - R - 14}" y1="${y}" x2="${cx - R}" y2="${y}" stroke="#7048e8" stroke-width="2"/>`; });
+    }
+    return s;
+  };
+  if (E.cont === "cuboid") out += tank("cuboid", 600, 160, 420, contLv[0]);
+  else if (E.cont === "cylinder") out += tank("cyl", 620, 160, 420, contLv[0]);
+  else { out += tank("cyl", 480, 190, 390, contLv[0]); out += tank("cyl", 730, 190, 390, contLv[1]); }
+  return out;
+}
+function target() {
+  if (E.cont === "cuboid") return { x: 625, y: 142 };
+  if (E.cont === "cylinder") return { x: 620, y: 160 };
+  return contLv[0] < 0.999 ? { x: 480, y: 190 } : { x: 730, y: 190 };
+}
+
+function labels() {
+  let s = "";
+  const g = scoopGeom();
+  if (E.scoop === "sphere") {
+    s += `<line x1="${g.cx}" y1="${g.cy}" x2="${g.cx + g.R}" y2="${g.cy}" stroke="#e8590c" stroke-width="2.5"/><text x="${g.cx + 50}" y="${g.cy - 10}" text-anchor="middle" font-size="22" fill="#e8590c" ${ITAL}>r</text>`;
+    [480, 730].forEach((cx) => { s += `<line x1="${cx + 118}" y1="190" x2="${cx + 118}" y2="390" stroke="#e8590c" stroke-width="2"/><text x="${cx + 132}" y="296" font-size="22" fill="#e8590c" ${ITAL}>2r</text>`; });
+    s += `<line x1="380" y1="440" x2="580" y2="440" stroke="#e8590c" stroke-width="2"/><text x="480" y="462" text-anchor="middle" font-size="20" fill="#e8590c"><tspan ${ITAL}>2r</tspan></text>`;
+    s += `<text x="160" y="470" text-anchor="middle" font-size="18" font-weight="800" fill="#5d6585">sphere</text><text x="605" y="490" text-anchor="middle" font-size="18" font-weight="800" fill="#5d6585">2 cylinders</text>`;
+  } else {
+    s += `<line x1="${g.cx - 150}" y1="${g.top - 18}" x2="${g.cx - 150}" y2="${g.bot}" stroke="#e8590c" stroke-width="2.5"/><text x="${g.cx - 165}" y="${(g.top + g.bot) / 2}" text-anchor="end" font-size="24" fill="#e8590c" ${ITAL}>h</text>`;
+    s += `<line x1="${808}" y1="${142}" x2="${808}" y2="${E.cont === "cuboid" ? 384 : 420}" stroke="#e8590c" stroke-width="2.5"/><text x="822" y="290" font-size="24" fill="#e8590c" ${ITAL}>h</text>`;
+    s += `<text x="${g.cx}" y="470" text-anchor="middle" font-size="18" font-weight="800" fill="#5d6585">${E.scoop} (upside down)</text><text x="620" y="470" text-anchor="middle" font-size="18" font-weight="800" fill="#5d6585">${E.cont}</text>`;
+    s += `<text x="${E.cont === "cuboid" ? 625 : 620}" y="${E.cont === "cuboid" ? 120 : 112}" text-anchor="middle" font-size="16" fill="#e8590c">${E.cont === "cuboid" ? "same base area" : "same radius"}</text>`;
+  }
+  return s;
+}
+
+let tilt = 0;
+function draw() {
+  $("gCont").innerHTML = contSVG();
+  const g = scoopGeom(), piv = { x: g.cx, y: (g.top + g.bot) / 2 };
+  $("gScoop").innerHTML = `<g transform="rotate(${tilt} ${piv.x} ${piv.y})">${scoopSVG(scoopLv)}</g>`;
+  $("gLbl").innerHTML = tilt ? "" : labels();
+  $("count").textContent = pours;
+}
+function rimPoint() { /* the right-hand lip of the scoop after tilting */
+  const g = scoopGeom(), piv = { x: g.cx, y: (g.top + g.bot) / 2 };
+  const p = E.scoop === "sphere" ? { x: g.cx + 26, y: g.top + 6 } : E.scoop === "pyramid" ? { x: g.cx + 125, y: g.top - 36 } : { x: g.cx + 100, y: g.top };
+  const a = tilt * Math.PI / 180, dx = p.x - piv.x, dy = p.y - piv.y;
+  return { x: piv.x + dx * Math.cos(a) - dy * Math.sin(a), y: piv.y + dx * Math.sin(a) + dy * Math.cos(a) };
+}
+const full = () => pours >= E.need;
+function paint() {
+  draw();
+  $("pourBtn").disabled = busy || full();
+  if (!guess && !pours) $("msg").innerHTML = "Make a prediction, then pour.";
+  else if (!pours) $("msg").innerHTML = "Press Pour to empty the beans into the container.";
+  else if (!full()) $("msg").innerHTML = `${pours} pour${pours > 1 ? "s" : ""} so far. ${E.cont === "two" ? "" : `The container is ${pours}/3 full.`}`;
+  else $("msg").innerHTML = `<b>Full after ${E.need} pours!</b> ${guess ? (guess === E.need ? "Your prediction was right! 🎉" : `You predicted ${guess}.`) : ""}`;
+  $("work").innerHTML = show ? E.work : `<span style="font-family:var(--font);font-size:15px;color:var(--muted)">${full() ? "What does this tell you about the volume? Then reveal." : "Fill the container first."}</span>`;
+  $("revBtn").textContent = show ? "Hide" : "Reveal";
+}
+
+function pour() {
+  if (busy || full()) return;
+  busy = true; MI.sound("whoosh"); paint();
+  const t0 = performance.now(), DUR = 2200, start = contLv.slice(), add = E.per;
+  const stream = $("gStream");
+  let beans = [], lastSpawn = performance.now();
+  function frame(t) {
+    const u = Math.min(1, (t - t0) / DUR);
+    tilt = u < .2 ? 75 * (u / .2) : u < .8 ? 75 : 75 * (1 - (u - .8) / .2);
+    const pu = Math.max(0, Math.min(1, (u - .2) / .6));  /* pouring progress */
+    scoopLv = 1 - pu;
+    let poured = add * pu, a = start[0], b = start[1];
+    if (E.cont === "two") { const tot = a + b + poured; a = Math.min(1, tot); b = Math.max(0, tot - 1); } else a = start[0] + poured;
+    contLv = [a, b];
+    /* bean stream */
+    const now = performance.now();
+    if (u > .2 && u < .8) { const k = Math.min(30, Math.floor((now - lastSpawn) * 0.15)); if (k > 0) lastSpawn = now; for (let i = 0; i < k; i++) beans.push({ p: rimPoint(), q: target(), s: now - Math.random() * 60, j: (Math.random() - .5) * 18 }); } else lastSpawn = now;
+    beans = beans.filter((bn) => now - bn.s < 550);
+    stream.innerHTML = beans.map((bn) => { const f = (now - bn.s) / 550, x = bn.p.x + (bn.q.x - bn.p.x + bn.j) * f, y = bn.p.y + (bn.q.y - bn.p.y) * f - 60 * Math.sin(Math.PI * f) * (1 - f); return `<ellipse cx="${x}" cy="${y}" rx="7" ry="4.5" fill="#7cb342" stroke="#558b2f" stroke-width="1" transform="rotate(${(bn.j * 20) | 0} ${x} ${y})"/>`; }).join("");
+    draw();
+    if (u < 1) requestAnimationFrame(frame);
+    else {
+      stream.innerHTML = ""; tilt = 0; pours++;
+      if (full()) { contLv = E.cont === "two" ? [1, 1] : [1, 0]; scoopLv = 0; busy = false; MI.sound("win"); MI.confetti(); paint(); return; }
+      MI.sound("pop");
+      /* refill the scoop */
+      const r0 = performance.now();
+      (function refill(t) { const v = Math.min(1, (t - r0) / 600); scoopLv = v; draw(); if (v < 1) requestAnimationFrame(refill); else { busy = false; paint(); } })(r0);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+function setExp(k) {
+  ex = k; E = EXP[k]; pours = 0; scoopLv = 1; contLv = [0, 0]; guess = null; show = false; tilt = 0;
+  document.querySelectorAll("#exps .btn").forEach((b) => b.classList.toggle("on", b.dataset.k === k));
+  $("predQ").innerHTML = E.q;
+  $("pred").innerHTML = [2, 3, 4, 5].map((n) => `<button class="btn ghost" data-n="${n}">${n}</button>`).join("");
+  $("prompt").innerHTML = `<b>🤔 Let's Think:</b> ${E.think}`;
+  paint();
+}
+$("exps").innerHTML = Object.entries(EXP).map(([k, e]) => `<button class="btn ghost" data-k="${k}">${e.name}</button>`).join("");
+$("exps").addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (b && !busy) { setExp(b.dataset.k); MI.sound("pop"); } });
+$("pred").addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (!b) return; guess = +b.dataset.n; document.querySelectorAll("#pred .btn").forEach((x) => x.classList.toggle("on", x === b)); MI.sound("tick"); paint(); });
+$("pourBtn").addEventListener("click", pour);
+$("resetBtn").addEventListener("click", () => { if (!busy) setExp(ex); });
+$("revBtn").addEventListener("click", () => { show = !show; if (show) MI.sound("good"); paint(); });
+setExp({ "#cone": "cone", "#sphere": "sph" }[location.hash] || "pyr");
+
+})();
+</script>
+</body>
+</html>

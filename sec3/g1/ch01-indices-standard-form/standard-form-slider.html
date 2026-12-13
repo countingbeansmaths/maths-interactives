@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standard Form Slider</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=14">
+<style>
+  .gap { cursor: pointer; }
+  .gap:hover rect { fill: #fff1d6; }
+  .facts .btn { font-size: 14px; text-align: left; width: 100%; }
+  .facts { display: grid; gap: 6px; }
+  .check { font-weight: 800; text-align: center; border-radius: 10px; padding: 8px; }
+  .check.yes { background: var(--good-soft); color: var(--good); }
+  .check.no { background: #fff3e0; color: #a35b00; }
+</style>
+</head>
+<body data-item="s3g1-standard-form-slider" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage">
+    <div id="ctx" style="font-size:19px;font-weight:800;padding:14px 18px 0;min-height:30px"></div>
+    <svg id="board" class="board" viewBox="0 0 900 420" aria-label="Number with a movable decimal point"></svg>
+    <div class="ctl-bar no-print">
+      <button class="btn manipulative" id="leftBtn" title="Move the point left">◀ Point</button>
+      <span class="ends" id="msg" style="flex:1;white-space:normal;text-align:center">Move the decimal point. Tap a gap or use the buttons.</span>
+      <button class="btn manipulative" id="rightBtn" title="Move the point right">Point ▶</button>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="card"><h3>Big and small numbers</h3><div class="facts" id="facts"></div></div>
+    <div class="card"><h3>Type your own</h3>
+      <div style="display:flex;gap:6px"><input id="numIn" class="num-in" inputmode="decimal" placeholder="e.g. 0.00052" aria-label="Number"><button class="btn manipulative" id="goBtn">Go</button></div></div>
+    <div class="card"><h3>Standard form?</h3><div class="check no" id="check"></div></div>
+    <div class="prompt"><b>🤔 Let's Think:</b> In standard form, <span class="mx"><i class="m">A</i> × 10<sup><i class="m">n</i></sup></span>, why must 1 ≤ <i class="m">A</i> &lt; 10? When the point moves left, why does the index go up?</div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=14"></script>
+<script src="../../../assets/js/common.js?v=14"></script>
+<script>
+(function () {
+
+const svg = document.getElementById("board"), $ = (id) => document.getElementById(id);
+const FACTS = [
+  ["🌏 People on Earth (about)", "8100000000"],
+  ["✈️ Singapore to London (m, about)", "10880000"],
+  ["⏱️ Seconds in one year", "31536000"],
+  ["💇 Width of a hair (m, about)", "0.00007"],
+  ["🍚 Mass of a grain of rice (kg, about)", "0.000025"],
+  ["🩸 Width of a red blood cell (m)", "0.0000075"],
+];
+const SERIF = `font-family="'Times New Roman', Times, serif"`;
+let digits = [], origPt = 0, pt = 0, label = "";
+
+function load(str, lbl) {
+  str = String(str).replace(/[\s,]/g, "");
+  if (!/^\d*\.?\d+$|^\d+\.?$/.test(str)) { $("msg").innerHTML = "Type a positive number such as 52000 or 0.0031."; MI.sound("bad"); return false; }
+  let [a, b = ""] = str.split(".");
+  a = a.replace(/^0+/, ""); b = b.replace(/0+$/, "");
+  if (!a && !b) { $("msg").innerHTML = "Zero has no standard form. Try another number."; MI.sound("bad"); return false; }
+  /* pad with zeros so the point can always reach standard form, plus a little room */
+  const lead = a ? 1 : 1, trail = 1;
+  digits = ("0".repeat(lead) + a + b + "0".repeat(trail)).split("");
+  if (digits.length > 17) { $("msg").innerHTML = "That number has too many digits for the board. Try a shorter one."; MI.sound("bad"); return false; }
+  origPt = lead + a.length;
+  pt = origPt; label = lbl || "";
+  draw(); return true;
+}
+
+/* A as text with the point at position p (digits before the point = p) */
+function aStr(p) {
+  let a = digits.slice(0, p).join("").replace(/^0+/, "") || "0";
+  let b = digits.slice(p).join("").replace(/0+$/, "");
+  return b ? `${a}.${b}` : a;
+}
+const spaced = (s) => { const [a, b] = s.split("."); const A = a.replace(/\B(?=(\d{3})+(?!\d))/g, " "); return b ? A + "." + b.replace(/(\d{3})(?=\d)/g, "$1 ") : A; };
+
+function draw() {
+  const n = origPt - pt, A = aStr(pt), Av = parseFloat(A), ok = Av >= 1 && Av < 10;
+  const N = digits.length, W = 50, x0 = 450 - (N * W) / 2, y = 120;
+  /* first and last significant digit, to fade padding zeros */
+  const nz = digits.map((d, i) => (d !== "0" ? i : -1)).filter((i) => i >= 0);
+  const lo = Math.min(nz[0], pt - 1, origPt - 1), hi = Math.max(nz[nz.length - 1], pt - 1, origPt - 1);
+  let h = `<rect width="900" height="420" fill="#fbfcff"/>`;
+  digits.forEach((d, i) => {
+    const used = i >= lo && i <= hi;
+    h += `<rect x="${x0 + i * W + 3}" y="${y - 34}" width="${W - 6}" height="68" rx="10" fill="${used ? "#fff" : "#f3f4fa"}" stroke="${used ? "#c9cde3" : "#eceef6"}" stroke-width="2"/>`;
+    h += `<text x="${x0 + i * W + W / 2}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="40" ${SERIF} fill="${used ? "#1c2140" : "#c9cde3"}">${d}</text>`;
+  });
+  /* clickable gaps */
+  for (let g = 0; g <= N; g++) h += `<g class="gap" data-g="${g}"><rect x="${x0 + g * W - 12}" y="${y + 36}" width="24" height="34" rx="6" fill="transparent"/></g>`;
+  /* ghost of the original point */
+  if (pt !== origPt) h += `<circle cx="${x0 + origPt * W}" cy="${y + 30}" r="7" fill="none" stroke="#9aa1bd" stroke-width="2" stroke-dasharray="3 2"/>`;
+  /* hops */
+  const dir = Math.sign(origPt - pt);
+  for (let k = 0; k < Math.abs(n); k++) {
+    const a = origPt - dir * k, b = a - dir, xa = x0 + a * W, xb = x0 + b * W, mx = (xa + xb) / 2;
+    h += `<path d="M ${xa} ${y + 44} Q ${mx} ${y + 90} ${xb} ${y + 44}" fill="none" stroke="#e09b00" stroke-width="2.5"/><path d="M ${xb} ${y + 44} l ${dir > 0 ? 9 : -9} 3 M ${xb} ${y + 44} l ${dir > 0 ? 3 : -3} 9" stroke="#e09b00" stroke-width="2.5"/>`;
+  }
+  if (n) h += `<text x="${x0 + ((origPt + pt) / 2) * W}" y="${y + 110}" text-anchor="middle" font-size="18" font-weight="800" fill="#b07800">moved ${Math.abs(n)} place${Math.abs(n) > 1 ? "s" : ""} ${n > 0 ? "left" : "right"}</text>`;
+  /* the point */
+  h += `<circle cx="${x0 + pt * W}" cy="${y + 30}" r="9" fill="#e5484d"/>`;
+  /* the equation */
+  const orig = spaced(aStr(origPt));
+  h += `<text x="450" y="320" text-anchor="middle" dominant-baseline="central" font-size="46" ${SERIF}>${orig} = <tspan fill="${ok ? "#1a9e55" : "#1c2140"}" font-weight="${ok ? 700 : 400}">${spaced(A)}</tspan> × 10<tspan dy="-20" font-size="28" fill="#7048e8" font-weight="700">${n < 0 ? "−" + -n : n}</tspan></text>`;
+  svg.innerHTML = h;
+  svg.querySelectorAll(".gap").forEach((g) => g.addEventListener("click", () => setPt(+g.dataset.g)));
+  $("ctx").textContent = label;
+  const c = $("check");
+  if (ok) { c.className = "check yes"; c.innerHTML = `✓ Yes! 1 ≤ ${A} &lt; 10`; }
+  else { c.className = "check no"; c.innerHTML = Av >= 10 ? `${spaced(A)} is 10 or more. Move the point left.` : `${A} is less than 1. Move the point right.`; }
+  $("msg").innerHTML = n === 0 ? "The point is where it started: × 10<sup>0</sup> = × 1." : n > 0 ? `Point moved ${n} left, so <i class="m">A</i> is ${n === 1 ? "10" : "10<sup>" + n + "</sup>"} times smaller. Multiply by 10<sup>${n}</sup> to make up for it.` : `Point moved ${-n} right, so <i class="m">A</i> is ${-n === 1 ? "10" : "10<sup>" + -n + "</sup>"} times bigger. Multiply by 10<sup>−${-n}</sup> to make up for it.`;
+  $("leftBtn").disabled = pt <= 1; $("rightBtn").disabled = pt >= digits.length - 1;
+}
+let wasOk = false;
+function setPt(p) {
+  p = Math.max(1, Math.min(digits.length - 1, p));
+  if (p === pt) return; pt = p; MI.sound("tick"); draw();
+  const A = parseFloat(aStr(pt)), ok = A >= 1 && A < 10;
+  if (ok && !wasOk) MI.sound("good"); wasOk = ok;
+}
+$("leftBtn").addEventListener("click", () => setPt(pt - 1));
+$("rightBtn").addEventListener("click", () => setPt(pt + 1));
+document.addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT") return; if (e.key === "ArrowLeft") setPt(pt - 1); if (e.key === "ArrowRight") setPt(pt + 1); });
+$("facts").innerHTML = FACTS.map(([l, v], i) => `<button class="btn ghost" data-i="${i}">${l}</button>`).join("");
+$("facts").addEventListener("click", (e) => {
+  const b = e.target.closest(".btn"); if (!b) return;
+  const [l, v] = FACTS[+b.dataset.i];
+  document.querySelectorAll("#facts .btn").forEach((x) => x.classList.toggle("on", x === b));
+  wasOk = false; load(v, l); MI.sound("pop");
+});
+const go = () => { if (load($("numIn").value, "")) { wasOk = false; document.querySelectorAll("#facts .btn").forEach((x) => x.classList.remove("on")); MI.sound("pop"); } };
+$("goBtn").addEventListener("click", go);
+$("numIn").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+document.querySelector("#facts .btn").classList.add("on");
+load(FACTS[0][1], FACTS[0][0]);
+
+})();
+</script>
+</body>
+</html>

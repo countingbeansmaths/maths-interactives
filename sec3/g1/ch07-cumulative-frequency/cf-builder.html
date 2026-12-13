@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cumulative Frequency Builder</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=14">
+<style>
+  table.ft { width: 100%; border-collapse: collapse; font-size: 15px; text-align: center; }
+  table.ft th, table.ft td { border: 1px solid var(--line); padding: 3px 4px; }
+  table.ft th { background: #f3f4fa; font-size: 13px; }
+  table.ft td.cls { font-family: "Times New Roman", Times, serif; font-size: 16px; white-space: nowrap; }
+  table.ft td.cf { font-weight: 800; color: #2f7fe0; }
+  .pm { border: 1px solid var(--line); background: #fff; border-radius: 6px; width: 24px; height: 24px; font-weight: 900; cursor: pointer; color: var(--brand); padding: 0; }
+  .fval { display: inline-block; min-width: 24px; font-weight: 800; }
+  .reads .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
+  .reads .row:last-child { border: 0; }
+  .reads label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .reads input[type=checkbox] { width: 18px; height: 18px; }
+  .reads .val { font-weight: 800; font-size: 18px; min-width: 60px; text-align: right; }
+  .setup { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 14px; }
+  .setup input { width: 100%; font: inherit; font-size: 16px; padding: 4px 6px; border: 2px solid var(--line); border-radius: 8px; }
+  textarea { width: 100%; font: inherit; font-size: 15px; border: 2px solid var(--line); border-radius: 10px; padding: 6px 8px; resize: vertical; min-height: 54px; box-sizing: border-box; }
+  .qtitle { font-size: 19px; font-weight: 800; padding: 12px 18px 0; }
+</style>
+</head>
+<body data-item="s3g1-cf-builder" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage">
+    <div class="qtitle" id="qTitle"></div>
+    <svg id="board" class="board" viewBox="0 0 900 500" aria-label="Cumulative frequency curve"></svg>
+    <div class="ctl-bar no-print">
+      <label class="ends"><input type="checkbox" id="optCurve" checked> Smooth curve</label>
+      <span class="lbl">Percentile</span>
+      <input type="range" id="pct" min="1" max="99" value="20" aria-label="Percentile">
+      <label class="ends"><input type="checkbox" id="optPct"> <span id="pctLbl">20th</span></label>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="card"><h3>Data</h3><div class="presets" id="sets"></div></div>
+    <div class="card"><h3>Frequency table</h3><table class="ft" id="ft"></table></div>
+    <div class="card reads"><h3>Read from the curve</h3>
+      <div class="row"><label><input type="checkbox" id="rQ1"> Lower quartile <i class="m">Q</i><sub>1</sub></label><span class="val" id="vQ1"></span></div>
+      <div class="row"><label><input type="checkbox" id="rQ2"> Median <i class="m">Q</i><sub>2</sub></label><span class="val" id="vQ2"></span></div>
+      <div class="row"><label><input type="checkbox" id="rQ3"> Upper quartile <i class="m">Q</i><sub>3</sub></label><span class="val" id="vQ3"></span></div>
+      <div class="row"><span>Interquartile range</span><span class="val" id="vIQR"></span></div>
+      <div class="row"><span id="pctName">20th percentile</span><span class="val" id="vP"></span></div>
+      <label style="font-size:14px;color:var(--muted);margin-top:4px"><input type="checkbox" id="optVals"> Show the values (else read them yourself)</label>
+    </div>
+    <div class="card"><h3>Collect your own data</h3>
+      <div class="setup"><label>Title<input id="ttl" value="Time to finish a puzzle (min)"></label><label>Unit<input id="unit" value="min"></label>
+        <label>Start at<input id="st" type="number" value="0"></label><label>Class width<input id="cw" type="number" value="5" min="1"></label></div>
+      <textarea id="raw" placeholder="Type the values, e.g. 12, 7, 18.5, 22 …" style="margin-top:6px"></textarea>
+      <button class="btn manipulative" id="tally" style="width:100%;margin-top:6px">Sort into classes</button>
+      <div id="rawMsg" style="font-size:13px;color:var(--muted);margin-top:4px"></div>
+    </div>
+    <div class="prompt"><b>🤔 Let's Think:</b> Why do we plot each cumulative frequency at the <b>upper boundary</b> of its class? Half of the data lies between which two quartiles?</div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=14"></script>
+<script src="../../../assets/js/common.js?v=14"></script>
+<script>
+(function () {
+
+const svg = document.getElementById("board"), $ = (id) => document.getElementById(id);
+const SETS = [
+  { t: "Time to travel to school (min)", u: "min", var: "t", st: 0, w: 10, f: [3, 8, 12, 9, 5, 3] },
+  { t: "Mass of school bag (kg)", u: "kg", var: "m", st: 2, w: 1, f: [2, 6, 12, 10, 7, 3] },
+  { t: "Push-ups in one minute", u: "", var: "x", st: 0, w: 10, f: [4, 7, 13, 9, 5, 2] },
+];
+let D = { ...SETS[0], f: SETS[0].f.slice() };
+const L = 90, R = 860, T = 24, B = 440;
+const sum = (a) => a.reduce((s, x) => s + x, 0);
+const fmt = (x) => String(Math.round(x * 10) / 10);
+
+/* points of the curve: (lower bound, 0), then (upper bound of each class, cf) */
+function points() { let c = 0; const p = [[D.st, 0]]; D.f.forEach((f, i) => { c += f; p.push([D.st + (i + 1) * D.w, c]); }); return p; }
+/* monotone cubic (Fritsch–Carlson) through the points */
+function spline(P) {
+  const n = P.length, d = [], m = [];
+  for (let i = 0; i < n - 1; i++) d.push((P[i + 1][1] - P[i][1]) / (P[i + 1][0] - P[i][0]));
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+    const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+    if (s > 9) { const t = 3 / Math.sqrt(s); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+  }
+  return (x) => {
+    let i = P.findIndex((p, k) => k < n - 1 && x <= P[k + 1][0]); if (i < 0) i = n - 2;
+    const h = P[i + 1][0] - P[i][0], t = (x - P[i][0]) / h, t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * P[i][1] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * P[i + 1][1] + (t3 - t2) * h * m[i + 1];
+  };
+}
+function lin(P) { return (x) => { let i = P.findIndex((p, k) => k < P.length - 1 && x <= P[k + 1][0]); if (i < 0) i = P.length - 2; const t = (x - P[i][0]) / (P[i + 1][0] - P[i][0]); return P[i][1] + t * (P[i + 1][1] - P[i][1]); }; }
+/* x where the curve reaches height y */
+function inv(fn, y, x0, x1) { let lo = x0, hi = x1; for (let k = 0; k < 50; k++) { const mid = (lo + hi) / 2; fn(mid) < y ? (lo = mid) : (hi = mid); } return (lo + hi) / 2; }
+
+function niceStep(n) { return n <= 10 ? 1 : n <= 20 ? 2 : n <= 50 ? 5 : n <= 100 ? 10 : n <= 200 ? 20 : 50; }
+
+function draw() {
+  const P = points(), N = P[P.length - 1][1], x0 = D.st, x1 = D.st + D.f.length * D.w;
+  const st = niceStep(N), yMax = Math.max(st, Math.ceil(N / st) * st);
+  const X = (x) => L + (x - x0) / (x1 - x0) * (R - L), Y = (y) => B - y / yMax * (B - T);
+  let h = `<rect width="900" height="500" fill="#fff"/>`;
+  /* grid */
+  for (let y = 0; y <= yMax; y += st / (st >= 5 ? 5 : 1)) h += `<line x1="${L}" y1="${Y(y)}" x2="${R}" y2="${Y(y)}" stroke="${Math.abs(y / st - Math.round(y / st)) < 1e-9 ? "#dfe3f0" : "#f1f3f9"}"/>`;
+  const xs = D.w / 5; for (let x = x0; x <= x1 + 1e-9; x += xs) h += `<line x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${B}" stroke="${Math.abs((x - x0) / D.w - Math.round((x - x0) / D.w)) < 1e-9 ? "#dfe3f0" : "#f1f3f9"}"/>`;
+  /* axes */
+  h += `<line x1="${L}" y1="${B}" x2="${R + 10}" y2="${B}" stroke="#1c2140" stroke-width="2"/><line x1="${L}" y1="${B}" x2="${L}" y2="${T - 10}" stroke="#1c2140" stroke-width="2"/>`;
+  for (let y = 0; y <= yMax; y += st) h += `<text x="${L - 10}" y="${Y(y)}" text-anchor="end" dominant-baseline="central" font-size="15">${y}</text>`;
+  for (let i = 0; i <= D.f.length; i++) { const x = x0 + i * D.w; h += `<text x="${X(x)}" y="${B + 20}" text-anchor="middle" font-size="15">${fmt(x)}</text>`; }
+  h += `<text x="${(L + R) / 2}" y="${B + 48}" text-anchor="middle" font-size="16" font-weight="700">${D.t}</text>`;
+  h += `<text transform="translate(28 ${(T + B) / 2}) rotate(-90)" text-anchor="middle" font-size="16" font-weight="700">Cumulative frequency</text>`;
+  /* curve */
+  const fn = $("optCurve").checked ? spline(P) : lin(P);
+  let d = ""; for (let k = 0; k <= 240; k++) { const x = x0 + (x1 - x0) * k / 240; d += (k ? " L " : "M ") + X(x).toFixed(1) + " " + Y(fn(x)).toFixed(1); }
+  h += `<path d="${d}" fill="none" stroke="#2f7fe0" stroke-width="3.5"/>`;
+  P.forEach(([x, y]) => h += `<g><line x1="${X(x) - 6}" y1="${Y(y) - 6}" x2="${X(x) + 6}" y2="${Y(y) + 6}" stroke="#1c2140" stroke-width="2.5"/><line x1="${X(x) - 6}" y1="${Y(y) + 6}" x2="${X(x) + 6}" y2="${Y(y) - 6}" stroke="#1c2140" stroke-width="2.5"/></g>`);
+  /* read-offs */
+  const show = $("optVals").checked, u = D.u ? " " + D.u : "";
+  const reads = [["Q1", 25, "#0e9384"], ["Q2", 50, "#e8590c"], ["Q3", 75, "#7048e8"]];
+  const vals = {};
+  const line = (p, col, lab) => {
+    const y = N * p / 100, x = inv(fn, y, x0, x1);
+    h += `<path d="M ${L} ${Y(y)} L ${X(x)} ${Y(y)} L ${X(x)} ${B}" fill="none" stroke="${col}" stroke-width="2.5" stroke-dasharray="7 5"/><circle cx="${X(x)}" cy="${Y(y)}" r="5" fill="${col}"/>`;
+    h += `<text x="${L + 6}" y="${Y(y) - 7}" font-size="14" font-weight="800" fill="${col}">${fmt(y)}</text>`;
+    h += `<text x="${X(x)}" y="${B - 8}" text-anchor="middle" font-size="14" font-weight="800" fill="${col}" paint-order="stroke" stroke="#fff" stroke-width="4">${lab}</text>`;
+    return x;
+  };
+  reads.forEach(([k, p, col]) => { vals[k] = inv(fn, N * p / 100, x0, x1); if ($("r" + k).checked) line(p, col, k === "Q2" ? "median" : k); $("v" + k).textContent = $("r" + k).checked ? (show ? fmt(vals[k]) + u : "?") : ""; });
+  $("vIQR").textContent = $("rQ1").checked && $("rQ3").checked ? (show ? `${fmt(vals.Q3)} − ${fmt(vals.Q1)} = ${fmt(vals.Q3 - vals.Q1)}${u}` : "?") : "";
+  const p = +$("pct").value;
+  if ($("optPct").checked) { const x = line(p, "#d6334a", $("pctLbl").textContent); $("vP").textContent = show ? fmt(x) + u : "?"; } else $("vP").textContent = "";
+  svg.innerHTML = h;
+  $("qTitle").textContent = `${D.t} · ${N} people`;
+}
+
+function table() {
+  let c = 0, v = `<i class="m">${D.var}</i>`;
+  $("ft").innerHTML = `<tr><th>Class</th><th>Frequency</th><th>${v} ≤</th><th>Cum. freq.</th></tr>` + D.f.map((f, i) => {
+    c += f; const a = D.st + i * D.w, b = a + D.w;
+    return `<tr><td class="cls">${fmt(a)} &lt; ${v} ≤ ${fmt(b)}</td><td><button class="pm" data-i="${i}" data-d="-1">−</button> <span class="fval">${f}</span> <button class="pm" data-i="${i}" data-d="1">+</button></td><td class="cls">${v} ≤ ${fmt(b)}</td><td class="cf">${c}</td></tr>`;
+  }).join("") + `<tr><td colspan="4" style="font-size:13px;color:var(--muted)"><button class="pm" id="addCls" title="Add a class">+</button> class &nbsp; <button class="pm" id="delCls" title="Remove the last class">−</button> class</td></tr>`;
+}
+$("ft").addEventListener("click", (e) => {
+  const b = e.target.closest(".pm"); if (!b) return;
+  if (b.id === "addCls") { if (D.f.length < 10) D.f.push(0); }
+  else if (b.id === "delCls") { if (D.f.length > 3) D.f.pop(); }
+  else { const i = +b.dataset.i; D.f[i] = Math.max(0, Math.min(60, D.f[i] + +b.dataset.d)); }
+  if (sum(D.f) === 0) D.f[0] = 1;
+  MI.sound("tick"); markSet(-1); table(); draw();
+});
+
+function markSet(k) { document.querySelectorAll("#sets .btn").forEach((b, i) => b.classList.toggle("on", i === k)); }
+$("sets").innerHTML = SETS.map((s, i) => `<button class="btn ghost" data-i="${i}">${s.t.replace(/ \(.*\)/, "")}</button>`).join("");
+$("sets").addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (!b) return; const s = SETS[+b.dataset.i]; D = { ...s, f: s.f.slice() }; markSet(+b.dataset.i); MI.sound("pop"); table(); draw(); });
+
+$("tally").addEventListener("click", () => {
+  const vals = $("raw").value.split(/[\s,;]+/).filter(Boolean).map(Number);
+  const st = +$("st").value, w = +$("cw").value;
+  if (!vals.length || vals.some(isNaN)) { $("rawMsg").textContent = "Type numbers separated by commas or spaces."; MI.sound("bad"); return; }
+  if (!(w > 0)) { $("rawMsg").textContent = "The class width must be more than 0."; MI.sound("bad"); return; }
+  const lo = Math.min(...vals);
+  if (lo <= st) { $("rawMsg").textContent = `Every value must be more than the start (${st}), since the first class is ${st} < x ≤ ${st + w}.`; MI.sound("bad"); return; }
+  const n = Math.max(3, Math.ceil((Math.max(...vals) - st) / w));
+  if (n > 10) { $("rawMsg").textContent = `That needs ${n} classes. Use a bigger class width (at most 10 classes).`; MI.sound("bad"); return; }
+  const f = Array(n).fill(0); vals.forEach((x) => f[Math.min(n - 1, Math.ceil((x - st) / w) - 1)]++);
+  D = { t: $("ttl").value || "My data", u: $("unit").value, var: "x", st, w, f };
+  $("rawMsg").textContent = `${vals.length} values sorted into ${n} classes.`;
+  markSet(-1); MI.sound("whoosh"); table(); draw();
+});
+
+["optCurve", "optPct", "optVals", "rQ1", "rQ2", "rQ3"].forEach((id) => $(id).addEventListener("change", () => { MI.sound("tick"); draw(); }));
+$("pct").addEventListener("input", () => { const p = +$("pct").value; const sfx = p % 10 === 1 && p !== 11 ? "st" : p % 10 === 2 && p !== 12 ? "nd" : p % 10 === 3 && p !== 13 ? "rd" : "th"; $("pctLbl").textContent = p + sfx; $("pctName").textContent = `${p}${sfx} percentile`; $("optPct").checked = true; draw(); });
+markSet(0); table(); draw();
+
+})();
+</script>
+</body>
+</html>

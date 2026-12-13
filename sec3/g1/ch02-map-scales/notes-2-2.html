@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes 2.2: Using Map Scales to Find Actual Area</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=14">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  table.frame { width: auto; min-width: 220px; margin: 6px 0; font-family: "Times New Roman", Times, serif; }
+  table.frame th, table.frame td { font-size: 19px; text-align: center; padding: 6px 14px; text-transform: none; letter-spacing: 0; }
+  table.frame th { color: var(--ink); background: #eef4f1; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 420px; margin: 6px auto; }
+  .sumup { columns: 2; column-gap: 24px; } @media (max-width: 760px) { .sumup { columns: 1; } }
+</style>
+</head>
+<body data-item="s3g1-notes-2-2" data-root="../../../">
+<div class="sheet">
+  <h1>2.2 Using Map Scales to Find Actual Area</h1>
+  <p class="sub">Sec 3 G1 · Chapter 2 Map Scales</p>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="map-scale-explorer.html#area">✋ Try the Map Scale Explorer (area)</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>explain why the area scale is the square of the length scale</li><li>find the actual area represented by 1 cm² for a given map scale</li><li>find an actual area from an area on a map, and an area on a map from an actual area</li><li>convert correctly between cm², m² and km²</li><li>solve real-world problems on areas, such as finding the cost of covering a floor</li></ul></div>
+
+<div class="key"><div class="big">If 1 cm represents <i class="m">k</i> m, then 1 cm² represents <i class="m">k</i>² m²</div><p>Square the <b>length</b> scale to get the <b>area</b> scale. On a map of scale 1 : 400, 1 cm represents 4 m, so 1 cm² represents 4 × 4 = 16 m².</p></div>
+<table class="tbl c"><tr><th>Length</th><th>Area</th></tr><tr><td>1 m = 100 cm</td><td>1 m² = 100 × 100 = 10 000 cm²</td></tr><tr><td>1 km = 1000 m = 100 000 cm</td><td>1 km² = 1000 × 1000 = 1 000 000 m²</td></tr></table>
+<p>Why square? A 1 cm by 1 cm square on the map stands for a <i class="m">k</i> m by <i class="m">k</i> m square on the ground, which has an area of <i class="m">k</i> × <i class="m">k</i> = <i class="m">k</i>² m².</p>
+<h2><span class="n">1</span> Area represented by 1 cm²</h2>
+<div class="two"><div class="card we"><span class="lbl">Example 1</span><p class="q">Find the actual area, in m², represented by 1 cm² on the map.<br>(a) 1 cm represents 6 m &nbsp; (b) 1 cm represents 0.3 km &nbsp; (c) 1 cm represents 40 cm</p><div class="math">(a) 1 cm² represents 6² = 36 m²<br>(b) 0.3 km = 300 m, so 1 cm² represents 300² = 90 000 m²<br>(c) 40 cm = 0.4 m, so 1 cm² represents 0.4² = 0.16 m²</div></div><div class="card we"><span class="lbl">Example 2</span><p class="q">Find the actual area represented by 1 cm² on the map.<br>(a) 1 : 30, in cm² &nbsp; (b) 1 : 3000, in m² &nbsp; (c) 1 : 500 000, in km²</p><div class="math">(a) 1 cm rep. 30 cm; 1 cm² rep. 30² = 900 cm²<br>(b) 1 cm rep. 3000 cm = 30 m; 1 cm² rep. 900 m²<br>(c) 1 cm rep. 500 000 cm = 5 km; 1 cm² rep. 25 km²</div></div></div>
+<div class="warn">⚠️ Do <b>not</b> use the length scale for areas. At 1 : 3000, 1 cm² represents 900 m², not 30 m².</div>
+<h2><span class="n">2</span> Actual area from map area</h2>
+<div class="card we"><span class="lbl">Example 3</span><p class="q">A nature reserve has an area of 36 cm² on a map of scale 1 : 20 000. Find its actual area in km².</p><div class="math">1 cm represents 20 000 cm = 0.2 km<br>1 cm² represents 0.2² = 0.04 km²<br>36 cm² represents 36 × 0.04 = 1.44 km²</div></div>
+<h2><span class="n">3</span> Map area from actual area</h2>
+<div class="two"><div class="card we"><span class="lbl">Example 4</span><p class="q">A car park has an actual area of 2400 m². Find its area on a map of scale 1 : 400.</p><div class="math">1 cm represents 400 cm = 4 m<br>1 cm² represents 4² = 16 m²<br>Map area = 2400 ÷ 16 = 150 cm²</div></div><div class="card we"><span class="lbl">Example 5</span><p class="q">An island has an actual area of 12.5 km². Find its area on a map of scale 1 : 250 000.</p><div class="math">1 cm represents 250 000 cm = 2.5 km<br>1 cm² represents 2.5² = 6.25 km²<br>Map area = 12.5 ÷ 6.25 = 2 cm²</div></div></div>
+<h2><span class="n">4</span> Scales such as “2 cm to 5 m”</h2>
+<div class="two"><div class="card we"><span class="lbl">Example 6</span><p class="q">A plan is drawn to a scale of 2 cm to 5 m.<br>(a) A pond has an area of 48 cm² on the plan. Find its actual area.<br>(b) A lawn has an actual area of 150 m². Find its area on the plan.</p><div class="math">1 cm represents 5 ÷ 2 = 2.5 m<br>1 cm² represents 2.5² = 6.25 m²<br>(a) 48 × 6.25 = 300 m²<br>(b) 150 ÷ 6.25 = 24 cm²</div></div><div class="card we"><span class="lbl">Example 7</span><p class="q">On a plan, a courtyard is 6 cm long. It is actually 12 m long.<br>(a) Find the actual area represented by 1 cm².<br>(b) The courtyard has an area of 30 cm² on the plan. Find its actual area.<br>(c) Paving costs $45 per m². Find the cost of paving the courtyard.</p><div class="math">(a) 1 cm represents 12 ÷ 6 = 2 m, so 1 cm² represents 4 m²<br>(b) 30 × 4 = 120 m²<br>(c) 120 × $45 = $5400</div></div></div>
+<div class="tip">💡 For a floor plan at 1 : 100, measure the length and breadth of a room in cm. These are the real lengths in metres, and length × breadth gives the floor area in m².</div>
+
+
+  <h2><span class="n">✓</span> Quick check</h2>
+<div class="check" id="check"></div>
+  <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-2-1.html">← 2.1 Actual distance</a><span></span></div>
+
+</div>
+<script src="../../../assets/js/catalog.js?v=14"></script>
+<script src="../../../assets/js/common.js?v=14"></script>
+<script src="../../../assets/js/notes.js?v=14"></script>
+<script src="../../../assets/js/quiz.js?v=14"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+/* poly([[3, "{x}²", "x^2"], [-2, "{x}", "x"], [5, "", ""]]) → "3{x}² − 2{x} + 5"; pp(...) → "+3*x^2-2*x+5" for the checker */
+const poly = (t) => { let s = ""; t.filter(([c]) => c !== 0).forEach(([c, v], i) => { const a = Math.abs(c), b = v ? (a === 1 ? "" : n(a)) + v : n(a); s += i === 0 ? (c < 0 ? "−" : "") + b : (c < 0 ? " − " : " + ") + b; }); return s || "0"; };
+const pp = (t) => t.filter(([c]) => c !== 0).map(([c, , v]) => (c < 0 ? "-" : "+") + Math.abs(c) + (v ? "*" + v : "")).join("") || "0";
+const sf = (x, k = 3) => n(Number(x.toPrecision(k)), 6);
+const SUP = (k) => `<sup>${String(k).replace("-", "−")}</sup>`;
+/* ordinary number with spaces in groups of 3 on both sides of the point (textbook style) */
+const ORD = (x) => { const d = x === 0 ? 0 : Math.max(0, Math.min(20, 9 - Math.floor(Math.log10(Math.abs(x))))); let t = Math.abs(x).toFixed(d); if (t.includes(".")) t = t.replace(/0+$/, "").replace(/\.$/, ""); let [a, b = ""] = t.split("."); a = a.replace(/\B(?=(\d{3})+(?!\d))/g, " "); b = b.replace(/(\d{3})(?=\d)/g, "$1 "); return (x < 0 ? "−" : "") + (b ? a + "." + b : a); };
+
+QZ.mount(document.getElementById("check"), [
+() => { const t = R(0, 2);
+  if (t === 0) { const k = pick([2, 3, 4, 5, 6, 8, 12, 15, 20, 25]);
+    return { q: `On a map, 1 cm represents ${k} m. Find the actual area, in m², represented by 1 cm² on the map.`, a: { num: k * k, unit: "m²" }, w: `1 cm² represents ${k} × ${k} = ${k * k} m²` }; }
+  if (t === 1) { const k = pick([2, 3, 4, 5, 6, 8, 15, 20, 25, 30]), sc = k * 100;
+    return { q: `The scale of a map is 1 : ${n(sc)}. Find the actual area, in m², represented by 1 cm² on the map.`, a: { num: k * k, unit: "m²" },
+      w: `1 cm represents ${n(sc)} cm = ${k} m<br>1 cm² represents ${k}² = ${k * k} m²` }; }
+  const k = pick([1, 2, 3, 4, 5, 8, 0.5, 2.5]), sc = k * 100000;
+  return { q: `The scale of a map is 1 : ${n(sc)}. Find the actual area, in km², represented by 1 cm² on the map.`, a: { num: k * k, unit: "km²", tol: 1e-9 },
+    w: `1 cm represents ${n(sc)} cm = ${n(k, 1)} km<br>1 cm² represents ${n(k, 1)}² = ${n(k * k, 2)} km²` }; },
+() => { if (Math.random() < .5) { const k = pick([2, 4, 5, 10, 20, 25]), A = R(6, 60);
+    return { q: `A park has an area of ${A} cm² on a map of scale 1 : ${n(k * 100)}. Find the actual area of the park in m².`, a: { num: A * k * k, unit: "m²" },
+      w: `1 cm represents ${n(k * 100)} cm = ${k} m<br>1 cm² represents ${k * k} m²<br>${A} cm² represents ${A} × ${k * k} = ${n(A * k * k)} m²` }; }
+  const k = pick([0.1, 0.2, 0.5, 2, 5]), A = R(8, 80), sc = k * 100000;
+  return { q: `A reservoir has an area of ${A} cm² on a map of scale 1 : ${n(sc)}. Find its actual area in km².`, a: { num: A * k * k, unit: "km²", tol: 1e-6 },
+    w: `1 cm represents ${n(sc)} cm = ${n(k, 1)} km<br>1 cm² represents ${n(k * k, 2)} km²<br>${A} cm² represents ${A} × ${n(k * k, 2)} = ${n(A * k * k, 2)} km²` }; },
+() => { const k = pick([2, 4, 5, 8, 10, 20]), mapA = R(3, 40), act = mapA * k * k;
+  return { q: `A ${pick(["sports field", "warehouse", "playground", "school field"])} has an actual area of ${n(act)} m². Find its area on a map of scale 1 : ${n(k * 100)}, in cm².`, a: { num: mapA, unit: "cm²" },
+    w: `1 cm represents ${n(k * 100)} cm = ${k} m<br>1 cm² represents ${k * k} m²<br>Map area = ${n(act)} ÷ ${k * k} = ${mapA} cm²` }; },
+() => { const k = pick([2, 3, 4, 5]), L = R(3, 9), A = R(8, 40), c = pick([12, 15, 18, 24, 30, 35]);
+  return { q: `On a plan, a garden is ${L} cm long. Its actual length is ${L * k} m. The garden has an area of ${A} cm² on the plan. Turf costs $${c} per m².<br>Find (a) the actual area of the garden, (b) the cost of covering it with turf.`,
+    a: { parts: [{ label: "(a)", num: A * k * k, unit: "m²" }, { label: "(b)", pre: "$", num: A * k * k * c }] },
+    w: `1 cm represents ${L * k} ÷ ${L} = ${k} m, so 1 cm² represents ${k * k} m²<br>(a) ${A} × ${k * k} = ${A * k * k} m²<br>(b) ${A * k * k} × $${c} = $${n(A * k * k * c)}` }; },
+]);
+})();
+</script>
+</body>
+</html>

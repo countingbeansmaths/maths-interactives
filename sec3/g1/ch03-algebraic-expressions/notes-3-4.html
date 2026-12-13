@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes 3.4: Finding the nth Term of a Number Sequence</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=14">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  table.frame { width: auto; min-width: 220px; margin: 6px 0; font-family: "Times New Roman", Times, serif; }
+  table.frame th, table.frame td { font-size: 19px; text-align: center; padding: 6px 14px; text-transform: none; letter-spacing: 0; }
+  table.frame th { color: var(--ink); background: #eef4f1; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 420px; margin: 6px auto; }
+  .sumup { columns: 2; column-gap: 24px; } @media (max-width: 760px) { .sumup { columns: 1; } }
+</style>
+</head>
+<body data-item="s3g1-notes-3-4" data-root="../../../">
+<div class="sheet">
+  <h1>3.4 Finding the <i class="m">n</i>th Term of a Number Sequence</h1>
+  <p class="sub">Sec 3 G1 · Chapter 3 Algebraic Expansion, Fractions and the <i class="m">n</i>th Term</p>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>recognise a number sequence that goes up by a common difference</li><li>use a given <i class="m">n</i>th term, such as 3<i class="m">n</i> + 4, to find any term of the sequence</li><li>find an expression for the <i class="m">n</i>th term of a sequence such as 9, 15, 21, 27, …</li><li>use the <i class="m">n</i>th term to find a particular term, such as the 50th, including in pattern problems</li></ul></div>
+
+<div class="key"><div class="big"><i class="m">n</i>th term = (common difference) × <i class="m">n</i> + (first term − common difference)</div><p>In a sequence such as 11, 15, 19, 23, … the terms go up by the same amount each time (the <b>common difference</b>, here 4). The <i class="m">n</i>th term is a formula that gives any term from its position <i class="m">n</i>: here 4<i class="m">n</i> + 7.</p></div>
+<h2><span class="n">1</span> Using the <i class="m">n</i>th term</h2>
+<div class="card we"><span class="lbl">Example 1</span><p class="q">The <i class="m">n</i>th term of a sequence is 3<i class="m">n</i> + 4. Find the first 4 terms and the 40th term.</p><table class="tbl c"><tr><th><i class="m">n</i></th><th>1</th><th>2</th><th>3</th><th>4</th><th>…</th><th>40</th></tr><tr><td>3<i class="m">n</i> + 4</td><td>7</td><td>10</td><td>13</td><td>16</td><td>…</td><td>124</td></tr></table><div class="math"><i class="m">n</i> = 1: 3(1) + 4 = 7 &nbsp; <i class="m">n</i> = 2: 3(2) + 4 = 10<br><i class="m">n</i> = 3: 3(3) + 4 = 13 &nbsp; <i class="m">n</i> = 4: 3(4) + 4 = 16<br>40th term: 3(40) + 4 = 124</div></div>
+<h2><span class="n">2</span> Finding the <i class="m">n</i>th term</h2>
+<div class="two"><div class="card we"><span class="lbl">Example 2</span><p class="q">Find the <i class="m">n</i>th term of 9, 15, 21, 27, … Then find the 50th term.</p><div class="math">Common difference = 6, so the <i class="m">n</i>th term starts with 6<i class="m">n</i>.<br>When <i class="m">n</i> = 1, 6<i class="m">n</i> = 6, but the first term is 9: add 3.<br><i class="m">n</i>th term = 6<i class="m">n</i> + 3<br>Check: <i class="m">n</i> = 2 gives 6(2) + 3 = 15 ✓<br>50th term = 6(50) + 3 = 303</div></div><div class="card we"><span class="lbl">Example 3</span><p class="q">Find the <i class="m">n</i>th term of 1, 5, 9, 13, … Then find the 100th term.</p><div class="math">Common difference = 4 → 4<i class="m">n</i><br>When <i class="m">n</i> = 1, 4<i class="m">n</i> = 4; first term is 1: subtract 3.<br><i class="m">n</i>th term = 4<i class="m">n</i> − 3<br>100th term = 4(100) − 3 = 397</div></div></div>
+<table class="tbl c"><tr><th><i class="m">n</i></th><th>1</th><th>2</th><th>3</th><th>4</th></tr><tr><td>Sequence</td><td>9</td><td>15</td><td>21</td><td>27</td></tr><tr><td>6<i class="m">n</i></td><td>6</td><td>12</td><td>18</td><td>24</td></tr><tr><td>Difference</td><td>+3</td><td>+3</td><td>+3</td><td>+3</td></tr></table>
+<h2><span class="n">3</span> Sequences from patterns</h2>
+<div class="card we"><span class="lbl">Example 4</span><p class="q">Squares are made in a row from sticks. 1 square uses 4 sticks, 2 squares use 7 sticks and 3 squares use 10 sticks. (a) Find the <i class="m">n</i>th term of 4, 7, 10, … (b) How many sticks are needed for 30 squares?</p><div class="math">(a) Common difference = 3 → 3<i class="m">n</i>; first term 4 = 3 + 1, so <i class="m">n</i>th term = 3<i class="m">n</i> + 1<br>(b) 3(30) + 1 = 91 sticks</div></div>
+<div class="tip">💡 Compare the sequence with the multiples of the common difference (6, 12, 18, …). Whatever you add or subtract to get the sequence is the number in the formula.</div>
+<div class="warn">⚠️ Always check your formula with the second or third term, not only the first.</div>
+
+
+  <h2><span class="n">✓</span> Quick check</h2>
+<div class="check" id="check"></div>
+  <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-3-3.html">← 3.3 Dividing algebraic fractions</a><span></span></div>
+
+</div>
+<script src="../../../assets/js/catalog.js?v=14"></script>
+<script src="../../../assets/js/common.js?v=14"></script>
+<script src="../../../assets/js/notes.js?v=14"></script>
+<script src="../../../assets/js/quiz.js?v=14"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+/* poly([[3, "{x}²", "x^2"], [-2, "{x}", "x"], [5, "", ""]]) → "3{x}² − 2{x} + 5"; pp(...) → "+3*x^2-2*x+5" for the checker */
+const poly = (t) => { let s = ""; t.filter(([c]) => c !== 0).forEach(([c, v], i) => { const a = Math.abs(c), b = v ? (a === 1 ? "" : n(a)) + v : n(a); s += i === 0 ? (c < 0 ? "−" : "") + b : (c < 0 ? " − " : " + ") + b; }); return s || "0"; };
+const pp = (t) => t.filter(([c]) => c !== 0).map(([c, , v]) => (c < 0 ? "-" : "+") + Math.abs(c) + (v ? "*" + v : "")).join("") || "0";
+const sf = (x, k = 3) => n(Number(x.toPrecision(k)), 6);
+const SUP = (k) => `<sup>${String(k).replace("-", "−")}</sup>`;
+/* ordinary number with spaces in groups of 3 on both sides of the point (textbook style) */
+const ORD = (x) => { const d = x === 0 ? 0 : Math.max(0, Math.min(20, 9 - Math.floor(Math.log10(Math.abs(x))))); let t = Math.abs(x).toFixed(d); if (t.includes(".")) t = t.replace(/0+$/, "").replace(/\.$/, ""); let [a, b = ""] = t.split("."); a = a.replace(/\B(?=(\d{3})+(?!\d))/g, " "); b = b.replace(/(\d{3})(?=\d)/g, "$1 "); return (x < 0 ? "−" : "") + (b ? a + "." + b : a); };
+
+QZ.mount(document.getElementById("check"), [
+() => { const a = R(2, 9), b = nz(-6, 9), k = pick([20, 30, 40, 50, 60, 100]), f = (m) => a * m + b;
+  return { q: `The {n}th term of a sequence is ${lin([[a, "n"], [b, ""]])}. Find the first 3 terms and the ${k}th term.`,
+    a: { parts: [{ label: "1st", num: f(1) }, { label: "2nd", num: f(2) }, { label: "3rd", num: f(3) }, { label: `${k}th`, num: f(k) }] },
+    w: `${[1, 2, 3].map((m) => `{n} = ${m}: ${a}(${m}) ${b < 0 ? "−" : "+"} ${Math.abs(b)} = ${n(f(m))}`).join("<br>")}<br>${k}th term: ${a}(${k}) ${b < 0 ? "−" : "+"} ${Math.abs(b)} = ${n(f(k))}` }; },
+() => { const a = R(2, 9), b = nz(-5, 9), k = pick([30, 50, 60, 80, 100]), s = [1, 2, 3, 4].map((m) => a * m + b);
+  return { q: `Find the {n}th term of the sequence ${s.map((v) => n(v)).join(", ")}, … Then find the ${k}th term.`,
+    a: { parts: [{ label: "{n}th term =", expr: `${a}*n${b < 0 ? "-" : "+"}${Math.abs(b)}` }, { label: `${k}th term =`, num: a * k + b }] },
+    w: `Common difference = ${a} → ${a}{n}<br>When {n} = 1, ${a}{n} = ${a}; the first term is ${n(s[0])}: ${b > 0 ? "add" : "subtract"} ${Math.abs(b)}.<br>{n}th term = ${lin([[a, "n"], [b, ""]])}<br>${k}th term = ${a}(${k}) ${b < 0 ? "−" : "+"} ${Math.abs(b)} = ${n(a * k + b)}` }; },
+() => { const t = pick([["squares in a row made from sticks", "sticks", 3, 1], ["triangles in a row made from straws", "straws", 2, 1], ["square tables pushed together in a row", "chairs", 2, 2], ["hexagons in a row made from sticks", "sticks", 5, 1]]);
+  const a = t[2], b = t[3], s = [1, 2, 3].map((m) => a * m + b), N = pick([25, 30, 40, 45, 50, 60]);
+  return { q: `A pattern is made of ${t[0]}. The numbers of ${t[1]} for 1, 2 and 3 shapes are ${s.map((v) => n(v)).join(", ")}, …<br>(a) Find the {n}th term of the sequence. (b) Find the number of ${t[1]} needed for ${N} shapes.`,
+    a: { parts: [{ label: "(a)", expr: `${a}*n+${b}` }, { label: "(b)", num: a * N + b }] },
+    w: `(a) Common difference = ${a} → ${a}{n}; first term ${s[0]} = ${a} + ${b}, so {n}th term = ${a}{n} + ${b}<br>(b) ${a}(${N}) + ${b} = ${a * N + b} ${t[1]}` }; },
+], { like: true });
+QZ.likeTerms(document.querySelector(".sheet"));
+})();
+</script>
+</body>
+</html>

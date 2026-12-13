@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formula Solver</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=14">
+<style>
+  .sheet { padding: 22px 26px; min-height: 430px; background: #fbfcff; }
+  .sheet .ctx { font-size: 18px; color: var(--muted); margin-bottom: 6px; }
+  .ln { display: flex; align-items: center; gap: 18px; font-family: "Times New Roman", Times, serif; font-size: 34px; padding: 8px 0; animation: slide .4s ease-out; }
+  .ln .eq { min-width: 330px; }
+  .ln .why { font-family: var(--font); font-size: 16px; font-weight: 800; background: #fff3bf; color: #8a5a00; border-radius: 999px; padding: 4px 12px; }
+  .ln.first { color: var(--brand); font-weight: 700; }
+  .ln.final .eq { background: var(--good-soft); color: var(--good); border-radius: 12px; padding: 2px 12px; }
+  .ln.sub { font-size: 28px; }
+  .hr { border-top: 2px dashed #d8dcec; margin: 10px 0; }
+  @keyframes slide { from { opacity: 0; transform: translateX(-20px); } }
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.1; font-size: .82em; margin: 0 2px; }
+  .frac > span:first-child { border-bottom: 2px solid currentColor; padding: 0 4px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chips .btn { font-family: "Times New Roman", Times, serif; font-size: 20px; min-width: 52px; }
+  .known .slider-row { grid-template-columns: 120px 1fr 70px; }
+  .key { font-size: 14px; color: var(--muted); line-height: 1.6; }
+  .ansbox { font-family: "Times New Roman", Times, serif; font-size: 26px; text-align: center; padding: 6px; }
+</style>
+</head>
+<body data-item="s3g1-formula-solver" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage">
+    <div class="sheet" id="sheet"></div>
+    <div class="ctl-bar no-print">
+      <span class="ends" id="msg" style="flex:1;white-space:normal">Choose the letter you want to find, then press Next.</span>
+      <button class="btn ghost" id="resetBtn">↺ Start again</button>
+      <button class="btn manipulative" id="nextBtn">Next step ▶</button>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="card"><h3>Formula</h3><div class="presets" id="forms"></div><div class="key" id="key" style="margin-top:8px"></div></div>
+    <div class="card"><h3>Make this the subject</h3><div class="chips" id="chips"></div></div>
+    <div class="card known"><h3>What we know <button class="btn ghost" id="newBtn" style="float:right;font-size:13px;padding:3px 10px;text-transform:none;letter-spacing:0">🎲 New numbers</button></h3><div id="known"></div></div>
+    <div class="prompt" id="prompt"></div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=14"></script>
+<script src="../../../assets/js/common.js?v=14"></script>
+<script>
+(function () {
+
+const $ = (id) => document.getElementById(id);
+const v = (s) => `<i class="m">${s}</i>`;
+const fr = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const sq = (s) => `${s}²`;
+const root = (s) => `√<span style="border-top:2px solid currentColor;padding:0 3px">${s}</span>`;
+const n = (x, dp) => String(Math.round(x * 10 ** dp) / 10 ** dp);
+const num = (x) => String(x).replace("-", "−");
+
+/* Each formula: letters, ranges, the steps to make each letter the subject, and how to calculate it. */
+const FORMS = {
+  bmi: {
+    name: "⚖️ Body Mass Index", ctx: "A health app works out Body Mass Index (BMI) from weight and height.",
+    vars: { B: ["BMI", "kg/m²", 15, 30, 0.1, 1], w: ["weight", "kg", 40, 90, 0.5, 1], h: ["height", "m", 1.4, 1.9, 0.01, 2] },
+    main: "B", start: `${v("B")} = ${fr(v("w"), sq(v("h")))}`,
+    steps: {
+      w: [[`${v("B")}${sq(v("h"))} = ${v("w")}`, `× ${sq(v("h"))} on both sides`], [`${v("w")} = ${v("B")}${sq(v("h"))}`, "swap sides"]],
+      h: [[`${v("B")}${sq(v("h"))} = ${v("w")}`, `× ${sq(v("h"))} on both sides`], [`${sq(v("h"))} = ${fr(v("w"), v("B"))}`, `÷ ${v("B")} on both sides`], [`${v("h")} = ${root(fr(v("w"), v("B")))}`, "take the positive square root"]],
+    },
+    calc: { B: (k) => k.w / k.h ** 2, w: (k) => k.B * k.h ** 2, h: (k) => Math.sqrt(k.w / k.B) },
+    sub: { B: (k) => fr(k.w, `${k.h}²`), w: (k) => `${k.B} × ${k.h}²`, h: (k) => root(fr(k.w, k.B)) },
+    init: { B: 21.5, w: 56, h: 1.62 },
+  },
+  speed: {
+    name: "🚲 Distance, speed, time", ctx: "A cyclist rides at a steady speed.",
+    vars: { D: ["distance", "km", 2, 60, 1, 0], S: ["speed", "km/h", 8, 30, 1, 0], T: ["time", "h", 0.25, 4, 0.25, 2] },
+    main: "D", start: `${v("D")} = ${v("S")}${v("T")}`,
+    steps: {
+      S: [[`${fr(v("D"), v("T"))} = ${v("S")}`, `÷ ${v("T")} on both sides`], [`${v("S")} = ${fr(v("D"), v("T"))}`, "swap sides"]],
+      T: [[`${fr(v("D"), v("S"))} = ${v("T")}`, `÷ ${v("S")} on both sides`], [`${v("T")} = ${fr(v("D"), v("S"))}`, "swap sides"]],
+    },
+    calc: { D: (k) => k.S * k.T, S: (k) => k.D / k.T, T: (k) => k.D / k.S },
+    sub: { D: (k) => `${k.S} × ${k.T}`, S: (k) => fr(k.D, k.T), T: (k) => fr(k.D, k.S) },
+    init: { D: 27, S: 18, T: 1.5 },
+  },
+  temp: {
+    name: "🌡️ °C and °F", ctx: "Some weather apps show temperature in degrees Fahrenheit (°F).",
+    vars: { F: ["temperature", "°F", 32, 212, 1, 1], C: ["temperature", "°C", 0, 100, 1, 1] },
+    main: "F", start: `${v("F")} = 1.8${v("C")} + 32`,
+    steps: {
+      C: [[`${v("F")} − 32 = 1.8${v("C")}`, "− 32 on both sides"], [`${fr(`${v("F")} − 32`, "1.8")} = ${v("C")}`, "÷ 1.8 on both sides"], [`${v("C")} = ${fr(`${v("F")} − 32`, "1.8")}`, "swap sides"]],
+    },
+    calc: { F: (k) => 1.8 * k.C + 32, C: (k) => (k.F - 32) / 1.8 },
+    sub: { F: (k) => `1.8 × ${k.C} + 32`, C: (k) => fr(`${k.F} − 32`, "1.8") },
+    init: { F: 86, C: 31 },
+  },
+  rect: {
+    name: "▭ Perimeter of a rectangle", ctx: "A garden bed is a rectangle with length l and breadth b.",
+    vars: { P: ["perimeter", "m", 6, 60, 1, 1], l: ["length", "m", 2, 20, 0.5, 1], b: ["breadth", "m", 1, 10, 0.5, 1] },
+    main: "P", start: `${v("P")} = 2(${v("l")} + ${v("b")})`,
+    steps: {
+      l: [[`${fr(v("P"), 2)} = ${v("l")} + ${v("b")}`, "÷ 2 on both sides"], [`${fr(v("P"), 2)} − ${v("b")} = ${v("l")}`, `− ${v("b")} on both sides`], [`${v("l")} = ${fr(v("P"), 2)} − ${v("b")}`, "swap sides"]],
+      b: [[`${fr(v("P"), 2)} = ${v("l")} + ${v("b")}`, "÷ 2 on both sides"], [`${fr(v("P"), 2)} − ${v("l")} = ${v("b")}`, `− ${v("l")} on both sides`], [`${v("b")} = ${fr(v("P"), 2)} − ${v("l")}`, "swap sides"]],
+    },
+    calc: { P: (k) => 2 * (k.l + k.b), l: (k) => k.P / 2 - k.b, b: (k) => k.P / 2 - k.l },
+    sub: { P: (k) => `2(${k.l} + ${k.b})`, l: (k) => `${fr(k.P, 2)} − ${k.b}`, b: (k) => `${fr(k.P, 2)} − ${k.l}` },
+    init: { P: 26, l: 8, b: 5 },
+  },
+};
+let fk = "bmi", F = FORMS.bmi, subj = "w", K = {}, step = 0;
+
+const stepsFor = () => (subj === F.main ? [] : F.steps[subj]);
+const total = () => stepsFor().length + 2; /* + substitute + answer */
+function answer() { return F.calc[subj](K); }
+function valid() { const a = answer(); return isFinite(a) && a > 0; }
+
+function render() {
+  const S = stepsFor(), [lab, unit, , , , dp] = F.vars[subj];
+  let h = `<div class="ctx">${F.ctx}</div><div class="ln first"><span class="eq">${F.start}</span></div>`;
+  S.slice(0, step).forEach(([eq, why], i) => h += `<div class="ln ${i === S.length - 1 ? "final" : ""}"><span class="eq">${eq}</span><span class="why">${why}</span></div>`);
+  if (step > S.length) {
+    h += `<div class="hr"></div><div class="ln sub"><span class="eq">${v(subj)} = ${F.sub[subj](K)}</span><span class="why">substitute</span></div>`;
+  }
+  if (step > S.length + 1) {
+    const a = answer();
+    h += `<div class="ln final"><span class="eq">${v(subj)} = ${valid() ? n(a, dp) + " " + unit : "?"}</span>${valid() && Math.abs(a - Math.round(a * 10 ** dp) / 10 ** dp) > 1e-9 ? `<span class="why">to ${dp} decimal place${dp === 1 ? "" : "s"}</span>` : ""}</div>`;
+  }
+  $("sheet").innerHTML = h;
+  const T = total();
+  $("nextBtn").disabled = step >= T; $("nextBtn").textContent = step >= T ? "✓ Done" : "Next step ▶";
+  let msg;
+  if (step === 0) msg = subj === F.main ? `${v(subj)} is already the subject. Press Next to substitute.` : `Goal: get ${v(subj)} on its own on one side. What do we undo first?`;
+  else if (step <= S.length) msg = "Do the same thing to both sides, like a balance.";
+  else if (step === S.length + 1) msg = "Now put in the numbers we know.";
+  else msg = valid() ? `${lab[0].toUpperCase() + lab.slice(1)} = <b>${n(answer(), dp)} ${unit}</b>` : "These numbers don't make sense together. Try new numbers.";
+  $("msg").innerHTML = msg;
+}
+
+function setForm(k) {
+  fk = k; F = FORMS[k]; K = { ...F.init };
+  subj = Object.keys(F.vars).find((x) => x !== F.main);
+  document.querySelectorAll("#forms .btn").forEach((b) => b.classList.toggle("on", b.dataset.k === k));
+  $("key").innerHTML = Object.entries(F.vars).map(([s, [l, u]]) => `${v(s)} = ${l}${u && u !== l ? ` (${u})` : ""}`).join("<br>");
+  $("chips").innerHTML = Object.keys(F.vars).map((s) => `<button class="btn ghost" data-s="${s}">${v(s)}</button>`).join("");
+  $("prompt").innerHTML = {
+    bmi: `<b>🤔 Let's Think:</b> To make ${v("h")} the subject we undo the steps in reverse order. Why do we take only the <b>positive</b> square root?`,
+    speed: `<b>🤔 Let's Think:</b> ${v("D")} = ${v("S")}${v("T")}. Make ${v("S")} the subject, then ${v("T")}. What do you notice about the two steps?`,
+    temp: `<b>🤔 Let's Think:</b> Why must we take away 32 <b>before</b> dividing by 1.8?`,
+    rect: `<b>🤔 Let's Think:</b> Could you make ${v("l")} the subject by expanding the bracket first? Do you get the same answer?`,
+  }[k];
+  setSubj(subj, true);
+}
+function setSubj(s, quiet) {
+  subj = s; step = 0;
+  document.querySelectorAll("#chips .btn").forEach((b) => b.classList.toggle("on", b.dataset.s === s));
+  $("known").innerHTML = Object.entries(F.vars).filter(([x]) => x !== s).map(([x, [l, u, lo, hi, st]]) =>
+    `<div class="slider-row"><span>${v(x)} (${l})</span><input type="range" data-v="${x}" min="${lo}" max="${hi}" step="${st}" value="${K[x]}"><output>${K[x]}</output></div>`).join("") +
+    `<div class="ansbox" style="color:var(--muted)">${v(s)} = ?</div>`;
+  $("known").querySelectorAll("input").forEach((i) => i.addEventListener("input", () => { K[i.dataset.v] = +i.value; i.nextElementSibling.textContent = i.value; render(); }));
+  if (!quiet) MI.sound("tick");
+  render();
+}
+function newNumbers() {
+  /* pick values for every letter, then compute the subject's partner values so the set is consistent */
+  const vars = F.vars, keys = Object.keys(vars);
+  for (let tries = 0; tries < 200; tries++) {
+    const k = {};
+    keys.filter((x) => x !== F.main).forEach((x) => { const [, , lo, hi, st] = vars[x]; k[x] = +(lo + st * MI.rand(0, Math.round((hi - lo) / st))).toFixed(2); });
+    const mainVal = F.calc[F.main](k), [, , lo, hi, st, dp] = vars[F.main];
+    k[F.main] = +mainVal.toFixed(dp);
+    if (k[F.main] >= lo && k[F.main] <= hi && F.calc[subj](k) > 0) { K = k; break; }
+  }
+  setSubj(subj, true); MI.sound("pop");
+}
+$("forms").innerHTML = Object.entries(FORMS).map(([k, f]) => `<button class="btn ghost" data-k="${k}">${f.name}</button>`).join("");
+$("forms").addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (b) { setForm(b.dataset.k); MI.sound("pop"); } });
+$("chips").addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (b) setSubj(b.dataset.s); });
+$("nextBtn").addEventListener("click", () => { if (step < total()) { step++; MI.sound(step >= total() ? "win" : "pop"); render(); } });
+$("resetBtn").addEventListener("click", () => { step = 0; render(); });
+$("newBtn").addEventListener("click", newNumbers);
+setForm("bmi");
+
+})();
+</script>
+</body>
+</html>

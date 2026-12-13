@@ -132,6 +132,62 @@ window.SITE = {
         { num: "12.2", title: "Surface area of prisms and cylinders" },
         { num: "12.3", title: "Volume of prisms and cylinders" },
         { num: "12.4", title: "Surface area and volume of composite solids" }
+      ] },
+    /* ---------- Secondary 3 G1 ---------- */
+    { level: "sec3", course: "g1", num: 1, title: "Indices and Standard Form",
+      sections: [
+        { num: "1.1", title: "Index notation" },
+        { num: "1.2", title: "Zero index and negative index" },
+        { num: "1.3", title: "Standard form" },
+        { num: "1.4", title: "Compound interest" }
+      ] },
+    { level: "sec3", course: "g1", num: 2, title: "Map Scales",
+      sections: [
+        { num: "2.1", title: "Using map scales to find actual distance" },
+        { num: "2.2", title: "Using map scales to find actual area" }
+      ] },
+    { level: "sec3", course: "g1", num: 3, title: "Algebraic Expansion, Fractions and the nth Term",
+      sections: [
+        { num: "3.1", title: "Expansion of the product of two linear expressions" },
+        { num: "3.2", title: "Multiplication of simple algebraic fractions" },
+        { num: "3.3", title: "Division of simple algebraic fractions" },
+        { num: "3.4", title: "Finding the nth term of a number sequence" }
+      ] },
+    { level: "sec3", course: "g1", num: 4, title: "Factorisation and Formulas",
+      sections: [
+        { num: "4.1", title: "Factorisation of linear algebraic expressions" },
+        { num: "4.2", title: "Factorisation of quadratic expressions" },
+        { num: "4.3", title: "Changing the subject of a simple formula" }
+      ] },
+    { level: "sec3", course: "g1", num: 5, title: "Arc Lengths and Sector Areas",
+      sections: [
+        { num: "5.1", title: "Sectors and arcs" },
+        { num: "5.2", title: "Arc lengths" },
+        { num: "5.3", title: "Sector areas" }
+      ] },
+    { level: "sec3", course: "g1", num: 6, title: "Pyramids, Cones and Spheres",
+      sections: [
+        { num: "6.1", title: "Surface area and volume of pyramids" },
+        { num: "6.2", title: "Surface area and volume of cones" },
+        { num: "6.3", title: "Surface area and volume of spheres" },
+        { num: "6.4", title: "Surface area and volume of composite solids" }
+      ] },
+    { level: "sec3", course: "g1", num: 7, title: "Cumulative Frequency",
+      sections: [
+        { num: "7.1", title: "Range" },
+        { num: "7.2", title: "Cumulative frequency tables and diagrams" },
+        { num: "7.3", title: "Percentiles, quartiles and interquartile range" }
+      ] },
+    { level: "sec3", course: "g1", num: 8, title: "Graphs of Linear Equations",
+      sections: [
+        { num: "8.1", title: "Graphs of linear equations in the form Ax + By = C" }
+      ] },
+    { level: "sec3", course: "g1", num: 9, title: "Simultaneous Linear Equations",
+      sections: [
+        { num: "9.1", title: "Formulating a pair of simultaneous linear equations" },
+        { num: "9.2", title: "Solving by elimination" },
+        { num: "9.3", title: "Solving by substitution" },
+        { num: "9.4", title: "Solving by the graphical method" }
       ] }
   ],
 
@@ -614,6 +670,310 @@ window.SITE = {
       title: "Notes: Composite solids",
       blurb: "Splitting solids, and leaving out hidden faces.",
       path: "sec2/g1/ch12-prisms-cylinders/notes-12-4.html"
+    },
+    {
+      id: "s3g1-index-ladder",
+      level: "sec3", course: "g1", chapter: 1, section: "1.2",
+      type: "manipulative", stages: ["Teach", "We do"],
+      title: "Index Ladder",
+      blurb: "Step down a ladder of powers to see why a⁰ = 1 and a⁻ⁿ = 1/aⁿ.",
+      path: "sec3/g1/ch01-indices-standard-form/index-ladder.html"
+    },
+    {
+      id: "s3g1-standard-form-slider",
+      level: "sec3", course: "g1", chapter: 1, section: "1.3",
+      type: "manipulative", stages: ["Teach", "We do"],
+      title: "Standard Form Slider",
+      blurb: "Slide the decimal point to write big and small numbers in standard form.",
+      path: "sec3/g1/ch01-indices-standard-form/standard-form-slider.html"
+    },
+    {
+      id: "s3g1-map-scale-explorer",
+      level: "sec3", course: "g1", chapter: 2, section: "2.1",
+      type: "manipulative", stages: ["Teach", "We do"],
+      title: "Map Scale Explorer",
+      blurb: "Measure routes and count squares on an island map, then scale up.",
+      path: "sec3/g1/ch02-map-scales/map-scale-explorer.html"
+    },
+    {
+      id: "s3g1-quadratic-frame",
+      level: "sec3", course: "g1", chapter: 3, section: "3.1",
+      type: "manipulative", stages: ["Teach", "We do"],
+      title: "Multiplication Frame: Expand",
+      blurb: "Expand two brackets with algebra discs on the multiplication frame.",
+      path: "sec3/g1/ch03-algebraic-expressions/quadratic-frame.html"
+    },
+    {
+      id: "s3g1-quadratic-frame-factorise",
+      level: "sec3", course: "g1", chapter: 4, section: "4.2",
+      type: "manipulative", stages: ["Teach", "We do"],
+      title: "Multiplication Frame: Factorise",
+      blurb: "Try factor pairs until the diagonals add up to the middle term.",
+      path: "sec3/g1/ch03-algebraic-expressions/quadratic-frame.html#factorise"
+    },
+    {
+      id: "s3g1-formula-solver",
+      level: "sec3", course: "g1", chapter: 4, section: "4.3",
+      type: "manipulative", stages: ["Teach", "We do"],
+      title: "Formula Solver",
+      blurb: "Make any letter the subject, step by step, then substitute.",
+      path: "sec3/g1/ch04-factorisation-formulas/formula-solver.html"
+    },
+    {
+      id: "s3g1-sector-explorer",
+      level: "sec3", course: "g1", chapter: 5, section: "5.2",
+      type: "manipulative", stages: ["Teach", "We do"],
+      title: "Sector Explorer",
+      blurb: "Drag a sector open and compare its arc and area with the whole circle.",
+      path: "sec3/g1/ch05-arcs-sectors/sector-explorer.html"
+    },
+    {
+      id: "s3g1-fill-it-up",
+      level: "sec3", course: "g1", chapter: 6, section: "6.1",
+      type: "manipulative", stages: ["Teach", "We do"],
+      title: "Fill It Up",
+      blurb: "Pour beans from a pyramid, cone or sphere to find their volume formulas.",
+      path: "sec3/g1/ch06-pyramids-cones-spheres/fill-it-up.html"
+    },
+    {
+      id: "s3g1-cf-builder",
+      level: "sec3", course: "g1", chapter: 7, section: "7.2",
+      type: "manipulative", stages: ["Teach", "We do"],
+      title: "Cumulative Frequency Builder",
+      blurb: "Build a cumulative frequency curve and read off the median and quartiles.",
+      path: "sec3/g1/ch07-cumulative-frequency/cf-builder.html"
+    },
+    {
+      id: "s3g1-two-lines",
+      level: "sec3", course: "g1", chapter: 9, section: "9.4",
+      type: "manipulative", stages: ["Teach", "We do"],
+      title: "Where Lines Meet",
+      blurb: "Draw two linear equations and find the point that fits both.",
+      path: "sec3/g1/ch09-simultaneous-equations/two-lines.html"
+    },
+    {
+      id: "s3g1-notes-1-1",
+      level: "sec3", course: "g1", chapter: 1, section: "1.1",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Index notation",
+      blurb: "Bases, indices and evaluating powers.",
+      path: "sec3/g1/ch01-indices-standard-form/notes-1-1.html"
+    },
+    {
+      id: "s3g1-notes-1-2",
+      level: "sec3", course: "g1", chapter: 1, section: "1.2",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Zero and negative indices",
+      blurb: "Why a⁰ = 1 and a⁻ⁿ = 1/aⁿ.",
+      path: "sec3/g1/ch01-indices-standard-form/notes-1-2.html"
+    },
+    {
+      id: "s3g1-notes-1-3",
+      level: "sec3", course: "g1", chapter: 1, section: "1.3",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Standard form",
+      blurb: "Writing and calculating with A × 10ⁿ.",
+      path: "sec3/g1/ch01-indices-standard-form/notes-1-3.html"
+    },
+    {
+      id: "s3g1-notes-1-4",
+      level: "sec3", course: "g1", chapter: 1, section: "1.4",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Compound interest",
+      blurb: "Using T = P(1 + r/100)ⁿ, yearly or monthly.",
+      path: "sec3/g1/ch01-indices-standard-form/notes-1-4.html"
+    },
+    {
+      id: "s3g1-notes-2-1",
+      level: "sec3", course: "g1", chapter: 2, section: "2.1",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Map scales: actual distance",
+      blurb: "Scales as 1 : n, and converting map and actual lengths.",
+      path: "sec3/g1/ch02-map-scales/notes-2-1.html"
+    },
+    {
+      id: "s3g1-notes-2-2",
+      level: "sec3", course: "g1", chapter: 2, section: "2.2",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Map scales: actual area",
+      blurb: "Square the length scale to work with areas.",
+      path: "sec3/g1/ch02-map-scales/notes-2-2.html"
+    },
+    {
+      id: "s3g1-notes-3-1",
+      level: "sec3", course: "g1", chapter: 3, section: "3.1",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Expanding two brackets",
+      blurb: "Expanding (a + b)(c + d) with the multiplication frame.",
+      path: "sec3/g1/ch03-algebraic-expressions/notes-3-1.html"
+    },
+    {
+      id: "s3g1-notes-3-2",
+      level: "sec3", course: "g1", chapter: 3, section: "3.2",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Multiplying algebraic fractions",
+      blurb: "Cancel common factors, then multiply.",
+      path: "sec3/g1/ch03-algebraic-expressions/notes-3-2.html"
+    },
+    {
+      id: "s3g1-notes-3-3",
+      level: "sec3", course: "g1", chapter: 3, section: "3.3",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Dividing algebraic fractions",
+      blurb: "Multiply by the reciprocal.",
+      path: "sec3/g1/ch03-algebraic-expressions/notes-3-3.html"
+    },
+    {
+      id: "s3g1-notes-3-4",
+      level: "sec3", course: "g1", chapter: 3, section: "3.4",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: The nth term",
+      blurb: "Finding and using the nth term of a sequence.",
+      path: "sec3/g1/ch03-algebraic-expressions/notes-3-4.html"
+    },
+    {
+      id: "s3g1-notes-4-1",
+      level: "sec3", course: "g1", chapter: 4, section: "4.1",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Factorising linear expressions",
+      blurb: "Taking out the highest common factor.",
+      path: "sec3/g1/ch04-factorisation-formulas/notes-4-1.html"
+    },
+    {
+      id: "s3g1-notes-4-2",
+      level: "sec3", course: "g1", chapter: 4, section: "4.2",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Factorising quadratics",
+      blurb: "Factorising x² + px + q with the multiplication frame.",
+      path: "sec3/g1/ch04-factorisation-formulas/notes-4-2.html"
+    },
+    {
+      id: "s3g1-notes-4-3",
+      level: "sec3", course: "g1", chapter: 4, section: "4.3",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Changing the subject",
+      blurb: "Rearranging formulas, then substituting.",
+      path: "sec3/g1/ch04-factorisation-formulas/notes-4-3.html"
+    },
+    {
+      id: "s3g1-notes-5-1",
+      level: "sec3", course: "g1", chapter: 5, section: "5.1",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Sectors and arcs",
+      blurb: "Minor and major arcs and sectors.",
+      path: "sec3/g1/ch05-arcs-sectors/notes-5-1.html"
+    },
+    {
+      id: "s3g1-notes-5-2",
+      level: "sec3", course: "g1", chapter: 5, section: "5.2",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Arc length",
+      blurb: "Arc length as a fraction of the circumference.",
+      path: "sec3/g1/ch05-arcs-sectors/notes-5-2.html"
+    },
+    {
+      id: "s3g1-notes-5-3",
+      level: "sec3", course: "g1", chapter: 5, section: "5.3",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Sector area",
+      blurb: "Sector area as a fraction of the circle's area.",
+      path: "sec3/g1/ch05-arcs-sectors/notes-5-3.html"
+    },
+    {
+      id: "s3g1-notes-6-1",
+      level: "sec3", course: "g1", chapter: 6, section: "6.1",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Pyramids",
+      blurb: "Volume and surface area of pyramids.",
+      path: "sec3/g1/ch06-pyramids-cones-spheres/notes-6-1.html"
+    },
+    {
+      id: "s3g1-notes-6-2",
+      level: "sec3", course: "g1", chapter: 6, section: "6.2",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Cones",
+      blurb: "Volume and surface area of cones.",
+      path: "sec3/g1/ch06-pyramids-cones-spheres/notes-6-2.html"
+    },
+    {
+      id: "s3g1-notes-6-3",
+      level: "sec3", course: "g1", chapter: 6, section: "6.3",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Spheres",
+      blurb: "Volume and surface area of spheres and hemispheres.",
+      path: "sec3/g1/ch06-pyramids-cones-spheres/notes-6-3.html"
+    },
+    {
+      id: "s3g1-notes-6-4",
+      level: "sec3", course: "g1", chapter: 6, section: "6.4",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Composite solids",
+      blurb: "Adding and removing pyramids, cones and spheres.",
+      path: "sec3/g1/ch06-pyramids-cones-spheres/notes-6-4.html"
+    },
+    {
+      id: "s3g1-notes-7-1",
+      level: "sec3", course: "g1", chapter: 7, section: "7.1",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Range",
+      blurb: "Range and comparing how spread out data is.",
+      path: "sec3/g1/ch07-cumulative-frequency/notes-7-1.html"
+    },
+    {
+      id: "s3g1-notes-7-2",
+      level: "sec3", course: "g1", chapter: 7, section: "7.2",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Cumulative frequency",
+      blurb: "Cumulative frequency tables and curves.",
+      path: "sec3/g1/ch07-cumulative-frequency/notes-7-2.html"
+    },
+    {
+      id: "s3g1-notes-7-3",
+      level: "sec3", course: "g1", chapter: 7, section: "7.3",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Percentiles and quartiles",
+      blurb: "Median, quartiles and interquartile range from a curve.",
+      path: "sec3/g1/ch07-cumulative-frequency/notes-7-3.html"
+    },
+    {
+      id: "s3g1-notes-8-1",
+      level: "sec3", course: "g1", chapter: 8, section: "8.1",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Graphs of Ax + By = C",
+      blurb: "Gradient, intercept and drawing the graph.",
+      path: "sec3/g1/ch08-graphs-linear-equations/notes-8-1.html"
+    },
+    {
+      id: "s3g1-notes-9-1",
+      level: "sec3", course: "g1", chapter: 9, section: "9.1",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Forming simultaneous equations",
+      blurb: "Writing a pair of equations from a word problem.",
+      path: "sec3/g1/ch09-simultaneous-equations/notes-9-1.html"
+    },
+    {
+      id: "s3g1-notes-9-2",
+      level: "sec3", course: "g1", chapter: 9, section: "9.2",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Elimination method",
+      blurb: "Adding or subtracting equations to remove a variable.",
+      path: "sec3/g1/ch09-simultaneous-equations/notes-9-2.html"
+    },
+    {
+      id: "s3g1-notes-9-3",
+      level: "sec3", course: "g1", chapter: 9, section: "9.3",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Substitution method",
+      blurb: "Making one variable the subject and substituting.",
+      path: "sec3/g1/ch09-simultaneous-equations/notes-9-3.html"
+    },
+    {
+      id: "s3g1-notes-9-4",
+      level: "sec3", course: "g1", chapter: 9, section: "9.4",
+      type: "notes", stages: ["Teach", "Reinforce"],
+      title: "Notes: Graphical method",
+      blurb: "The solution is where the two lines meet.",
+      path: "sec3/g1/ch09-simultaneous-equations/notes-9-4.html"
     }
   ]
 };

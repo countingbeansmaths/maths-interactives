@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map Scale Explorer</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=14">
+<style>
+  .place { cursor: pointer; }
+  .place:hover circle.pin { stroke-width: 5; }
+  .cell { cursor: pointer; }
+  .work { font-family: "Times New Roman", Times, serif; font-size: 19px; line-height: 1.75; }
+  .work b { font-family: var(--font); }
+  .work .tot { color: var(--good); font-weight: 700; font-size: 21px; }
+  .work small { font-family: var(--font); color: var(--muted); }
+  .reveal { float: right; font: inherit; font-size: 13px; font-weight: 800; border: 0; border-radius: 9px; padding: 4px 10px; background: #e6edeb; color: var(--brand); cursor: pointer; text-transform: none; letter-spacing: 0; }
+  .legend-sq { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+</style>
+</head>
+<body data-item="s3g1-map-scale-explorer" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage">
+    <svg id="board" class="board" viewBox="0 0 900 570" aria-label="Map of Pebble Island">
+      <defs>
+        <pattern id="waves" width="60" height="30" patternUnits="userSpaceOnUse"><path d="M5 18 q7 -6 14 0 t14 0" fill="none" stroke="#a9d3ee" stroke-width="2"/></pattern>
+      </defs>
+      <g id="gMap"></g><g id="gGrid"></g><g id="gTop"></g>
+    </svg>
+    <div class="ctl-bar no-print" id="barD">
+      <span class="ends" id="msgD" style="flex:1;white-space:normal">Tap two places to measure the distance. Keep tapping to build a route.</span>
+      <button class="btn ghost" id="undoBtn">↶ Undo</button>
+      <button class="btn ghost" id="clrBtn">🗑 Clear route</button>
+    </div>
+    <div class="ctl-bar no-print" id="barA" hidden>
+      <span class="ends" id="msgA" style="flex:1;white-space:normal">Tap the squares you want to count.</span>
+      <label class="ends">Grid <select id="gridSel"><option value="2">2 cm</option><option value="1">1 cm</option></select></label>
+      <button class="btn ghost" id="clrCells">🗑 Clear</button>
+      <button class="btn manipulative" id="autoBtn">Show the count</button>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="tabs no-print"><button id="tabD" class="on">Distance</button><button id="tabA">Area</button></div>
+    <div class="card"><h3>Map scale</h3><div class="presets" id="scales"></div></div>
+    <div id="paneD" class="panel">
+      <div class="card readout"><h3>Route</h3><div id="route" style="font-size:16px;color:var(--muted)">No places yet.</div>
+        <div class="row"><span>On the map</span><b id="mapLen">–</b></div></div>
+      <div class="card"><h3>Actual distance <button class="reveal" id="revD">Reveal</button></h3><div class="work" id="workD"></div></div>
+    </div>
+    <div id="paneA" class="panel" hidden>
+      <div class="card readout"><h3>Your count</h3>
+        <div class="row"><span>Squares tapped</span><b id="nTap">0</b></div>
+        <div class="row"><span>Area of 1 square</span><b id="sqArea">4 cm²</b></div>
+        <div class="row"><span>Map area (about)</span><b id="mapArea">–</b></div>
+        <div id="autoInfo" style="font-size:14px;margin-top:6px"></div></div>
+      <div class="card"><h3>Actual area <button class="reveal" id="revA">Reveal</button></h3><div class="work" id="workA"></div></div>
+    </div>
+    <div class="prompt" id="prompt"></div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=14"></script>
+<script src="../../../assets/js/common.js?v=14"></script>
+<script>
+(function () {
+
+const svg = document.getElementById("board"), $ = (id) => document.getElementById(id);
+const CM = 38, OX = 22, OY = 20;               /* 1 cm on the map = 38 px on screen */
+const X = (c) => OX + c * CM, Y = (c) => OY + c * CM;
+const SCALES = [25000, 50000, 100000, 200000];
+let scale = 50000, mode = "D", route = [], showD = false, showA = false, grid = 2, tapped = new Set(), showAuto = false;
+
+/* ---------- the island (in map cm) ---------- */
+const SHORE = [[2, 3], [3.5, 1.6], [6, 2.2], [8.5, 1.3], [11, 2.3], [13.5, 1.7], [16, 2.5], [18.5, 1.9], [20.7, 3.3], [21.1, 5.6], [19.7, 7.3], [20.6, 9.6], [18.7, 11.9], [15.6, 12.5], [13, 11.3], [10.5, 12.7], [7.5, 11.9], [5, 12.7], [2.4, 11.5], [1.4, 9], [2.5, 6.9], [1.3, 5]];
+function smooth(pts) { /* closed Catmull-Rom → Bézier */
+  const n = pts.length, P = (i) => pts[(i + n) % n];
+  let d = `M ${X(P(0)[0])} ${Y(P(0)[1])}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C ${X(c1[0])} ${Y(c1[1])}, ${X(c2[0])} ${Y(c2[1])}, ${X(p2[0])} ${Y(p2[1])}`;
+  }
+  return d + " Z";
+}
+const PLACES = [
+  { n: "Jetty", c: [3, 10], i: "⚓" }, { n: "Lighthouse", c: [3, 4], i: "🗼" }, { n: "Hilltop", c: [11, 4], i: "⛰️" },
+  { n: "Waterfall", c: [8, 8], i: "💧" }, { n: "Village", c: [15, 10], i: "🏘️" }, { n: "Campsite", c: [18, 4], i: "⛺" },
+];
+const ISLAND = smooth(SHORE);
+
+function drawMap() {
+  let h = `<rect width="900" height="570" fill="#d7ecf9"/><rect width="900" height="570" fill="url(#waves)"/>`;
+  h += `<path id="island" d="${ISLAND}" fill="#eef4d6" stroke="#9fb86a" stroke-width="4"/>`;
+  /* a few friendly map details */
+  h += `<path d="M ${X(8)} ${Y(8)} C ${X(9)} ${Y(9.5)}, ${X(11)} ${Y(9)}, ${X(13)} ${Y(11.2)}" fill="none" stroke="#74c0fc" stroke-width="5" stroke-linecap="round"/>`;
+  [[6, 5], [6.8, 5.6], [7.5, 4.8], [14, 6], [14.8, 6.6], [15.5, 5.8], [17, 8], [5, 8.5], [12, 8]].forEach(([a, b]) => h += `<circle cx="${X(a)}" cy="${Y(b)}" r="9" fill="#b2d98a"/><circle cx="${X(a)}" cy="${Y(b)}" r="5" fill="#8fc46a"/>`);
+  h += `<path d="M ${X(10)} ${Y(4.6)} l 38 -34 l 38 34 z" fill="#d9c9a8" stroke="#b09a74" stroke-width="2"/>`;
+  /* north arrow + scale */
+  h += `<g transform="translate(860 470)"><path d="M0 -34 L10 0 L0 -8 L-10 0 Z" fill="#1c2140"/><text y="18" text-anchor="middle" font-size="17" font-weight="800">N</text></g>`;
+  const kmPerCm = scale / 100000, barKm = kmPerCm <= 0.25 ? 1 : kmPerCm <= 0.5 ? 2 : kmPerCm <= 1 ? 4 : 8, barCm = barKm / kmPerCm;
+  h += `<g transform="translate(${X(0.6)} 540)"><rect x="-8" y="-30" width="${barCm * CM + 120}" height="46" rx="8" fill="#fff" fill-opacity=".9"/>`;
+  for (let i = 0; i < barCm; i++) h += `<rect x="${i * CM}" y="0" width="${CM}" height="8" fill="${i % 2 ? "#fff" : "#1c2140"}" stroke="#1c2140"/>`;
+  h += `<text x="0" y="-8" font-size="13" text-anchor="middle">0</text><text x="${barCm * CM}" y="-8" font-size="13" text-anchor="middle">${barKm} km</text><text x="${barCm * CM + 18}" y="8" font-size="16" font-weight="800">Scale 1 : ${scale.toLocaleString("en-GB").replace(/,/g, " ")}</text></g>`;
+  h += `<text x="${X(11)}" y="${Y(13.6)}" text-anchor="middle" font-size="20" font-weight="800" fill="#56703a" letter-spacing="2">PEBBLE ISLAND</text>`;
+  $("gMap").innerHTML = h;
+}
+
+/* ---------- distance ---------- */
+const dcm = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const r1 = (v) => Math.round(v * 10) / 10;
+function routeLen() { let s = 0; for (let i = 1; i < route.length; i++) s += r1(dcm(PLACES[route[i - 1]].c, PLACES[route[i]].c)); return r1(s); }
+function drawTop() {
+  let h = "";
+  if (mode === "D") {
+    for (let i = 1; i < route.length; i++) {
+      const a = PLACES[route[i - 1]].c, b = PLACES[route[i]].c, L = dcm(a, b), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+      h += `<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="#e5484d" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 0"/>`;
+      for (let k = 1; k < L; k++) { const px = a[0] + ux * k, py = a[1] + uy * k; h += `<line x1="${X(px) - uy * 8}" y1="${Y(py) + ux * 8}" x2="${X(px) + uy * 8}" y2="${Y(py) - ux * 8}" stroke="#e5484d" stroke-width="2.5"/>`; }
+      const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      h += `<g><rect x="${X(mx) - 34}" y="${Y(my) - 30}" width="68" height="24" rx="7" fill="#fff" stroke="#e5484d"/><text x="${X(mx)}" y="${Y(my) - 18}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="800" fill="#c92a2a">${r1(L)} cm</text></g>`;
+    }
+  }
+  PLACES.forEach((p, i) => {
+    const on = route.includes(i);
+    h += `<g class="place" data-i="${i}" style="${mode === "A" ? "pointer-events:none;opacity:.55" : ""}"><circle class="pin" cx="${X(p.c[0])}" cy="${Y(p.c[1])}" r="10" fill="${on ? "#e5484d" : "#fff"}" stroke="#1c2140" stroke-width="3"/>
+      <text x="${X(p.c[0])}" y="${Y(p.c[1]) + 28}" text-anchor="middle" font-size="16" font-weight="800" fill="#1c2140" paint-order="stroke" stroke="#fff" stroke-width="4">${p.i} ${p.n}</text></g>`;
+  });
+  $("gTop").innerHTML = h;
+  $("gTop").querySelectorAll(".place").forEach((g) => g.addEventListener("click", () => tapPlace(+g.dataset.i)));
+}
+function tapPlace(i) {
+  if (route[route.length - 1] === i) return;
+  route.push(i); MI.sound("pop"); paintD();
+}
+function paintD() {
+  drawTop();
+  $("route").innerHTML = route.length ? route.map((i) => `<b style="color:var(--ink)">${PLACES[i].n}</b>`).join(" → ") : "No places yet.";
+  const L = routeLen();
+  $("mapLen").textContent = route.length > 1 ? `${L} cm` : "–";
+  $("msgD").innerHTML = route.length === 0 ? "Tap two places to measure the distance. Keep tapping to build a route." : route.length === 1 ? `From ${PLACES[route[0]].n}… now tap another place.` : "Each tick on the red line is 1 cm on the map.";
+  const k = scale / 100000;
+  let w = "";
+  if (route.length > 1) {
+    w = `1 cm represents ${fmt(scale)} cm<br>= ${fmt(scale / 100)} m = <b>${k} km</b><br>${L} cm represents ${L} × ${k}<br><span class="tot">= ${fmtD(L * k)} km</span>`;
+    if (route.length > 2) w += `<br><small>Each part was rounded to 0.1 cm before adding.</small>`;
+  }
+  $("workD").innerHTML = route.length < 2 ? `<small>Measure a distance first.</small>` : showD ? w : `<small>Work it out first: 1 cm on the map represents how many km?</small>`;
+  $("revD").textContent = showD ? "Hide" : "Reveal";
+}
+const fmt = (n) => Number(n).toLocaleString("en-GB", { maximumFractionDigits: 4 }).replace(/,/g, " ");
+const fmtD = (n) => fmt(Math.round(n * 10000) / 10000);
+$("undoBtn").addEventListener("click", () => { route.pop(); paintD(); });
+$("clrBtn").addEventListener("click", () => { route = []; paintD(); });
+$("revD").addEventListener("click", () => { showD = !showD; if (showD) MI.sound("good"); paintD(); });
+
+/* ---------- area ---------- */
+const W_CM = (900 - OX) / CM, H_CM = (570 - OY - 40) / CM;
+const cover = {};   /* grid size → Map(key → fraction covered) */
+function coverage(g) {
+  if (cover[g]) return cover[g];
+  const path = document.getElementById("island"), m = new Map(), S = 8, pt = svg.createSVGPoint();
+  for (let cy = 0; cy * g < 13.4; cy++) for (let cx = 0; cx * g < 22; cx++) {
+    let inside = 0;
+    for (let a = 0; a < S; a++) for (let b = 0; b < S; b++) { pt.x = X((cx + (a + .5) / S) * g); pt.y = Y((cy + (b + .5) / S) * g); if (path.isPointInFill(pt)) inside++; }
+    if (inside) m.set(cx + "," + cy, inside / (S * S));
+  }
+  return (cover[g] = m);
+}
+function drawGrid() {
+  if (mode !== "A") { $("gGrid").innerHTML = ""; return; }
+  const g = grid, cov = coverage(g);
+  let h = "";
+  for (let cy = 0; cy * g < 13.4; cy++) for (let cx = 0; cx * g < 22; cx++) {
+    const k = cx + "," + cy, f = cov.get(k) || 0, x = X(cx * g), y = Y(cy * g), s = g * CM;
+    let fill = "transparent";
+    if (showAuto && f > 0.999) fill = "rgba(26,158,85,.35)"; else if (showAuto && f >= 0.5) fill = "rgba(224,155,0,.38)"; else if (showAuto && f > 0) fill = "rgba(150,150,170,.12)";
+    h += `<rect class="cell" data-k="${k}" x="${x}" y="${y}" width="${s}" height="${s}" fill="${fill}" stroke="#5d6585" stroke-opacity=".35" stroke-width="1"/>`;
+    if (tapped.has(k)) h += `<text x="${x + s / 2}" y="${y + s / 2}" text-anchor="middle" dominant-baseline="central" font-size="${g === 1 ? 20 : 12}" font-weight="900" fill="#2f7fe0" pointer-events="none">✓</text>`;
+  }
+  $("gGrid").innerHTML = h;
+}
+$("gGrid").addEventListener("click", (e) => {
+  const c = e.target.closest(".cell"); if (!c) return;
+  const k = c.dataset.k; tapped.has(k) ? tapped.delete(k) : tapped.add(k);
+  MI.sound("tick"); paintA();
+});
+function paintA() {
+  drawGrid();
+  const g = grid, sq = g * g, cov = coverage(g);
+  $("nTap").textContent = tapped.size; $("sqArea").textContent = `${sq} cm²`;
+  const mapA = tapped.size * sq;
+  $("mapArea").textContent = tapped.size ? `${fmt(mapA)} cm²` : "–";
+  let full = 0, half = 0, exact = 0;
+  cov.forEach((f) => { if (f > 0.999) full++; else if (f >= 0.5) half++; exact += f; });
+  $("autoInfo").innerHTML = showAuto ? `<span class="legend-sq" style="background:rgba(26,158,85,.5)"></span>${full} full &nbsp; <span class="legend-sq" style="background:rgba(224,155,0,.55)"></span>${half} half or more<br>Estimate: (${full} + ${half}) × ${sq} = <b>${fmt((full + half) * sq)} cm²</b>` : "";
+  $("msgA").innerHTML = showAuto ? "Green: whole square. Orange: half or more, count as 1. Grey: less than half, leave out." : `Count whole squares, and squares that are at least half covered. Each square is ${sq} cm².`;
+  const k = scale / 100000, use = mapA || (full + half) * sq;
+  const w = `1 cm represents ${k} km<br>1 cm² represents ${k}² = <b>${fmt(k * k)} km²</b><br>${fmt(use)} cm² represents ${fmt(use)} × ${fmt(k * k)}<br><span class="tot">≈ ${fmtD(use * k * k)} km²</span>` +
+    (showAuto ? `<br><small>A computer count of tiny pieces gives a map area of ${fmt(Math.round(exact * sq * 10) / 10)} cm². How close were you?</small>` : "");
+  $("workA").innerHTML = !use ? `<small>Count some squares first.</small>` : showA ? w : `<small>Hint: square the scale. 1 cm² on the map represents how many km²?</small>`;
+  $("revA").textContent = showA ? "Hide" : "Reveal";
+  $("autoBtn").textContent = showAuto ? "Hide the count" : "Show the count";
+}
+$("autoBtn").addEventListener("click", () => { showAuto = !showAuto; if (showAuto) MI.sound("good"); paintA(); });
+$("clrCells").addEventListener("click", () => { tapped.clear(); paintA(); });
+$("gridSel").addEventListener("change", () => { grid = +$("gridSel").value; tapped.clear(); MI.sound("pop"); paintA(); });
+$("revA").addEventListener("click", () => { showA = !showA; if (showA) MI.sound("good"); paintA(); });
+
+/* ---------- scale + tabs ---------- */
+$("scales").innerHTML = SCALES.map((s) => `<button class="btn ghost" data-s="${s}">1 : ${fmt(s)}</button>`).join("");
+$("scales").addEventListener("click", (e) => {
+  const b = e.target.closest(".btn"); if (!b) return;
+  scale = +b.dataset.s; MI.sound("tick");
+  document.querySelectorAll("#scales .btn").forEach((x) => x.classList.toggle("on", x === b));
+  drawMap(); mode === "D" ? paintD() : paintA();
+});
+const PROMPT = {
+  D: "<b>🤔 Let's Think:</b> Change the scale from 1 : 50 000 to 1 : 100 000. The map distance stays the same. What happens to the actual distance? Why?",
+  A: "<b>🤔 Let's Think:</b> Why do we <b>square</b> the scale for area? Switch to the 1 cm grid. Is your estimate better? Why?",
+};
+function setMode(m) {
+  mode = m;
+  $("tabD").classList.toggle("on", m === "D"); $("tabA").classList.toggle("on", m === "A");
+  $("paneD").hidden = m !== "D"; $("paneA").hidden = m !== "A"; $("barD").hidden = m !== "D"; $("barA").hidden = m !== "A";
+  $("prompt").innerHTML = PROMPT[m];
+  m === "D" ? paintD() : paintA();
+  drawTop();
+}
+$("tabD").addEventListener("click", () => setMode("D")); $("tabA").addEventListener("click", () => setMode("A"));
+document.querySelector('#scales .btn[data-s="50000"]').classList.add("on");
+drawMap();
+setMode(location.hash === "#area" ? "A" : "D");
+
+})();
+</script>
+</body>
+</html>

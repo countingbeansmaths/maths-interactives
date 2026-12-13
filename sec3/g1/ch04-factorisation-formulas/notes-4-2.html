@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes 4.2: Factorisation of Quadratic Expressions</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=14">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  table.frame { width: auto; min-width: 220px; margin: 6px 0; font-family: "Times New Roman", Times, serif; }
+  table.frame th, table.frame td { font-size: 19px; text-align: center; padding: 6px 14px; text-transform: none; letter-spacing: 0; }
+  table.frame th { color: var(--ink); background: #eef4f1; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 420px; margin: 6px auto; }
+  .sumup { columns: 2; column-gap: 24px; } @media (max-width: 760px) { .sumup { columns: 1; } }
+</style>
+</head>
+<body data-item="s3g1-notes-4-2" data-root="../../../">
+<div class="sheet">
+  <h1>4.2 Factorisation of Quadratic Expressions</h1>
+  <p class="sub">Sec 3 G1 · Chapter 4 Factorisation and Formulas</p>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="../ch03-algebraic-expressions/quadratic-frame.html#factorise">✋ Try the Multiplication Frame</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>factorise quadratic expressions of the form <i class="m">x</i>² + <i class="m">p</i><i class="m">x</i> + <i class="m">q</i> using the multiplication frame</li><li>decide the signs in the brackets from the signs of <i class="m">p</i> and <i class="m">q</i></li><li>factorise special cases such as <i class="m">x</i>² − 25 and <i class="m">x</i>² + 6<i class="m">x</i></li><li>check a factorisation by expanding, and use factorisation in area problems</li></ul></div>
+
+<div class="key"><div class="big"><i class="m">x</i>² + <i class="m">p</i><i class="m">x</i> + <i class="m">q</i> = (<i class="m">x</i> + <i class="m">a</i>)(<i class="m">x</i> + <i class="m">b</i>), &nbsp; where <i class="m">a</i> × <i class="m">b</i> = <i class="m">q</i> and <i class="m">a</i> + <i class="m">b</i> = <i class="m">p</i></div><p>Find two numbers that <b>multiply</b> to give the constant term and <b>add</b> to give the coefficient of <i class="m">x</i>. The multiplication frame shows why.</p></div>
+<p><b>3 steps with the frame:</b> (1) put <i class="m">x</i>² top-left and the constant bottom-right; (2) try a factor pair of the constant for the other two cells of the frame; (3) check that the two diagonal cells add up to the <i class="m">x</i> term. If not, try another pair.</p>
+<h2><span class="n">1</span> Positive constant term</h2>
+<div class="two"><div class="card we"><span class="lbl">Example 1</span><p class="q">Factorise <i class="m">x</i>² + 7<i class="m">x</i> + 10.</p><table class="tbl c frame"><tr><th>multiply</th><th><i class="m">x</i></th><th>+2</th></tr><tr><th><i class="m">x</i></th><td><i class="m">x</i>²</td><td>2<i class="m">x</i></td></tr><tr><th>+5</th><td>5<i class="m">x</i></td><td>10</td></tr></table><p class="cap">5<i class="m">x</i> + 2<i class="m">x</i> = 7<i class="m">x</i> ✓</p><div class="math">Factor pairs of 10: 1 × 10, <b>2 × 5</b><br>2 + 5 = 7 ✓<br><i class="m">x</i>² + 7<i class="m">x</i> + 10 = (<i class="m">x</i> + 2)(<i class="m">x</i> + 5)</div></div><div class="card we"><span class="lbl">Example 2</span><p class="q">Factorise <i class="m">x</i>² − 9<i class="m">x</i> + 14.</p><table class="tbl c frame"><tr><th>multiply</th><th><i class="m">x</i></th><th>−2</th></tr><tr><th><i class="m">x</i></th><td><i class="m">x</i>²</td><td>−2<i class="m">x</i></td></tr><tr><th>−7</th><td>−7<i class="m">x</i></td><td>14</td></tr></table><div class="math">Constant +14 and <i class="m">x</i> term −9: both numbers are negative.<br>(−2) × (−7) = 14, &nbsp; (−2) + (−7) = −9 ✓<br><i class="m">x</i>² − 9<i class="m">x</i> + 14 = (<i class="m">x</i> − 2)(<i class="m">x</i> − 7)</div></div></div>
+<h2><span class="n">2</span> Negative constant term</h2>
+<div class="two"><div class="card we"><span class="lbl">Example 3</span><p class="q">Factorise <i class="m">x</i>² − 2<i class="m">x</i> − 15.</p><div class="math">Negative constant: one number is positive, one negative.<br>3 × (−5) = −15, &nbsp; 3 + (−5) = −2 ✓<br><i class="m">x</i>² − 2<i class="m">x</i> − 15 = (<i class="m">x</i> + 3)(<i class="m">x</i> − 5)</div></div><div class="card we"><span class="lbl">Example 4</span><p class="q">Factorise <i class="m">x</i>² + 2<i class="m">x</i> − 15.</p><div class="math">(−3) × 5 = −15, &nbsp; (−3) + 5 = 2 ✓<br><i class="m">x</i>² + 2<i class="m">x</i> − 15 = (<i class="m">x</i> − 3)(<i class="m">x</i> + 5)</div></div></div>
+<table class="tbl c"><tr><th>Constant <i class="m">q</i></th><th><i class="m">x</i> term <i class="m">p</i></th><th>Signs in the brackets</th></tr><tr><td>positive</td><td>positive</td><td>both +</td></tr><tr><td>positive</td><td>negative</td><td>both −</td></tr><tr><td>negative</td><td>either</td><td>one +, one −</td></tr></table>
+<h2><span class="n">3</span> Special cases</h2>
+<div class="two"><div class="card we"><span class="lbl">Example 5</span><p class="q">Factorise <i class="m">x</i>² − 25.</p><div class="math">Think of it as <i class="m">x</i>² + 0<i class="m">x</i> − 25.<br>5 × (−5) = −25, &nbsp; 5 + (−5) = 0 ✓<br><i class="m">x</i>² − 25 = (<i class="m">x</i> + 5)(<i class="m">x</i> − 5)</div></div><div class="card we"><span class="lbl">Example 6</span><p class="q">Factorise <i class="m">x</i>² + 6<i class="m">x</i>.</p><div class="math">No constant term: <i class="m">x</i> is a common factor.<br><i class="m">x</i>² + 6<i class="m">x</i> = <i class="m">x</i>(<i class="m">x</i> + 6)</div></div></div>
+<div class="card we"><span class="lbl">Example 7</span><p class="q">The area of a rectangle is (<i class="m">x</i>² + 5<i class="m">x</i> + 6) cm². (a) Factorise to find the length of each side. (b) Each side is increased by 3 cm. Find the new area, expanded.</p><div class="math">(a) <i class="m">x</i>² + 5<i class="m">x</i> + 6 = (<i class="m">x</i> + 2)(<i class="m">x</i> + 3), so the sides are (<i class="m">x</i> + 2) cm and (<i class="m">x</i> + 3) cm<br>(b) New sides: (<i class="m">x</i> + 5) and (<i class="m">x</i> + 6)<br>New area = (<i class="m">x</i> + 5)(<i class="m">x</i> + 6) = (<i class="m">x</i>² + 11<i class="m">x</i> + 30) cm²</div></div>
+<div class="tip">💡 Check by expanding your answer: (<i class="m">x</i> + 3)(<i class="m">x</i> − 5) = <i class="m">x</i>² − 5<i class="m">x</i> + 3<i class="m">x</i> − 15 = <i class="m">x</i>² − 2<i class="m">x</i> − 15 ✓</div>
+
+
+  <h2><span class="n">✓</span> Quick check</h2>
+<div class="check" id="check"></div>
+  <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-4-1.html">← 4.1 Factorising linear expressions</a><a class="btn ghost" href="notes-4-3.html">4.3 Changing the subject →</a></div>
+
+</div>
+<script src="../../../assets/js/catalog.js?v=14"></script>
+<script src="../../../assets/js/common.js?v=14"></script>
+<script src="../../../assets/js/notes.js?v=14"></script>
+<script src="../../../assets/js/quiz.js?v=14"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+/* poly([[3, "{x}²", "x^2"], [-2, "{x}", "x"], [5, "", ""]]) → "3{x}² − 2{x} + 5"; pp(...) → "+3*x^2-2*x+5" for the checker */
+const poly = (t) => { let s = ""; t.filter(([c]) => c !== 0).forEach(([c, v], i) => { const a = Math.abs(c), b = v ? (a === 1 ? "" : n(a)) + v : n(a); s += i === 0 ? (c < 0 ? "−" : "") + b : (c < 0 ? " − " : " + ") + b; }); return s || "0"; };
+const pp = (t) => t.filter(([c]) => c !== 0).map(([c, , v]) => (c < 0 ? "-" : "+") + Math.abs(c) + (v ? "*" + v : "")).join("") || "0";
+const sf = (x, k = 3) => n(Number(x.toPrecision(k)), 6);
+const SUP = (k) => `<sup>${String(k).replace("-", "−")}</sup>`;
+/* ordinary number with spaces in groups of 3 on both sides of the point (textbook style) */
+const ORD = (x) => { const d = x === 0 ? 0 : Math.max(0, Math.min(20, 9 - Math.floor(Math.log10(Math.abs(x))))); let t = Math.abs(x).toFixed(d); if (t.includes(".")) t = t.replace(/0+$/, "").replace(/\.$/, ""); let [a, b = ""] = t.split("."); a = a.replace(/\B(?=(\d{3})+(?!\d))/g, " "); b = b.replace(/(\d{3})(?=\d)/g, "$1 "); return (x < 0 ? "−" : "") + (b ? a + "." + b : a); };
+
+QZ.mount(document.getElementById("check"), [
+() => { let a, b; do { a = nz(-9, 9); b = nz(-9, 9); } while (a + b === 0 || Math.abs(a * b) > 60);
+  const br = (k) => `({x} ${k < 0 ? "−" : "+"} ${Math.abs(k)})`;
+  return { q: `Factorise ${poly([[1, "{x}²"], [a + b, "{x}"], [a * b, ""]])}.`, a: { expr: `(x${a < 0 ? "" : "+"}${a})(x${b < 0 ? "" : "+"}${b})` },
+    w: `Find two numbers that multiply to ${n(a * b)} and add to ${n(a + b)}: ${n(a)} and ${n(b)}.<br>` +
+      tbl([["×", "{x}", (a < 0 ? "−" : "+") + Math.abs(a)], ["{x}", "{x}²", lin([[a, "x"]])], [(b < 0 ? "−" : "+") + Math.abs(b), lin([[b, "x"]]), n(a * b)]]) +
+      `${poly([[1, "{x}²"], [a + b, "{x}"], [a * b, ""]])} = ${br(a)}${br(b)}` }; },
+() => { if (Math.random() < .5) { const k = R(2, 12);
+    return { q: `Factorise {x}² − ${k * k}.`, a: { expr: `(x+${k})(x-${k})` },
+      w: `Think of it as {x}² + 0{x} − ${k * k}.<br>${k} × (−${k}) = −${k * k} and ${k} + (−${k}) = 0<br>{x}² − ${k * k} = ({x} + ${k})({x} − ${k})` }; }
+  const k = nz(-12, 12);
+  return { q: `Factorise ${poly([[1, "{x}²"], [k, "{x}"]])}.`, a: { expr: `x(x${k < 0 ? "" : "+"}${k})` },
+    w: `{x} is a common factor of both terms.<br>${poly([[1, "{x}²"], [k, "{x}"]])} = {x}(${lin([[1, "x"], [k, ""]])})` }; },
+() => { let a, b; do { a = nz(-5, 6); b = nz(-5, 6); } while (a === b || a + b === 0); const up = Math.random() < .5, d = R(1, 3) * (up ? 1 : -1), A = a + d, B = b + d;
+  return { q: `The area of a rectangle is (${poly([[1, "{x}²"], [a + b, "{x}"], [a * b, ""]])}) cm².<br>(a) Factorise the expression. (b) Each side is ${up ? "increased" : "decreased"} by ${Math.abs(d)} cm. Find the new area, expanded.`,
+    a: { parts: [{ label: "(a)", expr: `(x${a < 0 ? "" : "+"}${a})(x${b < 0 ? "" : "+"}${b})` }, { label: "(b)", unit: "cm²", expr: pp([[1, , "x^2"], [A + B, , "x"], [A * B, , ""]]) }] },
+    w: `(a) ${poly([[1, "{x}²"], [a + b, "{x}"], [a * b, ""]])} = (${lin([[1, "x"], [a, ""]])})(${lin([[1, "x"], [b, ""]])})<br>(b) New sides: (${lin([[1, "x"], [A, ""]])}) and (${lin([[1, "x"], [B, ""]])})<br>New area = ${poly([[1, "{x}²"], [A + B, "{x}"], [A * B, ""]])}` }; },
+], { like: true });
+QZ.likeTerms(document.querySelector(".sheet"));
+})();
+</script>
+</body>
+</html>

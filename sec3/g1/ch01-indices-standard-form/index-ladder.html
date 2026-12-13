@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Index Ladder</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=14">
+<style>
+  .rung { transition: opacity .45s, transform .45s; }
+  .rung.hide { opacity: 0; transform: translateY(-14px); }
+  .rule { font-family: "Times New Roman", Times, serif; font-size: 24px; text-align: center; line-height: 1.9; }
+  .rule .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: 20px; line-height: 1.15; }
+  .rule .frac span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 4px; }
+</style>
+</head>
+<body data-item="s3g1-index-ladder" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage">
+    <svg id="board" class="board" viewBox="0 0 900 590" aria-label="Ladder of powers"></svg>
+    <div class="ctl-bar no-print">
+      <span class="ends" id="msg" style="flex:1;white-space:normal">Each step down, we divide by the base.</span>
+      <button class="btn ghost" id="resetBtn">↺ Start again</button>
+      <button class="btn manipulative" id="stepBtn">Step down ▼</button>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="card"><h3>Base</h3><div class="presets" id="bases"></div></div>
+    <div class="card toggles">
+      <label><input type="checkbox" id="optPow"> Write fractions as 1 over a power</label>
+      <label><input type="checkbox" id="optDec"> Show decimals too</label>
+    </div>
+    <div class="card"><h3>What do you notice? <button class="reveal" id="ruleBtn" style="float:right;font:inherit;font-size:13px;font-weight:800;border:0;border-radius:9px;padding:4px 10px;background:#e6edeb;color:var(--brand);cursor:pointer">Reveal</button></h3>
+      <div class="rule" id="rule"><span style="font-family:var(--font);font-size:15px;color:var(--muted)">Step all the way down first.</span></div></div>
+    <div class="prompt"><b>🤔 Let's Think:</b> What is any base to the power 0? How is <span class="mx"><i class="m">a</i><sup>−<i class="m">n</i></sup></span> linked to <span class="mx"><i class="m">a</i><sup><i class="m">n</i></sup></span>? Now try base 0. Why can <i class="m">a</i> not be zero?</div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=14"></script>
+<script src="../../../assets/js/common.js?v=14"></script>
+<script src="../../../assets/js/geo.js?v=14"></script>
+<script>
+(function () {
+
+const G = window.GEO, svg = document.getElementById("board"), $ = (id) => document.getElementById(id);
+const BASES = [2, 3, 4, 5, 10, 0];
+const TOP = 4, BOT = -4, ROW = 60, Y0 = 50;
+let base = 3, shown = 1; /* exponents shown: TOP down to `shown` */
+const SERIF = `font-family="'Times New Roman', Times, serif"`;
+
+/* SVG text helpers */
+const pow = (x, y, b, n, size = 34) =>
+  `<text x="${x}" y="${y}" text-anchor="end" dominant-baseline="central" font-size="${size}" ${SERIF}>${b}<tspan dy="-14" font-size="${size * 0.62}">${n < 0 ? "−" + -n : n}</tspan></text>`;
+function frac(x, y, top, bot, col = "#1c2140") {
+  const w = Math.max(String(top).length, String(bot).replace(/<[^>]+>/g, "").length) * 13 + 14;
+  return `<g fill="${col}" ${SERIF}><text x="${x}" y="${y - 15}" text-anchor="middle" dominant-baseline="central" font-size="24">${top}</text>
+    <line x1="${x - w / 2}" y1="${y}" x2="${x + w / 2}" y2="${y}" stroke="${col}" stroke-width="2"/>
+    <text x="${x}" y="${y + 16}" text-anchor="middle" dominant-baseline="central" font-size="24">${bot}</text></g>`;
+}
+const fmtNum = (n) => n.toLocaleString("en-GB").replace(/,/g, " ");
+
+function valueSVG(n, x, y) {
+  if (base === 0) {
+    if (n >= 1) return `<text x="${x}" y="${y}" dominant-baseline="central" font-size="32" ${SERIF}>0</text>`;
+    return "";
+  }
+  if (n >= 0) {
+    const v = base ** n;
+    return `<text x="${x}" y="${y}" dominant-baseline="central" font-size="32" ${SERIF} fill="${n === 0 ? "#0e9384" : "#1c2140"}" font-weight="${n === 0 ? 700 : 400}">${fmtNum(v)}</text>`;
+  }
+  const den = base ** -n;
+  const bot = $("optPow").checked ? `${base}<tspan dy="-10" font-size="15">${-n}</tspan>` : fmtNum(den);
+  let h = frac(x + 30, y, 1, bot, "#7048e8");
+  if ($("optDec").checked) h += `<text x="${x + 80}" y="${y}" dominant-baseline="central" font-size="24" fill="#5d6585" ${SERIF}>= ${+(1 / den).toPrecision(6)}</text>`;
+  return h;
+}
+
+function draw() {
+  let h = `<rect width="900" height="590" fill="#fbfcff"/>`;
+  /* ladder rails */
+  h += `<line x1="150" y1="${Y0 - 30}" x2="150" y2="${Y0 + (TOP - BOT) * ROW + 30}" stroke="#d8dcec" stroke-width="10" stroke-linecap="round"/>
+        <line x1="560" y1="${Y0 - 30}" x2="560" y2="${Y0 + (TOP - BOT) * ROW + 30}" stroke="#d8dcec" stroke-width="10" stroke-linecap="round"/>`;
+  for (let n = TOP; n >= BOT; n--) {
+    const y = Y0 + (TOP - n) * ROW, on = n >= shown;
+    const stuck = base === 0 && n < 1;
+    h += `<g class="rung ${on ? "" : "hide"}">`;
+    h += `<rect x="150" y="${y - 25}" width="410" height="50" rx="12" fill="${n === 0 ? "#e1f5f2" : n < 0 ? "#f1ecff" : "#fff"}" stroke="${n === 0 ? "#0e9384" : "#e2e5f0"}" stroke-width="2"/>`;
+    h += pow(300, y + 2, base, n);
+    h += `<text x="335" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="30">=</text>`;
+    if (stuck) h += `<text x="370" y="${y}" dominant-baseline="central" font-size="22" font-weight="800" fill="#d6334a">✗ cannot divide by 0</text>`;
+    else h += valueSVG(n, 370, y);
+    h += `</g>`;
+    /* arrow to the next rung */
+    if (n > BOT) {
+      const show = n - 1 >= shown;
+      const y2 = y + ROW;
+      h += `<g class="rung ${show ? "" : "hide"}"><path d="M 590 ${y + 6} C 640 ${y + 12}, 640 ${y2 - 12}, 590 ${y2 - 6}" fill="none" stroke="${base === 0 && n - 1 < 1 ? "#d6334a" : "#e09b00"}" stroke-width="3"/>
+        <path d="M 590 ${y2 - 6} l 10 -7 M 590 ${y2 - 6} l 12 3" stroke="${base === 0 && n - 1 < 1 ? "#d6334a" : "#e09b00"}" stroke-width="3" fill="none"/>
+        <text x="650" y="${y + ROW / 2}" dominant-baseline="central" font-size="24" font-weight="800" fill="${base === 0 && n - 1 < 1 ? "#d6334a" : "#b07800"}">÷ ${base}</text></g>`;
+    }
+  }
+  /* labels for the zones */
+  h += `<text x="40" y="${Y0 + 1.5 * ROW}" font-size="15" font-weight="800" fill="#5d6585">positive</text><text x="40" y="${Y0 + 1.5 * ROW + 18}" font-size="15" font-weight="800" fill="#5d6585">index</text>`;
+  if (shown <= 0) h += `<text x="40" y="${Y0 + 4 * ROW + 5}" font-size="15" font-weight="800" fill="#0e9384">zero index</text>`;
+  if (shown < 0) h += `<text x="40" y="${Y0 + 6.5 * ROW}" font-size="15" font-weight="800" fill="#7048e8">negative</text><text x="40" y="${Y0 + 6.5 * ROW + 18}" font-size="15" font-weight="800" fill="#7048e8">index</text>`;
+  svg.innerHTML = h;
+  const done = shown <= BOT || (base === 0 && shown <= 0);
+  $("stepBtn").disabled = done;
+  $("stepBtn").textContent = done ? "✓ Bottom" : "Step down ▼";
+}
+
+function message() {
+  const n = shown;
+  if (base === 0) {
+    $("msg").innerHTML = n > 0 ? "Every power of 0 is 0. Now step down: divide by 0…" : "<b style='color:var(--bad)'>We cannot divide by 0</b>, so 0<sup>0</sup> and negative powers of 0 have no value. That is why <i class='m'>a</i> ≠ 0.";
+    return;
+  }
+  if (n > 0) $("msg").innerHTML = `Each step down, the index goes down by 1 and we divide by ${base}.`;
+  else if (n === 0) $("msg").innerHTML = `${base}<sup>1</sup> ÷ ${base} = ${base} ÷ ${base} = <b>1</b>. So ${base}<sup>0</sup> = 1.`;
+  else $("msg").innerHTML = `${base}<sup>${n + 1 < 0 ? "−" + -(n + 1) : n + 1}</sup> ÷ ${base} gives 1 over ${base}<sup>${-n}</sup>. ` + (n > BOT ? "Keep going!" : "<b>Bottom!</b> Compare each negative power with the positive power above it.");
+}
+
+function rule() {
+  const ok = shown <= BOT && base !== 0;
+  if (!showRule) { $("rule").innerHTML = `<span style="font-family:var(--font);font-size:15px;color:var(--muted)">${ok ? "Write down what you notice, then reveal." : "Step all the way down first."}</span>`; return; }
+  $("rule").innerHTML = `<i class="m">a</i><sup>0</sup> = 1<br><i class="m">a</i><sup>−<i class="m">n</i></sup> = <span class="frac"><span>1</span><span><i class="m">a</i><sup><i class="m">n</i></sup></span></span><br><span style="font-family:var(--font);font-size:15px;color:var(--muted)">where <i class="m">a</i> ≠ 0</span>`;
+}
+let showRule = false;
+$("ruleBtn").addEventListener("click", () => { showRule = !showRule; $("ruleBtn").textContent = showRule ? "Hide" : "Reveal"; if (showRule) MI.sound("good"); rule(); });
+
+function reset() { shown = 1; draw(); message(); rule(); }
+$("stepBtn").addEventListener("click", () => {
+  shown--; MI.sound(shown === 0 && base !== 0 ? "good" : base === 0 && shown === 0 ? "bad" : "pop");
+  draw(); message(); rule();
+  if (shown === BOT && base !== 0) MI.sound("win");
+});
+$("resetBtn").addEventListener("click", reset);
+$("bases").innerHTML = BASES.map((b) => `<button class="btn ghost" data-b="${b}">${b === 0 ? "0 ?" : b}</button>`).join("");
+$("bases").addEventListener("click", (e) => {
+  const b = e.target.closest(".btn"); if (!b) return;
+  base = +b.dataset.b;
+  document.querySelectorAll("#bases .btn").forEach((x) => x.classList.toggle("on", x === b));
+  MI.sound("tick"); reset();
+});
+["optPow", "optDec"].forEach((id) => $(id).addEventListener("change", draw));
+document.querySelector('#bases .btn[data-b="3"]').classList.add("on");
+reset();
+
+})();
+</script>
+</body>
+</html>

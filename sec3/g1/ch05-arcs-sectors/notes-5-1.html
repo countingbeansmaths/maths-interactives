@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes 5.1: Sectors and Arcs</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=14">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  table.frame { width: auto; min-width: 220px; margin: 6px 0; font-family: "Times New Roman", Times, serif; }
+  table.frame th, table.frame td { font-size: 19px; text-align: center; padding: 6px 14px; text-transform: none; letter-spacing: 0; }
+  table.frame th { color: var(--ink); background: #eef4f1; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 420px; margin: 6px auto; }
+  .sumup { columns: 2; column-gap: 24px; } @media (max-width: 760px) { .sumup { columns: 1; } }
+</style>
+</head>
+<body data-item="s3g1-notes-5-1" data-root="../../../">
+<div class="sheet">
+  <h1>5.1 Sectors and Arcs</h1>
+  <p class="sub">Sec 3 G1 · Chapter 5 Arc Lengths and Sector Areas</p>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="sector-explorer.html">✋ Try the Sector Explorer</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>identify arcs and sectors of a circle, and the sector angle at the centre</li><li>tell minor arcs and sectors (angle less than 180°) from major arcs and sectors (more than 180°)</li><li>find the angle of a major sector from the minor sector, and the other way round</li><li>express a sector as the fraction <span class="frac"><span><i class="m">θ</i></span><span>360°</span></span> of the whole circle</li></ul></div>
+
+<div class="key"><div class="big">A sector is the region between two radii and an arc</div><p>An <b>arc</b> is part of the circumference. The angle at the centre, ∠<i class="m">A</i><i class="m">O</i><i class="m">B</i>, is the <b>sector angle</b>, <i class="m">θ</i>. Together, the minor and major parts make the whole circle: their angles add up to 360°.</p></div>
+<div class="two">
+<div class="card we"><span class="lbl">Minor arc and minor sector</span><svg class="fig" viewBox="0 0 230 230" style="max-width:230px" role="img" aria-label="sector diagram"><circle cx="115" cy="115" r="85" fill="none" stroke="#9aa7b0" stroke-width="2" stroke-dasharray="5 5"/><path d="M115,115 L184.6,66.2 A85,85 0 0 0 45.4,66.2 Z" fill="#cfe7dc" stroke="#034638" stroke-width="2.5"/><circle cx="115" cy="115" r="3" fill="#034638"/><text x="101" y="133" font-family="Times New Roman" font-style="italic" font-size="17">O</text><text x="196" y="73" font-family="Times New Roman" font-style="italic" font-size="17">A</text><text x="22" y="73" font-family="Times New Roman" font-style="italic" font-size="17">B</text><text x="115" y="94" text-anchor="middle" font-family="Times New Roman" font-size="15">110°</text></svg><p class="q">Angle less than 180°: the <b>minor</b> sector <i class="m">A</i><i class="m">O</i><i class="m">B</i> (shaded) and the shorter arc <i class="m">A</i><i class="m">B</i>.</p></div>
+<div class="card we"><span class="lbl">Major arc and major sector</span><svg class="fig" viewBox="0 0 230 230" style="max-width:230px" role="img" aria-label="sector diagram"><circle cx="115" cy="115" r="85" fill="none" stroke="#9aa7b0" stroke-width="2" stroke-dasharray="5 5"/><path d="M115,115 L184.6,66.2 A85,85 0 1 1 45.4,66.2 Z" fill="#cfe7dc" stroke="#034638" stroke-width="2.5"/><circle cx="115" cy="115" r="3" fill="#034638"/><text x="101" y="133" font-family="Times New Roman" font-style="italic" font-size="17">O</text><text x="196" y="73" font-family="Times New Roman" font-style="italic" font-size="17">A</text><text x="22" y="73" font-family="Times New Roman" font-style="italic" font-size="17">B</text><text x="115" y="146" text-anchor="middle" font-family="Times New Roman" font-size="15">250°</text></svg><p class="q">Angle more than 180°: the <b>major</b> sector <i class="m">A</i><i class="m">O</i><i class="m">B</i> (shaded) and the longer arc <i class="m">A</i><i class="m">B</i>. 360° − 110° = 250°.</p></div>
+</div>
+<table class="tbl c"><tr><th>Sector angle</th><th>Fraction of the circle</th><th>Name</th></tr><tr><td>90°</td><td><span class="frac"><span>90</span><span>360</span></span> = <span class="frac"><span>1</span><span>4</span></span></td><td>quadrant (minor)</td></tr><tr><td>180°</td><td><span class="frac"><span>180</span><span>360</span></span> = <span class="frac"><span>1</span><span>2</span></span></td><td>semicircle</td></tr><tr><td>270°</td><td><span class="frac"><span>270</span><span>360</span></span> = <span class="frac"><span>3</span><span>4</span></span></td><td>major sector</td></tr></table>
+<h2><span class="n">1</span> The key idea</h2>
+<p>A sector with angle <i class="m">θ</i> is the fraction <span class="frac"><span><i class="m">θ</i></span><span>360°</span></span> of the whole circle. So</p>
+<div class="two">
+<div class="card we"><span class="lbl">Arc length (5.2)</span><div class="math"><span class="frac"><span><i class="m">θ</i></span><span>360°</span></span> × 2π<i class="m">r</i></div></div>
+<div class="card we"><span class="lbl">Sector area (5.3)</span><div class="math"><span class="frac"><span><i class="m">θ</i></span><span>360°</span></span> × π<i class="m">r</i>²</div></div>
+</div>
+<div class="card we"><span class="lbl">Example 1</span><p class="q">In a circle with centre <i class="m">O</i>, the minor sector <i class="m">A</i><i class="m">O</i><i class="m">B</i> has an angle of 72°. (a) What fraction of the circle is the minor sector? (b) Find the angle of the major sector.</p><div class="math">(a) <span class="frac"><span>72</span><span>360</span></span> = <span class="frac"><span>1</span><span>5</span></span><br>(b) 360° − 72° = 288°</div></div>
+<div class="tip">💡 If you are given a reflex angle (more than 180°), subtract it from 360° to get the minor sector angle, and the other way round.</div>
+
+
+  <h2><span class="n">✓</span> Quick check</h2>
+<div class="check" id="check"></div>
+  <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><span></span><a class="btn ghost" href="notes-5-2.html">5.2 Arc length →</a></div>
+
+</div>
+<script src="../../../assets/js/catalog.js?v=14"></script>
+<script src="../../../assets/js/common.js?v=14"></script>
+<script src="../../../assets/js/notes.js?v=14"></script>
+<script src="../../../assets/js/quiz.js?v=14"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+/* poly([[3, "{x}²", "x^2"], [-2, "{x}", "x"], [5, "", ""]]) → "3{x}² − 2{x} + 5"; pp(...) → "+3*x^2-2*x+5" for the checker */
+const poly = (t) => { let s = ""; t.filter(([c]) => c !== 0).forEach(([c, v], i) => { const a = Math.abs(c), b = v ? (a === 1 ? "" : n(a)) + v : n(a); s += i === 0 ? (c < 0 ? "−" : "") + b : (c < 0 ? " − " : " + ") + b; }); return s || "0"; };
+const pp = (t) => t.filter(([c]) => c !== 0).map(([c, , v]) => (c < 0 ? "-" : "+") + Math.abs(c) + (v ? "*" + v : "")).join("") || "0";
+const sf = (x, k = 3) => n(Number(x.toPrecision(k)), 6);
+const SUP = (k) => `<sup>${String(k).replace("-", "−")}</sup>`;
+/* ordinary number with spaces in groups of 3 on both sides of the point (textbook style) */
+const ORD = (x) => { const d = x === 0 ? 0 : Math.max(0, Math.min(20, 9 - Math.floor(Math.log10(Math.abs(x))))); let t = Math.abs(x).toFixed(d); if (t.includes(".")) t = t.replace(/0+$/, "").replace(/\.$/, ""); let [a, b = ""] = t.split("."); a = a.replace(/\B(?=(\d{3})+(?!\d))/g, " "); b = b.replace(/(\d{3})(?=\d)/g, "$1 "); return (x < 0 ? "−" : "") + (b ? a + "." + b : a); };
+
+QZ.mount(document.getElementById("check"), [
+() => { const f = pick([[1, 12], [1, 10], [1, 9], [1, 8], [1, 6], [1, 5], [1, 4], [1, 3], [3, 8], [2, 5], [5, 12], [2, 3], [3, 4], [5, 6], [7, 12], [5, 8]]), th = 360 * f[0] / f[1];
+  return { q: `A sector has an angle of ${th}°. What fraction of the whole circle is the sector? Give your answer as a fraction in its simplest form.`, a: { num: f[0] / f[1], tol: 1e-6 },
+    w: `[[${th}|360]] = [[${f[0]}|${f[1]}]]` }; },
+() => { const th = R(20, 170), ref = Math.random() < .5;
+  return ref ? { q: `{A} and {B} lie on a circle with centre {O}. Reflex ∠{A}{O}{B} = ${360 - th}°. Find the angle of the minor sector {A}{O}{B}.`, a: { num: th, unit: "°" }, w: `360° − ${360 - th}° = ${th}°` }
+    : { q: `{A} and {B} lie on a circle with centre {O}. ∠{A}{O}{B} = ${th}°. Find the angle of the major sector {A}{O}{B}.`, a: { num: 360 - th, unit: "°" }, w: `360° − ${th}° = ${360 - th}°` }; },
+() => { const th = pick([R(15, 175), R(185, 345), 180]);
+  const right = th < 180 ? "a minor sector" : th > 180 ? "a major sector" : "a semicircle";
+  return { q: `A sector of a circle has an angle of ${th}° at the centre. Which describes it?`, a: { mcq: ["a minor sector", "a major sector", "a semicircle"], ans: ["a minor sector", "a major sector", "a semicircle"].indexOf(right), keep: true },
+    w: th === 180 ? `180° is half the circle: a semicircle.` : `${th}° is ${th < 180 ? "less" : "more"} than 180°, so it is ${right}.` }; },
+]);
+})();
+</script>
+</body>
+</html>

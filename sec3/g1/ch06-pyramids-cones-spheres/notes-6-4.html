@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes 6.4: Surface Area and Volume of Composite Solids</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=14">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  table.frame { width: auto; min-width: 220px; margin: 6px 0; font-family: "Times New Roman", Times, serif; }
+  table.frame th, table.frame td { font-size: 19px; text-align: center; padding: 6px 14px; text-transform: none; letter-spacing: 0; }
+  table.frame th { color: var(--ink); background: #eef4f1; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 420px; margin: 6px auto; }
+  .sumup { columns: 2; column-gap: 24px; } @media (max-width: 760px) { .sumup { columns: 1; } }
+</style>
+</head>
+<body data-item="s3g1-notes-6-4" data-root="../../../">
+<div class="sheet">
+  <h1>6.4 Surface Area and Volume of Composite Solids</h1>
+  <p class="sub">Sec 3 G1 · Chapter 6 Pyramids, Cones and Spheres</p>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>split a composite solid into cubes, cuboids, prisms, cylinders, pyramids, cones, spheres and hemispheres</li><li>find the volume of a composite solid by adding or subtracting volumes</li><li>find the total surface area of a composite solid, leaving out hidden faces</li><li>solve real-world problems involving composite solids</li></ul></div>
+
+<div class="key"><div class="big">Composite solid: split it into solids you know</div><p><b>Volume:</b> add the volumes of the parts (or subtract a part that is cut out).<br><b>Surface area:</b> add only the surfaces you can see from outside. Faces that are joined together are hidden, so leave them out.</p></div>
+<table class="tbl c"><tr><th>Solid</th><th>Volume</th><th>Surface area</th></tr><tr><td>Pyramid</td><td><span class="frac"><span>1</span><span>3</span></span> × base area × <i class="m">h</i></td><td>base + all triangular faces</td></tr><tr><td>Cone</td><td><span class="frac"><span>1</span><span>3</span></span>π<i class="m">r</i>²<i class="m">h</i></td><td>curved: π<i class="m">r</i><i class="m">l</i> &nbsp; total: π<i class="m">r</i><i class="m">l</i> + π<i class="m">r</i>²</td></tr><tr><td>Sphere</td><td><span class="frac"><span>4</span><span>3</span></span>π<i class="m">r</i>³</td><td>4π<i class="m">r</i>²</td></tr><tr><td>Hemisphere</td><td><span class="frac"><span>2</span><span>3</span></span>π<i class="m">r</i>³</td><td>curved: 2π<i class="m">r</i>² &nbsp; closed: 3π<i class="m">r</i>²</td></tr></table>
+<h2><span class="n">1</span> Adding solids</h2>
+<div class="two"><div class="card we"><span class="lbl">Example 1</span><p class="q">A steamer is a cylinder (radius 10 cm, height 15 cm) with a cone on top (radius 10 cm, height 8 cm, slant height 12.8 cm). Find (a) its volume, (b) its total surface area, including the base.</p><div class="math">(a) <i class="m">V</i> = π(10²)(15) + <span class="frac"><span>1</span><span>3</span></span>π(10²)(8)<br>= 1500π + 266.7π = 5550 cm³<br>(b) base + curved cylinder + curved cone<br>= π(10²) + 2π(10)(15) + π(10)(12.81)<br>= 1660 cm² (3 s.f.)</div></div><div class="card we"><span class="lbl">Example 2</span><p class="q">A paperweight is a cuboid 5 cm by 5 cm by 2 cm with a square pyramid of height 3 cm on top, on the same 5 cm by 5 cm base. Find its volume.</p><div class="math">Cuboid = 5 × 5 × 2 = 50 cm³<br>Pyramid = <span class="frac"><span>1</span><span>3</span></span> × 25 × 3 = 25 cm³<br>Total = 75 cm³</div></div></div>
+<h2><span class="n">2</span> Removing a solid</h2>
+<div class="two"><div class="card we"><span class="lbl">Example 3</span><p class="q">A bird bath is made by cutting a hemisphere of radius 0.3 m out of the top of a solid cylinder of radius 0.5 m and height 0.8 m. Find the volume of material used.</p><div class="math">Cylinder = π(0.5²)(0.8) = 0.2π<br>Hemisphere = <span class="frac"><span>2</span><span>3</span></span>π(0.3³) = 0.018π<br><i class="m">V</i> = 0.2π − 0.018π = 0.182π = 0.572 m³</div></div><div class="card we"><span class="lbl">Example 4</span><p class="q">A road bollard is a cylinder of radius 0.2 m and height 0.9 m with a hemisphere on top. Find its volume.</p><div class="math">Cylinder = π(0.2²)(0.9) = 0.036π<br>Hemisphere = <span class="frac"><span>2</span><span>3</span></span>π(0.2³) = 0.005 33π<br><i class="m">V</i> = 0.041 33π = 0.130 m³</div></div></div>
+<div class="warn">⚠️ In Example 1, the circle where the cone sits on the cylinder is hidden, so it is not part of the surface area. Only the base circle at the bottom counts.</div>
+<div class="tip">💡 Draw the parts separately and label each one's measurements before you calculate.</div>
+
+
+  <h2><span class="n">✓</span> Quick check</h2>
+<div class="check" id="check"></div>
+  <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-6-3.html">← 6.3 Spheres</a><span></span></div>
+
+</div>
+<script src="../../../assets/js/catalog.js?v=14"></script>
+<script src="../../../assets/js/common.js?v=14"></script>
+<script src="../../../assets/js/notes.js?v=14"></script>
+<script src="../../../assets/js/quiz.js?v=14"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+/* poly([[3, "{x}²", "x^2"], [-2, "{x}", "x"], [5, "", ""]]) → "3{x}² − 2{x} + 5"; pp(...) → "+3*x^2-2*x+5" for the checker */
+const poly = (t) => { let s = ""; t.filter(([c]) => c !== 0).forEach(([c, v], i) => { const a = Math.abs(c), b = v ? (a === 1 ? "" : n(a)) + v : n(a); s += i === 0 ? (c < 0 ? "−" : "") + b : (c < 0 ? " − " : " + ") + b; }); return s || "0"; };
+const pp = (t) => t.filter(([c]) => c !== 0).map(([c, , v]) => (c < 0 ? "-" : "+") + Math.abs(c) + (v ? "*" + v : "")).join("") || "0";
+const sf = (x, k = 3) => n(Number(x.toPrecision(k)), 6);
+const SUP = (k) => `<sup>${String(k).replace("-", "−")}</sup>`;
+/* ordinary number with spaces in groups of 3 on both sides of the point (textbook style) */
+const ORD = (x) => { const d = x === 0 ? 0 : Math.max(0, Math.min(20, 9 - Math.floor(Math.log10(Math.abs(x))))); let t = Math.abs(x).toFixed(d); if (t.includes(".")) t = t.replace(/0+$/, "").replace(/\.$/, ""); let [a, b = ""] = t.split("."); a = a.replace(/\B(?=(\d{3})+(?!\d))/g, " "); b = b.replace(/(\d{3})(?=\d)/g, "$1 "); return (x < 0 ? "−" : "") + (b ? a + "." + b : a); };
+
+QZ.mount(document.getElementById("check"), [
+() => { const r = R(3, 12), h1 = R(5, 20), h2 = R(3, 12), V = Math.PI * r * r * h1 + Math.PI * r * r * h2 / 3;
+  return { q: `A solid is made of a cylinder of radius ${r} cm and height ${h1} cm, with a cone of the same radius and height ${h2} cm on top. Find its volume, to 3 s.f.`, a: { num: V, unit: "cm³", rel: 0.005 },
+    w: `Cylinder = π × ${r}² × ${h1} = ${r * r * h1}π<br>Cone = [[1|3]] × π × ${r}² × ${h2} = ${n(r * r * h2 / 3, 2)}π<br>Total = ${n(r * r * h1 + r * r * h2 / 3, 2)}π = ${sf(V)} cm³` }; },
+() => { const r = R(2, 9), h = R(4, 20), V = Math.PI * r * r * h + 2 / 3 * Math.PI * r ** 3, S = Math.PI * r * r + 2 * Math.PI * r * h + 2 * Math.PI * r * r;
+  return { q: `A solid is a cylinder of radius ${r} cm and height ${h} cm with a hemisphere of the same radius on top. Find (a) its volume, (b) its total surface area, to 3 s.f.`,
+    a: { parts: [{ label: "(a)", num: V, unit: "cm³", rel: 0.005 }, { label: "(b)", num: S, unit: "cm²", rel: 0.005 }] },
+    w: `(a) π(${r}²)(${h}) + [[2|3]]π(${r}³) = ${sf(V)} cm³<br>(b) base + curved cylinder + curved hemisphere<br>= π(${r}²) + 2π(${r})(${h}) + 2π(${r}²) = ${sf(S)} cm²` }; },
+() => { const R1 = R(5, 12), r = R(2, R1 - 2), h = R(r + 2, 20), V = Math.PI * R1 * R1 * h - 2 / 3 * Math.PI * r ** 3;
+  return { q: `A hemisphere of radius ${r} cm is cut out of the top of a solid cylinder of radius ${R1} cm and height ${h} cm. Find the volume of the remaining solid, to 3 s.f.`, a: { num: V, unit: "cm³", rel: 0.005 },
+    w: `Cylinder = π × ${R1}² × ${h} = ${R1 * R1 * h}π<br>Hemisphere = [[2|3]] × π × ${r}³ = ${n(2 * r ** 3 / 3, 2)}π<br>Remaining = ${sf(V)} cm³` }; },
+() => { const s = R(3, 10), c = R(2, 8), p = R(2, 9), V = s * s * c + s * s * p / 3;
+  return { q: `A solid is made of a cuboid ${s} cm by ${s} cm by ${c} cm, with a square pyramid of height ${p} cm on top, on the same ${s} cm by ${s} cm face. Find its volume.`, a: { num: V, unit: "cm³", rel: 0.005 },
+    w: `Cuboid = ${s} × ${s} × ${c} = ${s * s * c} cm³<br>Pyramid = [[1|3]] × ${s * s} × ${p} = ${n(s * s * p / 3, 2)} cm³<br>Total = ${n(V, 2)} cm³` }; },
+]);
+})();
+</script>
+</body>
+</html>

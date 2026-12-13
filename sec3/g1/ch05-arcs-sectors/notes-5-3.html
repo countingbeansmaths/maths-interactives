@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes 5.3: Sector Areas</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=14">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  table.frame { width: auto; min-width: 220px; margin: 6px 0; font-family: "Times New Roman", Times, serif; }
+  table.frame th, table.frame td { font-size: 19px; text-align: center; padding: 6px 14px; text-transform: none; letter-spacing: 0; }
+  table.frame th { color: var(--ink); background: #eef4f1; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 420px; margin: 6px auto; }
+  .sumup { columns: 2; column-gap: 24px; } @media (max-width: 760px) { .sumup { columns: 1; } }
+</style>
+</head>
+<body data-item="s3g1-notes-5-3" data-root="../../../">
+<div class="sheet">
+  <h1>5.3 Sector Areas</h1>
+  <p class="sub">Sec 3 G1 · Chapter 5 Arc Lengths and Sector Areas</p>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="sector-explorer.html#area">✋ Try the Sector Explorer (area)</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>find the area of a sector as a fraction of the area of the circle, <span class="frac"><span><i class="m">θ</i></span><span>360°</span></span> × π<i class="m">r</i>²</li><li>find the area of a major sector from the minor angle or a reflex angle</li><li>find the radius or the sector angle when the sector area is given</li><li>solve real-world problems involving sectors, giving answers to 3 significant figures</li></ul></div>
+
+<div class="key"><div class="big">Sector area = <span class="frac"><span><i class="m">θ</i></span><span>360°</span></span> × π<i class="m">r</i>²</div><p>The sector is the same fraction of the circle's area as its angle is of 360°.</p></div>
+<div class="two">
+<div class="card we"><span class="lbl">Method 1: formula</span><div class="math">Sector area = <span class="frac"><span><i class="m">θ</i></span><span>360°</span></span> × π<i class="m">r</i>²</div></div>
+<div class="card we"><span class="lbl">Method 2: proportion</span><table class="tbl c"><tr><th>Angle</th><th>Area</th></tr><tr><td>360°</td><td>π<i class="m">r</i>²</td></tr><tr><td>1°</td><td><span class="frac"><span>π<i class="m">r</i>²</span><span>360</span></span></td></tr><tr><td><i class="m">θ</i></td><td><i class="m">θ</i> × <span class="frac"><span>π<i class="m">r</i>²</span><span>360</span></span></td></tr></table></div>
+</div>
+<h2><span class="n">1</span> Finding sector area</h2>
+<div class="two">
+<div class="card we"><span class="lbl">Example 1</span><svg class="fig" viewBox="0 0 230 230" style="max-width:230px" role="img" aria-label="sector diagram"><circle cx="115" cy="115" r="85" fill="none" stroke="#9aa7b0" stroke-width="2" stroke-dasharray="5 5"/><path d="M115,115 L150.9,38.0 A85,85 0 0 0 79.1,38.0 Z" fill="#cfe7dc" stroke="#034638" stroke-width="2.5"/><circle cx="115" cy="115" r="3" fill="#034638"/><text x="101" y="133" font-family="Times New Roman" font-style="italic" font-size="17">O</text><text x="160" y="36" font-family="Times New Roman" font-style="italic" font-size="17">A</text><text x="58" y="36" font-family="Times New Roman" font-style="italic" font-size="17">B</text><text x="115" y="94" text-anchor="middle" font-family="Times New Roman" font-size="15">50°</text><text x="149" y="89" text-anchor="middle" font-family="Times New Roman" font-size="15">18 cm</text></svg><p class="q">A slice of pizza is a sector with radius 18 cm and angle 50°. Calculate the area of its top surface.</p><div class="math"><span class="frac"><span>50</span><span>360</span></span> × π × 18² = 141 cm² (3 s.f.)</div></div>
+<div class="card we"><span class="lbl">Example 2</span><svg class="fig" viewBox="0 0 230 230" style="max-width:230px" role="img" aria-label="sector diagram"><circle cx="115" cy="115" r="85" fill="none" stroke="#9aa7b0" stroke-width="2" stroke-dasharray="5 5"/><path d="M115,115 L186.7,69.3 A85,85 0 0 0 43.3,69.3 Z" fill="#cfe7dc" stroke="#034638" stroke-width="2.5"/><circle cx="115" cy="115" r="3" fill="#034638"/><text x="101" y="133" font-family="Times New Roman" font-style="italic" font-size="17">O</text><text x="198" y="77" font-family="Times New Roman" font-style="italic" font-size="17">A</text><text x="20" y="77" font-family="Times New Roman" font-style="italic" font-size="17">B</text><text x="115" y="146" text-anchor="middle" font-family="Times New Roman" font-size="15">245°</text><text x="161" y="112" text-anchor="middle" font-family="Times New Roman" font-size="15">9 m</text></svg><p class="q"><i class="m">A</i> and <i class="m">B</i> lie on a circle with centre <i class="m">O</i> and radius 9 m. Reflex ∠<i class="m">A</i><i class="m">O</i><i class="m">B</i> = 245°. Calculate the area of the minor sector <i class="m">O</i><i class="m">A</i><i class="m">B</i>.</p><div class="math">Minor angle = 360° − 245° = 115°<br>Area = <span class="frac"><span>115</span><span>360</span></span> × π × 9² = 81.3 m²</div></div>
+</div>
+<h2><span class="n">2</span> Working backwards</h2>
+<div class="two"><div class="card we"><span class="lbl">Example 3</span><p class="q">A windscreen wiper sweeps through 120°. The area it sweeps is a sector of area 0.45 m². Find the length of the wiper in cm.</p><div class="math"><span class="frac"><span>120</span><span>360</span></span> × π<i class="m">r</i>² = 0.45<br><i class="m">r</i>² = <span class="frac"><span>0.45 × 360</span><span>120π</span></span> = 0.4297…<br><i class="m">r</i> = 0.656 m = 65.6 cm</div></div><div class="card we"><span class="lbl">Example 4</span><p class="q">A prize wheel has radius 25 cm. One sector has an area of 300 cm². Calculate the angle of that sector.</p><div class="math"><span class="frac"><span><i class="m">θ</i></span><span>360</span></span> × π × 25² = 300<br><i class="m">θ</i> = <span class="frac"><span>300 × 360</span><span>625π</span></span> = 55.0°</div></div></div>
+<div class="warn">⚠️ When finding the radius, you get <i class="m">r</i>² first: remember to take the square root.</div>
+<div class="tip">💡 Area of a sector: square units (cm², m²). Arc length: plain units (cm, m). Check that your units match the question.</div>
+
+
+  <h2><span class="n">✓</span> Quick check</h2>
+<div class="check" id="check"></div>
+  <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-5-2.html">← 5.2 Arc length</a><span></span></div>
+
+</div>
+<script src="../../../assets/js/catalog.js?v=14"></script>
+<script src="../../../assets/js/common.js?v=14"></script>
+<script src="../../../assets/js/notes.js?v=14"></script>
+<script src="../../../assets/js/quiz.js?v=14"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+/* poly([[3, "{x}²", "x^2"], [-2, "{x}", "x"], [5, "", ""]]) → "3{x}² − 2{x} + 5"; pp(...) → "+3*x^2-2*x+5" for the checker */
+const poly = (t) => { let s = ""; t.filter(([c]) => c !== 0).forEach(([c, v], i) => { const a = Math.abs(c), b = v ? (a === 1 ? "" : n(a)) + v : n(a); s += i === 0 ? (c < 0 ? "−" : "") + b : (c < 0 ? " − " : " + ") + b; }); return s || "0"; };
+const pp = (t) => t.filter(([c]) => c !== 0).map(([c, , v]) => (c < 0 ? "-" : "+") + Math.abs(c) + (v ? "*" + v : "")).join("") || "0";
+const sf = (x, k = 3) => n(Number(x.toPrecision(k)), 6);
+const SUP = (k) => `<sup>${String(k).replace("-", "−")}</sup>`;
+/* ordinary number with spaces in groups of 3 on both sides of the point (textbook style) */
+const ORD = (x) => { const d = x === 0 ? 0 : Math.max(0, Math.min(20, 9 - Math.floor(Math.log10(Math.abs(x))))); let t = Math.abs(x).toFixed(d); if (t.includes(".")) t = t.replace(/0+$/, "").replace(/\.$/, ""); let [a, b = ""] = t.split("."); a = a.replace(/\B(?=(\d{3})+(?!\d))/g, " "); b = b.replace(/(\d{3})(?=\d)/g, "$1 "); return (x < 0 ? "−" : "") + (b ? a + "." + b : a); };
+
+QZ.mount(document.getElementById("check"), [
+() => { const r = R(5, 40), th = R(3, 30) * 5, A = th / 360 * Math.PI * r * r;
+  return { q: `A slice of ${pick(["pie", "cake", "pizza", "cheese"])} is a sector of a circle with radius ${r} cm and angle ${th}°. Calculate the area of its top surface, to 3 s.f.`, a: { num: A, unit: "cm²", rel: 0.005 },
+    w: `[[${th}|360]] × π × ${r}² = ${sf(A)} cm²` }; },
+() => { const r = R(4, 30), th = R(30, 160), maj = Math.random() < .5, giv = maj ? th : 360 - th, use = maj ? 360 - th : th, A = use / 360 * Math.PI * r * r;
+  return { q: `{X} and {Y} lie on a circle with centre {O} and radius ${r} cm. ${maj ? "" : "Reflex "}∠{X}{O}{Y} = ${giv}°. Calculate the area of the ${maj ? "major" : "minor"} sector {O}{X}{Y}, to 3 s.f.`, a: { num: A, unit: "cm²", rel: 0.005 },
+    w: `${maj ? "Major" : "Minor"} angle = 360° − ${giv}° = ${use}°<br>Area = [[${use}|360]] × π × ${r}² = ${sf(A)} cm²` }; },
+() => { const th = R(8, 30) * 5, A = R(20, 900), r = Math.sqrt(A * 360 / (th * Math.PI));
+  return { q: `The beam of a lighthouse turns through ${th}° and lights up a sector of area ${A} km². Find the distance the beam reaches, to 3 s.f.`, a: { num: r, unit: "km", rel: 0.005 },
+    w: `[[${th}|360]] × π{r}² = ${A}<br>{r}² = [[${A} × 360|${th}π]] = ${n(r * r, 3)}<br>{r} = ${sf(r)} km` }; },
+() => { const r = R(10, 40), A = R(50, Math.floor(Math.PI * r * r * 0.4)), th = A * 360 / (Math.PI * r * r);
+  return { q: `A circular ${pick(["spinner", "prize wheel", "pie chart"])} has radius ${r} cm. One sector has an area of ${A} cm². Calculate the angle of the sector, to 1 decimal place.`, a: { num: +th.toFixed(1), unit: "°", tol: 0.051 },
+    w: `[[<i class="m">θ</i>|360]] × π × ${r}² = ${A}<br><i class="m">θ</i> = [[${A} × 360|${r * r}π]] = ${n(th, 1)}°` }; },
+]);
+})();
+</script>
+</body>
+</html>

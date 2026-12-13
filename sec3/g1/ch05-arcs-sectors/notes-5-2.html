@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes 5.2: Arc Lengths</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=14">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  table.frame { width: auto; min-width: 220px; margin: 6px 0; font-family: "Times New Roman", Times, serif; }
+  table.frame th, table.frame td { font-size: 19px; text-align: center; padding: 6px 14px; text-transform: none; letter-spacing: 0; }
+  table.frame th { color: var(--ink); background: #eef4f1; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 420px; margin: 6px auto; }
+  .sumup { columns: 2; column-gap: 24px; } @media (max-width: 760px) { .sumup { columns: 1; } }
+</style>
+</head>
+<body data-item="s3g1-notes-5-2" data-root="../../../">
+<div class="sheet">
+  <h1>5.2 Arc Lengths</h1>
+  <p class="sub">Sec 3 G1 · Chapter 5 Arc Lengths and Sector Areas</p>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="sector-explorer.html">✋ Try the Sector Explorer</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>find the length of an arc as a fraction of the circumference, <span class="frac"><span><i class="m">θ</i></span><span>360°</span></span> × 2π<i class="m">r</i></li><li>find the perimeter of a sector (arc length + 2 radii)</li><li>find the length of a major arc from the minor angle or a reflex angle</li><li>find the radius or the sector angle when the arc length is given</li></ul></div>
+
+<div class="key"><div class="big">Arc length = <span class="frac"><span><i class="m">θ</i></span><span>360°</span></span> × 2π<i class="m">r</i></div><p>The arc is the same fraction of the circumference as the sector angle is of 360°. Perimeter of a sector = arc length + 2<i class="m">r</i>.</p></div>
+<div class="two">
+<div class="card we"><span class="lbl">Method 1: formula</span><div class="math">Arc length = <span class="frac"><span><i class="m">θ</i></span><span>360°</span></span> × 2π<i class="m">r</i></div></div>
+<div class="card we"><span class="lbl">Method 2: proportion</span><table class="tbl c"><tr><th>Angle</th><th>Arc length</th></tr><tr><td>360°</td><td>2π<i class="m">r</i></td></tr><tr><td>1°</td><td><span class="frac"><span>2π<i class="m">r</i></span><span>360</span></span></td></tr><tr><td><i class="m">θ</i></td><td><i class="m">θ</i> × <span class="frac"><span>2π<i class="m">r</i></span><span>360</span></span></td></tr></table></div>
+</div>
+<h2><span class="n">1</span> Finding arc length and perimeter</h2>
+<div class="two">
+<div class="card we"><span class="lbl">Example 1</span><svg class="fig" viewBox="0 0 230 230" style="max-width:230px" role="img" aria-label="sector diagram"><circle cx="115" cy="115" r="85" fill="none" stroke="#9aa7b0" stroke-width="2" stroke-dasharray="5 5"/><path d="M115,115 L166.7,47.6 A85,85 0 0 0 63.3,47.6 Z" fill="#cfe7dc" stroke="#034638" stroke-width="2.5"/><circle cx="115" cy="115" r="3" fill="#034638"/><text x="101" y="133" font-family="Times New Roman" font-style="italic" font-size="17">O</text><text x="177" y="49" font-family="Times New Roman" font-style="italic" font-size="17">A</text><text x="41" y="49" font-family="Times New Roman" font-style="italic" font-size="17">B</text><text x="115" y="94" text-anchor="middle" font-family="Times New Roman" font-size="15">75°</text><text x="155" y="97" text-anchor="middle" font-family="Times New Roman" font-size="15">6 cm</text></svg><p class="q">A sector has radius 6 cm and angle 75°. Calculate (a) the arc length, (b) the perimeter of the sector, correct to 3 s.f.</p><div class="math">(a) <span class="frac"><span>75</span><span>360</span></span> × 2π × 6 = 7.8539… = 7.85 cm<br>(b) Perimeter = 7.8539… + 6 + 6 = 19.9 cm</div></div>
+<div class="card we"><span class="lbl">Example 2</span><svg class="fig" viewBox="0 0 230 230" style="max-width:230px" role="img" aria-label="sector diagram"><circle cx="115" cy="115" r="85" fill="none" stroke="#9aa7b0" stroke-width="2" stroke-dasharray="5 5"/><path d="M115,115 L192.0,79.1 A85,85 0 1 1 38.0,79.1 Z" fill="#cfe7dc" stroke="#034638" stroke-width="2.5"/><circle cx="115" cy="115" r="3" fill="#034638"/><text x="101" y="133" font-family="Times New Roman" font-style="italic" font-size="17">O</text><text x="203" y="89" font-family="Times New Roman" font-style="italic" font-size="17">A</text><text x="15" y="89" font-family="Times New Roman" font-style="italic" font-size="17">B</text><text x="115" y="94" text-anchor="middle" font-family="Times New Roman" font-size="15">130°</text><text x="161" y="118" text-anchor="middle" font-family="Times New Roman" font-size="15">4.5 m</text></svg><p class="q"><i class="m">A</i> and <i class="m">B</i> lie on a circle with centre <i class="m">O</i> and radius 4.5 m. ∠<i class="m">A</i><i class="m">O</i><i class="m">B</i> = 130°. Calculate the length of the major arc <i class="m">A</i><i class="m">B</i>.</p><div class="math">Major angle = 360° − 130° = 230°<br>Major arc = <span class="frac"><span>230</span><span>360</span></span> × 2π × 4.5 = 18.1 m</div></div>
+</div>
+<div class="warn">⚠️ Use the π key on your calculator and keep the full value until the end. Give the answer to 3 significant figures unless told otherwise.</div>
+<h2><span class="n">2</span> Working backwards</h2>
+<div class="two"><div class="card we"><span class="lbl">Example 3</span><p class="q">Mei walks 1.5 km along a circular path, centre <i class="m">O</i>, from <i class="m">A</i> to <i class="m">B</i>. ∠<i class="m">A</i><i class="m">O</i><i class="m">B</i> = 130°. Find the radius <i class="m">O</i><i class="m">A</i> in metres, to 3 s.f.</p><div class="math">1.5 km = 1500 m<br><span class="frac"><span>130</span><span>360</span></span> × 2π<i class="m">r</i> = 1500<br><i class="m">r</i> = <span class="frac"><span>1500 × 360</span><span>2π × 130</span></span> = 661 m</div></div><div class="card we"><span class="lbl">Example 4</span><p class="q">A running track has a bend that is an arc of length 45 m on a circle of radius 80 m. Find the angle of the bend at the centre.</p><div class="math"><span class="frac"><span><i class="m">θ</i></span><span>360</span></span> × 2π × 80 = 45<br><i class="m">θ</i> = <span class="frac"><span>45 × 360</span><span>2π × 80</span></span> = 32.2°</div></div></div>
+<div class="tip">💡 To find <i class="m">r</i> or <i class="m">θ</i>, substitute everything you know into the formula first, then solve the equation.</div>
+
+
+  <h2><span class="n">✓</span> Quick check</h2>
+<div class="check" id="check"></div>
+  <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-5-1.html">← 5.1 Sectors and arcs</a><a class="btn ghost" href="notes-5-3.html">5.3 Sector area →</a></div>
+
+</div>
+<script src="../../../assets/js/catalog.js?v=14"></script>
+<script src="../../../assets/js/common.js?v=14"></script>
+<script src="../../../assets/js/notes.js?v=14"></script>
+<script src="../../../assets/js/quiz.js?v=14"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+/* poly([[3, "{x}²", "x^2"], [-2, "{x}", "x"], [5, "", ""]]) → "3{x}² − 2{x} + 5"; pp(...) → "+3*x^2-2*x+5" for the checker */
+const poly = (t) => { let s = ""; t.filter(([c]) => c !== 0).forEach(([c, v], i) => { const a = Math.abs(c), b = v ? (a === 1 ? "" : n(a)) + v : n(a); s += i === 0 ? (c < 0 ? "−" : "") + b : (c < 0 ? " − " : " + ") + b; }); return s || "0"; };
+const pp = (t) => t.filter(([c]) => c !== 0).map(([c, , v]) => (c < 0 ? "-" : "+") + Math.abs(c) + (v ? "*" + v : "")).join("") || "0";
+const sf = (x, k = 3) => n(Number(x.toPrecision(k)), 6);
+const SUP = (k) => `<sup>${String(k).replace("-", "−")}</sup>`;
+/* ordinary number with spaces in groups of 3 on both sides of the point (textbook style) */
+const ORD = (x) => { const d = x === 0 ? 0 : Math.max(0, Math.min(20, 9 - Math.floor(Math.log10(Math.abs(x))))); let t = Math.abs(x).toFixed(d); if (t.includes(".")) t = t.replace(/0+$/, "").replace(/\.$/, ""); let [a, b = ""] = t.split("."); a = a.replace(/\B(?=(\d{3})+(?!\d))/g, " "); b = b.replace(/(\d{3})(?=\d)/g, "$1 "); return (x < 0 ? "−" : "") + (b ? a + "." + b : a); };
+
+QZ.mount(document.getElementById("check"), [
+() => { const r = pick([R(3, 15), R(15, 60) / 2]), th = R(4, 32) * 5, s = th / 360 * 2 * Math.PI * r;
+  return { q: `A sector of a circle has radius ${n(r, 1)} cm and angle ${th}°. Calculate (a) the arc length, (b) the perimeter of the sector. Give your answers to 3 significant figures.`,
+    a: { parts: [{ label: "(a)", num: s, unit: "cm", rel: 0.005 }, { label: "(b)", num: s + 2 * r, unit: "cm", rel: 0.005 }] },
+    w: `(a) [[${th}|360]] × 2π × ${n(r, 1)} = ${n(s, 4)}… = ${sf(s)} cm<br>(b) ${n(s, 4)}… + ${n(r, 1)} + ${n(r, 1)} = ${sf(s + 2 * r)} cm` }; },
+() => { const r = R(3, 20), th = R(30, 160), maj = Math.random() < .5, giv = maj ? th : 360 - th, use = maj ? 360 - th : th, s = use / 360 * 2 * Math.PI * r;
+  return { q: `{X} and {Y} lie on a circle with centre {O} and radius ${r} cm. ${maj ? "" : "Reflex "}∠{X}{O}{Y} = ${giv}°. Calculate the length of the ${maj ? "major" : "minor"} arc {X}{Y}, to 3 s.f.`, a: { num: s, unit: "cm", rel: 0.005 },
+    w: `${maj ? "Major" : "Minor"} angle = 360° − ${giv}° = ${use}°<br>Arc = [[${use}|360]] × 2π × ${r} = ${sf(s)} cm` }; },
+() => { const th = R(5, 30) * 5, L = R(4, 30) / 10, r = L * 1000 * 360 / (2 * Math.PI * th);
+  return { q: `A ${pick(["cyclist", "train", "runner"])} travels ${n(L, 1)} km along part of a circular track, centre {O}, from {P} to {Q}. ∠{P}{O}{Q} = ${th}°. Find the radius {O}{P} in metres, to 3 s.f.`, a: { num: r, unit: "m", rel: 0.005 },
+    w: `${n(L, 1)} km = ${n(L * 1000)} m<br>[[${th}|360]] × 2π{r} = ${n(L * 1000)}<br>{r} = [[${n(L * 1000)} × 360|2π × ${th}]] = ${sf(r)} m` }; },
+() => { const r = R(20, 90), s = R(10, 70), th = s * 360 / (2 * Math.PI * r);
+  return { q: `An arc of a circle with radius ${r} m has length ${s} m. Find the angle at the centre, correct to 1 decimal place.`, a: { num: +th.toFixed(1), unit: "°", tol: 0.051 },
+    w: `[[<i class="m">θ</i>|360]] × 2π × ${r} = ${s}<br><i class="m">θ</i> = [[${s} × 360|2π × ${r}]] = ${n(th, 1)}°` }; },
+]);
+})();
+</script>
+</body>
+</html>

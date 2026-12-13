@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sector Explorer</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=14">
+<style>
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.1; font-size: .85em; margin: 0 2px; }
+  .frac > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 3px; }
+  .work { font-family: "Times New Roman", Times, serif; font-size: 19px; line-height: 1.9; }
+  .work .tot { color: var(--good); font-weight: 700; }
+  .work small { font-family: var(--font); color: var(--muted); font-size: 13px; }
+  .reveal { float: right; font: inherit; font-size: 13px; font-weight: 800; border: 0; border-radius: 9px; padding: 4px 10px; background: #e6edeb; color: var(--brand); cursor: pointer; text-transform: none; letter-spacing: 0; }
+  table.rec { width: 100%; border-collapse: collapse; font-size: 15px; text-align: center; font-family: "Times New Roman", Times, serif; }
+  table.rec th, table.rec td { border: 1px solid var(--line); padding: 4px; }
+  table.rec th { background: #f3f4fa; font-family: var(--font); font-size: 13px; }
+</style>
+</head>
+<body data-item="s3g1-sector-explorer" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage">
+    <svg id="board" class="board" viewBox="0 0 900 560" aria-label="Circle with a sector"></svg>
+    <div class="ctl-bar no-print">
+      <span class="lbl">θ</span>
+      <input type="range" id="ang" min="1" max="359" value="60" aria-label="Sector angle">
+      <span class="lbl" style="min-width:60px" id="angOut">60°</span>
+      <span class="lbl"><i class="m">r</i></span>
+      <input type="range" id="rad" min="2" max="12" value="7" style="max-width:160px" aria-label="Radius">
+      <span class="lbl" id="radOut">7 cm</span>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="tabs no-print"><button id="tabL" class="on">Arc length</button><button id="tabA">Sector area</button></div>
+    <div class="card"><h3>Try these</h3><div class="presets" id="pre"></div></div>
+    <div class="card"><h3 id="workTitle">Arc length <button class="reveal" id="revBtn">Reveal</button></h3><div class="work" id="work"></div></div>
+    <div class="card"><h3>Record</h3><button class="btn ghost" id="recBtn" style="width:100%">＋ Record this sector</button>
+      <table class="rec" id="rec" style="margin-top:8px"></table></div>
+    <div class="card toggles"><label><input type="checkbox" id="optNames"> Name the arcs and sectors</label></div>
+    <div class="prompt" id="prompt"></div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=14"></script>
+<script src="../../../assets/js/common.js?v=14"></script>
+<script src="../../../assets/js/geo.js?v=14"></script>
+<script>
+(function () {
+
+const G = window.GEO, svg = document.getElementById("board"), $ = (id) => document.getElementById(id);
+const O = { x: 450, y: 280 }, R = 215, D2R = Math.PI / 180;
+let th = 60, r = 7, mode = "L", show = false;
+const rows = [];
+const it = (s) => `<i class="m">${s}</i>`;
+const fr = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+const simp = (a, b) => { const g = gcd(a, b); return [a / g, b / g]; };
+const s3 = (x) => x >= 1000 ? Number(x.toPrecision(3)).toLocaleString("en-GB").replace(/,/g, " ") : x.toPrecision(3);
+/* point on the circle at angle t (degrees, anticlockwise from OA) */
+const at = (t, rr = R) => ({ x: O.x + rr * Math.cos(-t * D2R), y: O.y + rr * Math.sin(-t * D2R) });
+
+function draw() {
+  const A = at(0), B = at(th), big = th > 180 ? 1 : 0, names = $("optNames").checked;
+  const sector = `M ${O.x} ${O.y} L ${A.x} ${A.y} A ${R} ${R} 0 ${big} 0 ${B.x} ${B.y} Z`;
+  const other = `M ${O.x} ${O.y} L ${B.x} ${B.y} A ${R} ${R} 0 ${1 - big} 0 ${A.x} ${A.y} Z`;
+  let h = `<rect width="900" height="560" fill="#fbfcff"/>`;
+  h += `<path d="${other}" fill="#f1f3f9"/>`;
+  h += `<path d="${sector}" fill="${mode === "A" ? "#ffd8a8" : "#fff3e0"}" stroke="none"/>`;
+  h += `<circle cx="${O.x}" cy="${O.y}" r="${R}" fill="none" stroke="#9aa1bd" stroke-width="3"/>`;
+  /* the arc of the sector */
+  h += `<path d="M ${A.x} ${A.y} A ${R} ${R} 0 ${big} 0 ${B.x} ${B.y}" fill="none" stroke="#e8590c" stroke-width="${mode === "L" ? 10 : 5}" stroke-linecap="round"/>`;
+  h += `<line x1="${O.x}" y1="${O.y}" x2="${A.x}" y2="${A.y}" stroke="#1c2140" stroke-width="3"/><line x1="${O.x}" y1="${O.y}" x2="${B.x}" y2="${B.y}" stroke="#1c2140" stroke-width="3"/>`;
+  /* angle mark */
+  const ar = 46, a1 = at(0, ar), a2 = at(th, ar);
+  h += `<path d="M ${a1.x} ${a1.y} A ${ar} ${ar} 0 ${big} 0 ${a2.x} ${a2.y}" fill="none" stroke="#7048e8" stroke-width="3"/>`;
+  const lp = at(th / 2, th < 30 ? 95 : 76);
+  h += `<text x="${lp.x}" y="${lp.y}" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="700" fill="#7048e8"><tspan ${G.ITAL}>θ</tspan> = ${th}°</text>`;
+  /* radius label */
+  const rm = at(-8, R * 0.55);
+  h += `<text x="${rm.x}" y="${rm.y + 6}" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="700"><tspan ${G.ITAL}>r</tspan> = ${r} cm</text>`;
+  /* points */
+  const lab = (p, t, txt) => { const q = at(t, R + 28); return `<text x="${q.x}" y="${q.y}" text-anchor="middle" dominant-baseline="central" font-size="26" font-weight="700" ${G.ITAL}>${txt}</text>`; };
+  h += `<circle cx="${O.x}" cy="${O.y}" r="5" fill="#1c2140"/><text x="${O.x - 22}" y="${O.y + 22}" font-size="26" font-weight="700" ${G.ITAL}>O</text>`;
+  h += lab(A, 0, "A") + lab(B, th, "B");
+  const Pt = th + (360 - th) / 2; h += `<circle cx="${at(Pt).x}" cy="${at(Pt).y}" r="5" fill="#1c2140"/>` + lab(null, Pt, "P");
+  if (names) {
+    const minorIsSector = th <= 180, inS = at(th / 2, R * 0.6), inO = at(Pt, R * 0.6), onS = at(th / 2, R + 62), onO = at(Pt, R + 64);
+    const tag = (p, t, col) => `<text x="${p.x}" y="${p.y}" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="800" fill="${col}" paint-order="stroke" stroke="#fff" stroke-width="4">${t}</text>`;
+    if (th !== 180) {
+      h += tag(inS, (minorIsSector ? "minor" : "major") + " sector", "#b35900") + tag(inO, (minorIsSector ? "major" : "minor") + " sector", "#5d6585");
+      h += tag(onS, (minorIsSector ? "minor" : "major") + " arc", "#e8590c") + tag(onO, (minorIsSector ? "major" : "minor") + " arc", "#5d6585");
+    } else h += tag(inS, "semicircle", "#b35900") + tag(inO, "semicircle", "#5d6585");
+  }
+  /* drag handle */
+  h += `<circle class="handle" id="hB" cx="${B.x}" cy="${B.y}" r="16" fill="#0e9384" fill-opacity=".2" stroke="#0e9384" stroke-width="3"/>`;
+  svg.innerHTML = h;
+  $("angOut").textContent = th + "°"; $("ang").value = th; $("radOut").textContent = r + " cm"; $("rad").value = r;
+  work();
+}
+
+function work() {
+  const [p, q] = simp(th, 360), F = q === 1 ? String(p) : fr(p, q);
+  const C = 2 * Math.PI * r, Ar = Math.PI * r * r;
+  let w;
+  if (mode === "L") {
+    w = `Fraction of the circle = ${fr(th + "°", "360°")} = ${F}<br>Circumference = 2 × π × ${r} = ${s3(C)} cm<br>Arc length = ${F} × 2 × π × ${r}<br><span class="tot">= ${s3(C * th / 360)} cm</span> <small>(3 s.f.)</small>`;
+  } else {
+    w = `Fraction of the circle = ${fr(th + "°", "360°")} = ${F}<br>Area of circle = π × ${r} × ${r} = ${s3(Ar)} cm²<br>Area of sector = ${F} × π × ${r} × ${r}<br><span class="tot">= ${s3(Ar * th / 360)} cm²</span> <small>(3 s.f.)</small>`;
+  }
+  $("work").innerHTML = show ? w : `Fraction of the circle = ${fr(th + "°", "360°")} = ${F}<br><small>${mode === "L" ? "What fraction of the circumference is the arc?" : "What fraction of the circle's area is the sector?"} Work it out, then reveal.</small>`;
+  $("revBtn").textContent = show ? "Hide" : "Reveal";
+}
+
+function paintRec() {
+  const L = mode === "L";
+  $("rec").innerHTML = rows.length ? `<tr><th><i class="m">θ</i></th><th><i class="m">θ</i> ÷ 360°</th><th>${L ? "arc ÷ circumference" : "sector ÷ circle area"}</th></tr>` +
+    rows.slice(-6).map(([t, rr]) => { const [p, q] = simp(t, 360); const part = L ? (2 * Math.PI * rr * t / 360) : (Math.PI * rr * rr * t / 360), whole = L ? 2 * Math.PI * rr : Math.PI * rr * rr; return `<tr><td>${t}°</td><td>${q === 1 ? p : p + "/" + q}</td><td>${s3(part)} ÷ ${s3(whole)} = ${+(part / whole).toFixed(3)}</td></tr>`; }).join("") : "";
+}
+$("recBtn").addEventListener("click", () => { rows.push([th, r]); MI.sound("pop"); paintRec(); });
+
+/* dragging B around the circle */
+let drag = false;
+const toSvg = (e) => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+svg.addEventListener("pointerdown", (e) => { if (e.target.id === "hB") { drag = true; svg.setPointerCapture(e.pointerId); } });
+svg.addEventListener("pointermove", (e) => {
+  if (!drag) return; const p = toSvg(e);
+  let t = Math.round(-Math.atan2(p.y - O.y, p.x - O.x) / D2R); if (t <= 0) t += 360;
+  t = Math.max(1, Math.min(359, t));
+  if (t !== th) { th = t; markPre(); draw(); }
+});
+svg.addEventListener("pointerup", () => drag = false);
+$("ang").addEventListener("input", () => { th = +$("ang").value; markPre(); draw(); });
+$("rad").addEventListener("input", () => { r = +$("rad").value; draw(); });
+$("optNames").addEventListener("change", draw);
+$("revBtn").addEventListener("click", () => { show = !show; if (show) MI.sound("good"); work(); });
+
+const PRE = [["Semicircle", 180], ["Quadrant", 90], ["⅙ of a circle", 60], ["⅛ of a circle", 45], ["120°", 120], ["270°", 270]];
+$("pre").innerHTML = PRE.map(([l, t]) => `<button class="btn ghost" data-t="${t}">${l}</button>`).join("");
+$("pre").addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (!b) return; th = +b.dataset.t; MI.sound("pop"); markPre(); draw(); });
+function markPre() { document.querySelectorAll("#pre .btn").forEach((b) => b.classList.toggle("on", +b.dataset.t === th)); }
+
+const PROMPT = {
+  L: `<b>🤔 Let's Think:</b> Record a few sectors. Compare ${fr(it("θ"), "360°")} with ${fr("arc length", "circumference")}. What do you notice? Use it to write a formula for arc length.`,
+  A: `<b>🤔 Let's Think:</b> Record a few sectors. Compare ${fr(it("θ"), "360°")} with ${fr("area of sector", "area of circle")}. What do you notice? Use it to write a formula for sector area.`,
+};
+function setMode(m) {
+  mode = m; show = false;
+  $("tabL").classList.toggle("on", m === "L"); $("tabA").classList.toggle("on", m === "A");
+  $("workTitle").firstChild.textContent = m === "L" ? "Arc length " : "Sector area ";
+  $("prompt").innerHTML = PROMPT[m];
+  paintRec(); draw();
+}
+$("tabL").addEventListener("click", () => setMode("L")); $("tabA").addEventListener("click", () => setMode("A"));
+markPre();
+setMode(location.hash === "#area" ? "A" : "L");
+
+})();
+</script>
+</body>
+</html>

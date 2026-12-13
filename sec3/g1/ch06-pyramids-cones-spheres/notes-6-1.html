@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes 6.1: Surface Area and Volume of Pyramids</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/notes.css?v=14">
+<link rel="stylesheet" href="../../../assets/css/quiz.css?v=14">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  table.frame { width: auto; min-width: 220px; margin: 6px 0; font-family: "Times New Roman", Times, serif; }
+  table.frame th, table.frame td { font-size: 19px; text-align: center; padding: 6px 14px; text-transform: none; letter-spacing: 0; }
+  table.frame th { color: var(--ink); background: #eef4f1; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 420px; margin: 6px auto; }
+  .sumup { columns: 2; column-gap: 24px; } @media (max-width: 760px) { .sumup { columns: 1; } }
+</style>
+</head>
+<body data-item="s3g1-notes-6-1" data-root="../../../">
+<div class="sheet">
+  <h1>6.1 Surface Area and Volume of Pyramids</h1>
+  <p class="sub">Sec 3 G1 · Chapter 6 Pyramids, Cones and Spheres</p>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="fill-it-up.html">✋ Try Fill It Up</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>identify the apex, base, perpendicular height and slant height of a pyramid</li><li>find the volume of a pyramid using <span class="frac"><span>1</span><span>3</span></span> × base area × height</li><li>find the total surface area of a pyramid from its base and triangular faces</li><li>find an unknown length (a base side or the height) when the volume is given, and use Pythagoras' theorem to find a slant height</li><li>convert between cm and m, cm² and m², cm³ and m³</li></ul></div>
+
+<div class="key"><div class="big">Volume of a pyramid = <span class="frac"><span>1</span><span>3</span></span> × base area × perpendicular height</div><p>A pyramid holds exactly <b>one third</b> of a prism with the same base and height. <b>Total surface area</b> = area of the base + areas of all the triangular faces.</p></div>
+<table class="tbl c"><tr><th>Word</th><th>Meaning</th></tr><tr><td>apex</td><td>the top point, where the slanted faces meet</td></tr><tr><td>perpendicular height, <i class="m">h</i></td><td>straight down from the apex to the base, at 90° to it</td></tr><tr><td>slant height</td><td>the height of a triangular face, measured along the face</td></tr></table>
+<h2><span class="n">1</span> Volume and surface area</h2>
+<div class="two"><div class="card we"><span class="lbl">Example 1</span><p class="q">A square pyramid has a base area of 81 cm² and a perpendicular height of 12 cm. Find its volume.</p><div class="math"><i class="m">V</i> = <span class="frac"><span>1</span><span>3</span></span> × 81 × 12<br>= 324 cm³</div></div><div class="card we"><span class="lbl">Example 2</span><p class="q">A triangular pyramid has an equilateral base of side 6 cm and area 15.6 cm². Its height is 7 cm, and each slanted face has a slant height of 7.21 cm. Find (a) its volume, (b) its total surface area.</p><div class="math">(a) <i class="m">V</i> = <span class="frac"><span>1</span><span>3</span></span> × 15.6 × 7 = 36.4 cm³<br>(b) One face = <span class="frac"><span>1</span><span>2</span></span> × 6 × 7.21 = 21.63 cm²<br>TSA = 15.6 + 3 × 21.63 = 80.5 cm² (3 s.f.)</div></div></div>
+<div class="card we"><span class="lbl">Example 3</span><p class="q">An inverted square pyramid has base sides 300 cm, perpendicular height 200 cm and slant height 250 cm. Find (a) its volume in m³, (b) its total surface area in m².</p><div class="math">Change to metres first: 3 m, 2 m, 2.5 m<br>(a) <i class="m">V</i> = <span class="frac"><span>1</span><span>3</span></span> × 3 × 3 × 2 = 6 m³<br>(b) TSA = 3 × 3 + 4 × <span class="frac"><span>1</span><span>2</span></span> × 3 × 2.5 = 9 + 15 = 24 m²</div></div>
+<h2><span class="n">2</span> Working backwards</h2>
+<div class="two"><div class="card we"><span class="lbl">Example 4</span><p class="q">A rectangular pyramid has volume 120 cm³ and height 9 cm. One side of the base is 5 cm. Find the other side, <i class="m">y</i> cm.</p><div class="math"><span class="frac"><span>1</span><span>3</span></span> × 5 × <i class="m">y</i> × 9 = 120<br>15<i class="m">y</i> = 120<br><i class="m">y</i> = 8</div></div><div class="card we"><span class="lbl">Example 5</span><p class="q">A rectangular pyramid has a base 6 cm by 8 cm and volume 96 cm³. Find (a) its height <i class="m">h</i>, (b) the slant height <i class="m">V</i><i class="m">M</i>, where <i class="m">M</i> is the midpoint of an 8 cm side.</p><div class="math">(a) <span class="frac"><span>1</span><span>3</span></span> × 48 × <i class="m">h</i> = 96, so 16<i class="m">h</i> = 96 and <i class="m">h</i> = 6 cm<br>(b) <i class="m">M</i> is <span class="frac"><span>6</span><span>2</span></span> = 3 cm from the centre of the base<br><i class="m">V</i><i class="m">M</i> = √(6² + 3²) = √45 = 6.71 cm</div></div></div>
+<div class="warn">⚠️ Use the <b>perpendicular</b> height for volume, and the <b>slant</b> height for the area of a triangular face. Do not mix them up.</div>
+<div class="tip">💡 Convert all lengths to the unit the answer needs <b>before</b> calculating: 300 cm = 3 m. Converting cm³ to m³ afterwards means dividing by 1 000 000, which is easy to get wrong.</div>
+
+
+  <h2><span class="n">✓</span> Quick check</h2>
+<div class="check" id="check"></div>
+  <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><span></span><a class="btn ghost" href="notes-6-2.html">6.2 Cones →</a></div>
+
+</div>
+<script src="../../../assets/js/catalog.js?v=14"></script>
+<script src="../../../assets/js/common.js?v=14"></script>
+<script src="../../../assets/js/notes.js?v=14"></script>
+<script src="../../../assets/js/quiz.js?v=14"></script>
+<script>
+(function () {
+const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
+/* poly([[3, "{x}²", "x^2"], [-2, "{x}", "x"], [5, "", ""]]) → "3{x}² − 2{x} + 5"; pp(...) → "+3*x^2-2*x+5" for the checker */
+const poly = (t) => { let s = ""; t.filter(([c]) => c !== 0).forEach(([c, v], i) => { const a = Math.abs(c), b = v ? (a === 1 ? "" : n(a)) + v : n(a); s += i === 0 ? (c < 0 ? "−" : "") + b : (c < 0 ? " − " : " + ") + b; }); return s || "0"; };
+const pp = (t) => t.filter(([c]) => c !== 0).map(([c, , v]) => (c < 0 ? "-" : "+") + Math.abs(c) + (v ? "*" + v : "")).join("") || "0";
+const sf = (x, k = 3) => n(Number(x.toPrecision(k)), 6);
+const SUP = (k) => `<sup>${String(k).replace("-", "−")}</sup>`;
+/* ordinary number with spaces in groups of 3 on both sides of the point (textbook style) */
+const ORD = (x) => { const d = x === 0 ? 0 : Math.max(0, Math.min(20, 9 - Math.floor(Math.log10(Math.abs(x))))); let t = Math.abs(x).toFixed(d); if (t.includes(".")) t = t.replace(/0+$/, "").replace(/\.$/, ""); let [a, b = ""] = t.split("."); a = a.replace(/\B(?=(\d{3})+(?!\d))/g, " "); b = b.replace(/(\d{3})(?=\d)/g, "$1 "); return (x < 0 ? "−" : "") + (b ? a + "." + b : a); };
+
+QZ.mount(document.getElementById("check"), [
+() => { const A = R(12, 120), h = R(3, 25), sq = Math.random() < .5;
+  return { q: `A ${sq ? "square" : "rectangular"} pyramid has a base area of ${A} cm² and a perpendicular height of ${h} cm. Find its volume.`, a: { num: A * h / 3, unit: "cm³", rel: 0.005 },
+    w: `{V} = [[1|3]] × ${A} × ${h} = ${n(A * h / 3, 2)} cm³` }; },
+() => { if (Math.random() < .5) { const y = R(3, 12), h = R(2, 8) * 3, V = y * y * h / 3;
+    return { q: `A square pyramid has volume ${V} cm³ and perpendicular height ${h} cm. Find the length of a side of its square base, {y} cm.`, a: { label: "{y} =", num: y },
+      w: `[[1|3]] × {y}² × ${h} = ${V}<br>${h / 3}{y}² = ${V}<br>{y}² = ${y * y}, so {y} = ${y}` }; }
+  const a = R(3, 10), y = R(3, 12), h = R(2, 8) * 3, V = a * y * h / 3;
+  return { q: `A rectangular pyramid has volume ${V} cm³ and perpendicular height ${h} cm. One side of the base is ${a} cm. Find the other side, {y} cm.`, a: { label: "{y} =", num: y },
+    w: `[[1|3]] × ${a} × {y} × ${h} = ${V}<br>${a * h / 3}{y} = ${V}<br>{y} = ${y}` }; },
+() => { const tr = pick([[3, 4], [6, 8], [5, 12], [4, 3], [8, 6], [9, 12]]), half = tr[0], h = tr[1], a = 2 * half, b = R(2, 7) * 2, V = a * b * h / 3, VM = Math.hypot(h, half);
+  return { q: `A rectangular pyramid has a base ${a} cm by ${b} cm and volume ${n(V)} cm³. Find (a) its perpendicular height, (b) the slant height from the apex to the midpoint of a ${b} cm side.`,
+    a: { parts: [{ label: "(a)", num: h, unit: "cm" }, { label: "(b)", num: VM, unit: "cm", rel: 0.005 }] },
+    w: `(a) [[1|3]] × ${a * b} × {h} = ${n(V)}, so {h} = ${h} cm<br>(b) The midpoint of a ${b} cm side is ${a} ÷ 2 = ${half} cm from the centre<br>Slant height = √(${h}² + ${half}²) = ${sf(VM)} cm` }; },
+() => { const s = R(3, 15), l = R(s, 2 * s + 6) + R(0, 9) / 10, T = s * s + 4 * 0.5 * s * l;
+  return { q: `A square pyramid has base sides ${s} cm. The slant height of each triangular face is ${n(l, 1)} cm. Find its total surface area.`, a: { num: T, unit: "cm²", rel: 0.005 },
+    w: `Base = ${s} × ${s} = ${s * s} cm²<br>4 faces = 4 × [[1|2]] × ${s} × ${n(l, 1)} = ${n(2 * s * l, 2)} cm²<br>TSA = ${s * s} + ${n(2 * s * l, 2)} = ${n(T, 2)} cm²` }; },
+]);
+})();
+</script>
+</body>
+</html>
