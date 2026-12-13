@@ -262,7 +262,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .4em; }
 .ch-group h2 b { color: var(--ink); }
 .rows { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 .row-link {
-  display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--ink);
+  display: flex; align-items: baseline; gap: 14px; text-decoration: none; color: var(--ink);
   background: #fff; border: 1px solid var(--line); border-left: 6px solid var(--line);
   border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); transition: transform .1s, border-color .1s;
 }
@@ -274,7 +274,8 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .4em; }
 .row-link .txt { flex: 1; }
 .row-link .txt b { display: block; font-size: 18px; }
 .row-link .txt span { color: var(--muted); font-size: 14px; }
-.row-link .go { font-size: 22px; color: var(--muted); }
+.row-link .go { font-size: 22px; color: var(--muted); align-self: center; }
+.row-link sup { font-size: .7em; line-height: 0; }
 
 /* ============ class picker ============ */
 .class-picker { position: relative; }

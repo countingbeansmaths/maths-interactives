@@ -80,7 +80,7 @@ window.SITE = {
       sections: [
         { num: "4.1", title: "Introduction to Cartesian coordinates" },
         { num: "4.2", title: "Graphs of linear functions" },
-        { num: "4.3", title: "Gradient and y-intercept of a linear function" },
+        { num: "4.3", title: "Gradient and {y}-intercept of a linear function" },
         { num: "4.4", title: "Graphs in practical situations" }
       ] },
     { level: "sec2", course: "g1", num: 5, title: "Proportion",
@@ -146,12 +146,12 @@ window.SITE = {
         { num: "2.1", title: "Using map scales to find actual distance" },
         { num: "2.2", title: "Using map scales to find actual area" }
       ] },
-    { level: "sec3", course: "g1", num: 3, title: "Algebraic Expansion, Fractions and the nth Term",
+    { level: "sec3", course: "g1", num: 3, title: "Algebraic Expansion, Fractions and the {n}th Term",
       sections: [
         { num: "3.1", title: "Expansion of the product of two linear expressions" },
         { num: "3.2", title: "Multiplication of simple algebraic fractions" },
         { num: "3.3", title: "Division of simple algebraic fractions" },
-        { num: "3.4", title: "Finding the nth term of a number sequence" }
+        { num: "3.4", title: "Finding the {n}th term of a number sequence" }
       ] },
     { level: "sec3", course: "g1", num: 4, title: "Factorisation and Formulas",
       sections: [
@@ -180,7 +180,7 @@ window.SITE = {
       ] },
     { level: "sec3", course: "g1", num: 8, title: "Graphs of Linear Equations",
       sections: [
-        { num: "8.1", title: "Graphs of linear equations in the form Ax + By = C" }
+        { num: "8.1", title: "Graphs of linear equations in the form {A}{x} + {B}{y} = {C}" }
       ] },
     { level: "sec3", course: "g1", num: 9, title: "Simultaneous Linear Equations",
       sections: [
@@ -206,7 +206,7 @@ window.SITE = {
       level: "sec2", course: "g1", chapter: 1, section: "1.1",
       type: "game", stages: ["You do", "Reinforce"],
       title: "Missing Angle Blitz",
-      blurb: "Find x against the clock. Solo or Red vs Blue.",
+      blurb: "Find {x} against the clock. Solo or Red vs Blue.",
       path: "sec2/g1/ch01-triangles-quadrilaterals/angle-blitz.html",
       minutes: 10
     },
@@ -676,7 +676,7 @@ window.SITE = {
       level: "sec3", course: "g1", chapter: 1, section: "1.2",
       type: "manipulative", stages: ["Teach", "We do"],
       title: "Index Ladder",
-      blurb: "Step down a ladder of powers to see why a⁰ = 1 and a⁻ⁿ = 1/aⁿ.",
+      blurb: "Step down a ladder of powers to see why {a}^(0) = 1 and {a}^(−{n}) = 1/{a}^({n}).",
       path: "sec3/g1/ch01-indices-standard-form/index-ladder.html"
     },
     {
@@ -764,7 +764,7 @@ window.SITE = {
       level: "sec3", course: "g1", chapter: 1, section: "1.2",
       type: "notes", stages: ["Teach", "Reinforce"],
       title: "Zero and negative indices",
-      blurb: "Why a⁰ = 1 and a⁻ⁿ = 1/aⁿ.",
+      blurb: "Why {a}^(0) = 1 and {a}^(−{n}) = 1/{a}^({n}).",
       path: "sec3/g1/ch01-indices-standard-form/notes-1-2.html"
     },
     {
@@ -772,7 +772,7 @@ window.SITE = {
       level: "sec3", course: "g1", chapter: 1, section: "1.3",
       type: "notes", stages: ["Teach", "Reinforce"],
       title: "Standard form",
-      blurb: "Writing and calculating with A × 10ⁿ.",
+      blurb: "Writing and calculating with {A} × 10^({n}).",
       path: "sec3/g1/ch01-indices-standard-form/notes-1-3.html"
     },
     {
@@ -780,7 +780,7 @@ window.SITE = {
       level: "sec3", course: "g1", chapter: 1, section: "1.4",
       type: "notes", stages: ["Teach", "Reinforce"],
       title: "Compound interest",
-      blurb: "Using T = P(1 + r/100)ⁿ, yearly or monthly.",
+      blurb: "Using {T} = {P}(1 + {r}/100)^({n}), yearly or monthly.",
       path: "sec3/g1/ch01-indices-standard-form/notes-1-4.html"
     },
     {
@@ -788,7 +788,7 @@ window.SITE = {
       level: "sec3", course: "g1", chapter: 2, section: "2.1",
       type: "notes", stages: ["Teach", "Reinforce"],
       title: "Map scales: actual distance",
-      blurb: "Scales as 1 : n, and converting map and actual lengths.",
+      blurb: "Scales as 1 : {n}, and converting map and actual lengths.",
       path: "sec3/g1/ch02-map-scales/notes-2-1.html"
     },
     {
@@ -804,7 +804,7 @@ window.SITE = {
       level: "sec3", course: "g1", chapter: 3, section: "3.1",
       type: "notes", stages: ["Teach", "Reinforce"],
       title: "Expanding two brackets",
-      blurb: "Expanding (a + b)(c + d) with the multiplication frame.",
+      blurb: "Expanding ({a} + {b})({c} + {d}) with the multiplication frame.",
       path: "sec3/g1/ch03-algebraic-expressions/notes-3-1.html"
     },
     {
@@ -827,8 +827,8 @@ window.SITE = {
       id: "s3g1-notes-3-4",
       level: "sec3", course: "g1", chapter: 3, section: "3.4",
       type: "notes", stages: ["Teach", "Reinforce"],
-      title: "The nth term",
-      blurb: "Finding and using the nth term of a sequence.",
+      title: "The {n}th term",
+      blurb: "Finding and using the {n}th term of a sequence.",
       path: "sec3/g1/ch03-algebraic-expressions/notes-3-4.html"
     },
     {
@@ -844,7 +844,7 @@ window.SITE = {
       level: "sec3", course: "g1", chapter: 4, section: "4.2",
       type: "notes", stages: ["Teach", "Reinforce"],
       title: "Factorising quadratics",
-      blurb: "Factorising x² + px + q with the multiplication frame.",
+      blurb: "Factorising {x}² + {p}{x} + {q} with the multiplication frame.",
       path: "sec3/g1/ch04-factorisation-formulas/notes-4-2.html"
     },
     {
@@ -939,7 +939,7 @@ window.SITE = {
       id: "s3g1-notes-8-1",
       level: "sec3", course: "g1", chapter: 8, section: "8.1",
       type: "notes", stages: ["Teach", "Reinforce"],
-      title: "Graphs of Ax + By = C",
+      title: "Graphs of {A}{x} + {B}{y} = {C}",
       blurb: "Gradient, intercept and drawing the graph.",
       path: "sec3/g1/ch08-graphs-linear-equations/notes-8-1.html"
     },
@@ -977,3 +977,12 @@ window.SITE = {
     }
   ]
 };
+
+/* Maths markup in titles and blurbs: {x} → italic serif letter, ^(…) → superscript. */
+window.SITE.fmt = function (str) {
+  return String(str)
+    .replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))
+    .replace(/\^\(([^)]*)\)/g, "<sup>$1</sup>")
+    .replace(/\{([A-Za-z]{1,2})\}/g, '<i class="m">$1</i>');
+};
+

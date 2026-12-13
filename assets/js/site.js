@@ -113,12 +113,12 @@
 
     const groups = chapters.map(({ ch, its }) => `
       <section class="ch-group">
-        <h2>Chapter ${ch.num} · <b>${esc(ch.title)}</b></h2>
+        <h2>Chapter ${ch.num} · <b>${S.fmt(ch.title)}</b></h2>
         <div class="rows">
           ${its.map((i) => `
             <a class="row-link ${type}" href="${esc(i.path)}">
               <span class="sec">${esc(i.section)}</span>
-              <span class="txt"><b>${esc(i.title)}</b><span>${esc(i.blurb)}</span></span>
+              <span class="txt"><b>${S.fmt(i.title)}</b><span>${S.fmt(i.blurb)}</span></span>
               <span class="go">→</span>
             </a>`).join("")}
         </div>
