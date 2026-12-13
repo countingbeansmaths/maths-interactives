@@ -18,6 +18,7 @@
       }).join("");
       const n = SQUISH.unlocked().length;
       $("sqLink") && ($("sqLink").innerHTML = `🫧 My squishies: ${n} / ${SQUISH.LIST.length} · ⭐ ${SQUISH.total()}`);
+      if ($("sqLink") && SQUISH.iosTip && !document.querySelector(".ios-tip")) $("sqLink").insertAdjacentHTML("afterend", SQUISH.iosTip());
     }
     modeEl.onclick = (e) => { const b = e.target.closest(".opt"); if (!b) return; S.mode = b.dataset.mode; paint(); MI.sound("pop"); };
     lvlEl.onclick = (e) => { const b = e.target.closest(".opt"); if (!b) return; S.level = isNaN(+b.dataset.level) ? b.dataset.level : +b.dataset.level; paint(); MI.sound("pop"); };
@@ -40,6 +41,8 @@
       const r = SQUISH.award(o.game, o.level, o.stars);
       h += `<div class="stars">${[0, 1, 2].map((i) => `<span class="${i < o.stars ? "on" : ""}" style="animation-delay:${.15 + i * .25}s">★</span>`).join("")}</div>`;
       h += `<div class="star-note">${o.starNote || ""}${r.gained ? ` <b>+${r.gained} new ⭐</b>` : o.stars ? " (beat your best to earn more ⭐)" : ""} · Total ⭐ ${r.total}</div>`;
+      h += r.saved ? `<div class="saved-note ok">✓ Your stars are saved on this device.</div>`
+        : `<div class="saved-note bad">⚠️ This browser is not saving your stars (private browsing?). Please tell your teacher.</div>`;
       r.newOnes.forEach((q) => { h += `<div><div class="unlock">${SQUISH.svg(q)}<div><b>New squishy: ${q.name}!</b><span>It's in your collection now.</span></div></div></div>`; });
       if (!r.newOnes.length && r.next) h += `<div><div class="unlock next">${SQUISH.svg(r.next, true)}<div><b>${r.next.at - r.total} more ⭐ to unlock</b><span>a new squishy</span></div></div></div>`;
       if (o.stars) setTimeout(() => MI.sound("win"), 300);

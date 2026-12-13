@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Squishies</title>
-<link rel="stylesheet" href="assets/css/site.css?v=17">
-<link rel="stylesheet" href="assets/css/game.css?v=17">
+<link rel="stylesheet" href="assets/css/site.css?v=18">
+<link rel="stylesheet" href="assets/css/game.css?v=18">
 <style>
   .sq-top { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 6px 0 22px; }
   @media (max-width: 760px) { .sq-top { grid-template-columns: 1fr; } }
@@ -39,16 +39,18 @@
     </div>
   </div>
   <div class="sq-grid" id="grid"></div>
-  <p class="muted" style="text-align:center;margin-top:22px">Stars and squishies are saved in this browser on this device only.</p>
+  <p class="muted" style="text-align:center;margin-top:22px">Your stars and squishies are saved in this browser on this device, even after you close it. Private (incognito) browsing does not save them.</p>
+  <div id="tip"></div>
 </div>
 
-<script src="assets/js/catalog.js?v=17"></script>
-<script src="assets/js/common.js?v=17"></script>
-<script src="assets/js/squishies.js?v=17"></script>
-<script src="assets/js/gamekit.js?v=17"></script>
+<script src="assets/js/catalog.js?v=18"></script>
+<script src="assets/js/common.js?v=18"></script>
+<script src="assets/js/squishies.js?v=18"></script>
+<script src="assets/js/gamekit.js?v=18"></script>
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
+  $("tip").innerHTML = SQUISH.iosTip();
   const t = SQUISH.total(), L = SQUISH.LIST, got = SQUISH.unlocked(t), nx = SQUISH.next(t);
   $("tot").innerHTML = `⭐ ${t} <small>stars · ${got.length} of ${L.length} squishies</small>`;
   const prev = got.length ? got[got.length - 1].at : 0;

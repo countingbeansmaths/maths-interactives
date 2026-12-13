@@ -1,5 +1,5 @@
 /* Squishy collection: cute food and space characters that students unlock with stars from solo games.
-   Stars are saved on this device only (localStorage "mi-stars": { gameId: { levelId: bestStars } }).
+   Stars are saved in this browser on this device (localStorage "mi-stars" plus a backup copy: { gameId: { levelId: bestStars } }).
    Unlocking is fixed by total stars (no random draws). */
 (function () {
   const EYE = "#2b2233";
@@ -44,8 +44,41 @@
     { id: "planet", name: "Little Planet", at: 90, svg: () => `<circle cx="60" cy="62" r="34" fill="#9d8df1" ${ol}/><ellipse cx="60" cy="66" rx="54" ry="12" fill="none" stroke="#ffd166" stroke-width="6" transform="rotate(-12 60 66)"/>${face(60, 60, .85)}` }
   ];
 
-  const KEY = "mi-stars";
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  /* ---------- saving ----------
+     Progress lives in this browser's localStorage, so it survives closing the tab or the browser.
+     To make it hard to lose:
+     - every save writes two copies ("mi-stars" and "mi-stars-backup"); loading merges both;
+     - merging keeps the best stars per level, so a save can never lower anything;
+     - a broken or missing copy is ignored instead of wiping the other one;
+     - a copy is kept in memory too, so the current visit still works if storage is blocked;
+     - the browser is asked to keep the site's data permanently (where it supports that). */
+  const KEY = "mi-stars", BACKUP = "mi-stars-backup";
+  let mem = {};
+  const read = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === "object" ? v : null; } catch (e) { return null; } };
+  function merge(...all) {
+    const out = {};
+    all.forEach((d) => d && Object.keys(d).forEach((g) => {
+      if (!d[g] || typeof d[g] !== "object") return;
+      Object.keys(d[g]).forEach((l) => {
+        const v = Math.max(0, Math.min(3, Math.round(+d[g][l] || 0)));
+        if (v > ((out[g] || {})[l] || 0)) (out[g] = out[g] || {})[l] = v;
+      });
+    }));
+    return out;
+  }
+  const load = () => merge(read(KEY), read(BACKUP), mem);
+  function save(data) {
+    mem = merge(mem, data);
+    const s = JSON.stringify(data);
+    [KEY, BACKUP].forEach((k) => { try { localStorage.setItem(k, s); } catch (e) { /* full or blocked */ } });
+    try { return localStorage.getItem(KEY) === s || localStorage.getItem(BACKUP) === s; } catch (e) { return false; }
+  }
+  function keep() {
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persisted().then((p) => p || navigator.storage.persist()).catch(() => {}); } catch (e) { /* not supported */ }
+  }
+  // repair: if only one copy survived, write it back to both
+  (function () { const a = read(KEY), b = read(BACKUP); if ((a || b) && JSON.stringify(a) !== JSON.stringify(b)) save(load()); })();
+
   const total = (data = load()) => Object.values(data).reduce((s, g) => s + Object.values(g).reduce((a, b) => a + b, 0), 0);
   const unlocked = (t = total()) => LIST.filter((q) => t >= q.at);
   const next = (t = total()) => LIST.find((q) => t < q.at) || null;
@@ -56,12 +89,16 @@
     data[game] = data[game] || {};
     const old = data[game][level] || 0;
     if (stars > old) data[game][level] = stars;
-    localStorage.setItem(KEY, JSON.stringify(data));
+    const saved = save(data);
+    if (total(data) > 0) keep();
     const after = total(data);
-    return { old, stars, gained: after - before, total: after, newOnes: LIST.filter((q) => before < q.at && after >= q.at), next: next(after) };
+    return { old, stars, gained: after - before, total: after, saved, newOnes: LIST.filter((q) => before < q.at && after >= q.at), next: next(after) };
   }
+  /* iPad / iPhone Safari (not opened from a home-screen icon): Safari may clear a site's saved data after 7 days away */
+  const iosTip = () => navigator.standalone === false
+    ? `<div class="ios-tip">📱 <b>On an iPad?</b> Safari can forget your stars if you don't open this site for a week. Tap <b>Share</b> then <b>Add to Home Screen</b>, and always play from that icon. Do it before you start collecting, because stars don't move across.</div>` : "";
   const best = (game, level) => (load()[game] || {})[level] || 0;
   const svg = (q, locked) => `<svg viewBox="0 0 120 120" class="squishy-svg${locked ? " locked" : ""}">${shadow}${q.svg()}</svg>`;
 
-  window.SQUISH = { LIST, award, best, total, unlocked, next, svg };
+  window.SQUISH = { LIST, award, best, total, unlocked, next, svg, iosTip, _merge: merge };
 })();

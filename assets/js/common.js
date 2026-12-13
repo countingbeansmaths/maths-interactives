@@ -8,6 +8,18 @@
   const S = window.SITE;
   const item = S && S.items.find((i) => i.id === body.dataset.item);
 
+  /* ---------- home-screen app (so "Add to Home Screen" on an iPad opens the site as an app) ---------- */
+  [["link", { rel: "manifest", href: root + "manifest.webmanifest" }],
+   ["link", { rel: "apple-touch-icon", href: root + "assets/icons/icon-180.png" }],
+   ["meta", { name: "apple-mobile-web-app-capable", content: "yes" }],
+   ["meta", { name: "mobile-web-app-capable", content: "yes" }],
+   ["meta", { name: "apple-mobile-web-app-title", content: "Maths" }],
+   ["meta", { name: "theme-color", content: "#034638" }]].forEach(([tag, at]) => {
+    const el = document.createElement(tag); Object.assign(el, at);
+    if (tag === "meta") { el.setAttribute("name", at.name); el.setAttribute("content", at.content); }
+    document.head.appendChild(el);
+  });
+
   /* ---------- top bar ---------- */
   const bar = document.createElement("div");
   bar.className = "act-bar";

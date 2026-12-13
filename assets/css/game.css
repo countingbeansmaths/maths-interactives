@@ -60,6 +60,10 @@
 .stars span.on { color: #ffc61a; text-shadow: 0 3px 0 #e0a800; }
 @keyframes starIn { 60% { transform: scale(1.25); opacity: 1; } to { transform: scale(1); opacity: 1; } }
 .star-note { color: var(--muted); font-size: 15px; margin-bottom: 10px; }
+.saved-note { font-size: 14px; font-weight: 700; margin: -4px 0 10px; }
+.saved-note.ok { color: var(--good); }
+.saved-note.bad { color: var(--bad); background: var(--bad-soft); display: inline-block; padding: 6px 12px; border-radius: 10px; }
+.ios-tip { max-width: 640px; margin: 12px auto 0; background: #eef6ff; border: 1px solid #cfe3fb; border-radius: 14px; padding: 10px 14px; font-size: 15px; text-align: left; }
 .unlock { display: inline-flex; align-items: center; gap: 16px; background: #fff8e6; border: 2px solid #ffd66b; border-radius: 20px; padding: 12px 22px 12px 12px; margin: 10px auto 18px; text-align: left; }
 .unlock svg { width: 96px; height: 96px; animation: squishIn 1s ease-out; }
 .unlock b { display: block; font-size: 22px; }
