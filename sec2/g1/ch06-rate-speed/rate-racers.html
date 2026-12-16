@@ -17,44 +17,69 @@
   .hud3 .speedo { position: absolute; left: 12px; bottom: 12px; }
   .hud3 .speedo .kmh { font-size: 34px; }
   .hud3 .speedo .ms { font-size: 15px; opacity: .85; font-weight: 800; }
-  .hud3 .batt { position: absolute; right: 12px; bottom: 12px; }
-  .hud3 .bars { display: flex; gap: 3px; margin-top: 4px; }
-  .hud3 .bars i { width: 11px; height: 22px; border-radius: 3px; background: rgba(255,255,255,.18); }
-  .hud3 .bars i.on { background: #69db7c; } .hud3 .bars.low i.on { background: #ffa94d; } .hud3 .bars.empty i { background: rgba(255,80,80,.35); }
-  .qbar { background: rgba(255,255,255,.94); color: var(--ink); border-radius: 16px; padding: 8px 14px; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
-  .hud3 .qbar { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: min(640px, calc(100% - 360px)); min-width: 320px; }
+  /* power-up slots */
+  .slots { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 8px; align-items: flex-end; }
+  .slots .lbl { color: #fff; font-size: 10px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 1px 4px rgba(0,0,0,.6); writing-mode: vertical-rl; transform: rotate(180deg); }
+  .slot { pointer-events: auto; width: 62px; height: 62px; border-radius: 16px; border: 3px solid rgba(255,255,255,.75); background: rgba(20,26,58,.6); font-size: 30px; display: grid; place-items: center; position: relative; cursor: pointer; padding: 0; }
+  .slot.full { background: linear-gradient(#fff6d6, #ffd43b); border-color: #fff; box-shadow: 0 0 0 3px rgba(255,212,59,.5), 0 6px 14px rgba(0,0,0,.25); animation: glow 1.6s ease-in-out infinite; }
+  .slot.full:first-of-type::after { content: "SPACE"; position: absolute; bottom: -16px; font-size: 9px; font-weight: 900; color: #fff; letter-spacing: .08em; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+  @keyframes glow { 50% { box-shadow: 0 0 0 6px rgba(255,212,59,.25), 0 6px 14px rgba(0,0,0,.25); } }
+  .fx { position: absolute; left: 12px; bottom: 112px; display: flex; flex-direction: column; gap: 6px; }
+  .fx span { background: rgba(255,255,255,.9); border-radius: 10px; padding: 3px 10px; font-weight: 900; font-size: 14px; color: var(--ink); }
+  .qbar { background: rgba(255,255,255,.94); color: var(--ink); border-radius: 16px; padding: 8px 16px; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+  .hud3 .qbar { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: min(520px, calc(100% - 360px)); min-width: 300px; }
   #scrPlay > .qbar { margin: 8px 0 0; box-shadow: var(--shadow); }
-  .qbar .meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-  .qbar .qq { font-size: 18px; line-height: 1.35; margin: 2px 0 6px; }
-  .qbar .lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .qbar .lane { border-radius: 10px; padding: 3px 6px; text-align: center; font-weight: 900; font-size: 16px; color: #fff; }
-  .qbar .lane small { display: block; font-size: 10px; opacity: .85; letter-spacing: .08em; }
-  .l0 { background: #e5484d; } .l1 { background: #2f7fe0; } .l2 { background: #e09b00; }
+  .qbar .meta { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .qbar .qq { font-size: 17px; font-weight: 800; margin-top: 2px; }
+  .qbar .track { height: 8px; border-radius: 6px; background: #e9ecf5; margin-top: 6px; overflow: hidden; }
+  .qbar .track i { display: block; height: 100%; background: linear-gradient(90deg, #ffd43b, #f08c00); border-radius: 6px; transition: width .2s; }
   .hud3 .msg { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); font-size: 64px; font-weight: 900; color: #fff; text-shadow: 0 4px 18px rgba(0,0,0,.45); text-align: center; white-space: nowrap; }
   .hud3 .msg small { display: block; font-size: 20px; }
-  .hud3 .warn { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); background: #e5484d; color: #fff; border-radius: 12px; padding: 6px 14px; font-weight: 900; }
-  .pit { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20,26,58,.55); pointer-events: auto; }
-  .pit .card { width: min(620px, 92%); padding: 18px 22px; text-align: left; }
-  .pit h2 { margin: 0 0 4px; }
-  .pit .data { display: flex; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
+  /* checkpoint panel */
+  .pit { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20,26,58,.55); pointer-events: auto; overflow: auto; padding: 10px; }
+  .pit .card { width: min(640px, 96%); padding: 16px 22px; text-align: left; max-height: 100%; overflow: auto; }
+  .pit .cp-head { display: flex; align-items: center; gap: 12px; }
+  .pit .cp-head .badge { width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(#ffe066, #f59f00); display: grid; place-items: center; font-size: 26px; font-weight: 900; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.2); flex: none; }
+  .pit .cp-head h2 { margin: 0; font-size: 21px; }
+  .pit .cp-head small { color: var(--muted); font-weight: 800; }
+  .pit .qtext { font-size: 20px; line-height: 1.45; margin: 12px 0 6px; }
+  .pit .data { display: flex; gap: 10px; margin: 8px 0; flex-wrap: wrap; }
   .pit .data .pill { font-size: 22px; }
-  .pit .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  .pit .choices button { border: 3px solid var(--line); background: #fff; border-radius: 12px; padding: 10px; font: inherit; font-size: 20px; font-weight: 800; cursor: pointer; }
-  .pit .choices button:hover:not(:disabled) { border-color: #c4c8e4; }
+  .pit .ans { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .pit .ans .pre, .pit .ans .unit { font-size: 21px; font-weight: 800; }
+  .pit .ans input { width: 150px; font: inherit; font-size: 22px; font-weight: 800; padding: 6px 10px; border: 3px solid var(--line); border-radius: 12px; text-align: center; }
+  .pit .ans input:focus { outline: none; border-color: #7c8cf8; }
+  .pit .ans input.wrong { border-color: var(--bad); background: var(--bad-soft); animation: shake .35s; } .pit .ans input.right { border-color: var(--good); background: var(--good-soft); }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .pit .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .pit .choices button { border: 3px solid var(--line); background: #fff; border-radius: 12px; padding: 10px; font: inherit; font-size: 19px; font-weight: 800; cursor: pointer; }
   .pit .choices .right { border-color: var(--good); background: var(--good-soft); } .pit .choices .wrong { border-color: var(--bad); background: var(--bad-soft); }
   .pit .line { font-family: "Times New Roman", Times, serif; font-size: 19px; }
+  .pit .hint { margin-top: 10px; background: #fff9db; border: 2px solid #ffe066; border-radius: 12px; padding: 8px 12px; }
+  .pit .hint b.t { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #e67700; }
+  .pit .tries { font-size: 13px; font-weight: 800; color: var(--muted); margin-top: 6px; }
+  .pups { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+  .pups button { border: 3px solid var(--line); background: #fff; border-radius: 14px; padding: 10px 6px; font: inherit; cursor: pointer; text-align: center; transition: transform .12s, border-color .12s; }
+  .pups button:hover { transform: translateY(-3px); border-color: #ffd43b; }
+  .pups button .i { font-size: 34px; display: block; line-height: 1.1; }
+  .pups button b { display: block; font-size: 16px; }
+  .pups button small { display: block; font-size: 12px; color: var(--muted); font-weight: 700; line-height: 1.3; margin-top: 2px; }
+  .pups button.picked { border-color: var(--good); background: var(--good-soft); }
   .touch { position: absolute; inset: auto 0 0 0; display: none; justify-content: space-between; padding: 10px; pointer-events: none; }
   .touch.on { display: flex; }
   .touch button { pointer-events: auto; width: 84px; height: 84px; border-radius: 50%; border: 0; background: rgba(255,255,255,.55); font-size: 30px; font-weight: 900; touch-action: none; }
   .touch .grp { display: flex; gap: 12px; }
+  .race .touch.on ~ .hud3 .slots, .race .touch.on + .hud3 .slots { bottom: 110px; }
   .below { display: flex; gap: 12px; margin: 10px auto 0; max-width: max(560px, calc((100vh - 120px) * 16 / 9)); align-items: flex-start; }
   .below .work { flex: 1; }
   .below .work .feedback-box { margin-top: 0; }
   .below .work .line { font-family: "Times New Roman", Times, serif; font-size: 19px; }
   .keys { color: var(--muted); font-size: 14px; text-align: right; white-space: nowrap; }
   #scrPlay > .touch { position: static; padding: 10px 0 0; } #scrPlay > .touch button { background: #e9ecf8; border-radius: 18px; width: 78px; height: 66px; box-shadow: 0 3px 0 #c4c8e4; }
-  @media (pointer: coarse) { .keys { display: none; } }
-  @media (max-width: 760px) { .qbar .qq { font-size: 16px; } .hud3 .box { font-size: 16px; padding: 4px 10px; } .hud3 .speedo .kmh { font-size: 22px; } .hud3 .speedo .ms { font-size: 12px; } .hud3 .bars i { width: 7px; height: 14px; } .hud3 .mini { width: 90px; height: 90px; } .hud3 .msg { font-size: 44px; } }
+  #scrPlay > .pit { position: static; background: none; padding: 0; margin-top: 10px; display: block; }
+  #scrPlay > .pit .card { width: auto; }
+  @media (pointer: coarse) { .keys .k { display: none; } .slot.full:first-of-type::after { content: "TAP"; } }
+  @media (max-width: 760px) { .qbar .qq { font-size: 15px; } .hud3 .box { font-size: 16px; padding: 4px 10px; } .hud3 .speedo .kmh { font-size: 22px; } .hud3 .speedo .ms { font-size: 12px; } .hud3 .mini { width: 90px; height: 90px; } .hud3 .msg { font-size: 40px; } .slot { width: 46px; height: 46px; font-size: 22px; border-radius: 12px; } .fx { bottom: 78px; } .pups { grid-template-columns: 1fr 1fr; } .pit .choices { grid-template-columns: 1fr; } .pit .qtext { font-size: 18px; } }
 </style>
 </head>
 <body data-item="s2g1-rate-racers" data-root="../../../">
@@ -63,7 +88,7 @@
   <section class="screen" id="scrStart">
     <div class="start-hero">
       <h1>🏎️ Rate Racers</h1>
-      <p>A 3-lap kart race where maths is your fuel. Answer gates have three lanes: drive through the lane with the right answer for a turbo boost and a battery recharge. Pick the wrong lane and your kart spins out. At the pit stops, work out the speed of your <b>own</b> lap.</p>
+      <p>A 3-lap kart race powered by maths. At every <b>maths checkpoint</b> the race pauses: type the right answer to drive on, then <b>choose a power-up</b> such as a turbo to overtake, a bubble for the kart ahead, or a shield against mud. Wrong answers cost you time, so think first! At the pit stops, work out the speed of your <b>own</b> lap.</p>
       <a class="sq-link" id="sqLink" href="../../../squishies.html"></a>
     </div>
     <div class="pick-title">1. Choose how to drive</div>
@@ -76,19 +101,19 @@
   <section class="screen" id="scrPlay" hidden>
     <div class="race" id="race">
       <canvas class="gl" id="gl"></canvas>
+      <div class="touch" id="touch"><div class="grp"><button data-k="left">◀</button><button data-k="right">▶</button></div><div class="grp"><button data-k="brake" style="font-size:16px">BRAKE</button><button data-k="gas" style="font-size:16px">GO</button></div></div>
       <div class="hud3">
         <div class="tl"><div class="box"><small>Lap</small><span id="hLap">1/3</span></div><div class="box"><small>Place</small><span id="hPos">1st</span></div></div>
         <canvas class="mini" id="mini" width="300" height="300"></canvas>
         <div class="qbar" id="qbar"></div>
         <div class="box speedo"><small>Speed</small><div class="kmh"><span id="hKmh">0</span> <span style="font-size:15px">km/h</span></div><div class="ms">= <span id="hMs">0.0</span> m/s</div></div>
-        <div class="box batt"><small>Battery</small><div class="bars" id="hBatt"></div></div>
+        <div class="fx" id="fx"></div>
+        <div class="slots" id="slots"></div>
         <div class="msg" id="msg"></div>
-        <div class="warn" id="warn" hidden></div>
         <div class="pit" id="pit" hidden></div>
       </div>
-      <div class="touch" id="touch"><div class="grp"><button data-k="left">◀</button><button data-k="right">▶</button></div><div class="grp"><button data-k="brake" style="font-size:16px">BRAKE</button><button data-k="gas" style="font-size:16px">GO</button></div></div>
     </div>
-    <div class="below"><div class="work" id="work"></div><div class="keys">Steer <b>← →</b> · Drive <b>↑</b> · Brake <b>↓</b> · Pause <b>P</b><br><button class="btn ghost" id="quitBtn" style="margin-top:6px">End race</button></div></div>
+    <div class="below"><div class="work" id="work"></div><div class="keys"><span class="k">Steer <b>← →</b> · Brake <b>↓</b> · Power-up <b>Space</b> · Pause <b>P</b><br></span><button class="btn ghost" id="quitBtn" style="margin-top:6px">End race</button></div></div>
   </section>
 
   <section class="screen end" id="scrEnd" hidden>
@@ -320,19 +345,39 @@ arch(0, 8, "RATE RACERS", 0x1f2547);
   place(g, N - 30, -HALF - 22); g.rotateY(Math.PI / 2); scene.add(g);
 })();
 
-/* ---------- answer gates ---------- */
-const LANE_COL = ["#e5484d", "#2f7fe0", "#e09b00"];
-function makeGate(gi, q) {
-  const i = GATE_IDX[gi], g = arch(i, 9, null, 0xffffff);
-  const boards = q.opts.map((o, k) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(LANE - .6, 2.6), new THREE.MeshBasicMaterial({ map: boardTexture(o, LANE_COL[k], "#fff"), side: THREE.DoubleSide }));
-    m.position.set((1 - k) * LANE, 6.9, 0); m.rotation.y = Math.PI; g.add(m);
-    const pad = new THREE.Mesh(new THREE.PlaneGeometry(LANE - .4, 3.2), new THREE.MeshBasicMaterial({ color: LANE_COL[k], transparent: true, opacity: .35 }));
-    pad.rotation.x = -Math.PI / 2; pad.position.set((1 - k) * LANE, .09, 0); g.add(pad);
-    return m;
-  });
-  return { group: g, boards, i };
+/* ---------- maths checkpoints ---------- */
+function checkpointTexture(done) {
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 192; const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 0, 192); g.addColorStop(0, done ? "#69db7c" : "#ffe066"); g.addColorStop(1, done ? "#2b9348" : "#f59f00");
+  x.fillStyle = g; x.fillRect(0, 0, 1024, 192); x.strokeStyle = "#fff"; x.lineWidth = 14; x.strokeRect(7, 7, 1010, 178);
+  x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "900 92px system-ui, sans-serif";
+  x.shadowColor = "rgba(0,0,0,.25)"; x.shadowOffsetY = 5; x.fillText(done ? "✓ CHECKPOINT" : "? MATHS CHECKPOINT ?", 512, 100);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
+const CP_TEX = [checkpointTexture(false), checkpointTexture(true)];
+function makeGate(gi) {
+  const i = GATE_IDX[gi], g = arch(i, 9, null, 0xffd43b);
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2 + 2, 3.4), new THREE.MeshBasicMaterial({ map: CP_TEX[0], side: THREE.DoubleSide }));
+  board.position.set(0, 7.4, 0); board.rotation.y = Math.PI; g.add(board);
+  const pad = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2, 3), new THREE.MeshBasicMaterial({ color: 0xffd43b, transparent: true, opacity: .45 }));
+  pad.rotation.x = -Math.PI / 2; pad.position.y = .09; g.add(pad);
+  const cubes = [-1, 1].map((s) => { const m = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 1.6), new THREE.MeshLambertMaterial({ color: 0xffd43b, emissive: 0x7a5200 })); m.position.set(s * (HALF + 2), 11.2, 0); g.add(m); return m; });
+  return { group: g, board, cubes, i };
+}
+
+/* ---------- mud patches (a shield lets you drive straight through) ---------- */
+const MUD_IDX = [70, 210, 330, 520, 610, 760];
+const mudMat = new THREE.MeshLambertMaterial({ color: 0x7a4f2a }), mudMat2 = new THREE.MeshLambertMaterial({ color: 0x5c3a1e });
+const MUD = MUD_IDX.map((i) => {
+  const off = pick([-LANE, 0, LANE]), g = new THREE.Group();
+  const a = new THREE.Mesh(new THREE.CircleGeometry(2.6, 18), mudMat); a.rotation.x = -Math.PI / 2; a.scale.set(1, 1.5, 1); a.position.y = .1; g.add(a);
+  for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.CircleGeometry(.5 + Math.random() * .5, 10), mudMat2); b.rotation.x = -Math.PI / 2; b.position.set(R(-15, 15) / 10, .12, R(-25, 25) / 10); g.add(b); }
+  place(g, i, off); scene.add(g); return { i, off, hitLap: -1 };
+});
+
+/* ---------- bubbles and shield visuals ---------- */
+const bubbleMat = new THREE.MeshPhongMaterial({ color: 0x9be7ff, transparent: true, opacity: .35, shininess: 120, specular: 0xffffff });
+const shieldMat = new THREE.MeshPhongMaterial({ color: 0x74c0fc, transparent: true, opacity: .22, shininess: 80, emissive: 0x1c4f8a });
 
 /* ---------- karts ---------- */
 function makeKart(body, helmet) {
@@ -348,47 +393,63 @@ function makeKart(body, helmet) {
   const wheelG = new THREE.CylinderGeometry(.55, .55, .5, 14), wm = lam(0x212529), wheels = [];
   [[-1.25, 1.3], [1.25, 1.3], [-1.25, -1.2], [1.25, -1.2]].forEach(([x, z]) => { const w = new THREE.Mesh(wheelG, wm); w.rotation.z = Math.PI / 2; w.position.set(x, .55, z); g.add(w); wheels.push(w); });
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(2.1, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .22 })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = .08; shadow.scale.set(1, 1.5, 1); g.add(shadow);
-  scene.add(g); g.userData.wheels = wheels; return g;
+  const bubble = new THREE.Mesh(new THREE.SphereGeometry(2.8, 24, 16), bubbleMat); bubble.position.y = 1.2; bubble.visible = false; g.add(bubble);
+  const shield = new THREE.Mesh(new THREE.SphereGeometry(3, 24, 16), shieldMat); shield.position.y = 1; shield.visible = false; g.add(shield);
+  scene.add(g); g.userData = { wheels, bubble, shield, color: "#" + new THREE.Color(body).getHexString() }; return g;
 }
+
+/* =====================================================================
+   POWER-UPS
+   ===================================================================== */
+const PU = {
+  turbo: { ico: "⚡", name: "Turbo", desc: "Top speed for 4 seconds. Great for overtaking." },
+  bubble: { ico: "🫧", name: "Bubble", desc: "The kart just ahead floats in a bubble for 3 seconds." },
+  shield: { ico: "🛡️", name: "Shield", desc: "Mud cannot slow you down for 15 seconds." },
+  draft: { ico: "🌀", name: "Slipstream", desc: "Extra speed for 8 seconds while a kart is ahead of you." }
+};
+const MAX_SLOTS = 3;
 
 /* =====================================================================
    GAME STATE
    ===================================================================== */
 let st = null, raf = 0, lastT = 0;
 const keys = { left: false, right: false, gas: false, brake: false };
+const modalOpen = () => !$("pit").hidden;
 
 function start(mode, level) {
-  // clear old gates
   if (st) { st.gates.forEach((g) => scene.remove(g.group)); st.ai.forEach((a) => scene.remove(a.mesh)); scene.remove(st.kart); }
   const pool = shuffle(level.pool.slice()), qs = [];
-  for (let k = 0; k < LAPS * GATES_PER_LAP; k++) qs.push(GEN[pool[k % pool.length]]());
+  for (let k = 0; k < LAPS * GATES_PER_LAP; k++) { const gk = pool[k % pool.length]; qs.push({ gk, q: GEN[gk]() }); }
   const kart = makeKart(0xff6b6b, 0xffffff);
   const h0 = Math.atan2(TAN[3].x, TAN[3].z);
-  const startPos = P[3].clone().addScaledVector(RIGHT[3], 0).addScaledVector(TAN[3], -14);
-  const ai = [[0x4dabf7, 0xffd43b, -LANE, 19.6, -9], [0x69db7c, 0xff8fab, LANE, 20.6, -9], [0xb197fc, 0x74c0fc, 0, 21.4, 4]].map(([c, h, off, sp, s0]) => {
-    const m = makeKart(c, h); return { mesh: m, s: s0, off, target: off, base: sp, v: 0, laps: 0 };
+  const startPos = P[3].clone().addScaledVector(TAN[3], -14);
+  const ai = [[0x4dabf7, 0xffd43b, -LANE, 21.6, -9, "Blue"], [0x69db7c, 0xff8fab, LANE, 22.4, -9, "Green"], [0xb197fc, 0x74c0fc, 0, 23.0, 4, "Purple"]].map(([c, h, off, sp, s0, name]) => {
+    const m = makeKart(c, h); return { mesh: m, s: s0, off, target: off, base: sp, v: 0, bubble: 0, name };
   });
-  st = { hold: 0, mode, level, qs, qi: 0, gates: [], kart, pos: startPos, head: h0, v: 0, idx: 0, prog: -1, lap: 0, ai, battery: 10, boost: 0, spin: 0,
-    t: 0, lapStart: 0, lapTimes: [], phase: "count", count: 3.6, paused: false, over: false, correct: 0, asked: 0, log: [], finishT: 0, wob: 0, nextGate: 0, place: 1, lastWarn: 0 };
-  // gates for the first lap
+  MUD.forEach((m) => (m.hitLap = -1));
+  st = { hold: 0, mode, level, qs, gates: [], kart, pos: startPos, head: h0, v: 0, idx: 0, prog: -1, lap: 0, ai, boost: 0, shield: 0, draft: 0, mud: 0,
+    slots: [], t: 0, lapStart: 0, lapTimes: [], phase: "count", count: 3.6, paused: false, over: false, firstTry: 0, asked: 0, wrongTries: 0, penalty: 0, streak: 0,
+    log: [], finishT: 0, place: 1, used: { turbo: 0, bubble: 0, shield: 0, draft: 0 }, overtakes: 0 };
   buildLapGates();
   GK.show("scrPlay"); resize();
-  $("work").innerHTML = ""; $("pit").hidden = true;
+  $("work").innerHTML = ""; $("pit").hidden = true; $("fx").innerHTML = "";
   $("touch").classList.toggle("on", matchMedia("(pointer: coarse)").matches);
-  paintBattery(); paintQ();
+  paintSlots(); paintQ();
   cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop);
 }
 function buildLapGates() {
   st.gates.forEach((g) => scene.remove(g.group));
-  st.gates = GATE_IDX.map((_, gi) => { const qi = st.lap * GATES_PER_LAP + gi, q = st.qs[qi]; const g = makeGate(gi, q); g.qi = qi; g.done = false; return g; });
+  st.gates = GATE_IDX.map((_, gi) => { const g = makeGate(gi); g.qi = st.lap * GATES_PER_LAP + gi; g.done = false; return g; });
 }
 function resize() {
-  const narrow = innerWidth < 760, q = $("qbar");
+  const narrow = innerWidth < 760, q = $("qbar"), pit = $("pit");
   if (narrow && q.parentNode.classList.contains("hud3")) $("race").after(q);
   if (!narrow && !q.parentNode.classList.contains("hud3")) document.querySelector(".hud3").appendChild(q);
+  if (narrow && pit.parentNode.classList.contains("hud3")) q.after(pit);
+  if (!narrow && !pit.parentNode.classList.contains("hud3")) document.querySelector(".hud3").appendChild(pit);
   const tc = $("touch");
-  if (narrow && tc.parentNode.id === "race") q.after(tc);
-  if (!narrow && tc.parentNode.id !== "race") $("race").appendChild(tc);
+  if (narrow && tc.parentNode.id === "race") q.before(tc);
+  if (!narrow && tc.parentNode.id !== "race") $("race").insertBefore(tc, document.querySelector(".hud3"));
   const w = canvas.clientWidth, h = canvas.clientHeight; if (!w) return;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
 }
@@ -396,24 +457,48 @@ window.addEventListener("resize", () => { if (!$("scrPlay").hidden) resize(); })
 
 /* ---------- HUD ---------- */
 const ord = (n) => n + (["th", "st", "nd", "rd"][n] || "th");
-function paintBattery() {
-  const b = $("hBatt"); b.className = "bars" + (st.battery <= 0 ? " empty" : st.battery <= 3 ? " low" : "");
-  b.innerHTML = Array.from({ length: 10 }, (_, k) => `<i class="${k < Math.ceil(st.battery) ? "on" : ""}"></i>`).join("");
+function paintSlots() {
+  let h = `<span class="lbl">Power-ups</span>`;
+  for (let k = 0; k < MAX_SLOTS; k++) { const p = st.slots[k]; h += `<button class="slot ${p ? "full" : ""}" data-k="${k}" title="${p ? PU[p].name : "Empty"}">${p ? PU[p].ico : ""}</button>`; }
+  $("slots").innerHTML = h;
+  $("slots").querySelectorAll(".slot").forEach((b) => b.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); usePower(+b.dataset.k); }));
+}
+function paintFx() {
+  const f = [];
+  if (st.boost > 0) f.push(`⚡ Turbo ${st.boost.toFixed(1)} s`);
+  if (st.shield > 0) f.push(`🛡️ Shield ${Math.ceil(st.shield)} s`);
+  if (st.draft > 0) f.push(`🌀 Slipstream ${Math.ceil(st.draft)} s`);
+  const html = f.map((x) => `<span>${x}</span>`).join(""); if ($("fx").innerHTML !== html) $("fx").innerHTML = html;
 }
 function paintQ() {
-  const g = st.gates.find((x) => !x.done);
-  if (!g) { $("qbar").innerHTML = `<div class="meta"><span>Lap ${Math.min(LAPS, st.lap + 1)}</span><span>Head for the finish line</span></div><div class="qq">🏁 No more gates this lap. Keep driving!</div>`; return; }
-  const q = st.qs[g.qi];
-  $("qbar").innerHTML = `<div class="meta"><span>Gate ${g.qi + 1} of ${LAPS * GATES_PER_LAP} · ${q.kind}</span><span id="gDist"></span></div><div class="qq">${q.q}</div>
-    <div class="lanes">${q.opts.map((o, k) => `<div class="lane l${k}"><small>${["LEFT", "MIDDLE", "RIGHT"][k]}</small>${o}</div>`).join("")}</div>`;
+  const g = st.gates.find((x) => !x.done), total = LAPS * GATES_PER_LAP;
+  const doneN = st.log.filter((l) => l.kind === "cp").length;
+  $("qbar").innerHTML = `<div class="meta"><span>${st.level.name}</span><span>Checkpoints ${doneN} / ${total}</span></div>
+    <div class="qq" id="gDist">${g ? "Next maths checkpoint ahead" : st.lap >= LAPS - 1 ? "🏁 Final stretch: head for the finish!" : "🏁 Head for the finish line"}</div><div class="track"><i id="gBar" style="width:0%"></i></div>`;
 }
 function say(html, ms = 1200) { const m = $("msg"); m.innerHTML = html; clearTimeout(say.t); if (ms) say.t = setTimeout(() => (m.innerHTML = ""), ms); }
+
+/* ---------- power-up use ---------- */
+function usePower(k = 0) {
+  if (!st || st.over || st.paused || modalOpen() || st.phase !== "race") return;
+  const p = st.slots[k]; if (!p) return;
+  if (p === "bubble") {
+    const ahead = st.ai.filter((a) => a.s > st.prog && a.s - st.prog < N * .6 && !a.bubble).sort((a, b) => a.s - b.s);
+    const behind = st.ai.filter((a) => a.s <= st.prog && !a.bubble).sort((a, b) => b.s - a.s);
+    const tgt = ahead[0] || behind[0];
+    if (!tgt) { say("No kart to bubble!", 900); return; }
+    tgt.bubble = 3; say(`🫧 ${tgt.name} is bubbled!`, 1100);
+  } else if (p === "turbo") { st.boost = 4; say("⚡ TURBO!", 900); }
+  else if (p === "shield") { st.shield = 15; say("🛡️ Shield on!", 900); }
+  else if (p === "draft") { st.draft = 8; say("🌀 Slipstream!", 900); }
+  st.used[p]++; st.slots.splice(k, 1); paintSlots(); MI.sound("whoosh");
+}
 
 /* ---------- loop ---------- */
 function loop(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
-  if (st && !st.paused && $("pit").hidden) update(dt);
-  if (st) render();
+  if (st && !st.paused && !modalOpen()) update(dt);
+  if (st) render(now / 1000);
   if (st && !st.over) raf = requestAnimationFrame(loop);
 }
 function nearestIdx(pos, guess) {
@@ -431,81 +516,80 @@ function update(dt) {
   }
   const racing = st.phase === "race";
   // ----- player
-  const auto = st.mode === "auto";
-  const gas = racing && (keys.gas || auto) && !keys.brake, brake = keys.brake;
+  const gas = racing && (keys.gas || st.mode === "auto") && !keys.brake, brake = keys.brake;
   const lat = (st.pos.clone().sub(P[st.idx])).dot(RIGHT[st.idx]);
   const offroad = Math.abs(lat) > HALF + .6;
-  let vmax = st.boost > 0 ? 34 : 24;
+  const kartAhead = st.ai.some((a) => a.s > st.prog && (a.s - st.prog) * SEG < 70);
+  let vmax = st.boost > 0 ? 34 : (st.draft > 0 && kartAhead) ? 29 : 24;
   if (offroad) vmax = Math.min(vmax, 11);
-  if (st.battery <= 0) vmax = Math.min(vmax, 12);
+  if (st.mud > 0) vmax = Math.min(vmax, 9);
   if (!racing) vmax = 8;
   if (gas) st.v += (st.boost > 0 ? 30 : 15) * dt; else if (brake) st.v -= 32 * dt; else st.v -= 5 * dt;
   if (st.v > vmax) st.v = Math.max(vmax, st.v - 28 * dt);
   st.v = Math.max(brake ? -6 : 0, st.v);
-  if (st.spin > 0) { st.spin -= dt; st.v *= Math.pow(0.35, dt); }
   const steer = (keys.left ? 1 : 0) - (keys.right ? 1 : 0);
   const grip = Math.min(1, Math.abs(st.v) / 6) * Math.sign(st.v || 1);
   st.head += steer * 1.9 * dt * grip;
   if (steer) st.hold = Math.max(-HALF + 1.5, Math.min(HALF - 1.5, lat));
-  else if (st.v > 1 && st.spin <= 0) { // hands off: follow the road and keep this lane
+  else if (st.v > 1) { // hands off: follow the road and keep this lane
     const j = at(st.idx + 9), aim = P[j].clone().addScaledVector(RIGHT[j], st.hold);
     const want = Math.atan2(aim.x - st.pos.x, aim.z - st.pos.z); let d = want - st.head; d = Math.atan2(Math.sin(d), Math.cos(d)); st.head += d * Math.min(1, 3.5 * dt);
   }
   const fwd = new THREE.Vector3(Math.sin(st.head), 0, Math.cos(st.head));
   st.pos.addScaledVector(fwd, st.v * dt);
   const ni = nearestIdx(st.pos, st.idx);
-  // keep inside the barriers
   const lat2 = (st.pos.clone().sub(P[ni])).dot(RIGHT[ni]);
   if (Math.abs(lat2) > HALF + 7) { st.pos.addScaledVector(RIGHT[ni], (Math.sign(lat2) * (HALF + 7) - lat2)); st.v *= .9; }
-  // progress and laps
   let d = ni - st.idx; if (d < -N / 2) d += N; if (d > N / 2) d -= N;
   st.prog += d; st.idx = ni;
-  if (st.battery > 0 && racing) { const b0 = Math.ceil(st.battery); st.battery = Math.max(0, st.battery - dt / 5.5); if (Math.ceil(st.battery) !== b0) paintBattery(); }
-  if (st.boost > 0) st.boost -= dt;
-  // gates
-  st.gates.forEach((g) => { if (g.done || !racing) return; const gp = st.lap * N + g.i; if (st.prog >= gp) judgeGate(g, (st.pos.clone().sub(P[g.i])).dot(RIGHT[g.i])); });
-  const g = st.gates.find((x) => !x.done); if (g && $("gDist")) { const m = Math.max(0, (st.lap * N + g.i - st.prog) * SEG); $("gDist").textContent = `${Math.round(m)} m ahead`; }
-  // lap complete
+  ["boost", "shield", "draft", "mud"].forEach((k) => { if (st[k] > 0) st[k] = Math.max(0, st[k] - dt); });
+  // mud
+  if (racing) MUD.forEach((m) => {
+    if (m.hitLap === st.lap) return;
+    let di = st.idx - m.i; if (di > N / 2) di -= N; if (di < -N / 2) di += N;
+    if (Math.abs(di) < 3 && Math.abs(lat2 - m.off) < 2.9) {
+      m.hitLap = st.lap;
+      if (st.shield > 0) { say("🛡️ Shield!", 700); MI.sound("pop"); }
+      else { st.mud = 1.6; st.v = Math.min(st.v, 9); say("💦 Splat! Mud!", 900); MI.sound("bad"); }
+    }
+  });
+  // checkpoints: the race pauses until the answer is right
+  if (racing) { const g = st.gates.find((x) => !x.done); if (g && st.prog >= st.lap * N + g.i - 4) openCheckpoint(g); }
+  const g = st.gates.find((x) => !x.done);
+  if (g && $("gDist")) {
+    const prevI = st.gates.filter((x) => x.done).length ? st.gates.filter((x) => x.done).slice(-1)[0].i : 0;
+    const left = Math.max(0, (st.lap * N + g.i - st.prog) * SEG), span = Math.max(1, (g.i - prevI) * SEG);
+    $("gDist").textContent = `Next maths checkpoint in ${Math.round(left)} m`; $("gBar").style.width = `${Math.min(100, 100 * (1 - left / span))}%`;
+  }
   if (racing && st.prog >= (st.lap + 1) * N) lapDone();
-  if (st.battery <= 0 && racing && st.t - st.lastWarn > .5) { $("warn").hidden = false; $("warn").textContent = "🔋 Battery empty! Answer the next gate correctly to recharge."; st.lastWarn = st.t; }
-  else if (st.battery > 0) $("warn").hidden = true;
   // ----- AI karts (they follow the road, never crash)
-  st.ai.forEach((a, k) => {
-    const myLap = st.prog / N, theirLap = a.s / N, gap = theirLap - myLap;
-    let target = a.base + (gap > .25 ? -2.5 : gap < -.25 ? 2.5 : 0);   // gentle catch-up so races stay close
+  st.ai.forEach((a) => {
+    const gap = (a.s - st.prog) / N;
+    let target = a.base + (gap > .2 ? -2.5 : gap < -.2 ? 2.5 : 0);   // gentle catch-up so races stay close
     if (st.phase !== "race") target = Math.max(4, a.v - 6);
+    if (a.bubble > 0) { a.bubble = Math.max(0, a.bubble - dt); target = 0; a.v = Math.min(a.v, 3); }
     a.v += Math.sign(target - a.v) * Math.min(Math.abs(target - a.v), 8 * dt);
     a.s += a.v * dt / SEG;
     if (Math.random() < dt * .3) a.target = pick([-LANE, 0, LANE]);
     a.off += (a.target - a.off) * Math.min(1, dt * .8);
     const i = at(a.s), j = at(a.s + 1), f = a.s - Math.floor(a.s);
     a.mesh.position.copy(P[i]).lerp(P[j], f).addScaledVector(RIGHT[i], a.off);
-    a.mesh.rotation.y = Math.atan2(TAN[i].x, TAN[i].z);
+    a.mesh.position.y = a.bubble > 0 ? 1.6 + Math.sin(st.t * 5) * .3 : 0;
+    a.mesh.userData.bubble.visible = a.bubble > 0;
+    a.mesh.rotation.y = Math.atan2(TAN[i].x, TAN[i].z) + (a.bubble > 0 ? Math.sin(st.t * 3) * .4 : 0);
     a.mesh.userData.wheels.forEach((w) => (w.rotation.x += a.v * dt / .55));
   });
-  // bump karts apart (no crashes, just a nudge)
-  st.ai.forEach((a) => { const d = st.pos.clone().sub(a.mesh.position).setY(0), L = d.length(); if (L < 3 && L > .01) { st.pos.addScaledVector(d.normalize(), 3 - L); st.v *= .97; } });
-  // place
+  st.ai.forEach((a) => { if (a.bubble > 0) return; const dd = st.pos.clone().sub(a.mesh.position).setY(0), L = dd.length(); if (L < 3 && L > .01) { st.pos.addScaledVector(dd.normalize(), 3 - L); st.v *= .97; } });
+  const before = st.place;
   st.place = 1 + st.ai.filter((a) => a.s > st.prog).length;
-  // kart mesh
-  st.kart.position.copy(st.pos);
-  st.kart.rotation.y = st.head + (st.spin > 0 ? (1 - st.spin / 1.2) * Math.PI * 2 : 0);
+  if (racing && st.place < before && st.t - (st.lastOT || 0) > 2.5) { st.lastOT = st.t; say(`Overtake! ${ord(st.place)}`, 800); }
+  st.kart.position.copy(st.pos); st.kart.rotation.y = st.head;
+  st.kart.userData.shield.visible = st.shield > 0;
   st.kart.userData.wheels.forEach((w) => (w.rotation.x += st.v * dt / .55));
-  // HUD numbers
   $("hKmh").textContent = Math.round(st.v * 3.6); $("hMs").textContent = st.v.toFixed(1);
   $("hLap").textContent = `${Math.min(LAPS, st.lap + 1)}/${LAPS}`; $("hPos").textContent = ord(st.place);
+  paintFx();
   if (st.phase === "done" && st.t > st.finishT + 2.5) endRace();
-}
-function judgeGate(g, lat) {
-  g.done = true; st.asked++;
-  const lane = lat < -LANE / 2 ? 0 : lat > LANE / 2 ? 2 : 1, q = st.qs[g.qi], ok = lane === q.ans;
-  g.boards.forEach((b, k) => { b.material.color.set(k === q.ans ? 0xb2f2bb : 0x555555); });
-  if (ok) { st.correct++; st.boost = 2.6; st.battery = Math.min(10, st.battery + 4); say("⚡ TURBO!", 900); MI.sound("good"); GK.burst($("race"), 12); }
-  else { st.spin = 1.2; say("💫 Spin out!", 900); MI.sound("bad"); }
-  paintBattery();
-  $("work").innerHTML = `<div class="feedback-box ${ok ? "good" : "bad"}"><div class="head">Gate ${g.qi + 1}: ${ok ? "✓ Correct, turbo boost!" : `✗ You took the ${["left", "middle", "right"][lane]} lane (${q.opts[lane]}). The answer was <b>${q.opts[q.ans]}</b>.`}</div>${q.work}</div>`;
-  st.log.push({ q, ok, picked: q.opts[lane] });
-  paintQ();
 }
 function lapDone() {
   const lapT = st.t - st.lapStart; st.lapTimes.push(lapT); st.lap++; st.lapStart = st.t;
@@ -515,34 +599,141 @@ function lapDone() {
   if (st.level.pits) pitStop(Math.round(lapT));
 }
 
+/* =====================================================================
+   THE CHECKPOINT PANEL (typed answers)
+   ===================================================================== */
+/* split an answer like "$4.50", "18 km/h" or "12 min" into prefix, number and unit */
+function asInput(q) {
+  const right = q.opts[q.ans], m = String(right).match(/^(\$?)(\d+(?:\.\d+)?)\s*(.*)$/);
+  if (!m) return null;
+  return { pre: m[1], val: +m[2], unit: m[3] };
+}
+const firstLine = (work) => { const m = work.match(/<div class="line">([\s\S]*?)<\/div>/); return m ? m[1].replace(/<b>|<\/b>/g, "").replace(/= [^=]*$/, "= …") : ""; };
+function closeEnough(v, a, sf) { return Math.abs(v - a) <= Math.max(0.006, sf ? Math.abs(a) * 0.006 : Math.abs(a) * 0.001); }
+
+function openPanel(o) {
+  // o: { badge, title, sub, q, extra, inp | mcq, sf, onRight(firstTry), onGiveUp, newQ, work }
+  keys.left = keys.right = keys.gas = keys.brake = false;
+  const pit = $("pit"); pit.hidden = false; let tries = 0, cur = o;
+  const paint = () => {
+    const inp = cur.inp; st.cur = cur;
+    pit.innerHTML = `<div class="card"><div class="cp-head"><span class="badge">${cur.badge}</span><div><h2>${cur.title}</h2><small>${cur.sub}</small></div></div>
+      ${cur.extra || ""}<div class="qtext">${cur.q}</div>
+      ${inp ? `<div class="ans"><span class="pre">${inp.pre}</span><input id="cpIn" inputmode="decimal" autocomplete="off" aria-label="Your answer"><span class="unit">${inp.unit}</span><button class="btn big game" id="cpGo">Check ✓</button></div>`
+            : `<div class="choices">${cur.mcq.opts.map((x, k) => `<button data-k="${k}">${x}</button>`).join("")}</div>`}
+      <div id="cpFb"></div><div class="tries" id="cpTries"></div></div>`;
+    if (inp) {
+      const go = () => {
+        const raw = $("cpIn").value.replace(/[^0-9.\-]/g, ""); if (raw === "") { $("cpIn").focus(); return; }
+        judge(closeEnough(+raw, inp.val, cur.sf), raw);
+      };
+      $("cpGo").onclick = go; $("cpIn").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") go(); });
+      if (!matchMedia("(pointer: coarse)").matches) setTimeout(() => $("cpIn") && $("cpIn").focus(), 30);
+    } else pit.querySelectorAll(".choices button").forEach((b) => (b.onclick = () => { b.disabled = true; judge(+b.dataset.k === cur.mcq.ans, b.textContent, b); }));
+    if (innerWidth < 760) pit.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const judge = (ok, said, btn) => {
+    tries++;
+    if (ok) {
+      MI.sound("good");
+      if ($("cpIn")) { $("cpIn").classList.add("right"); $("cpIn").disabled = true; $("cpGo").disabled = true; }
+      if (btn) btn.classList.add("right");
+      pit.querySelectorAll(".choices button").forEach((b) => (b.disabled = true));
+      return cur.onRight(tries === 1 && cur === o, cur);
+    }
+    MI.sound("bad"); st.wrongTries++; addPenalty(3);
+    if (btn) btn.classList.add("wrong");
+    if ($("cpIn")) { const el = $("cpIn"); el.classList.remove("wrong"); void el.offsetWidth; el.classList.add("wrong"); el.select(); }
+    if (tries === 1) {
+      $("cpFb").innerHTML = `<div class="hint"><b class="t">Not yet. Hint:</b><div class="line">${firstLine(cur.work)}</div></div>`;
+      $("cpTries").textContent = `+3 s time penalty. One more try, then I'll show you how.`;
+    } else if (cur.newQ && (cur.round || 1) < 3) {
+      // show the full method, then a fresh question of the same type
+      $("cpFb").innerHTML = `<div class="feedback-box bad"><div class="head">Here's how to do it. The answer was <b>${cur.answerText}</b>.</div>${cur.work}</div>
+        <div style="text-align:right;margin-top:8px"><button class="btn big game" id="cpNew">Try a similar one ▶</button></div>`;
+      $("cpTries").textContent = "+3 s time penalty.";
+      pit.querySelectorAll(".choices button").forEach((b) => (b.disabled = true));
+      if ($("cpIn")) { $("cpIn").disabled = true; $("cpGo").disabled = true; }
+      $("cpNew").onclick = () => { cur.onMiss && cur.onMiss(cur); cur = cur.newQ(); tries = 0; paint(); };
+    } else {
+      $("cpFb").innerHTML = `<div class="feedback-box bad"><div class="head">The answer was <b>${cur.answerText}</b>.</div>${cur.work}${cur.newQ ? `<div style="margin-top:6px;font-weight:800">🙋 Put your hand up and ask your teacher about this one. You can carry on racing, but no power-up this time.</div>` : ""}</div>
+        <div style="text-align:right;margin-top:8px"><button class="btn big game" id="cpOn">Back to the race ▶</button></div>`;
+      if ($("cpIn")) { $("cpIn").disabled = true; $("cpGo").disabled = true; }
+      $("cpOn").onclick = () => { cur.onGiveUp(cur); };
+    }
+  };
+  paint();
+}
+function addPenalty(s) {
+  // the other karts keep racing for s seconds while you think again
+  st.penalty += s; st.t += s;
+  st.ai.forEach((a) => { if (a.bubble <= 0) a.s += a.v * s / SEG; });
+}
+function closePanel(msg) { $("pit").hidden = true; $("pit").innerHTML = ""; lastT = performance.now(); paintSlots(); paintQ(); if (msg) say(msg, 900); }
+
+function cpSpec(entry, g) {
+  const q = entry.q, inp = asInput(q), total = LAPS * GATES_PER_LAP;
+  return {
+    badge: "?", title: `Maths checkpoint ${g.qi + 1} of ${total}`, sub: `${q.kind} · The race is paused. Answer correctly to drive on and win a power-up.`,
+    q: q.q, work: q.work, inp, mcq: inp ? null : { opts: q.opts, ans: q.ans }, answerText: q.opts[q.ans],
+    onRight: (first, spec) => finishCheckpoint(g, spec, first),
+    onMiss: (spec) => st.log.push({ kind: "cp", q: spec.qobj, ok: false, shown: true }),
+    onGiveUp: (spec) => { st.log.push({ kind: "cp", q: spec.qobj, ok: false, shown: true }); g.done = true; g.board.material.map = CP_TEX[1]; g.board.material.needsUpdate = true; st.streak = 0; closePanel("Back to the race!"); },
+    round: entry.round || 1,
+    newQ: () => { const ne = { gk: entry.gk, q: GEN[entry.gk](), round: (entry.round || 1) + 1 }; const s = cpSpec(ne, g); s.sub = `${ne.q.kind} · A similar question. Use the method you just saw.`; return s; },
+    qobj: q
+  };
+}
+function openCheckpoint(g) {
+  if (g.opening) return; g.opening = true; st.asked++;
+  const entry = st.qs[g.qi];
+  st.v = Math.min(st.v, 14);
+  MI.sound("pop"); openPanel(cpSpec(entry, g));
+}
+function finishCheckpoint(g, spec, first) {
+  g.done = true; g.board.material.map = CP_TEX[1]; g.board.material.needsUpdate = true;
+  if (first) { st.firstTry++; st.streak++; } else st.streak = 0;
+  st.log.push({ kind: "cp", q: spec.qobj, ok: true, first });
+  const bonus = first && st.streak > 0 && st.streak % 3 === 0;
+  $("work").innerHTML = `<div class="feedback-box good"><div class="head">Checkpoint ${g.qi + 1}: ✓ ${first ? "Right first time!" : "Got it!"}</div>${spec.work}</div>`;
+  choosePower(spec.work, bonus ? 2 : 1, first ? "Right first time!" : "Correct!");
+}
+function choosePower(work, picks, head) {
+  const pit = $("pit");
+  pit.querySelector("#cpFb").innerHTML = `<div class="feedback-box good"><div class="head">✓ ${head}</div>${work}</div>
+    <div style="margin-top:10px;font-weight:900">${picks > 1 ? "🔥 3 in a row! Choose <u>two</u> power-ups:" : "Choose a power-up:"} <small style="color:var(--muted);font-weight:700">(you can hold ${MAX_SLOTS}${st.slots.length >= MAX_SLOTS ? "; your oldest will be swapped out" : ""})</small></div>
+    <div class="pups">${Object.entries(PU).map(([k, p]) => `<button data-p="${k}"><span class="i">${p.ico}</span><b>${p.name}</b><small>${p.desc}</small></button>`).join("")}</div>`;
+  $("cpTries").textContent = "";
+  let left = picks;
+  pit.querySelectorAll(".pups button").forEach((b) => (b.onclick = () => {
+    if (b.classList.contains("picked")) return;
+    b.classList.add("picked"); if (st.slots.length >= MAX_SLOTS) st.slots.shift(); st.slots.push(b.dataset.p); MI.sound("pop"); left--;
+    if (left <= 0) setTimeout(() => closePanel(`${PU[b.dataset.p].ico} Got it! Press Space to use.`), 250);
+  }));
+  pit.querySelector(".pups").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
 /* ---------- pit stop: speed of your own lap ---------- */
 function pitStop(t) {
-  const useKmh = st.lap === 2, ms = LAP_M / t, kmh = ms * 3.6;
-  const right = useKmh ? `${sf3(kmh)} km/h` : `${sf3(ms)} m/s`;
-  const wrong = useKmh ? [`${sf3(ms)} km/h`, `${sf3(ms / 3.6)} km/h`, `${sf3(LAP_M / 1000 / t * 60)} km/h`] : [`${sf3(kmh)} m/s`, `${sf3(t / LAP_M)} m/s`, `${sf3(LAP_M / (t / 60))} m/s`];
-  const o = build(right, wrong, 4);
+  const useKmh = st.lap === 2, ms = LAP_M / t, kmh = ms * 3.6, ans = useKmh ? +sf3(kmh) : +sf3(ms);
   const work = useKmh
     ? steps([`Distance = ${LAP_M} m = ${LAP_M / 1000} km, time = ${t} s = ${t}/3600 h`, `Speed = ${LAP_M / 1000} ÷ (${t}/3600) = <b>${sf3(kmh)} km/h</b> (3 s.f.)`, `Or: ${sf3(ms)} m/s × 3.6 = ${sf3(kmh)} km/h`])
     : steps([`Average speed = total distance ÷ total time`, `= ${LAP_M} m ÷ ${t} s = <b>${sf3(ms)} m/s</b> (3 s.f.)`]);
-  const q = { kind: "Pit stop: your lap", q: `Your lap ${st.lap}: ${LAP_M} m in ${t} s. Average speed in ${useKmh ? "km/h" : "m/s"}?`, opts: o.opts, ans: o.ans, work };
-  $("pit").hidden = false;
-  $("pit").innerHTML = `<div class="card"><h2>🔧 Pit stop</h2><div style="color:var(--muted)">The race is paused. A correct answer fully charges your battery.</div>
-    <div class="data"><div class="pill"><small>Lap ${st.lap} distance</small>${LAP_M} m</div><div class="pill"><small>Your lap time</small>${t} s</div></div>
-    <div style="font-size:19px">What was your average speed for lap ${st.lap}, in <b>${useKmh ? "km/h" : "m/s"}</b>? (3 s.f.)</div>
-    <div class="choices">${o.opts.map((x, k) => `<button data-k="${k}">${x}</button>`).join("")}</div><div id="pitFb"></div></div>`;
-  $("pit").querySelectorAll("button[data-k]").forEach((b) => b.onclick = () => {
-    const k = +b.dataset.k, ok = k === o.ans; st.asked++;
-    $("pit").querySelectorAll("button[data-k]").forEach((x, j) => { x.disabled = true; if (j === o.ans) x.classList.add("right"); else if (j === k) x.classList.add("wrong"); });
-    if (ok) { st.correct++; st.battery = 10; MI.sound("good"); } else { st.battery = Math.min(10, st.battery + 3); MI.sound("bad"); }
-    paintBattery(); st.log.push({ q, ok, picked: o.opts[k] });
-    $("pitFb").innerHTML = `<div class="feedback-box ${ok ? "good" : "bad"}"><div class="head">${ok ? "✓ Correct! Battery full." : "✗ Not quite."}</div>${work}</div><div style="text-align:right;margin-top:8px"><button class="btn big game" id="pitGo">Back to the race ▶</button></div>`;
-    $("pitGo").onclick = () => { $("pit").hidden = true; lastT = performance.now(); };
+  const q = { kind: "Pit stop: your lap", q: `Your lap ${st.lap}: ${LAP_M} m in ${t} s. Average speed in ${useKmh ? "km/h" : "m/s"}?`, opts: [`${sf3(useKmh ? kmh : ms)} ${useKmh ? "km/h" : "m/s"}`], ans: 0, work };
+  st.asked++;
+  openPanel({
+    badge: "🔧", title: "Pit stop", sub: "The race is paused. Work out the speed of the lap you just drove.",
+    extra: `<div class="data"><div class="pill"><small>Lap ${st.lap} distance</small>${LAP_M} m</div><div class="pill"><small>Your lap time</small>${t} s</div></div>`,
+    q: `What was your average speed for lap ${st.lap}, in <b>${useKmh ? "km/h" : "m/s"}</b>? Give your answer to 3 significant figures.`,
+    inp: { pre: "", val: ans, unit: useKmh ? "km/h" : "m/s" }, sf: true, work, answerText: q.opts[0],
+    onRight: (first) => { if (first) { st.firstTry++; } st.log.push({ kind: "pit", q, ok: true, first }); choosePower(work, 1, first ? "Right first time!" : "Correct!"); },
+    onGiveUp: () => { st.log.push({ kind: "pit", q, ok: false }); closePanel("Back to the race!"); }
   });
 }
 
 /* ---------- render ---------- */
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
-function render() {
+function render(time) {
   const fwd = new THREE.Vector3(Math.sin(st.head), 0, Math.cos(st.head));
   const want = st.pos.clone().addScaledVector(fwd, -10).add(new THREE.Vector3(0, 4.6, 0));
   const look = st.pos.clone().addScaledVector(fwd, 8).add(new THREE.Vector3(0, 1.2, 0));
@@ -551,6 +742,7 @@ function render() {
   camera.position.copy(camPos); camera.lookAt(camLook);
   const fov = 68 + (st.boost > 0 ? 12 : 0) + Math.min(6, st.v / 5);
   camera.fov += (fov - camera.fov) * .08; camera.updateProjectionMatrix();
+  st.gates.forEach((g) => g.cubes.forEach((c, k) => { c.rotation.y = time * 1.5 + k; c.rotation.x = time * .7; c.position.y = 11.2 + Math.sin(time * 2 + k) * .4; c.visible = !g.done; }));
   renderer.render(scene, camera);
   drawMini();
 }
@@ -561,39 +753,43 @@ function drawMini() {
   const tx = (p) => mb.ox + (p.x - mb.x0) * mb.s, tz = (p) => mb.oz + (p.z - mb.z0) * mb.s;
   mctx.clearRect(0, 0, 300, 300); mctx.lineWidth = 14; mctx.strokeStyle = "rgba(255,255,255,.85)"; mctx.lineJoin = "round"; mctx.beginPath();
   P.forEach((p, i) => (i ? mctx.lineTo(tx(p), tz(p)) : mctx.moveTo(tx(p), tz(p)))); mctx.closePath(); mctx.stroke();
-  st.gates.forEach((g) => { if (g.done) return; mctx.fillStyle = "#ffd43b"; mctx.beginPath(); mctx.arc(tx(P[g.i]), tz(P[g.i]), 9, 0, 7); mctx.fill(); });
-  st.ai.forEach((a) => { const p = a.mesh.position; mctx.fillStyle = "#" + a.mesh.children[0].material.color.getHexString(); mctx.beginPath(); mctx.arc(tx(p), tz(p), 9, 0, 7); mctx.fill(); });
+  MUD.forEach((m) => { const p = P[m.i]; mctx.fillStyle = "#7a4f2a"; mctx.beginPath(); mctx.arc(tx(p), tz(p), 6, 0, 7); mctx.fill(); });
+  st.gates.forEach((g) => { if (g.done) return; mctx.fillStyle = "#ffd43b"; mctx.strokeStyle = "#e67700"; mctx.lineWidth = 3; mctx.beginPath(); mctx.arc(tx(P[g.i]), tz(P[g.i]), 10, 0, 7); mctx.fill(); mctx.stroke(); });
+  st.ai.forEach((a) => { const p = a.mesh.position; mctx.fillStyle = a.mesh.userData.color; mctx.beginPath(); mctx.arc(tx(p), tz(p), 9, 0, 7); mctx.fill(); });
   mctx.fillStyle = "#ff6b6b"; mctx.strokeStyle = "#fff"; mctx.lineWidth = 4; mctx.beginPath(); mctx.arc(tx(st.pos), tz(st.pos), 12, 0, 7); mctx.fill(); mctx.stroke();
 }
 
 /* ---------- end ---------- */
 function endRace() {
-  if (st.over) return; st.over = true; cancelAnimationFrame(raf);
-  const total = st.asked || 1, frac = st.correct / (LAPS * GATES_PER_LAP + (st.level.pits ? LAPS - 1 : 0));
-  const stars = frac >= .9 ? 3 : frac >= .7 ? 2 : frac >= .45 ? 1 : 0;
+  if (st.over) return; st.over = true; cancelAnimationFrame(raf); $("pit").hidden = true;
+  const totalQ = LAPS * GATES_PER_LAP + (st.level.pits ? LAPS - 1 : 0), frac = st.firstTry / totalQ;
+  const stars = frac >= .85 ? 3 : frac >= .65 ? 2 : frac >= .4 ? 1 : 0;
   const raceT = st.lapTimes.reduce((a, b) => a + b, 0), done = st.lapTimes.length;
   const avg = done ? (done * LAP_M) / raceT : 0;
+  const used = Object.entries(st.used).filter(([, n]) => n).map(([k, n]) => `${PU[k].ico} ${PU[k].name} × ${n}`).join(", ") || "none";
   const review = `<h2 style="margin-top:30px">Race report</h2><div class="review">
-    <div class="card"><b>🏎️ Your race in numbers</b><div class="line">Distance = ${done} × ${LAP_M} m = ${done * LAP_M} m</div><div class="line">Time = ${st.lapTimes.map((t) => Math.round(t) + " s").join(" + ") || "0 s"} = ${Math.round(raceT)} s</div><div class="line">Average speed = ${done * LAP_M} ÷ ${Math.round(raceT)} = ${sf3(avg)} m/s = ${sf3(avg * 3.6)} km/h</div></div>
-    ${st.log.map((l, i) => `<div class="card"><b>${l.ok ? "✅" : "❌"} ${l.q.kind}</b><div style="margin:4px 0">${l.q.q}</div><div class="reason">You chose: ${l.picked} · Answer: ${l.q.opts[l.q.ans]}</div>${l.q.work}</div>`).join("")}</div>`;
+    <div class="card"><b>🏎️ Your race in numbers</b><div class="line">Distance = ${done} × ${LAP_M} m = ${done * LAP_M} m</div><div class="line">Time = ${st.lapTimes.map((t) => Math.round(t) + " s").join(" + ") || "0 s"} = ${Math.round(raceT)} s${st.penalty ? ` (including ${st.penalty} s of penalties)` : ""}</div><div class="line">Average speed = ${done * LAP_M} ÷ ${Math.round(raceT) || 1} = ${sf3(avg)} m/s = ${sf3(avg * 3.6)} km/h</div><div class="reason">Power-ups used: ${used}</div></div>
+    ${st.log.map((l) => `<div class="card"><b>${l.ok ? (l.first ? "✅" : "🟠") : "📘"} ${l.q.kind}${l.ok ? (l.first ? " · right first time" : " · right after a hint") : " · method shown"}</b><div style="margin:4px 0">${l.q.q}</div><div class="reason">Answer: ${l.q.opts[l.q.ans]}</div>${l.q.work}</div>`).join("")}</div>`;
   GK.finish({ game: "rate-racers", level: st.level.id, stars, title: done >= LAPS ? `🏁 ${ord(st.finalPlace || st.place)} place!` : "Race ended",
-    starNote: "Stars come from right answers: ⭐ 45% · ⭐⭐ 70% · ⭐⭐⭐ 90%.",
-    statsHTML: `<div class="pill"><small>Right answers</small>${st.correct} / ${LAPS * GATES_PER_LAP + (st.level.pits ? LAPS - 1 : 0)}</div><div class="pill"><small>Place</small>${ord(st.finalPlace || st.place)}</div><div class="pill"><small>Race time</small>${Math.round(raceT)} s</div>`, reviewHTML: review });
+    starNote: "Stars come from answers right first time: ⭐ 40% · ⭐⭐ 65% · ⭐⭐⭐ 85%.",
+    statsHTML: `<div class="pill"><small>Right first time</small>${st.firstTry} / ${totalQ}</div><div class="pill"><small>Place</small>${ord(st.finalPlace || st.place)}</div><div class="pill"><small>Race time</small>${Math.round(raceT)} s</div>`, reviewHTML: review });
 }
 
 /* ---------- input ---------- */
-const KEYMAP = { ArrowLeft: "left", a: "left", A: "left", ArrowRight: "right", d: "right", D: "right", ArrowUp: "gas", w: "gas", W: "gas", ArrowDown: "brake", s: "brake", S: "brake", " ": "brake" };
+const KEYMAP = { ArrowLeft: "left", a: "left", A: "left", ArrowRight: "right", d: "right", D: "right", ArrowUp: "gas", w: "gas", W: "gas", ArrowDown: "brake", s: "brake", S: "brake" };
 document.addEventListener("keydown", (e) => {
-  if (!st || $("scrPlay").hidden) return;
+  if (!st || $("scrPlay").hidden || modalOpen()) return;
   if (KEYMAP[e.key]) { keys[KEYMAP[e.key]] = true; e.preventDefault(); }
-  if ((e.key === "p" || e.key === "P" || e.key === "Escape") && $("pit").hidden) { st.paused = !st.paused; say(st.paused ? "Paused<small>Press P to carry on</small>" : "", st.paused ? 0 : 1); lastT = performance.now(); }
+  if (e.key === " " || e.key === "e" || e.key === "E") { e.preventDefault(); usePower(0); }
+  if (["1", "2", "3"].includes(e.key)) usePower(+e.key - 1);
+  if (e.key === "p" || e.key === "P" || e.key === "Escape") { st.paused = !st.paused; say(st.paused ? "Paused<small>Press P to carry on</small>" : "", st.paused ? 0 : 1); lastT = performance.now(); }
 });
 document.addEventListener("keyup", (e) => { if (KEYMAP[e.key]) keys[KEYMAP[e.key]] = false; });
 $("touch").querySelectorAll("button").forEach((b) => {
   const k = b.dataset.k, on = (v) => (e) => { e.preventDefault(); keys[k] = v; };
   b.addEventListener("pointerdown", on(true)); b.addEventListener("pointerup", on(false)); b.addEventListener("pointerleave", on(false)); b.addEventListener("pointercancel", on(false));
 });
-document.addEventListener("visibilitychange", () => { if (document.hidden && st && !st.over && $("pit").hidden) { st.paused = true; say("Paused<small>Press P to carry on</small>", 0); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden && st && !st.over && !modalOpen()) { st.paused = true; say("Paused<small>Press P to carry on</small>", 0); } });
 $("quitBtn").onclick = () => { if (st && !st.over) endRace(); };
 
 GK.setup({
@@ -604,7 +800,7 @@ GK.setup({
   ],
   levels: LEVELS, onStart: (m, l) => { start(m, l); }
 });
-window.__rr = { GEN, LEVELS, get st() { return st; }, LAP_M, LEN, N, GATE_IDX, P, RIGHT, judgeGate, pitStop, keys, step: (dt) => update(dt) };
+window.__rr = { GEN, LEVELS, get st() { return st; }, LAP_M, LEN, N, GATE_IDX, P, RIGHT, MUD, keys, asInput, closeEnough, usePower, step: (dt) => update(dt) };
 </script>
 </body>
 </html>
