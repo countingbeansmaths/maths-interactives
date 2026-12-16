@@ -18,6 +18,7 @@
       }).join("");
       const n = SQUISH.unlocked().length;
       $("sqLink") && ($("sqLink").innerHTML = `🫧 My squishies: ${n} / ${SQUISH.LIST.length} · ⭐ ${SQUISH.total()}`);
+      $("sqLink") && ($("sqLink").href = $("sqLink").getAttribute("href").split("?")[0] + "?set=" + SQUISH.SET);
       if ($("sqLink") && SQUISH.iosTip && !document.querySelector(".ios-tip")) $("sqLink").insertAdjacentHTML("afterend", SQUISH.iosTip());
     }
     modeEl.onclick = (e) => { const b = e.target.closest(".opt"); if (!b) return; S.mode = b.dataset.mode; paint(); MI.sound("pop"); };
