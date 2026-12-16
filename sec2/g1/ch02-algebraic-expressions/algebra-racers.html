@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algebra Racers</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=19">
+<link rel="stylesheet" href="../../../assets/css/game.css?v=19">
+<style>
+  .race { position: relative; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); background: #9fd6ff; max-width: max(560px, calc((100vh - 120px) * 16 / 9)); margin: 0 auto; }
+  .race canvas.gl { display: block; width: 100%; aspect-ratio: 16 / 9; }
+  .hud3 { position: absolute; inset: 0; pointer-events: none; font-family: inherit; }
+  .hud3 .tl { position: absolute; left: 12px; top: 12px; display: flex; gap: 8px; }
+  .hud3 .box { background: rgba(20,26,58,.72); color: #fff; border-radius: 14px; padding: 6px 14px; font-weight: 900; font-size: 22px; line-height: 1.1; backdrop-filter: blur(4px); }
+  .hud3 .box small { display: block; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; opacity: .75; font-weight: 800; }
+  .hud3 .mini { position: absolute; right: 12px; top: 12px; width: 150px; height: 150px; background: rgba(20,26,58,.55); border-radius: 16px; }
+  .hud3 .speedo { position: absolute; left: 12px; bottom: 12px; }
+  .hud3 .speedo .kmh { font-size: 34px; }
+  .hud3 .speedo .ms { font-size: 15px; opacity: .85; font-weight: 800; }
+  /* power-up slots */
+  .slots { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 8px; align-items: flex-end; }
+  .slots .lbl { color: #fff; font-size: 10px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 1px 4px rgba(0,0,0,.6); writing-mode: vertical-rl; transform: rotate(180deg); }
+  .slot { pointer-events: auto; width: 62px; height: 62px; border-radius: 16px; border: 3px solid rgba(255,255,255,.75); background: rgba(20,26,58,.6); font-size: 30px; display: grid; place-items: center; position: relative; cursor: pointer; padding: 0; }
+  .slot.full { background: linear-gradient(#fff6d6, #ffd43b); border-color: #fff; box-shadow: 0 0 0 3px rgba(255,212,59,.5), 0 6px 14px rgba(0,0,0,.25); animation: glow 1.6s ease-in-out infinite; }
+  .slot.full:first-of-type::after { content: "SPACE"; position: absolute; bottom: -16px; font-size: 9px; font-weight: 900; color: #fff; letter-spacing: .08em; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+  @keyframes glow { 50% { box-shadow: 0 0 0 6px rgba(255,212,59,.25), 0 6px 14px rgba(0,0,0,.25); } }
+  .fx { position: absolute; left: 12px; bottom: 112px; display: flex; flex-direction: column; gap: 6px; }
+  .fx span { background: rgba(255,255,255,.9); border-radius: 10px; padding: 3px 10px; font-weight: 900; font-size: 14px; color: var(--ink); }
+  .qbar { background: rgba(255,255,255,.94); color: var(--ink); border-radius: 16px; padding: 8px 16px; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+  .hud3 .qbar { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: min(520px, calc(100% - 360px)); min-width: 300px; }
+  #scrPlay > .qbar { margin: 8px 0 0; box-shadow: var(--shadow); }
+  .qbar .meta { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .qbar .qq { font-size: 17px; font-weight: 800; margin-top: 2px; }
+  .qbar .track { height: 8px; border-radius: 6px; background: #e9ecf5; margin-top: 6px; overflow: hidden; }
+  .qbar .track i { display: block; height: 100%; background: linear-gradient(90deg, #ffd43b, #f08c00); border-radius: 6px; transition: width .2s; }
+  .hud3 .msg { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); font-size: 64px; font-weight: 900; color: #fff; text-shadow: 0 4px 18px rgba(0,0,0,.45); text-align: center; white-space: nowrap; }
+  .hud3 .msg small { display: block; font-size: 20px; }
+  /* checkpoint panel */
+  .pit { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20,26,58,.55); pointer-events: auto; overflow: auto; padding: 10px; }
+  .pit .card { width: min(640px, 96%); padding: 16px 22px; text-align: left; max-height: 100%; overflow: auto; }
+  .pit .cp-head { display: flex; align-items: center; gap: 12px; }
+  .pit .cp-head .badge { width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(#ffe066, #f59f00); display: grid; place-items: center; font-size: 26px; font-weight: 900; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.2); flex: none; }
+  .pit .cp-head h2 { margin: 0; font-size: 21px; }
+  .pit .cp-head small { color: var(--muted); font-weight: 800; }
+  .pit .qtext { font-size: 20px; line-height: 1.45; margin: 12px 0 6px; }
+  .pit .data { display: flex; gap: 10px; margin: 8px 0; flex-wrap: wrap; }
+  .pit .data .pill { font-size: 22px; }
+  .pit .ans { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .pit .ans .pre, .pit .ans .unit { font-size: 21px; font-weight: 800; }
+  .pit .ans input { width: 150px; font: inherit; font-size: 22px; font-weight: 800; padding: 6px 10px; border: 3px solid var(--line); border-radius: 12px; text-align: center; }
+  .pit .ans input:focus { outline: none; border-color: #7c8cf8; }
+  .pit .ans input.wrong { border-color: var(--bad); background: var(--bad-soft); animation: shake .35s; } .pit .ans input.right { border-color: var(--good); background: var(--good-soft); }
+  .pit .ans .tpl { font-size: 26px; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+  .pit .ans .tpl input { width: 92px; font-family: inherit; }
+  .pit .ans .tpl .frac input { width: 74px; font-size: 20px; padding: 3px 6px; margin-bottom: 3px; }
+  .pit .ans .pm { border: 3px solid var(--line); background: #fff; border-radius: 12px; font: inherit; font-size: 18px; font-weight: 900; padding: 8px 12px; cursor: pointer; }
+  .pit .qtext .mx, .pit .choices .mx { font-size: 1.12em; }
+  .pit .choices.prose button { font-size: 16px; }
+  .pit .hint div { font-size: 17px; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .pit .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .pit .choices button { border: 3px solid var(--line); background: #fff; border-radius: 12px; padding: 10px; font: inherit; font-size: 19px; font-weight: 800; cursor: pointer; }
+  .pit .choices .right { border-color: var(--good); background: var(--good-soft); } .pit .choices .wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .pit .line { font-family: "Times New Roman", Times, serif; font-size: 19px; }
+  .pit .hint { margin-top: 10px; background: #fff9db; border: 2px solid #ffe066; border-radius: 12px; padding: 8px 12px; }
+  .pit .hint b.t { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #e67700; }
+  .pit .tries { font-size: 13px; font-weight: 800; color: var(--muted); margin-top: 6px; }
+  .pups { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+  .pups button { border: 3px solid var(--line); background: #fff; border-radius: 14px; padding: 10px 6px; font: inherit; cursor: pointer; text-align: center; transition: transform .12s, border-color .12s; }
+  .pups button:hover { transform: translateY(-3px); border-color: #ffd43b; }
+  .pups button .i { font-size: 34px; display: block; line-height: 1.1; }
+  .pups button b { display: block; font-size: 16px; }
+  .pups button small { display: block; font-size: 12px; color: var(--muted); font-weight: 700; line-height: 1.3; margin-top: 2px; }
+  .pups button.picked { border-color: var(--good); background: var(--good-soft); }
+  .touch { position: absolute; inset: auto 0 0 0; display: none; justify-content: space-between; padding: 10px; pointer-events: none; }
+  .touch.on { display: flex; }
+  .touch button { pointer-events: auto; width: 84px; height: 84px; border-radius: 50%; border: 0; background: rgba(255,255,255,.55); font-size: 30px; font-weight: 900; touch-action: none; }
+  .touch .grp { display: flex; gap: 12px; }
+  .race .touch.on ~ .hud3 .slots, .race .touch.on + .hud3 .slots { bottom: 110px; }
+  .below { display: flex; gap: 12px; margin: 10px auto 0; max-width: max(560px, calc((100vh - 120px) * 16 / 9)); align-items: flex-start; }
+  .below .work { flex: 1; }
+  .below .work .feedback-box { margin-top: 0; }
+  .below .work .line { font-family: "Times New Roman", Times, serif; font-size: 19px; }
+  .keys { color: var(--muted); font-size: 14px; text-align: right; white-space: nowrap; }
+  #scrPlay > .touch { position: static; padding: 10px 0 0; } #scrPlay > .touch button { background: #e9ecf8; border-radius: 18px; width: 78px; height: 66px; box-shadow: 0 3px 0 #c4c8e4; }
+  #scrPlay > .pit { position: static; background: none; padding: 0; margin-top: 10px; display: block; }
+  #scrPlay > .pit .card { width: auto; }
+  @media (pointer: coarse) { .keys .k { display: none; } .slot.full:first-of-type::after { content: "TAP"; } }
+  @media (max-width: 760px) { .qbar .qq { font-size: 15px; } .hud3 .box { font-size: 16px; padding: 4px 10px; } .hud3 .speedo .kmh { font-size: 22px; } .hud3 .speedo .ms { font-size: 12px; } .hud3 .mini { width: 90px; height: 90px; } .hud3 .msg { font-size: 40px; } .slot { width: 46px; height: 46px; font-size: 22px; border-radius: 12px; } .fx { bottom: 78px; } .pups { grid-template-columns: 1fr 1fr; } .pit .choices { grid-template-columns: 1fr; } .pit .qtext { font-size: 18px; } }
+</style>
+</head>
+<body data-item="s2g1-algebra-racers" data-root="../../../">
+<div class="gwrap">
+
+  <section class="screen" id="scrStart">
+    <div class="start-hero">
+      <h1>🏎️ Algebra Racers</h1>
+      <p>A 3-lap kart race powered by algebra. At every <b>maths checkpoint</b> the race pauses for a quick question: get it right to drive on, then <b>choose a power-up</b> such as a turbo to overtake, a bubble for the kart ahead, or a shield against mud. Wrong answers cost you time, so think first!</p>
+      <a class="sq-link" id="sqLink" href="../../../squishies.html"></a>
+    </div>
+    <div class="pick-title">1. Choose how to drive</div>
+    <div class="opts" id="modeOpts"></div>
+    <div class="pick-title">2. Choose a race</div>
+    <div class="opts" id="levelOpts"></div>
+    <div class="go-row"><button class="btn big game" id="goBtn">Start engines ▶</button></div>
+  </section>
+
+  <section class="screen" id="scrPlay" hidden>
+    <div class="race" id="race">
+      <canvas class="gl" id="gl"></canvas>
+      <div class="touch" id="touch"><div class="grp"><button data-k="left">◀</button><button data-k="right">▶</button></div><div class="grp"><button data-k="brake" style="font-size:16px">BRAKE</button><button data-k="gas" style="font-size:16px">GO</button></div></div>
+      <div class="hud3">
+        <div class="tl"><div class="box"><small>Lap</small><span id="hLap">1/3</span></div><div class="box"><small>Place</small><span id="hPos">1st</span></div></div>
+        <canvas class="mini" id="mini" width="300" height="300"></canvas>
+        <div class="qbar" id="qbar"></div>
+        <div class="box speedo"><small>Speed</small><div class="kmh"><span id="hKmh">0</span> <span style="font-size:15px">km/h</span></div></div>
+        <div class="fx" id="fx"></div>
+        <div class="slots" id="slots"></div>
+        <div class="msg" id="msg"></div>
+        <div class="pit" id="pit" hidden></div>
+      </div>
+    </div>
+    <div class="below"><div class="work" id="work"></div><div class="keys"><span class="k">Steer <b>← →</b> · Brake <b>↓</b> · Power-up <b>Space</b> · Pause <b>P</b><br></span><button class="btn ghost" id="quitBtn" style="margin-top:6px">End race</button></div></div>
+  </section>
+
+  <section class="screen end" id="scrEnd" hidden>
+    <h1 id="endTitle"></h1>
+    <div id="endStats"></div>
+    <div class="end-btns"><button class="btn big game" id="againBtn">Race again</button><button class="btn big ghost" id="menuBtn">Change race</button></div>
+    <div id="reviewWrap"></div>
+  </section>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=19"></script>
+<script src="../../../assets/js/common.js?v=19"></script>
+<script src="../../../assets/js/squishies.js?v=19"></script>
+<script src="../../../assets/js/gamekit.js?v=19"></script>
+<script type="module">
+import * as THREE from "../../../assets/vendor/three.module.min.js";
+const R = MI.rand, pick = MI.pick, shuffle = MI.shuffle;
+const $ = (id) => document.getElementById(id);
+
+/* =====================================================================
+   QUESTIONS: Ch 2 algebraic expressions (2.1–2.3), Ch 3 linear equations (3.1–3.2)
+   Short and conceptual: each one should take about 10–30 seconds.
+   Typed questions: { kind, q, tpl (with {box}), val, full, hint, work }
+   Button questions: { kind, q, opts, ans, hint, work }
+   ===================================================================== */
+const MINUS = "−";
+const V = (l) => `<i class="m">${l}</i>`;
+const M = (s) => `<span class="mx">${s}</span>`;
+const fr = (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+const steps = (lines) => lines.map((l) => `<div class="line">${l}</div>`).join("");
+const sgnNum = (n) => (n < 0 ? MINUS + Math.abs(n) : String(n));
+const sgn = (n) => (n < 0 ? MINUS : "+");
+const nz = (a, b, bad = [0]) => { let v; do v = R(a, b); while (bad.includes(v)); return v; };
+const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+const lcm = (a, b) => Math.abs(a * b) / gcd(a, b);
+const vars = (v) => v.split("").map(V).join("");
+/* one term: coefficient c with variable part v ("" = constant) */
+function term(c, v) {
+  if (!v) return sgnNum(c);
+  return (c === 1 ? "" : c === -1 ? MINUS : sgnNum(c)) + vars(v);
+}
+/* an expression from [[coefficient, variable], ...]; zero terms are dropped */
+function ex(ts) {
+  let s = "";
+  ts.filter(([c]) => c !== 0).forEach(([c, v], k) => {
+    const t = term(Math.abs(c), v);
+    s += k === 0 ? (c < 0 ? MINUS + t : t) : ` ${sgn(c)} ${t}`;
+  });
+  return s || "0";
+}
+const outer = (a) => (a === 1 ? "" : a === -1 ? MINUS : sgnNum(a));
+function choose(correct, wrongs) {
+  const out = [correct];
+  for (const w of wrongs) if (out.length < 3 && !out.includes(w)) out.push(w);
+  const opts = shuffle(out); return { opts, ans: opts.indexOf(correct) };
+}
+const VARS = ["x", "y", "a", "p", "m", "k"];
+const PAIRS = [["x", "y"], ["a", "b"], ["p", "q"], ["m", "n"]];
+const NAMES = ["Aisha", "Wei Jie", "Priya", "Farhan", "Mei Ling", "Ravi", "Nur", "Jun Hao", "Siti", "Arjun"];
+
+const GEN = {
+  /* ---------- 2.1 like terms ---------- */
+  likeSum() {
+    const v = pick(VARS); let a, b, c, r;
+    do { a = R(2, 9); b = nz(-9, 9); c = Math.random() < .5 ? nz(-6, 6) : 0; r = a + b + c; } while ([0, 1, -1].includes(r));
+    const lhs = ex([[a, v], [b, v], [c, v]]);
+    const sum = [a, b, c].filter((n) => n).map((n, k) => (k && n < 0 ? `(${sgnNum(n)})` : n)).join(" + ");
+    return { kind: "Like terms", q: `Simplify ${M(lhs)}.`, tpl: `${lhs} = {box}${V(v)}`, val: r, full: `${lhs} = ${term(r, v)}`,
+      hint: `These are all like terms, so add the coefficients: ${M(sum)}.`,
+      work: steps([`All the terms are ${V(v)}-terms (like terms).`, `${sum} = ${sgnNum(r)}`, `${lhs} = <b>${term(r, v)}</b>`]) };
+  },
+  twoVar() {
+    const [u, w] = pick(PAIRS); let a, b, c, d, s, t;
+    do { a = R(1, 7); b = nz(-7, 7); c = nz(-7, 7); d = nz(-7, 7); s = a + c; t = b + d; } while (s === 0 || t === 0);
+    const lhs = ex([[a, u], [b, w], [c, u], [d, w]]), ask = Math.random() < .5 ? u : w, val = ask === u ? s : t;
+    return { kind: "Like terms", q: `Simplify ${M(lhs)}. What is the coefficient of ${V(ask)} in your answer?`, tpl: `Coefficient of ${V(ask)} = {box}`, val,
+      full: `${ex([[s, u], [t, w]])}, so the coefficient of ${V(ask)} is ${sgnNum(val)}`,
+      hint: `Group the ${V(ask)}-terms together (with their signs) and add their coefficients.`,
+      work: steps([`${lhs}`, `= ${ex([[a, u], [c, u], [b, w], [d, w]])}`, `= <b>${ex([[s, u], [t, w]])}</b>`]) };
+  },
+  coeff() {
+    const [u, w] = pick(PAIRS), a = nz(-9, 9), b = pick([nz(-9, 9, [0, 1]), -1, 1]), k = nz(-9, 9);
+    const e = ex(shuffle([[a, u], [b, w], [k, ""]]));
+    if (Math.random() < .3) return { kind: "Parts of an expression", q: `What is the constant term in ${M(e)}?`, tpl: `Constant term = {box}`, val: k, full: sgnNum(k),
+      hint: `The constant term is the term with no variable. Keep the sign in front of it.`,
+      work: steps([`In ${e}, the term with no variable is <b>${sgnNum(k)}</b>.`, `The sign in front belongs to the term.`]) };
+    return { kind: "Parts of an expression", q: `What is the coefficient of ${V(w)} in ${M(e)}?`, tpl: `Coefficient of ${V(w)} = {box}`, val: b, full: sgnNum(b),
+      hint: `Find the ${V(w)}-term together with the sign in front of it. Its number part is the coefficient.`,
+      work: steps([`The ${V(w)}-term is ${term(b, w)}.`, b === 1 || b === -1 ? `${term(b, w)} means ${sgnNum(b)} × ${V(w)}, so the coefficient is <b>${sgnNum(b)}</b>.` : `The coefficient is <b>${sgnNum(b)}</b>.`]) };
+  },
+  likeMCQ() {
+    const [u, w] = pick(PAIRS), c = R(2, 9), k = pick([-1, 2, 3, -4, 6, -7].filter((n) => n !== c));
+    if (Math.random() < .5) return { kind: "Like terms", q: `Which term is a like term of ${M(term(c, u))}?`, ...choose(term(k, u), shuffle([String(c), term(c, w), term(c, u + w)])),
+      hint: `Like terms have exactly the same variable part. The number in front does not matter.`,
+      work: steps([`${term(c, u)} has the variable part ${V(u)}.`, `<b>${term(k, u)}</b> also has just ${V(u)}, so they are like terms.`]) };
+    return { kind: "Like terms", q: `Which term is a like term of ${M(term(c, u + w))}?`, ...choose(term(k, w + u), shuffle([term(c, u), term(c, w), String(c)])),
+      hint: `${vars(u + w)} and ${vars(w + u)} mean the same thing: ${V(u)} × ${V(w)}.`,
+      work: steps([`${term(c, u + w)} has the variable part ${vars(u + w)}.`, `${vars(w + u)} = ${vars(u + w)}, so <b>${term(k, w + u)}</b> is a like term.`]) };
+  },
+  simplifyMCQ() {
+    const [u, w] = pick(PAIRS); let a, b, c, d;
+    do { a = R(2, 8); b = R(2, 8); c = R(2, 9); d = R(1, 6); } while (a === c || b === d);
+    const e = ex([[a, u], [-b, w], [-c, u], [d, w]]), right = ex([[a - c, u], [d - b, w]]);
+    return { kind: "Like terms", q: `Simplify ${M(e)}.`, ...choose(right, shuffle([ex([[a + c, u], [d - b, w]]), ex([[a - c, u], [-(b + d), w]]), ex([[c - a, u], [b - d, w]])])),
+      hint: `Circle each term together with the sign in front of it, then group the like terms.`,
+      work: steps([`${e}`, `= ${ex([[a, u], [-c, u], [-b, w], [d, w]])}`, `= <b>${right}</b>`]) };
+  },
+
+  /* ---------- 2.2 brackets ---------- */
+  expand() {
+    const v = pick(VARS), a = nz(-6, 6, [0, 1, -1]), b = R(1, 5), c = nz(-9, 9);
+    const lhs = `${outer(a)}(${ex([[b, v], [c, ""]])})`, rhs = ex([[a * b, v], [a * c, ""]]);
+    const askConst = Math.random() < (a < 0 ? .65 : .45);
+    const work = steps([`${lhs} = (${sgnNum(a)})(${term(b, v)}) + (${sgnNum(a)})(${sgnNum(c)})`, `= <b>${rhs}</b>`]);
+    if (askConst) return { kind: "Expanding brackets", q: `Expand ${M(lhs)}.`, tpl: `${lhs} = {box} ${sgn(a * b)} ${term(Math.abs(a * b), v)}`, val: a * c, full: rhs,
+      hint: `Multiply ${M(sgnNum(a))} by <u>each</u> term in the bracket. The number part is (${sgnNum(a)}) × (${sgnNum(c)}).`, work };
+    return { kind: "Expanding brackets", q: `Expand ${M(lhs)}.`, tpl: `${lhs} = {box}${V(v)} ${sgn(a * c)} ${Math.abs(a * c)}`, val: a * b, full: rhs,
+      hint: `Multiply ${M(sgnNum(a))} by <u>each</u> term in the bracket. The ${V(v)}-part is (${sgnNum(a)}) × ${term(b, v)}.`, work };
+  },
+  negBracket() {
+    const [u, w] = pick(PAIRS), b = R(2, 7), c = nz(-9, 9);
+    const inside = ex([[1, u], [-b, w], [c, ""]]), right = ex([[-1, u], [b, w], [-c, ""]]);
+    return { kind: "Expanding brackets", q: `Expand ${M(`${MINUS}(${inside})`)}.`,
+      ...choose(right, shuffle([ex([[-1, u], [-b, w], [c, ""]]), ex([[-1, u], [-b, w], [-c, ""]]), ex([[-1, u], [b, w], [c, ""]])])),
+      hint: `A minus sign in front of a bracket changes <u>every</u> sign inside it.`,
+      work: steps([`${MINUS}(${inside}) means ${MINUS}1 × each term`, `= <b>${right}</b>`]) };
+  },
+  expandSimplify() {
+    const v = pick(VARS); let a, b, c, d, s, k;
+    do { a = R(2, 5); b = nz(-6, 6); c = nz(-5, 5, [0, 1, -1]); d = nz(-6, 6); s = a + c; k = a * b + c * d; } while ([0, 1, -1].includes(s) || k === 0);
+    const lhs = `${a}(${ex([[1, v], [b, ""]])}) ${sgn(c)} ${Math.abs(c)}(${ex([[1, v], [d, ""]])})`, rhs = ex([[s, v], [k, ""]]);
+    const work = steps([`${lhs}`, `= ${ex([[a, v], [a * b, ""], [c, v], [c * d, ""]])}`, `= <b>${rhs}</b>`]);
+    const hint = `Expand each bracket first. The second bracket is multiplied by ${sgnNum(c)}, sign included.`;
+    if (Math.random() < .5) return { kind: "Expanding brackets", q: `Expand and simplify ${M(lhs)}.`, tpl: `= {box}${V(v)} ${sgn(k)} ${Math.abs(k)}`, val: s, full: rhs, hint, work };
+    return { kind: "Expanding brackets", q: `Expand and simplify ${M(lhs)}.`, tpl: `= {box} ${sgn(s)} ${term(Math.abs(s), v)}`, val: k, full: rhs, hint, work };
+  },
+  wordExpr() {
+    const [A, B, C] = shuffle(NAMES).slice(0, 3), k = R(2, 5), m = R(2, 9), more = Math.random() < .5, x = V("x"), cm = more ? m : -m;
+    const money = (s) => `$(${s})`, right = money(ex([[k + 2, "x"], [cm, ""]]));
+    return { kind: "Writing expressions", q: `${A} has $${x}. ${B} has ${k} times as much as ${A}. ${C} has $${m} ${more ? "more" : "less"} than ${A}. How much do they have altogether?`,
+      ...choose(right, shuffle([money(ex([[k + 1, "x"], [cm, ""]])), money(ex([[k + 2, "x"], [-cm, ""]])), money(ex([[k, "x"], [cm, ""]]))])),
+      hint: `Write each amount first: ${A} = $${x}, ${B} = $${k}${x}, ${C} = ?`,
+      work: steps([`${A}: ${x} &nbsp; ${B}: ${k}${x} &nbsp; ${C}: ${x} ${more ? "+" : MINUS} ${m}`, `Total = ${x} + ${k}${x} + ${x} ${more ? "+" : MINUS} ${m} = <b>${right}</b>`]) };
+  },
+
+  /* ---------- 2.3 algebraic fractions ---------- */
+  sameDen() {
+    const v = pick(VARS); let d, a, b, s, sub;
+    do { d = pick([5, 7, 9, 11]); a = R(1, 8); b = R(1, 8); sub = Math.random() < .4; s = sub ? a - b : a + b; } while ([0, 1, -1].includes(s) || gcd(s, d) !== 1);
+    const lhs = `${fr(term(a, v), d)} ${sub ? MINUS : "+"} ${fr(term(b, v), d)}`;
+    return { kind: "Algebraic fractions", q: `Simplify ${M(lhs)}.`, tpl: `${lhs} = ${fr(`{box}${V(v)}`, d)}`, val: s, full: fr(term(s, v), d),
+      hint: `The denominators are already the same, so just ${sub ? "subtract" : "add"} the numerators.`,
+      work: steps([`= ${fr(`${term(a, v)} ${sub ? MINUS : "+"} ${term(b, v)}`, d)}`, `= <b>${fr(term(s, v), d)}</b>`]) };
+  },
+  lcmDen() {
+    const [a, b] = pick([[2, 3], [3, 4], [4, 6], [2, 5], [3, 5], [4, 5], [6, 8], [6, 9], [4, 10], [3, 8], [6, 4], [9, 6]]), v = pick(VARS), L = lcm(a, b);
+    const mult = (n) => Array.from({ length: L / n }, (_, k) => (k + 1) * n).join(", ");
+    return { kind: "Algebraic fractions", q: `To simplify ${M(`${fr(V(v), a)} + ${fr(V(v), b)}`)}, what is the lowest common denominator?`, tpl: `Lowest common denominator = {box}`, val: L, neg: false, full: String(L),
+      hint: `Find the smallest number that both ${a} and ${b} divide into (the LCM).`,
+      work: steps([`Multiples of ${a}: ${mult(a)}`, `Multiples of ${b}: ${mult(b)}`, `The LCM of ${a} and ${b} is <b>${L}</b>.`]) };
+  },
+  lcmAdd() {
+    const v = pick(VARS); let a, b, p, q, L, n, sub;
+    do { [a, b] = pick([[2, 3], [3, 4], [2, 5], [3, 5], [4, 6], [3, 6], [2, 8], [4, 5], [5, 10], [6, 4]]); p = R(1, 4); q = R(1, 4); sub = Math.random() < .35; L = lcm(a, b); n = p * L / a + (sub ? -1 : 1) * q * L / b; } while ([0, 1, -1].includes(n));
+    const lhs = `${fr(term(p, v), a)} ${sub ? MINUS : "+"} ${fr(term(q, v), b)}`;
+    return { kind: "Algebraic fractions", q: `Simplify ${M(lhs)}.`, tpl: `${lhs} = ${fr(`{box}${V(v)}`, L)}`, val: n, full: fr(term(n, v), L),
+      hint: `Make both denominators ${L}: ${M(`${fr(term(p, v), a)} = ${fr(term(p * L / a, v), L)}`)}. Do the same for the other fraction.`,
+      work: steps([`= ${fr(term(p * L / a, v), L)} ${sub ? MINUS : "+"} ${fr(term(q * L / b, v), L)}`, `= <b>${fr(term(n, v), L)}</b>`]) };
+  },
+  subMCQ() {
+    const [a, b] = pick([[2, 3], [3, 4], [2, 5], [3, 5], [4, 3], [5, 2], [5, 3], [4, 5]]), p = R(1, 6), q = R(1, 6), L = a * b, x = "x";
+    const right = fr(ex([[b - a, x], [b * p + a * q, ""]]), L);
+    const e = `${fr(ex([[1, x], [p, ""]]), a)} ${MINUS} ${fr(ex([[1, x], [-q, ""]]), b)}`;
+    return { kind: "Algebraic fractions", q: `Simplify ${M(e)}.`,
+      ...choose(right, shuffle([fr(ex([[b - a, x], [b * p - a * q, ""]]), L), fr(ex([[b - a, x], [b * p + q, ""]]), L), fr(ex([[b + a, x], [b * p - a * q, ""]]), L)])),
+      hint: `Put the second numerator in brackets: ${M(`${MINUS} ${a}(${ex([[1, x], [-q, ""]])})`)}. The minus sign applies to the whole bracket.`,
+      work: steps([`= ${fr(`${b}(${ex([[1, x], [p, ""]])}) ${MINUS} ${a}(${ex([[1, x], [-q, ""]])})`, L)}`, `= ${fr(`${ex([[b, x], [b * p, ""]])} ${MINUS} ${term(a, x)} + ${a * q}`, L)}`, `= <b>${right}</b>`]) };
+  },
+  splitMCQ() {
+    const v = pick(VARS), d = pick([2, 3, 4, 5]), k = R(1, 6), c = d * k, m = pick([1, 2, 3]);
+    const top = ex([[d * m, v], [c, ""]]), right = m === 1 ? `${fr(V(v), d)}` : "";
+    if (m === 1 && Math.random() < .7) {
+      const r = `${fr(V(v), d)} + ${k}`;
+      return { kind: "Algebraic fractions", q: `Which is equal to ${M(fr(ex([[1, v], [c, ""]]), d))}?`, ...choose(r, shuffle([`${V(v)} + ${k}`, `${fr(V(v), d)} + ${c}`])),
+        hint: `Divide <u>each</u> term in the numerator by ${d}.`, work: steps([`${fr(ex([[1, v], [c, ""]]), d)} = ${fr(V(v), d)} + ${fr(c, d)} = <b>${r}</b>`]) };
+    }
+    const r = ex([[m, v], [k, ""]]), mm = m === 1 ? 2 : m;
+    const top2 = ex([[d * mm, v], [c, ""]]), r2 = ex([[mm, v], [k, ""]]);
+    return { kind: "Algebraic fractions", q: `Which is equal to ${M(fr(top2, d))}?`, ...choose(r2, shuffle([ex([[mm, v], [c, ""]]), ex([[d * mm, v], [k, ""]])])),
+      hint: `Divide <u>each</u> term in the numerator by ${d}, not just one of them.`, work: steps([`${fr(top2, d)} = ${fr(term(d * mm, v), d)} + ${fr(c, d)} = <b>${r2}</b>`]) };
+  },
+
+  /* ---------- 3.1–3.2 linear equations ---------- */
+  oneStep() {
+    const v = pick(["x", "y", "a", "p", "k"]), t = R(1, 4); let x, eq, work, hint;
+    if (t === 1) { x = nz(-9, 15); const a = R(2, 12), b = x + a; eq = `${V(v)} + ${a} = ${sgnNum(b)}`; hint = `Subtract ${a} from both sides.`; work = steps([`${V(v)} = ${sgnNum(b)} ${MINUS} ${a}`, `${V(v)} = <b>${sgnNum(x)}</b>`]); }
+    else if (t === 2) { x = R(1, 20); const a = R(2, 12); eq = `${V(v)} ${MINUS} ${a} = ${sgnNum(x - a)}`; hint = `Add ${a} to both sides.`; work = steps([`${V(v)} = ${sgnNum(x - a)} + ${a}`, `${V(v)} = <b>${x}</b>`]); }
+    else if (t === 3) { x = nz(-9, 12); const a = nz(-8, 9, [0, 1, -1]); eq = `${term(a, v)} = ${sgnNum(a * x)}`; hint = `Divide both sides by ${M(sgnNum(a))}.`; work = steps([`${V(v)} = ${fr(sgnNum(a * x), sgnNum(a))}`, `${V(v)} = <b>${sgnNum(x)}</b>`]); }
+    else { const a = R(2, 6); x = a * nz(-5, 8); eq = `${fr(V(v), a)} = ${sgnNum(x / a)}`; hint = `Multiply both sides by ${a}.`; work = steps([`${V(v)} = ${sgnNum(x / a)} × ${a}`, `${V(v)} = <b>${sgnNum(x)}</b>`]); }
+    return { kind: "Solving equations", q: `Solve ${M(eq)}.`, tpl: `${V(v)} = {box}`, val: x, full: `${V(v)} = ${sgnNum(x)}`, hint, work };
+  },
+  twoStep() {
+    const v = pick(["x", "y", "a", "p", "k"]), x = nz(-6, 10), a = R(2, 9), B = nz(-12, 12), flip = Math.random() < .3;
+    const A = flip ? -a : a, c = A * x + B, lhs = flip ? ex([[B, ""], [A, v]]) : ex([[A, v], [B, ""]]);
+    return { kind: "Solving equations", q: `Solve ${M(`${lhs} = ${sgnNum(c)}`)}.`, tpl: `${V(v)} = {box}`, val: x, full: `${V(v)} = ${sgnNum(x)}`,
+      hint: `First ${B < 0 ? `add ${Math.abs(B)} to` : `subtract ${B} from`} both sides. Then divide by the coefficient of ${V(v)}.`,
+      work: steps([`${term(A, v)} = ${sgnNum(c)} ${B < 0 ? "+" : MINUS} ${Math.abs(B)}`, `${term(A, v)} = ${sgnNum(c - B)}`, `${V(v)} = ${fr(sgnNum(c - B), sgnNum(A))} = <b>${sgnNum(x)}</b>`]) };
+  },
+  bothSides() {
+    const v = pick(["x", "y", "a", "p"]), x = nz(-5, 9), c = R(1, 5), a = c + R(1, 4), b = nz(-10, 10), d = (a - c) * x + b;
+    const eq = `${ex([[a, v], [b, ""]])} = ${ex([[c, v], [d, ""]])}`;
+    return { kind: "Solving equations", q: `Solve ${M(eq)}.`, tpl: `${V(v)} = {box}`, val: x, full: `${V(v)} = ${sgnNum(x)}`,
+      hint: `Variables to one side, numbers to the other: subtract ${M(term(c, v))} from both sides first.`,
+      work: steps([`${term(a, v)} ${MINUS} ${term(c, v)} = ${sgnNum(d)} ${b < 0 ? "+" : MINUS} ${Math.abs(b)}`, `${term(a - c, v)} = ${sgnNum(d - b)}`, `${V(v)} = <b>${sgnNum(x)}</b>`]) };
+  },
+  brackets() {
+    const v = pick(["x", "y", "a", "p"]), a = R(2, 6), m = pick([1, 1, 2, 3]), b = nz(-8, 8), x = nz(-5, 9), c = a * (m * x + b);
+    const eq = `${a}(${ex([[m, v], [b, ""]])}) = ${sgnNum(c)}`;
+    return { kind: "Equations with brackets", q: `Solve ${M(eq)}.`, tpl: `${V(v)} = {box}`, val: x, full: `${V(v)} = ${sgnNum(x)}`,
+      hint: `Expand the bracket first: ${M(`${a}(${ex([[m, v], [b, ""]])}) = ${ex([[a * m, v], [a * b, ""]])}`)}.`,
+      work: steps([`${ex([[a * m, v], [a * b, ""]])} = ${sgnNum(c)}`, `${term(a * m, v)} = ${sgnNum(c - a * b)}`, `${V(v)} = <b>${sgnNum(x)}</b>`]) };
+  },
+  checkMCQ() {
+    const v = pick(["x", "y", "p"]), x = nz(-4, 8, [0, 1]), c = R(1, 4), a = c + R(1, 4), b = nz(-9, 9), d = (a - c) * x + b;
+    const eq = `${ex([[a, v], [b, ""]])} = ${ex([[c, v], [d, ""]])}`, opt = (n) => `${V(v)} = ${sgnNum(n)}`;
+    return { kind: "Checking a solution", q: `Which value of ${V(v)} solves ${M(eq)}?`, ...choose(opt(x), shuffle([opt(x + 1), opt(-x), opt(x - 1)])),
+      hint: `Substitute each value into both sides. The right one makes LHS = RHS.`,
+      work: steps([`When ${V(v)} = ${sgnNum(x)}:`, `LHS = ${a}(${sgnNum(x)}) ${sgn(b)} ${Math.abs(b)} = ${sgnNum(a * x + b)}`, `RHS = ${c}(${sgnNum(x)}) ${sgn(d)} ${Math.abs(d)} = ${sgnNum(c * x + d)}`, `LHS = RHS, so <b>${V(v)} = ${sgnNum(x)}</b>.`]) };
+  },
+  firstStep() {
+    const v = pick(["x", "y", "a", "p"]), t = R(1, 3);
+    if (t === 1) {
+      const a = R(2, 9), b = nz(-9, 9, [0, a, -a]), c = a * R(2, 8) + b, eq = `${ex([[a, v], [b, ""]])} = ${c}`;
+      const right = b > 0 ? `Subtract ${b} from both sides` : `Add ${-b} to both sides`;
+      return { kind: "Solving equations", prose: true, q: `Which first step brings ${V(v)} closer to being on its own in ${M(eq)}?`,
+        ...choose(right, shuffle([b > 0 ? `Add ${b} to both sides` : `Subtract ${-b} from both sides`, b > 0 ? `Subtract ${b} from the left side only` : `Add ${-b} to the left side only`, `Subtract ${a} from both sides`])),
+        hint: `Undo the ${b > 0 ? "+" : MINUS} ${Math.abs(b)} first, and do the same to <u>both</u> sides to keep the balance.`,
+        work: steps([`${ex([[a, v], [b, ""]])} = ${c}`, `${right.toLowerCase()}: ${term(a, v)} = ${c - b}`, `This keeps the balance and leaves only ${term(a, v)} on the left.`]) };
+    }
+    if (t === 2) {
+      const a = R(2, 9), b = R(2, 9), eq = `${fr(V(v), a)} = ${b}`;
+      return { kind: "Solving equations", prose: true, q: `What should you do to solve ${M(eq)}?`, ...choose(`Multiply both sides by ${a}`, shuffle([`Divide both sides by ${a}`, `Subtract ${a} from both sides`, `Multiply the left side only by ${a}`])),
+        hint: `${M(fr(V(v), a))} means ${V(v)} ÷ ${a}. What undoes ÷ ${a}?`, work: steps([`${fr(V(v), a)} = ${b}`, `Multiply both sides by ${a}: ${V(v)} = ${b} × ${a} = <b>${a * b}</b>`]) };
+    }
+    const c = R(2, 5), a = c + R(1, 4), b = R(1, 9), d = (a - c) * R(2, 7) + b, eq = `${ex([[a, v], [b, ""]])} = ${ex([[c, v], [d, ""]])}`;
+    return { kind: "Solving equations", prose: true, q: `Which step gets all the ${V(v)}-terms onto one side of ${M(eq)}?`,
+      ...choose(`Subtract ${term(c, v)} from both sides`, shuffle([`Add ${term(c, v)} to both sides`, `Subtract ${term(c, v)} from the right side only`, `Divide both sides by ${c}`])),
+      hint: `Remove the ${V(v)}-term on the right. Whatever you do to one side, do to the other.`,
+      work: steps([`Subtract ${term(c, v)} from both sides:`, `${ex([[a - c, v], [b, ""]])} = ${d}`]) };
+  }
+};
+const LEVELS = [
+  { id: 1, name: "Like Terms Lap", desc: "Like terms, coefficients and simplifying (2.1).", pool: ["likeSum", "twoVar", "coeff", "likeMCQ", "simplifyMCQ"] },
+  { id: 2, name: "Bracket Bends", desc: "Expanding brackets, minus signs and writing expressions (2.2).", pool: ["expand", "negBracket", "expandSimplify", "wordExpr", "expand"] },
+  { id: 3, name: "Fraction Freeway", desc: "Adding and subtracting algebraic fractions (2.3).", pool: ["sameDen", "lcmDen", "lcmAdd", "subMCQ", "splitMCQ"] },
+  { id: 4, name: "Equation Express", desc: "Solving linear equations, with and without brackets (3.1, 3.2).", pool: ["oneStep", "twoStep", "bothSides", "brackets", "checkMCQ", "firstStep"] },
+  { id: 5, name: "Grand Prix", desc: "Chapters 2 and 3, mixed.", pool: ["likeSum", "twoVar", "simplifyMCQ", "expand", "negBracket", "expandSimplify", "lcmAdd", "subMCQ", "twoStep", "bothSides", "brackets", "checkMCQ"] }
+];
+const LAPS = 3, GATES_PER_LAP = 3;
+
+/* =====================================================================
+   TRACK
+   ===================================================================== */
+const N = 900, HALF = 9, LANE = HALF * 2 / 3;
+const ctrl = [[0, 0], [130, -15], [215, 35], [225, 130], [160, 195], [70, 165], [15, 215], [-85, 205], [-165, 125], [-150, 35], [-75, -30]].map(([x, z]) => new THREE.Vector3(x, 0, z));
+const curve = new THREE.CatmullRomCurve3(ctrl, true, "centripetal");
+const P = curve.getSpacedPoints(N); P.pop();
+const TAN = P.map((p, i) => P[(i + 1) % N].clone().sub(P[(i - 1 + N) % N]).setY(0).normalize());
+const RIGHT = TAN.map((t) => new THREE.Vector3(-t.z, 0, t.x));
+let LEN = 0; for (let i = 0; i < N; i++) LEN += P[i].distanceTo(P[(i + 1) % N]);
+const SEG = LEN / N, LAP_M = Math.round(LEN / 10) * 10;
+const GATE_IDX = [Math.round(N * .2), Math.round(N * .5), Math.round(N * .8)];
+const at = (i) => ((Math.round(i) % N) + N) % N;
+
+/* =====================================================================
+   SCENE
+   ===================================================================== */
+const canvas = $("gl");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fd6ff);
+scene.fog = new THREE.Fog(0xbfe4ff, 160, 520);
+const camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.5, 1200);
+scene.add(new THREE.HemisphereLight(0xe8f6ff, 0x5c8a3a, 1.15));
+const sun = new THREE.DirectionalLight(0xfff2d6, 1.6); sun.position.set(120, 200, 60); scene.add(sun);
+
+function ribbon(offA, offB, y, colorAt, every = 1, onlyIf) {
+  const pos = [], col = [], c = new THREE.Color();
+  for (let i = 0; i < N; i += every) {
+    if (onlyIf && !onlyIf(i)) continue;
+    const j = (i + every) % N;
+    const a1 = P[i].clone().addScaledVector(RIGHT[i], offA), b1 = P[i].clone().addScaledVector(RIGHT[i], offB);
+    const a2 = P[j].clone().addScaledVector(RIGHT[j], offA), b2 = P[j].clone().addScaledVector(RIGHT[j], offB);
+    [a1, b1, a2, b1, b2, a2].forEach((v) => pos.push(v.x, y, v.z));
+    c.set(colorAt(i)); for (let k = 0; k < 6; k++) col.push(c.r, c.g, c.b);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+  scene.add(m); return m;
+}
+// ground
+const ground = new THREE.Mesh(new THREE.CircleGeometry(700, 48), new THREE.MeshLambertMaterial({ color: 0x7ccf6a }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -0.05; scene.add(ground);
+// verge, road, kerbs, lane dividers, start line
+ribbon(-HALF - 5, HALF + 5, 0.0, () => 0xc9b98f);
+ribbon(-HALF, HALF, 0.03, (i) => (Math.floor(i / 12) % 2 ? 0x5a6075 : 0x565b70));
+ribbon(-HALF - 1.4, -HALF, 0.05, (i) => (Math.floor(i / 3) % 2 ? 0xe5484d : 0xffffff));
+ribbon(HALF, HALF + 1.4, 0.05, (i) => (Math.floor(i / 3) % 2 ? 0xe5484d : 0xffffff));
+[-LANE / 2, LANE / 2].forEach((o) => ribbon(o - .18, o + .18, 0.06, () => 0xf1f3f5, 1, (i) => Math.floor(i / 4) % 2 === 0));
+ribbon(-HALF, HALF, 0.07, (i) => ((Math.floor(i) % 2) ? 0x111111 : 0xffffff), 1, (i) => i < 2);
+// scenery
+const nearTrack = (x, z, d) => { for (let i = 0; i < N; i += 6) { const p = P[i]; if ((p.x - x) ** 2 + (p.z - z) ** 2 < d * d) return true; } return false; };
+(function trees() {
+  const spots = [];
+  for (let k = 0; k < 900 && spots.length < 170; k++) { const x = R(-320, 380), z = R(-200, 400); if (!nearTrack(x, z, HALF + 10)) spots.push([x, z, .7 + Math.random() * .9]); }
+  const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.5, .7, 4, 6), new THREE.MeshLambertMaterial({ color: 0x8d5a3b }), spots.length);
+  const leaf = new THREE.InstancedMesh(new THREE.ConeGeometry(3.2, 8, 7), new THREE.MeshLambertMaterial({ color: 0x2f9e44 }), spots.length);
+  const leaf2 = new THREE.InstancedMesh(new THREE.SphereGeometry(3.4, 8, 6), new THREE.MeshLambertMaterial({ color: 0x51cf66 }), spots.length);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+  spots.forEach(([x, z, k], i) => {
+    s.set(k, k, k); m.compose(new THREE.Vector3(x, 2 * k, z), q, s); trunk.setMatrixAt(i, m);
+    const round = i % 3 === 0;
+    m.compose(new THREE.Vector3(x, (round ? 6.5 : 7.5) * k, z), q, round ? new THREE.Vector3(0, 0, 0) : s); leaf.setMatrixAt(i, m);
+    m.compose(new THREE.Vector3(x, 6.5 * k, z), q, round ? s : new THREE.Vector3(0, 0, 0)); leaf2.setMatrixAt(i, m);
+  });
+  scene.add(trunk, leaf, leaf2);
+})();
+(function hills() {
+  const cols = [0x8fbf8a, 0x9cc9a0, 0xa8c8b8];
+  for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, r = 470 + R(0, 60), h = R(60, 130); const m = new THREE.Mesh(new THREE.ConeGeometry(R(70, 120), h, 7), new THREE.MeshLambertMaterial({ color: cols[k % 3], flatShading: true })); m.position.set(30 + Math.cos(a) * r, h / 2 - 4, 90 + Math.sin(a) * r); scene.add(m); }
+  for (let k = 0; k < 14; k++) { const g = new THREE.Group(); for (let j = 0; j < 4; j++) { const s = new THREE.Mesh(new THREE.SphereGeometry(R(8, 14), 8, 6), new THREE.MeshLambertMaterial({ color: 0xffffff })); s.position.set(j * 12, R(-3, 3), R(-4, 4)); g.add(s); } g.position.set(R(-350, 400), R(70, 120), R(-250, 450)); scene.add(g); }
+})();
+// start arch and grandstand
+function boardTexture(lines, bg, fg, w = 512, h = 192, size = 64) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d");
+  x.fillStyle = bg; x.fillRect(0, 0, w, h); x.strokeStyle = "rgba(255,255,255,.9)"; x.lineWidth = 14; x.strokeRect(7, 7, w - 14, h - 14);
+  x.fillStyle = fg; x.textAlign = "center"; x.textBaseline = "middle";
+  let fs = size; x.font = `900 ${fs}px system-ui, sans-serif`; while (x.measureText(lines).width > w - 40 && fs > 20) { fs -= 2; x.font = `900 ${fs}px system-ui, sans-serif`; }
+  x.fillText(lines, w / 2, h / 2 + 4);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function arch(i, height, label, colour) {
+  const g = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ color: colour });
+  [-1, 1].forEach((s) => { const post = new THREE.Mesh(new THREE.BoxGeometry(1.2, height, 1.2), mat); post.position.set(s * (HALF + 2), height / 2, 0); g.add(post); });
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(HALF * 2 + 5.2, 1.6, 1.2), mat); beam.position.y = height; g.add(beam);
+  if (label) { const b = new THREE.Mesh(new THREE.PlaneGeometry(14, 3.6), new THREE.MeshBasicMaterial({ map: boardTexture(label, "#1f2547", "#fff", 768, 192, 96), side: THREE.DoubleSide })); b.position.set(0, height + 2.6, 0); b.rotation.y = Math.PI; g.add(b); }
+  place(g, i); scene.add(g); return g;
+}
+function place(obj, i, off = 0) { obj.position.copy(P[at(i)]).addScaledVector(RIGHT[at(i)], off); obj.rotation.y = Math.atan2(TAN[at(i)].x, TAN[at(i)].z); }
+arch(0, 8, "RATE RACERS", 0x1f2547);
+(function stand() {
+  const g = new THREE.Group();
+  for (let r = 0; r < 4; r++) { const step = new THREE.Mesh(new THREE.BoxGeometry(40, 1.4, 3), new THREE.MeshLambertMaterial({ color: r % 2 ? 0xdee2e6 : 0xced4da })); step.position.set(0, r * 1.4 + .7, r * 3); g.add(step);
+    for (let k = 0; k < 16; k++) { const fan = new THREE.Mesh(new THREE.SphereGeometry(.55, 6, 5), new THREE.MeshLambertMaterial({ color: pick([0xe5484d, 0x2f7fe0, 0xffd43b, 0x69db7c, 0xff8fab, 0xffffff]) })); fan.position.set(-18 + k * 2.4 + Math.random(), r * 1.4 + 2, r * 3); g.add(fan); } }
+  place(g, N - 30, -HALF - 22); g.rotateY(Math.PI / 2); scene.add(g);
+})();
+
+/* ---------- maths checkpoints ---------- */
+function checkpointTexture(done) {
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 192; const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 0, 192); g.addColorStop(0, done ? "#69db7c" : "#ffe066"); g.addColorStop(1, done ? "#2b9348" : "#f59f00");
+  x.fillStyle = g; x.fillRect(0, 0, 1024, 192); x.strokeStyle = "#fff"; x.lineWidth = 14; x.strokeRect(7, 7, 1010, 178);
+  x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "900 92px system-ui, sans-serif";
+  x.shadowColor = "rgba(0,0,0,.25)"; x.shadowOffsetY = 5; x.fillText(done ? "✓ CHECKPOINT" : "? MATHS CHECKPOINT ?", 512, 100);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const CP_TEX = [checkpointTexture(false), checkpointTexture(true)];
+function makeGate(gi) {
+  const i = GATE_IDX[gi], g = arch(i, 9, null, 0xffd43b);
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2 + 2, 3.4), new THREE.MeshBasicMaterial({ map: CP_TEX[0], side: THREE.DoubleSide }));
+  board.position.set(0, 7.4, 0); board.rotation.y = Math.PI; g.add(board);
+  const pad = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2, 3), new THREE.MeshBasicMaterial({ color: 0xffd43b, transparent: true, opacity: .45 }));
+  pad.rotation.x = -Math.PI / 2; pad.position.y = .09; g.add(pad);
+  const cubes = [-1, 1].map((s) => { const m = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 1.6), new THREE.MeshLambertMaterial({ color: 0xffd43b, emissive: 0x7a5200 })); m.position.set(s * (HALF + 2), 11.2, 0); g.add(m); return m; });
+  return { group: g, board, cubes, i };
+}
+
+/* ---------- mud patches (a shield lets you drive straight through) ---------- */
+const MUD_IDX = [70, 210, 330, 520, 610, 760];
+const mudMat = new THREE.MeshLambertMaterial({ color: 0x7a4f2a }), mudMat2 = new THREE.MeshLambertMaterial({ color: 0x5c3a1e });
+const MUD = MUD_IDX.map((i) => {
+  const off = pick([-LANE, 0, LANE]), g = new THREE.Group();
+  const a = new THREE.Mesh(new THREE.CircleGeometry(2.6, 18), mudMat); a.rotation.x = -Math.PI / 2; a.scale.set(1, 1.5, 1); a.position.y = .1; g.add(a);
+  for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.CircleGeometry(.5 + Math.random() * .5, 10), mudMat2); b.rotation.x = -Math.PI / 2; b.position.set(R(-15, 15) / 10, .12, R(-25, 25) / 10); g.add(b); }
+  place(g, i, off); scene.add(g); return { i, off, hitLap: -1 };
+});
+
+/* ---------- bubbles and shield visuals ---------- */
+const bubbleMat = new THREE.MeshPhongMaterial({ color: 0x9be7ff, transparent: true, opacity: .35, shininess: 120, specular: 0xffffff });
+const shieldMat = new THREE.MeshPhongMaterial({ color: 0x74c0fc, transparent: true, opacity: .22, shininess: 80, emissive: 0x1c4f8a });
+
+/* ---------- karts ---------- */
+function makeKart(body, helmet) {
+  const g = new THREE.Group(), lam = (c) => new THREE.MeshLambertMaterial({ color: c });
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.2, .5, 3.4), lam(body)); chassis.position.y = .55; g.add(chassis);
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(1.8, .4, 1.1), lam(body)); nose.position.set(0, .65, 1.9); g.add(nose);
+  const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.4, .3, .4), lam(0x343a40)); bumper.position.set(0, .45, 2.5); g.add(bumper);
+  const spoiler = new THREE.Mesh(new THREE.BoxGeometry(2.4, .15, .7), lam(body)); spoiler.position.set(0, 1.45, -1.7); g.add(spoiler);
+  [-0.8, 0.8].forEach((x) => { const p = new THREE.Mesh(new THREE.BoxGeometry(.15, .7, .15), lam(0x343a40)); p.position.set(x, 1.05, -1.7); g.add(p); });
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(1.2, .8, .9), lam(0x212529)); seat.position.set(0, 1.0, -.6); g.add(seat);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.55, 14, 10), lam(helmet)); head.position.set(0, 1.85, -.4); g.add(head);
+  const visor = new THREE.Mesh(new THREE.BoxGeometry(.8, .28, .3), lam(0x1c2140)); visor.position.set(0, 1.88, .05); g.add(visor);
+  const wheelG = new THREE.CylinderGeometry(.55, .55, .5, 14), wm = lam(0x212529), wheels = [];
+  [[-1.25, 1.3], [1.25, 1.3], [-1.25, -1.2], [1.25, -1.2]].forEach(([x, z]) => { const w = new THREE.Mesh(wheelG, wm); w.rotation.z = Math.PI / 2; w.position.set(x, .55, z); g.add(w); wheels.push(w); });
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(2.1, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .22 })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = .08; shadow.scale.set(1, 1.5, 1); g.add(shadow);
+  const bubble = new THREE.Mesh(new THREE.SphereGeometry(2.8, 24, 16), bubbleMat); bubble.position.y = 1.2; bubble.visible = false; g.add(bubble);
+  const shield = new THREE.Mesh(new THREE.SphereGeometry(3, 24, 16), shieldMat); shield.position.y = 1; shield.visible = false; g.add(shield);
+  scene.add(g); g.userData = { wheels, bubble, shield, color: "#" + new THREE.Color(body).getHexString() }; return g;
+}
+
+/* =====================================================================
+   POWER-UPS
+   ===================================================================== */
+const PU = {
+  turbo: { ico: "⚡", name: "Turbo", desc: "Top speed for 4 seconds. Great for overtaking." },
+  bubble: { ico: "🫧", name: "Bubble", desc: "The kart just ahead floats in a bubble for 3 seconds." },
+  shield: { ico: "🛡️", name: "Shield", desc: "Mud cannot slow you down for 15 seconds." },
+  draft: { ico: "🌀", name: "Slipstream", desc: "Extra speed for 8 seconds while a kart is ahead of you." }
+};
+const MAX_SLOTS = 3;
+
+/* =====================================================================
+   GAME STATE
+   ===================================================================== */
+let st = null, raf = 0, lastT = 0;
+const keys = { left: false, right: false, gas: false, brake: false };
+const modalOpen = () => !$("pit").hidden;
+
+function start(mode, level) {
+  if (st) { st.gates.forEach((g) => scene.remove(g.group)); st.ai.forEach((a) => scene.remove(a.mesh)); scene.remove(st.kart); }
+  const pool = shuffle(level.pool.slice()), qs = [];
+  for (let k = 0; k < LAPS * GATES_PER_LAP; k++) { const gk = pool[k % pool.length]; qs.push({ gk, q: GEN[gk]() }); }
+  const kart = makeKart(0xff6b6b, 0xffffff);
+  const h0 = Math.atan2(TAN[3].x, TAN[3].z);
+  const startPos = P[3].clone().addScaledVector(TAN[3], -14);
+  const ai = [[0x4dabf7, 0xffd43b, -LANE, 20.8, -9, "Blue"], [0x69db7c, 0xff8fab, LANE, 21.6, -9, "Green"], [0xb197fc, 0x74c0fc, 0, 22.2, 4, "Purple"]].map(([c, h, off, sp, s0, name]) => {
+    const m = makeKart(c, h); return { mesh: m, s: s0, off, target: off, base: sp, v: 0, bubble: 0, name };
+  });
+  MUD.forEach((m) => (m.hitLap = -1));
+  st = { hold: 0, mode, level, qs, gates: [], kart, pos: startPos, head: h0, v: 0, idx: 0, prog: -1, lap: 0, ai, boost: 0, shield: 0, draft: 0, mud: 0,
+    slots: [], t: 0, lapStart: 0, lapTimes: [], phase: "count", count: 3.6, paused: false, over: false, firstTry: 0, asked: 0, wrongTries: 0, penalty: 0, streak: 0,
+    log: [], finishT: 0, place: 1, used: { turbo: 0, bubble: 0, shield: 0, draft: 0 }, overtakes: 0 };
+  buildLapGates();
+  GK.show("scrPlay"); resize();
+  $("work").innerHTML = ""; $("pit").hidden = true; $("fx").innerHTML = "";
+  $("touch").classList.toggle("on", matchMedia("(pointer: coarse)").matches);
+  paintSlots(); paintQ();
+  cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop);
+}
+function buildLapGates() {
+  st.gates.forEach((g) => scene.remove(g.group));
+  st.gates = GATE_IDX.map((_, gi) => { const g = makeGate(gi); g.qi = st.lap * GATES_PER_LAP + gi; g.done = false; return g; });
+}
+function resize() {
+  const narrow = innerWidth < 760, q = $("qbar"), pit = $("pit");
+  if (narrow && q.parentNode.classList.contains("hud3")) $("race").after(q);
+  if (!narrow && !q.parentNode.classList.contains("hud3")) document.querySelector(".hud3").appendChild(q);
+  if (narrow && pit.parentNode.classList.contains("hud3")) q.after(pit);
+  if (!narrow && !pit.parentNode.classList.contains("hud3")) document.querySelector(".hud3").appendChild(pit);
+  const tc = $("touch");
+  if (narrow && tc.parentNode.id === "race") q.before(tc);
+  if (!narrow && tc.parentNode.id !== "race") $("race").insertBefore(tc, document.querySelector(".hud3"));
+  const w = canvas.clientWidth, h = canvas.clientHeight; if (!w) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", () => { if (!$("scrPlay").hidden) resize(); });
+
+/* ---------- HUD ---------- */
+const ord = (n) => n + (["th", "st", "nd", "rd"][n] || "th");
+function paintSlots() {
+  let h = `<span class="lbl">Power-ups</span>`;
+  for (let k = 0; k < MAX_SLOTS; k++) { const p = st.slots[k]; h += `<button class="slot ${p ? "full" : ""}" data-k="${k}" title="${p ? PU[p].name : "Empty"}">${p ? PU[p].ico : ""}</button>`; }
+  $("slots").innerHTML = h;
+  $("slots").querySelectorAll(".slot").forEach((b) => b.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); usePower(+b.dataset.k); }));
+}
+function paintFx() {
+  const f = [];
+  if (st.boost > 0) f.push(`⚡ Turbo ${st.boost.toFixed(1)} s`);
+  if (st.shield > 0) f.push(`🛡️ Shield ${Math.ceil(st.shield)} s`);
+  if (st.draft > 0) f.push(`🌀 Slipstream ${Math.ceil(st.draft)} s`);
+  const html = f.map((x) => `<span>${x}</span>`).join(""); if ($("fx").innerHTML !== html) $("fx").innerHTML = html;
+}
+function paintQ() {
+  const g = st.gates.find((x) => !x.done), total = LAPS * GATES_PER_LAP;
+  const doneN = st.log.filter((l) => l.kind === "cp").length;
+  $("qbar").innerHTML = `<div class="meta"><span>${st.level.name}</span><span>Checkpoints ${doneN} / ${total}</span></div>
+    <div class="qq" id="gDist">${g ? "Next maths checkpoint ahead" : st.lap >= LAPS - 1 ? "🏁 Final stretch: head for the finish!" : "🏁 Head for the finish line"}</div><div class="track"><i id="gBar" style="width:0%"></i></div>`;
+}
+function say(html, ms = 1200) { const m = $("msg"); m.innerHTML = html; clearTimeout(say.t); if (ms) say.t = setTimeout(() => (m.innerHTML = ""), ms); }
+
+/* ---------- power-up use ---------- */
+function usePower(k = 0) {
+  if (!st || st.over || st.paused || modalOpen() || st.phase !== "race") return;
+  const p = st.slots[k]; if (!p) return;
+  if (p === "bubble") {
+    const ahead = st.ai.filter((a) => a.s > st.prog && a.s - st.prog < N * .6 && !a.bubble).sort((a, b) => a.s - b.s);
+    const behind = st.ai.filter((a) => a.s <= st.prog && !a.bubble).sort((a, b) => b.s - a.s);
+    const tgt = ahead[0] || behind[0];
+    if (!tgt) { say("No kart to bubble!", 900); return; }
+    tgt.bubble = 3; say(`🫧 ${tgt.name} is bubbled!`, 1100);
+  } else if (p === "turbo") { st.boost = 4; say("⚡ TURBO!", 900); }
+  else if (p === "shield") { st.shield = 15; say("🛡️ Shield on!", 900); }
+  else if (p === "draft") { st.draft = 8; say("🌀 Slipstream!", 900); }
+  st.used[p]++; st.slots.splice(k, 1); paintSlots(); MI.sound("whoosh");
+}
+
+/* ---------- loop ---------- */
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  if (st && !st.paused && !modalOpen()) update(dt);
+  if (st) render(now / 1000);
+  if (st && !st.over) raf = requestAnimationFrame(loop);
+}
+function nearestIdx(pos, guess) {
+  let best = guess, bd = Infinity;
+  for (let d = -20; d <= 40; d++) { const i = at(guess + d), p = P[i], dd = (p.x - pos.x) ** 2 + (p.z - pos.z) ** 2; if (dd < bd) { bd = dd; best = i; } }
+  return best;
+}
+function update(dt) {
+  st.t += dt;
+  if (st.phase === "count") {
+    const before = Math.ceil(st.count); st.count -= dt; const after = Math.ceil(st.count);
+    if (after !== before && after > 0) { say(after, 900); MI.sound("tick"); }
+    if (st.count <= 0) { st.phase = "race"; st.lapStart = st.t; say("GO!", 900); MI.sound("whoosh"); }
+    return;
+  }
+  const racing = st.phase === "race";
+  // ----- player
+  const gas = racing && (keys.gas || st.mode === "auto") && !keys.brake, brake = keys.brake;
+  const lat = (st.pos.clone().sub(P[st.idx])).dot(RIGHT[st.idx]);
+  const offroad = Math.abs(lat) > HALF + .6;
+  const kartAhead = st.ai.some((a) => a.s > st.prog && (a.s - st.prog) * SEG < 70);
+  let vmax = st.boost > 0 ? 34 : (st.draft > 0 && kartAhead) ? 29 : 24;
+  if (offroad) vmax = Math.min(vmax, 11);
+  if (st.mud > 0) vmax = Math.min(vmax, 9);
+  if (!racing) vmax = 8;
+  if (gas) st.v += (st.boost > 0 ? 30 : 15) * dt; else if (brake) st.v -= 32 * dt; else st.v -= 5 * dt;
+  if (st.v > vmax) st.v = Math.max(vmax, st.v - 28 * dt);
+  st.v = Math.max(brake ? -6 : 0, st.v);
+  const steer = (keys.left ? 1 : 0) - (keys.right ? 1 : 0);
+  const grip = Math.min(1, Math.abs(st.v) / 6) * Math.sign(st.v || 1);
+  st.head += steer * 1.9 * dt * grip;
+  if (steer) st.hold = Math.max(-HALF + 1.5, Math.min(HALF - 1.5, lat));
+  else if (st.v > 1) { // hands off: follow the road and keep this lane
+    const j = at(st.idx + 9), aim = P[j].clone().addScaledVector(RIGHT[j], st.hold);
+    const want = Math.atan2(aim.x - st.pos.x, aim.z - st.pos.z); let d = want - st.head; d = Math.atan2(Math.sin(d), Math.cos(d)); st.head += d * Math.min(1, 3.5 * dt);
+  }
+  const fwd = new THREE.Vector3(Math.sin(st.head), 0, Math.cos(st.head));
+  st.pos.addScaledVector(fwd, st.v * dt);
+  const ni = nearestIdx(st.pos, st.idx);
+  const lat2 = (st.pos.clone().sub(P[ni])).dot(RIGHT[ni]);
+  if (Math.abs(lat2) > HALF + 7) { st.pos.addScaledVector(RIGHT[ni], (Math.sign(lat2) * (HALF + 7) - lat2)); st.v *= .9; }
+  let d = ni - st.idx; if (d < -N / 2) d += N; if (d > N / 2) d -= N;
+  st.prog += d; st.idx = ni;
+  ["boost", "shield", "draft", "mud"].forEach((k) => { if (st[k] > 0) st[k] = Math.max(0, st[k] - dt); });
+  // mud
+  if (racing) MUD.forEach((m) => {
+    if (m.hitLap === st.lap) return;
+    let di = st.idx - m.i; if (di > N / 2) di -= N; if (di < -N / 2) di += N;
+    if (Math.abs(di) < 3 && Math.abs(lat2 - m.off) < 2.9) {
+      m.hitLap = st.lap;
+      if (st.shield > 0) { say("🛡️ Shield!", 700); MI.sound("pop"); }
+      else { st.mud = 1.6; st.v = Math.min(st.v, 9); say("💦 Splat! Mud!", 900); MI.sound("bad"); }
+    }
+  });
+  // checkpoints: the race pauses until the answer is right
+  if (racing) { const g = st.gates.find((x) => !x.done); if (g && st.prog >= st.lap * N + g.i - 4) openCheckpoint(g); }
+  const g = st.gates.find((x) => !x.done);
+  if (g && $("gDist")) {
+    const prevI = st.gates.filter((x) => x.done).length ? st.gates.filter((x) => x.done).slice(-1)[0].i : 0;
+    const left = Math.max(0, (st.lap * N + g.i - st.prog) * SEG), span = Math.max(1, (g.i - prevI) * SEG);
+    $("gDist").textContent = `Next maths checkpoint in ${Math.round(left)} m`; $("gBar").style.width = `${Math.min(100, 100 * (1 - left / span))}%`;
+  }
+  if (racing && st.prog >= (st.lap + 1) * N) lapDone();
+  // ----- AI karts (they follow the road, never crash)
+  st.ai.forEach((a) => {
+    const gap = (a.s - st.prog) / N;
+    let target = a.base + (gap > .2 ? -2.5 : gap < -.2 ? 2.5 : 0);   // gentle catch-up so races stay close
+    if (st.phase !== "race") target = Math.max(4, a.v - 6);
+    if (a.bubble > 0) { a.bubble = Math.max(0, a.bubble - dt); target = 0; a.v = Math.min(a.v, 3); }
+    a.v += Math.sign(target - a.v) * Math.min(Math.abs(target - a.v), 8 * dt);
+    a.s += a.v * dt / SEG;
+    if (Math.random() < dt * .3) a.target = pick([-LANE, 0, LANE]);
+    a.off += (a.target - a.off) * Math.min(1, dt * .8);
+    const i = at(a.s), j = at(a.s + 1), f = a.s - Math.floor(a.s);
+    a.mesh.position.copy(P[i]).lerp(P[j], f).addScaledVector(RIGHT[i], a.off);
+    a.mesh.position.y = a.bubble > 0 ? 1.6 + Math.sin(st.t * 5) * .3 : 0;
+    a.mesh.userData.bubble.visible = a.bubble > 0;
+    a.mesh.rotation.y = Math.atan2(TAN[i].x, TAN[i].z) + (a.bubble > 0 ? Math.sin(st.t * 3) * .4 : 0);
+    a.mesh.userData.wheels.forEach((w) => (w.rotation.x += a.v * dt / .55));
+  });
+  st.ai.forEach((a) => { if (a.bubble > 0) return; const dd = st.pos.clone().sub(a.mesh.position).setY(0), L = dd.length(); if (L < 3 && L > .01) { st.pos.addScaledVector(dd.normalize(), 3 - L); st.v *= .97; } });
+  const before = st.place;
+  st.place = 1 + st.ai.filter((a) => a.s > st.prog).length;
+  if (racing && st.place < before && st.t - (st.lastOT || 0) > 2.5) { st.lastOT = st.t; say(`Overtake! ${ord(st.place)}`, 800); }
+  st.kart.position.copy(st.pos); st.kart.rotation.y = st.head;
+  st.kart.userData.shield.visible = st.shield > 0;
+  st.kart.userData.wheels.forEach((w) => (w.rotation.x += st.v * dt / .55));
+  $("hKmh").textContent = Math.round(st.v * 3.6);
+  $("hLap").textContent = `${Math.min(LAPS, st.lap + 1)}/${LAPS}`; $("hPos").textContent = ord(st.place);
+  paintFx();
+  if (st.phase === "done" && st.t > st.finishT + 2.5) endRace();
+}
+function lapDone() {
+  const lapT = st.t - st.lapStart; st.lapTimes.push(lapT); st.lap++; st.lapStart = st.t;
+  if (st.lap >= LAPS) { st.phase = "done"; st.finishT = st.t; st.finalPlace = st.place; say(`🏁 FINISH!<small>${ord(st.place)} place</small>`, 2500); MI.sound("win"); return; }
+  buildLapGates(); paintQ();
+  say(`Lap ${st.lap + 1}`, 1000);
+}
+
+/* =====================================================================
+   THE CHECKPOINT PANEL (typed answers)
+   ===================================================================== */
+const ansText = (q) => (q.full != null ? q.full : q.opts[q.ans]);
+function closeEnough(v, a, sf) { return Math.abs(v - a) <= Math.max(0.006, sf ? Math.abs(a) * 0.006 : Math.abs(a) * 0.001); }
+
+function openPanel(o) {
+  // o: { badge, title, sub, q, extra, inp | mcq, sf, onRight(firstTry), onGiveUp, newQ, work }
+  keys.left = keys.right = keys.gas = keys.brake = false;
+  const pit = $("pit"); pit.hidden = false; let tries = 0, cur = o;
+  const paint = () => {
+    const inp = cur.inp; st.cur = cur;
+    pit.innerHTML = `<div class="card"><div class="cp-head"><span class="badge">${cur.badge}</span><div><h2>${cur.title}</h2><small>${cur.sub}</small></div></div>
+      ${cur.extra || ""}<div class="qtext">${cur.q}</div>
+      ${inp ? `<div class="ans"><span class="mx tpl">${inp.tpl.replace("{box}", `<input id="cpIn" inputmode="decimal" autocomplete="off" aria-label="Your answer">`)}</span>${inp.neg ? `<button class="pm" id="cpPm" type="button" title="Make it negative">+/${MINUS}</button>` : ""}<button class="btn big game" id="cpGo">Check ✓</button></div>`
+            : `<div class="choices${cur.mcq.prose ? " prose" : ""}">${cur.mcq.opts.map((x, k) => `<button data-k="${k}">${cur.mcq.prose ? x : `<span class="mx">${x}</span>`}</button>`).join("")}</div>`}
+      <div id="cpFb"></div><div class="tries" id="cpTries"></div></div>`;
+    if (inp) {
+      const go = () => {
+        const raw = $("cpIn").value.replace(/[−–—]/g, "-").replace(/[^0-9.\-]/g, "");
+        if (!/^-?(\d+\.?\d*|\.\d+)$/.test(raw)) { $("cpTries").textContent = "Type a number in the box."; $("cpIn").focus(); return; }
+        judge(closeEnough(+raw, inp.val, false), raw);
+      };
+      $("cpGo").onclick = go;
+      if ($("cpPm")) $("cpPm").onclick = () => { const el = $("cpIn"), t = el.value.trim(); el.value = /^[-−]/.test(t) ? t.replace(/^[-−]/, "") : "−" + t; el.focus(); }; $("cpIn").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") go(); });
+      if (!matchMedia("(pointer: coarse)").matches) setTimeout(() => $("cpIn") && $("cpIn").focus(), 30);
+    } else pit.querySelectorAll(".choices button").forEach((b) => (b.onclick = () => { b.disabled = true; judge(+b.dataset.k === cur.mcq.ans, b.textContent, b); }));
+    if (innerWidth < 760) pit.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const judge = (ok, said, btn) => {
+    tries++;
+    if (ok) {
+      MI.sound("good");
+      if ($("cpIn")) { $("cpIn").classList.add("right"); $("cpIn").disabled = true; $("cpGo").disabled = true; }
+      if (btn) btn.classList.add("right");
+      pit.querySelectorAll(".choices button").forEach((b) => (b.disabled = true));
+      return cur.onRight(tries === 1 && cur === o, cur);
+    }
+    MI.sound("bad"); st.wrongTries++; addPenalty(3);
+    if (btn) btn.classList.add("wrong");
+    if ($("cpIn")) { const el = $("cpIn"); el.classList.remove("wrong"); void el.offsetWidth; el.classList.add("wrong"); el.select(); }
+    if (tries === 1) {
+      $("cpFb").innerHTML = `<div class="hint"><b class="t">Not yet. Hint:</b><div>${cur.hint}</div></div>`;
+      $("cpTries").textContent = `+3 s time penalty. One more try, then I'll show you how.`;
+    } else if (cur.newQ && (cur.round || 1) < 3) {
+      // show the full method, then a fresh question of the same type
+      $("cpFb").innerHTML = `<div class="feedback-box bad"><div class="head">Here's how to do it. The answer was <b>${cur.answerText}</b>.</div>${cur.work}</div>
+        <div style="text-align:right;margin-top:8px"><button class="btn big game" id="cpNew">Try a similar one ▶</button></div>`;
+      $("cpTries").textContent = "+3 s time penalty.";
+      pit.querySelectorAll(".choices button").forEach((b) => (b.disabled = true));
+      if ($("cpIn")) { $("cpIn").disabled = true; $("cpGo").disabled = true; }
+      $("cpNew").onclick = () => { cur.onMiss && cur.onMiss(cur); cur = cur.newQ(); tries = 0; paint(); };
+    } else {
+      $("cpFb").innerHTML = `<div class="feedback-box bad"><div class="head">The answer was <b>${cur.answerText}</b>.</div>${cur.work}${cur.newQ ? `<div style="margin-top:6px;font-weight:800">🙋 Put your hand up and ask your teacher about this one. You can carry on racing, but no power-up this time.</div>` : ""}</div>
+        <div style="text-align:right;margin-top:8px"><button class="btn big game" id="cpOn">Back to the race ▶</button></div>`;
+      if ($("cpIn")) { $("cpIn").disabled = true; $("cpGo").disabled = true; }
+      $("cpOn").onclick = () => { cur.onGiveUp(cur); };
+    }
+  };
+  paint();
+}
+function addPenalty(s) {
+  // the other karts keep racing for s seconds while you think again
+  st.penalty += s; st.t += s;
+  st.ai.forEach((a) => { if (a.bubble <= 0) a.s += a.v * s / SEG; });
+}
+function closePanel(msg) { $("pit").hidden = true; $("pit").innerHTML = ""; lastT = performance.now(); paintSlots(); paintQ(); if (msg) say(msg, 900); }
+
+function cpSpec(entry, g) {
+  const q = entry.q, inp = q.tpl != null ? { tpl: q.tpl, val: q.val, neg: q.neg !== false } : null, total = LAPS * GATES_PER_LAP;
+  return {
+    badge: "?", title: `Maths checkpoint ${g.qi + 1} of ${total}`, sub: `${q.kind} · The race is paused. Answer correctly to drive on and win a power-up.`,
+    q: q.q, work: q.work, hint: q.hint, inp, mcq: inp ? null : { opts: q.opts, ans: q.ans, prose: q.prose }, answerText: ansText(q),
+    onRight: (first, spec) => finishCheckpoint(g, spec, first),
+    onMiss: (spec) => st.log.push({ kind: "cp", q: spec.qobj, ok: false, shown: true }),
+    onGiveUp: (spec) => { st.log.push({ kind: "cp", q: spec.qobj, ok: false, shown: true }); g.done = true; g.board.material.map = CP_TEX[1]; g.board.material.needsUpdate = true; st.streak = 0; closePanel("Back to the race!"); },
+    round: entry.round || 1,
+    newQ: () => { const ne = { gk: entry.gk, q: GEN[entry.gk](), round: (entry.round || 1) + 1 }; const s = cpSpec(ne, g); s.sub = `${ne.q.kind} · A similar question. Use the method you just saw.`; return s; },
+    qobj: q
+  };
+}
+function openCheckpoint(g) {
+  if (g.opening) return; g.opening = true; st.asked++;
+  const entry = st.qs[g.qi];
+  st.v = Math.min(st.v, 14);
+  MI.sound("pop"); openPanel(cpSpec(entry, g));
+}
+function finishCheckpoint(g, spec, first) {
+  g.done = true; g.board.material.map = CP_TEX[1]; g.board.material.needsUpdate = true;
+  if (first) { st.firstTry++; st.streak++; } else st.streak = 0;
+  st.log.push({ kind: "cp", q: spec.qobj, ok: true, first });
+  const bonus = first && st.streak > 0 && st.streak % 3 === 0;
+  $("work").innerHTML = `<div class="feedback-box good"><div class="head">Checkpoint ${g.qi + 1}: ✓ ${first ? "Right first time!" : "Got it!"}</div>${spec.work}</div>`;
+  choosePower(spec.work, bonus ? 2 : 1, first ? "Right first time!" : "Correct!");
+}
+function choosePower(work, picks, head) {
+  const pit = $("pit");
+  pit.querySelector("#cpFb").innerHTML = `<div class="feedback-box good"><div class="head">✓ ${head}</div>${work}</div>
+    <div style="margin-top:10px;font-weight:900">${picks > 1 ? "🔥 3 in a row! Choose <u>two</u> power-ups:" : "Choose a power-up:"} <small style="color:var(--muted);font-weight:700">(you can hold ${MAX_SLOTS}${st.slots.length >= MAX_SLOTS ? "; your oldest will be swapped out" : ""})</small></div>
+    <div class="pups">${Object.entries(PU).map(([k, p]) => `<button data-p="${k}"><span class="i">${p.ico}</span><b>${p.name}</b><small>${p.desc}</small></button>`).join("")}</div>`;
+  $("cpTries").textContent = "";
+  let left = picks;
+  pit.querySelectorAll(".pups button").forEach((b) => (b.onclick = () => {
+    if (b.classList.contains("picked")) return;
+    b.classList.add("picked"); if (st.slots.length >= MAX_SLOTS) st.slots.shift(); st.slots.push(b.dataset.p); MI.sound("pop"); left--;
+    if (left <= 0) setTimeout(() => closePanel(`${PU[b.dataset.p].ico} Got it! Press Space to use.`), 250);
+  }));
+  pit.querySelector(".pups").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+/* ---------- render ---------- */
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+function render(time) {
+  const fwd = new THREE.Vector3(Math.sin(st.head), 0, Math.cos(st.head));
+  const want = st.pos.clone().addScaledVector(fwd, -10).add(new THREE.Vector3(0, 4.6, 0));
+  const look = st.pos.clone().addScaledVector(fwd, 8).add(new THREE.Vector3(0, 1.2, 0));
+  if (!camPos.lengthSq()) { camPos.copy(want); camLook.copy(look); }
+  camPos.lerp(want, .12); camLook.lerp(look, .2);
+  camera.position.copy(camPos); camera.lookAt(camLook);
+  const fov = 68 + (st.boost > 0 ? 12 : 0) + Math.min(6, st.v / 5);
+  camera.fov += (fov - camera.fov) * .08; camera.updateProjectionMatrix();
+  st.gates.forEach((g) => g.cubes.forEach((c, k) => { c.rotation.y = time * 1.5 + k; c.rotation.x = time * .7; c.position.y = 11.2 + Math.sin(time * 2 + k) * .4; c.visible = !g.done; }));
+  renderer.render(scene, camera);
+  drawMini();
+}
+const mini = $("mini"), mctx = mini.getContext("2d");
+let mb = null;
+function drawMini() {
+  if (!mb) { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; P.forEach((p) => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }); const s = 250 / Math.max(x1 - x0, z1 - z0); mb = { x0, z0, s, ox: (300 - (x1 - x0) * s) / 2, oz: (300 - (z1 - z0) * s) / 2 }; }
+  const tx = (p) => mb.ox + (p.x - mb.x0) * mb.s, tz = (p) => mb.oz + (p.z - mb.z0) * mb.s;
+  mctx.clearRect(0, 0, 300, 300); mctx.lineWidth = 14; mctx.strokeStyle = "rgba(255,255,255,.85)"; mctx.lineJoin = "round"; mctx.beginPath();
+  P.forEach((p, i) => (i ? mctx.lineTo(tx(p), tz(p)) : mctx.moveTo(tx(p), tz(p)))); mctx.closePath(); mctx.stroke();
+  MUD.forEach((m) => { const p = P[m.i]; mctx.fillStyle = "#7a4f2a"; mctx.beginPath(); mctx.arc(tx(p), tz(p), 6, 0, 7); mctx.fill(); });
+  st.gates.forEach((g) => { if (g.done) return; mctx.fillStyle = "#ffd43b"; mctx.strokeStyle = "#e67700"; mctx.lineWidth = 3; mctx.beginPath(); mctx.arc(tx(P[g.i]), tz(P[g.i]), 10, 0, 7); mctx.fill(); mctx.stroke(); });
+  st.ai.forEach((a) => { const p = a.mesh.position; mctx.fillStyle = a.mesh.userData.color; mctx.beginPath(); mctx.arc(tx(p), tz(p), 9, 0, 7); mctx.fill(); });
+  mctx.fillStyle = "#ff6b6b"; mctx.strokeStyle = "#fff"; mctx.lineWidth = 4; mctx.beginPath(); mctx.arc(tx(st.pos), tz(st.pos), 12, 0, 7); mctx.fill(); mctx.stroke();
+}
+
+/* ---------- end ---------- */
+function endRace() {
+  if (st.over) return; st.over = true; cancelAnimationFrame(raf); $("pit").hidden = true;
+  const totalQ = LAPS * GATES_PER_LAP, frac = st.firstTry / totalQ;
+  const stars = frac >= .85 ? 3 : frac >= .65 ? 2 : frac >= .4 ? 1 : 0;
+  const raceT = st.lapTimes.reduce((a, b) => a + b, 0), done = st.lapTimes.length;
+  const used = Object.entries(st.used).filter(([, n]) => n).map(([k, n]) => `${PU[k].ico} ${PU[k].name} × ${n}`).join(", ") || "none";
+  const review = `<h2 style="margin-top:30px">Race report</h2><div class="review">
+    <div class="card"><b>🏎️ Your race</b><div>Race time: ${Math.round(raceT)} s${st.penalty ? ` (including ${st.penalty} s of time penalties for wrong tries)` : ""}</div><div class="reason">Power-ups used: ${used}</div></div>
+    ${st.log.map((l) => `<div class="card"><b>${l.ok ? (l.first ? "✅" : "🟠") : "📘"} ${l.q.kind}${l.ok ? (l.first ? " · right first time" : " · right after a hint") : " · method shown"}</b><div style="margin:4px 0">${l.q.q}</div><div class="reason">Answer: <span class="mx">${ansText(l.q)}</span></div>${l.q.work}</div>`).join("")}</div>`;
+  GK.finish({ game: "algebra-racers", level: st.level.id, stars, title: done >= LAPS ? `🏁 ${ord(st.finalPlace || st.place)} place!` : "Race ended",
+    starNote: "Stars come from answers right first time: ⭐ 40% · ⭐⭐ 65% · ⭐⭐⭐ 85%.",
+    statsHTML: `<div class="pill"><small>Right first time</small>${st.firstTry} / ${totalQ}</div><div class="pill"><small>Place</small>${ord(st.finalPlace || st.place)}</div><div class="pill"><small>Race time</small>${Math.round(raceT)} s</div>`, reviewHTML: review });
+}
+
+/* ---------- input ---------- */
+const KEYMAP = { ArrowLeft: "left", a: "left", A: "left", ArrowRight: "right", d: "right", D: "right", ArrowUp: "gas", w: "gas", W: "gas", ArrowDown: "brake", s: "brake", S: "brake" };
+document.addEventListener("keydown", (e) => {
+  if (!st || $("scrPlay").hidden || modalOpen()) return;
+  if (KEYMAP[e.key]) { keys[KEYMAP[e.key]] = true; e.preventDefault(); }
+  if (e.key === " " || e.key === "e" || e.key === "E") { e.preventDefault(); usePower(0); }
+  if (["1", "2", "3"].includes(e.key)) usePower(+e.key - 1);
+  if (e.key === "p" || e.key === "P" || e.key === "Escape") { st.paused = !st.paused; say(st.paused ? "Paused<small>Press P to carry on</small>" : "", st.paused ? 0 : 1); lastT = performance.now(); }
+});
+document.addEventListener("keyup", (e) => { if (KEYMAP[e.key]) keys[KEYMAP[e.key]] = false; });
+$("touch").querySelectorAll("button").forEach((b) => {
+  const k = b.dataset.k, on = (v) => (e) => { e.preventDefault(); keys[k] = v; };
+  b.addEventListener("pointerdown", on(true)); b.addEventListener("pointerup", on(false)); b.addEventListener("pointerleave", on(false)); b.addEventListener("pointercancel", on(false));
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden && st && !st.over && !modalOpen()) { st.paused = true; say("Paused<small>Press P to carry on</small>", 0); } });
+$("quitBtn").onclick = () => { if (st && !st.over) endRace(); };
+
+GK.setup({
+  game: "algebra-racers",
+  modes: [
+    { id: "auto", label: "🛞 Just steer", desc: "The kart drives itself; you steer with ← → and brake with ↓. Best for most players." },
+    { id: "manual", label: "🎮 Full control", desc: "Hold ↑ to drive, ↓ to brake, ← → to steer." }
+  ],
+  levels: LEVELS, onStart: (m, l) => { start(m, l); }
+});
+window.__rr = { GEN, LEVELS, get st() { return st; }, LAP_M, LEN, N, GATE_IDX, P, RIGHT, MUD, keys, closeEnough, usePower, step: (dt) => update(dt) };
+</script>
+</body>
+</html>

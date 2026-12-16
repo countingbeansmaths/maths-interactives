@@ -254,6 +254,24 @@ window.SITE = {
       minutes: 10
     },
     {
+      id: "s2g1-algebra-racers",
+      level: "sec2", course: "g1", chapter: 2, section: "2.1",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Algebra Racers",
+      blurb: "A 3D kart race. Quick algebra questions at each checkpoint win power-ups to overtake.",
+      path: "sec2/g1/ch02-algebraic-expressions/algebra-racers.html",
+      minutes: 12
+    },
+    {
+      id: "s2g1-algebra-racers-eq",
+      level: "sec2", course: "g1", chapter: 3, section: "3.1",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Algebra Racers",
+      blurb: "Pick the Equation Express race: solve quick linear equations to win power-ups.",
+      path: "sec2/g1/ch02-algebraic-expressions/algebra-racers.html",
+      minutes: 12
+    },
+    {
       id: "s2g1-balance-scale",
       level: "sec2", course: "g1", chapter: 3, section: "3.1",
       type: "manipulative", stages: ["Teach", "We do"],
@@ -487,15 +505,6 @@ window.SITE = {
       title: "Inverse proportion",
       blurb: "More workers, less time: the product stays the same.",
       path: "sec2/g1/ch05-proportion/notes-5-2.html"
-    },
-    {
-      id: "s2g1-rate-racers",
-      level: "sec2", course: "g1", chapter: 6, section: "6.2",
-      type: "game", stages: ["You do", "Reinforce"],
-      title: "Rate Racers",
-      blurb: "A 3D kart race: steer into the right answer lane for a turbo, and work out your own lap speed.",
-      path: "sec2/g1/ch06-rate-speed/rate-racers.html",
-      minutes: 12
     },
     {
       id: "s2g1-notes-6-1",
