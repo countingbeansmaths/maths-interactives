@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rate Racers</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=19">
+<link rel="stylesheet" href="../../../assets/css/game.css?v=19">
+<style>
+  .race { position: relative; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); background: #9fd6ff; max-width: max(560px, calc((100vh - 120px) * 16 / 9)); margin: 0 auto; }
+  .race canvas.gl { display: block; width: 100%; aspect-ratio: 16 / 9; }
+  .hud3 { position: absolute; inset: 0; pointer-events: none; font-family: inherit; }
+  .hud3 .tl { position: absolute; left: 12px; top: 12px; display: flex; gap: 8px; }
+  .hud3 .box { background: rgba(20,26,58,.72); color: #fff; border-radius: 14px; padding: 6px 14px; font-weight: 900; font-size: 22px; line-height: 1.1; backdrop-filter: blur(4px); }
+  .hud3 .box small { display: block; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; opacity: .75; font-weight: 800; }
+  .hud3 .mini { position: absolute; right: 12px; top: 12px; width: 150px; height: 150px; background: rgba(20,26,58,.55); border-radius: 16px; }
+  .hud3 .speedo { position: absolute; left: 12px; bottom: 12px; }
+  .hud3 .speedo .kmh { font-size: 34px; }
+  .hud3 .speedo .ms { font-size: 15px; opacity: .85; font-weight: 800; }
+  .hud3 .batt { position: absolute; right: 12px; bottom: 12px; }
+  .hud3 .bars { display: flex; gap: 3px; margin-top: 4px; }
+  .hud3 .bars i { width: 11px; height: 22px; border-radius: 3px; background: rgba(255,255,255,.18); }
+  .hud3 .bars i.on { background: #69db7c; } .hud3 .bars.low i.on { background: #ffa94d; } .hud3 .bars.empty i { background: rgba(255,80,80,.35); }
+  .qbar { background: rgba(255,255,255,.94); color: var(--ink); border-radius: 16px; padding: 8px 14px; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+  .hud3 .qbar { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: min(640px, calc(100% - 360px)); min-width: 320px; }
+  #scrPlay > .qbar { margin: 8px 0 0; box-shadow: var(--shadow); }
+  .qbar .meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .qbar .qq { font-size: 18px; line-height: 1.35; margin: 2px 0 6px; }
+  .qbar .lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .qbar .lane { border-radius: 10px; padding: 3px 6px; text-align: center; font-weight: 900; font-size: 16px; color: #fff; }
+  .qbar .lane small { display: block; font-size: 10px; opacity: .85; letter-spacing: .08em; }
+  .l0 { background: #e5484d; } .l1 { background: #2f7fe0; } .l2 { background: #e09b00; }
+  .hud3 .msg { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); font-size: 64px; font-weight: 900; color: #fff; text-shadow: 0 4px 18px rgba(0,0,0,.45); text-align: center; white-space: nowrap; }
+  .hud3 .msg small { display: block; font-size: 20px; }
+  .hud3 .warn { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); background: #e5484d; color: #fff; border-radius: 12px; padding: 6px 14px; font-weight: 900; }
+  .pit { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20,26,58,.55); pointer-events: auto; }
+  .pit .card { width: min(620px, 92%); padding: 18px 22px; text-align: left; }
+  .pit h2 { margin: 0 0 4px; }
+  .pit .data { display: flex; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
+  .pit .data .pill { font-size: 22px; }
+  .pit .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .pit .choices button { border: 3px solid var(--line); background: #fff; border-radius: 12px; padding: 10px; font: inherit; font-size: 20px; font-weight: 800; cursor: pointer; }
+  .pit .choices button:hover:not(:disabled) { border-color: #c4c8e4; }
+  .pit .choices .right { border-color: var(--good); background: var(--good-soft); } .pit .choices .wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .pit .line { font-family: "Times New Roman", Times, serif; font-size: 19px; }
+  .touch { position: absolute; inset: auto 0 0 0; display: none; justify-content: space-between; padding: 10px; pointer-events: none; }
+  .touch.on { display: flex; }
+  .touch button { pointer-events: auto; width: 84px; height: 84px; border-radius: 50%; border: 0; background: rgba(255,255,255,.55); font-size: 30px; font-weight: 900; touch-action: none; }
+  .touch .grp { display: flex; gap: 12px; }
+  .below { display: flex; gap: 12px; margin: 10px auto 0; max-width: max(560px, calc((100vh - 120px) * 16 / 9)); align-items: flex-start; }
+  .below .work { flex: 1; }
+  .below .work .feedback-box { margin-top: 0; }
+  .below .work .line { font-family: "Times New Roman", Times, serif; font-size: 19px; }
+  .keys { color: var(--muted); font-size: 14px; text-align: right; white-space: nowrap; }
+  #scrPlay > .touch { position: static; padding: 10px 0 0; } #scrPlay > .touch button { background: #e9ecf8; border-radius: 18px; width: 78px; height: 66px; box-shadow: 0 3px 0 #c4c8e4; }
+  @media (pointer: coarse) { .keys { display: none; } }
+  @media (max-width: 760px) { .qbar .qq { font-size: 16px; } .hud3 .box { font-size: 16px; padding: 4px 10px; } .hud3 .speedo .kmh { font-size: 22px; } .hud3 .speedo .ms { font-size: 12px; } .hud3 .bars i { width: 7px; height: 14px; } .hud3 .mini { width: 90px; height: 90px; } .hud3 .msg { font-size: 44px; } }
+</style>
+</head>
+<body data-item="s2g1-rate-racers" data-root="../../../">
+<div class="gwrap">
+
+  <section class="screen" id="scrStart">
+    <div class="start-hero">
+      <h1>🏎️ Rate Racers</h1>
+      <p>A 3-lap kart race where maths is your fuel. Answer gates have three lanes: drive through the lane with the right answer for a turbo boost and a battery recharge. Pick the wrong lane and your kart spins out. At the pit stops, work out the speed of your <b>own</b> lap.</p>
+      <a class="sq-link" id="sqLink" href="../../../squishies.html"></a>
+    </div>
+    <div class="pick-title">1. Choose how to drive</div>
+    <div class="opts" id="modeOpts"></div>
+    <div class="pick-title">2. Choose a race</div>
+    <div class="opts" id="levelOpts"></div>
+    <div class="go-row"><button class="btn big game" id="goBtn">Start engines ▶</button></div>
+  </section>
+
+  <section class="screen" id="scrPlay" hidden>
+    <div class="race" id="race">
+      <canvas class="gl" id="gl"></canvas>
+      <div class="hud3">
+        <div class="tl"><div class="box"><small>Lap</small><span id="hLap">1/3</span></div><div class="box"><small>Place</small><span id="hPos">1st</span></div></div>
+        <canvas class="mini" id="mini" width="300" height="300"></canvas>
+        <div class="qbar" id="qbar"></div>
+        <div class="box speedo"><small>Speed</small><div class="kmh"><span id="hKmh">0</span> <span style="font-size:15px">km/h</span></div><div class="ms">= <span id="hMs">0.0</span> m/s</div></div>
+        <div class="box batt"><small>Battery</small><div class="bars" id="hBatt"></div></div>
+        <div class="msg" id="msg"></div>
+        <div class="warn" id="warn" hidden></div>
+        <div class="pit" id="pit" hidden></div>
+      </div>
+      <div class="touch" id="touch"><div class="grp"><button data-k="left">◀</button><button data-k="right">▶</button></div><div class="grp"><button data-k="brake" style="font-size:16px">BRAKE</button><button data-k="gas" style="font-size:16px">GO</button></div></div>
+    </div>
+    <div class="below"><div class="work" id="work"></div><div class="keys">Steer <b>← →</b> · Drive <b>↑</b> · Brake <b>↓</b> · Pause <b>P</b><br><button class="btn ghost" id="quitBtn" style="margin-top:6px">End race</button></div></div>
+  </section>
+
+  <section class="screen end" id="scrEnd" hidden>
+    <h1 id="endTitle"></h1>
+    <div id="endStats"></div>
+    <div class="end-btns"><button class="btn big game" id="againBtn">Race again</button><button class="btn big ghost" id="menuBtn">Change race</button></div>
+    <div id="reviewWrap"></div>
+  </section>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=19"></script>
+<script src="../../../assets/js/common.js?v=19"></script>
+<script src="../../../assets/js/squishies.js?v=19"></script>
+<script src="../../../assets/js/gamekit.js?v=19"></script>
+<script type="module">
+import * as THREE from "../../../assets/vendor/three.module.min.js";
+const R = MI.rand, pick = MI.pick, shuffle = MI.shuffle;
+const $ = (id) => document.getElementById(id);
+
+/* =====================================================================
+   QUESTIONS (Chapter 6: 6.1 rate, 6.2 speed, 6.3 conversion of rates)
+   ===================================================================== */
+const r2 = (x) => Math.round(x * 100) / 100;
+const num = (x) => String(r2(x));
+const sf3 = (x) => { if (x === 0) return "0"; const d = 2 - Math.floor(Math.log10(Math.abs(x))); return String(+x.toFixed(Math.max(0, d))); };
+const money = (x) => "$" + (Number.isInteger(r2(x)) ? r2(x) : r2(x).toFixed(2));
+const V = (l) => `<i class="m">${l}</i>`;
+const steps = (lines) => lines.map((l) => `<div class="line">${l}</div>`).join("");
+function build(correct, wrongs, n = 3, pad) {
+  const out = [correct];
+  const ok = (w) => w && !out.includes(w) && +String(w).replace(/[^0-9.\-]/g, "") > 0;
+  for (const w of wrongs) if (out.length < n && ok(w)) out.push(w);
+  let k = 1; while (out.length < n && pad && k < 40) { const w = pad(k++); if (ok(w)) out.push(w); }
+  const opts = shuffle(out); return { opts, ans: opts.indexOf(correct) };
+}
+const NAMES = ["Aisha", "Wei Jie", "Priya", "Farhan", "Mei Ling", "Ravi", "Nur", "Jun Hao", "Siti", "Arjun"];
+const GEN = {
+  /* 6.1 rate as "per one unit" */
+  perUnit() {
+    const T = pick([
+      () => { const h = R(2, 5), r = pick([35, 40, 45, 55, 60]); return [`${pick(NAMES)} paid ${money(r * h)} for ${h} hours of guitar lessons. What is the rate?`, `${money(r)}/h`, [`${num(h / (r * h))}/h`, `${money(r * h * h)}/h`, `${money(r + 5)}/h`], [`${money(r * h)} ÷ ${h} h = <b>${money(r)}/h</b>`]]; },
+      () => { const m = pick([4, 5, 8, 10]), r = pick([1.5, 2.5, 3, 4.5]); const p = r * m; return [`A printer prints ${p} pages in ${m} minutes. What is its printing rate?`, `${num(r)} pages/min`, [`${num(m / p)} pages/min`, `${num(p * m)} pages/min`, `${num(r + 1)} pages/min`], [`${p} pages ÷ ${m} min = <b>${num(r)} pages/min</b>`]]; },
+      () => { const l = pick([30, 40, 45, 50]), k = pick([8.5, 9, 11.5, 12]); return [`A car travelled ${num(l * k)} km on ${l} litres of petrol. What is its rate in km per litre?`, `${num(k)} km/l`, [`${num(l / (l * k))} km/l`, `${num(k * 2)} km/l`, `${num(k - 1)} km/l`], [`${num(l * k)} km ÷ ${l} l = <b>${num(k)} km/l</b>`]]; }
+    ])();
+    const [q, c, w, work] = T; return { kind: "Rate", q, ...build(c, w), work: steps(work) };
+  },
+  /* 6.1 using a rate */
+  useRate() {
+    const p = pick([0.12, 0.15, 0.18, 0.25]), m = R(8, 25);
+    if (Math.random() < .5) return { kind: "Rate", q: `Overseas calls cost ${money(p)} per minute. How much does a ${m}-minute call cost?`, ...build(money(p * m), [money(m / p / 100), money(p + m / 100), money(p * (m + 1))]), work: steps([`${money(p)} × ${m} = <b>${money(p * m)}</b>`]) };
+    const cost = r2(p * m);
+    return { kind: "Rate", q: `Overseas calls cost ${money(p)} per minute. A call cost ${money(cost)}. How long was it?`, ...build(`${m} min`, [`${num(cost * p)} min`, `${num(m * 1.5)} min`, `${m + 5} min`]), work: steps([`${money(cost)} ÷ ${money(p)} per min = <b>${m} min</b>`]) };
+  },
+  /* 6.1 parking charged in blocks */
+  parking() {
+    const first = pick([1.2, 1.5, 1.8]), half = pick([0.6, 0.7, 0.8]), startH = R(8, 11);
+    const mins = 60 + R(2, 6) * 30 - pick([0, 10, 20]);   // total minutes parked
+    const blocks = Math.ceil((mins - 60) / 30), ans = r2(first + blocks * half);
+    const endM = startH * 60 + mins, t = (m) => `${Math.floor(m / 60) > 12 ? Math.floor(m / 60) - 12 : Math.floor(m / 60)}.${String(m % 60).padStart(2, "0")} ${Math.floor(m / 60) >= 12 ? "p.m." : "a.m."}`;
+    return { kind: "Rate", q: `Parking: first hour ${money(first)}, then ${money(half)} for each half-hour <b>or part of it</b>. A car parks from ${t(startH * 60)} to ${t(endM)}. What is the charge?`,
+      ...build(money(ans), [money(first + (mins - 60) / 30 * half), money(first + (blocks - 1) * half), money(mins / 30 * half)], 3, (k) => money(ans + k * half)),
+      work: steps([`First hour: ${money(first)}`, `The rest: ${mins - 60} min = ${blocks} half-hour block${blocks > 1 ? "s" : ""} (a part block counts as a whole block)`, `${money(first)} + ${blocks} × ${money(half)} = <b>${money(ans)}</b>`]) };
+  },
+  /* 6.1 average rate, rest time included */
+  avgRate() {
+    let a, t1, rest, b, t2; do { t1 = R(2, 5); a = t1 * R(30, 50); rest = R(1, 3); t2 = R(2, 5); b = t2 * R(30, 50); } while (!Number.isInteger((a + b) / (t1 + rest + t2) * 10));
+    const ans = (a + b) / (t1 + rest + t2);
+    return { kind: "Average rate", q: `${pick(NAMES)} typed ${a} words in ${t1} min, rested for ${rest} min, then typed ${b} words in ${t2} min. What was the average typing rate?`,
+      ...build(`${num(ans)} words/min`, [`${sf3((a + b) / (t1 + t2))} words/min`, `${sf3((a / t1 + b / t2) / 2)} words/min`, `${num(ans + 4)} words/min`], 3, (k) => `${num(ans + 4 + k * 3)} words/min`),
+      work: steps([`Total words = ${a} + ${b} = ${a + b}`, `Total time = ${t1} + ${rest} + ${t2} = ${t1 + rest + t2} min (the rest counts!)`, `${a + b} ÷ ${t1 + rest + t2} = <b>${num(ans)} words/min</b>`]) };
+  },
+  /* 6.2 speed = distance ÷ time */
+  speed() {
+    const T = pick([[45, 24], [30, 36], [40, 27], [20, 42], [15, 48]]), [m, s] = T, d = s * m / 60;
+    return { kind: "Speed", q: `A cyclist rides ${num(d)} km in ${m} minutes. What is the speed in km/h?`,
+      ...build(`${s} km/h`, [`${sf3(d / m)} km/h`, `${sf3(d * m / 60)} km/h`, `${sf3(d / m * 100)} km/h`]),
+      work: steps([`${m} min = ${m}/60 h = ${num(m / 60)} h`, `Speed = ${num(d)} ÷ ${num(m / 60)} = <b>${s} km/h</b>`]) };
+  },
+  /* 6.2 distance = speed × time */
+  distance() {
+    const s = pick([60, 72, 84, 90, 96, 108]), m = pick([10, 15, 20, 25, 40, 45, 50]), d = s * m / 60;
+    return { kind: "Speed", q: `A train travels at ${s} km/h. How far does it go in ${m} minutes?`,
+      ...build(`${num(d)} km`, [`${s * m} km`, `${sf3(s / m)} km`, `${num(d * 2)} km`]),
+      work: steps([`${m} min = ${m}/60 h`, `Distance = ${s} × ${m}/60 = <b>${num(d)} km</b>`]) };
+  },
+  /* 6.2 time = distance ÷ speed */
+  time() {
+    const s = pick([240, 300, 360, 400, 450]), t = pick([3, 4, 5, 6, 8]), d = s * t;
+    return { kind: "Speed", q: `A bee flies at ${s} m/min. How long does it take to fly ${num(d / 1000)} km?`,
+      ...build(`${t} min`, [`${sf3(d / 1000 / s)} min`, `${sf3(d / s * 60)} min`, `${t + 2} min`]),
+      work: steps([`${num(d / 1000)} km = ${d} m`, `Time = ${d} ÷ ${s} = <b>${t} min</b>`]) };
+  },
+  /* 6.2 average speed, rest time included */
+  avgSpeed() {
+    let d1, m1, rest, d2, m2, ans; do { d1 = R(4, 12) * 10; m1 = pick([40, 45, 50, 60]); rest = pick([10, 15, 20]); d2 = R(4, 12) * 10; m2 = pick([30, 50, 60, 70, 80]); ans = (d1 + d2) / ((m1 + rest + m2) / 60); } while (!Number.isInteger(ans * 10));
+    return { kind: "Average speed", q: `A van drives ${d1} km in ${m1} min, stops for ${rest} min, then drives ${d2} km in ${m2} min. What is its average speed for the whole journey?`,
+      ...build(`${num(ans)} km/h`, [`${sf3((d1 + d2) / ((m1 + m2) / 60))} km/h`, `${sf3((d1 / m1 + d2 / m2) * 30)} km/h`, `${sf3((d1 + d2) / (m1 + rest + m2))} km/h`]),
+      work: steps([`Total distance = ${d1} + ${d2} = ${d1 + d2} km`, `Total time = ${m1} + ${rest} + ${m2} = ${m1 + rest + m2} min = ${num((m1 + rest + m2) / 60)} h (the stop counts!)`, `${d1 + d2} ÷ ${num((m1 + rest + m2) / 60)} = <b>${num(ans)} km/h</b>`]) };
+  },
+  /* 6.3 conversions */
+  toKmh() {
+    const v = pick([5, 10, 12, 15, 20, 25, 30, 7.5]);
+    return { kind: "Conversion", q: `Convert ${num(v)} m/s to km/h.`, ...build(`${num(v * 3.6)} km/h`, [`${sf3(v / 3.6)} km/h`, `${num(v * 60)} km/h`, `${num(v * 1000 / 60)} km/h`]),
+      work: steps([`In 1 h = 3600 s you go ${num(v)} × 3600 = ${num(v * 3600)} m`, `${num(v * 3600)} m = <b>${num(v * 3.6)} km</b>, so ${num(v)} m/s = ${num(v * 3.6)} km/h`]) };
+  },
+  toMs() {
+    const v = pick([18, 36, 54, 72, 90, 108, 63]);
+    return { kind: "Conversion", q: `Convert ${v} km/h to m/s.`, ...build(`${num(v / 3.6)} m/s`, [`${num(v * 3.6)} m/s`, `${num(v / 60)} m/s`, `${num(v * 1000 / 60)} m/s`]),
+      work: steps([`${v} km/h = ${v * 1000} m in 3600 s`, `${v * 1000} ÷ 3600 = <b>${num(v / 3.6)} m/s</b>`]) };
+  },
+  toMmin() {
+    const v = pick([6, 9, 12, 15, 4.8]);
+    return { kind: "Conversion", q: `Convert ${num(v)} km/h to m/min.`, ...build(`${num(v * 1000 / 60)} m/min`, [`${num(v * 60)} m/min`, `${num(v / 60)} m/min`, `${num(v * 1000)} m/min`]),
+      work: steps([`${num(v)} km/h = ${num(v * 1000)} m in 60 min`, `${num(v * 1000)} ÷ 60 = <b>${num(v * 1000 / 60)} m/min</b>`]) };
+  },
+  compare() {
+    const [a, b] = shuffle(NAMES).slice(0, 2), ms = pick([6, 7, 7.5, 8, 9]), same = Math.random() < .2;
+    const kmh = same ? r2(ms * 3.6) : r2(ms * 3.6 + pick([-2.4, -1.6, 1.2, 2]));
+    const fasterA = ms * 3.6 > kmh + 1e-9;
+    const opts = [a, b, "Same speed"], ans = same ? 2 : fasterA ? 0 : 1;
+    return { kind: "Conversion", q: `${a} runs at ${num(ms)} m/s. ${b} runs at ${num(kmh)} km/h. Who is faster?`, opts, ans,
+      work: steps([`${num(ms)} m/s = ${num(ms)} × 3.6 = ${num(ms * 3.6)} km/h`, same ? `Both are ${num(kmh)} km/h: <b>the same speed</b>.` : `${num(ms * 3.6)} km/h ${fasterA ? ">" : "<"} ${num(kmh)} km/h, so <b>${fasterA ? a : b}</b> is faster.`]) };
+  }
+};
+const LEVELS = [
+  { id: 1, name: "Rate Rally", desc: "Rates, using rates, parking charges and average rate (6.1).", pool: ["perUnit", "useRate", "parking", "avgRate", "perUnit", "useRate"], pits: false },
+  { id: 2, name: "Speed Circuit", desc: "Speed, distance, time and average speed (6.2). Pit stops use your own laps.", pool: ["speed", "distance", "time", "avgSpeed"], pits: true },
+  { id: 3, name: "Unit Turbo", desc: "Change between m/s, km/h and m/min, and compare speeds (6.3).", pool: ["toKmh", "toMs", "toMmin", "compare"], pits: true },
+  { id: 4, name: "Grand Prix", desc: "Everything from the chapter, mixed.", pool: ["perUnit", "parking", "avgRate", "speed", "distance", "time", "avgSpeed", "toKmh", "toMs", "compare"], pits: true }
+];
+const LAPS = 3, GATES_PER_LAP = 3;
+
+/* =====================================================================
+   TRACK
+   ===================================================================== */
+const N = 900, HALF = 9, LANE = HALF * 2 / 3;
+const ctrl = [[0, 0], [130, -15], [215, 35], [225, 130], [160, 195], [70, 165], [15, 215], [-85, 205], [-165, 125], [-150, 35], [-75, -30]].map(([x, z]) => new THREE.Vector3(x, 0, z));
+const curve = new THREE.CatmullRomCurve3(ctrl, true, "centripetal");
+const P = curve.getSpacedPoints(N); P.pop();
+const TAN = P.map((p, i) => P[(i + 1) % N].clone().sub(P[(i - 1 + N) % N]).setY(0).normalize());
+const RIGHT = TAN.map((t) => new THREE.Vector3(-t.z, 0, t.x));
+let LEN = 0; for (let i = 0; i < N; i++) LEN += P[i].distanceTo(P[(i + 1) % N]);
+const SEG = LEN / N, LAP_M = Math.round(LEN / 10) * 10;
+const GATE_IDX = [Math.round(N * .2), Math.round(N * .5), Math.round(N * .8)];
+const at = (i) => ((Math.round(i) % N) + N) % N;
+
+/* =====================================================================
+   SCENE
+   ===================================================================== */
+const canvas = $("gl");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fd6ff);
+scene.fog = new THREE.Fog(0xbfe4ff, 160, 520);
+const camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.5, 1200);
+scene.add(new THREE.HemisphereLight(0xe8f6ff, 0x5c8a3a, 1.15));
+const sun = new THREE.DirectionalLight(0xfff2d6, 1.6); sun.position.set(120, 200, 60); scene.add(sun);
+
+function ribbon(offA, offB, y, colorAt, every = 1, onlyIf) {
+  const pos = [], col = [], c = new THREE.Color();
+  for (let i = 0; i < N; i += every) {
+    if (onlyIf && !onlyIf(i)) continue;
+    const j = (i + every) % N;
+    const a1 = P[i].clone().addScaledVector(RIGHT[i], offA), b1 = P[i].clone().addScaledVector(RIGHT[i], offB);
+    const a2 = P[j].clone().addScaledVector(RIGHT[j], offA), b2 = P[j].clone().addScaledVector(RIGHT[j], offB);
+    [a1, b1, a2, b1, b2, a2].forEach((v) => pos.push(v.x, y, v.z));
+    c.set(colorAt(i)); for (let k = 0; k < 6; k++) col.push(c.r, c.g, c.b);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+  scene.add(m); return m;
+}
+// ground
+const ground = new THREE.Mesh(new THREE.CircleGeometry(700, 48), new THREE.MeshLambertMaterial({ color: 0x7ccf6a }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -0.05; scene.add(ground);
+// verge, road, kerbs, lane dividers, start line
+ribbon(-HALF - 5, HALF + 5, 0.0, () => 0xc9b98f);
+ribbon(-HALF, HALF, 0.03, (i) => (Math.floor(i / 12) % 2 ? 0x5a6075 : 0x565b70));
+ribbon(-HALF - 1.4, -HALF, 0.05, (i) => (Math.floor(i / 3) % 2 ? 0xe5484d : 0xffffff));
+ribbon(HALF, HALF + 1.4, 0.05, (i) => (Math.floor(i / 3) % 2 ? 0xe5484d : 0xffffff));
+[-LANE / 2, LANE / 2].forEach((o) => ribbon(o - .18, o + .18, 0.06, () => 0xf1f3f5, 1, (i) => Math.floor(i / 4) % 2 === 0));
+ribbon(-HALF, HALF, 0.07, (i) => ((Math.floor(i) % 2) ? 0x111111 : 0xffffff), 1, (i) => i < 2);
+// scenery
+const nearTrack = (x, z, d) => { for (let i = 0; i < N; i += 6) { const p = P[i]; if ((p.x - x) ** 2 + (p.z - z) ** 2 < d * d) return true; } return false; };
+(function trees() {
+  const spots = [];
+  for (let k = 0; k < 900 && spots.length < 170; k++) { const x = R(-320, 380), z = R(-200, 400); if (!nearTrack(x, z, HALF + 10)) spots.push([x, z, .7 + Math.random() * .9]); }
+  const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.5, .7, 4, 6), new THREE.MeshLambertMaterial({ color: 0x8d5a3b }), spots.length);
+  const leaf = new THREE.InstancedMesh(new THREE.ConeGeometry(3.2, 8, 7), new THREE.MeshLambertMaterial({ color: 0x2f9e44 }), spots.length);
+  const leaf2 = new THREE.InstancedMesh(new THREE.SphereGeometry(3.4, 8, 6), new THREE.MeshLambertMaterial({ color: 0x51cf66 }), spots.length);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+  spots.forEach(([x, z, k], i) => {
+    s.set(k, k, k); m.compose(new THREE.Vector3(x, 2 * k, z), q, s); trunk.setMatrixAt(i, m);
+    const round = i % 3 === 0;
+    m.compose(new THREE.Vector3(x, (round ? 6.5 : 7.5) * k, z), q, round ? new THREE.Vector3(0, 0, 0) : s); leaf.setMatrixAt(i, m);
+    m.compose(new THREE.Vector3(x, 6.5 * k, z), q, round ? s : new THREE.Vector3(0, 0, 0)); leaf2.setMatrixAt(i, m);
+  });
+  scene.add(trunk, leaf, leaf2);
+})();
+(function hills() {
+  const cols = [0x8fbf8a, 0x9cc9a0, 0xa8c8b8];
+  for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, r = 470 + R(0, 60), h = R(60, 130); const m = new THREE.Mesh(new THREE.ConeGeometry(R(70, 120), h, 7), new THREE.MeshLambertMaterial({ color: cols[k % 3], flatShading: true })); m.position.set(30 + Math.cos(a) * r, h / 2 - 4, 90 + Math.sin(a) * r); scene.add(m); }
+  for (let k = 0; k < 14; k++) { const g = new THREE.Group(); for (let j = 0; j < 4; j++) { const s = new THREE.Mesh(new THREE.SphereGeometry(R(8, 14), 8, 6), new THREE.MeshLambertMaterial({ color: 0xffffff })); s.position.set(j * 12, R(-3, 3), R(-4, 4)); g.add(s); } g.position.set(R(-350, 400), R(70, 120), R(-250, 450)); scene.add(g); }
+})();
+// start arch and grandstand
+function boardTexture(lines, bg, fg, w = 512, h = 192, size = 64) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d");
+  x.fillStyle = bg; x.fillRect(0, 0, w, h); x.strokeStyle = "rgba(255,255,255,.9)"; x.lineWidth = 14; x.strokeRect(7, 7, w - 14, h - 14);
+  x.fillStyle = fg; x.textAlign = "center"; x.textBaseline = "middle";
+  let fs = size; x.font = `900 ${fs}px system-ui, sans-serif`; while (x.measureText(lines).width > w - 40 && fs > 20) { fs -= 2; x.font = `900 ${fs}px system-ui, sans-serif`; }
+  x.fillText(lines, w / 2, h / 2 + 4);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function arch(i, height, label, colour) {
+  const g = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ color: colour });
+  [-1, 1].forEach((s) => { const post = new THREE.Mesh(new THREE.BoxGeometry(1.2, height, 1.2), mat); post.position.set(s * (HALF + 2), height / 2, 0); g.add(post); });
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(HALF * 2 + 5.2, 1.6, 1.2), mat); beam.position.y = height; g.add(beam);
+  if (label) { const b = new THREE.Mesh(new THREE.PlaneGeometry(14, 3.6), new THREE.MeshBasicMaterial({ map: boardTexture(label, "#1f2547", "#fff", 768, 192, 96), side: THREE.DoubleSide })); b.position.set(0, height + 2.6, 0); b.rotation.y = Math.PI; g.add(b); }
+  place(g, i); scene.add(g); return g;
+}
+function place(obj, i, off = 0) { obj.position.copy(P[at(i)]).addScaledVector(RIGHT[at(i)], off); obj.rotation.y = Math.atan2(TAN[at(i)].x, TAN[at(i)].z); }
+arch(0, 8, "RATE RACERS", 0x1f2547);
+(function stand() {
+  const g = new THREE.Group();
+  for (let r = 0; r < 4; r++) { const step = new THREE.Mesh(new THREE.BoxGeometry(40, 1.4, 3), new THREE.MeshLambertMaterial({ color: r % 2 ? 0xdee2e6 : 0xced4da })); step.position.set(0, r * 1.4 + .7, r * 3); g.add(step);
+    for (let k = 0; k < 16; k++) { const fan = new THREE.Mesh(new THREE.SphereGeometry(.55, 6, 5), new THREE.MeshLambertMaterial({ color: pick([0xe5484d, 0x2f7fe0, 0xffd43b, 0x69db7c, 0xff8fab, 0xffffff]) })); fan.position.set(-18 + k * 2.4 + Math.random(), r * 1.4 + 2, r * 3); g.add(fan); } }
+  place(g, N - 30, -HALF - 22); g.rotateY(Math.PI / 2); scene.add(g);
+})();
+
+/* ---------- answer gates ---------- */
+const LANE_COL = ["#e5484d", "#2f7fe0", "#e09b00"];
+function makeGate(gi, q) {
+  const i = GATE_IDX[gi], g = arch(i, 9, null, 0xffffff);
+  const boards = q.opts.map((o, k) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(LANE - .6, 2.6), new THREE.MeshBasicMaterial({ map: boardTexture(o, LANE_COL[k], "#fff"), side: THREE.DoubleSide }));
+    m.position.set((1 - k) * LANE, 6.9, 0); m.rotation.y = Math.PI; g.add(m);
+    const pad = new THREE.Mesh(new THREE.PlaneGeometry(LANE - .4, 3.2), new THREE.MeshBasicMaterial({ color: LANE_COL[k], transparent: true, opacity: .35 }));
+    pad.rotation.x = -Math.PI / 2; pad.position.set((1 - k) * LANE, .09, 0); g.add(pad);
+    return m;
+  });
+  return { group: g, boards, i };
+}
+
+/* ---------- karts ---------- */
+function makeKart(body, helmet) {
+  const g = new THREE.Group(), lam = (c) => new THREE.MeshLambertMaterial({ color: c });
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.2, .5, 3.4), lam(body)); chassis.position.y = .55; g.add(chassis);
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(1.8, .4, 1.1), lam(body)); nose.position.set(0, .65, 1.9); g.add(nose);
+  const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.4, .3, .4), lam(0x343a40)); bumper.position.set(0, .45, 2.5); g.add(bumper);
+  const spoiler = new THREE.Mesh(new THREE.BoxGeometry(2.4, .15, .7), lam(body)); spoiler.position.set(0, 1.45, -1.7); g.add(spoiler);
+  [-0.8, 0.8].forEach((x) => { const p = new THREE.Mesh(new THREE.BoxGeometry(.15, .7, .15), lam(0x343a40)); p.position.set(x, 1.05, -1.7); g.add(p); });
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(1.2, .8, .9), lam(0x212529)); seat.position.set(0, 1.0, -.6); g.add(seat);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.55, 14, 10), lam(helmet)); head.position.set(0, 1.85, -.4); g.add(head);
+  const visor = new THREE.Mesh(new THREE.BoxGeometry(.8, .28, .3), lam(0x1c2140)); visor.position.set(0, 1.88, .05); g.add(visor);
+  const wheelG = new THREE.CylinderGeometry(.55, .55, .5, 14), wm = lam(0x212529), wheels = [];
+  [[-1.25, 1.3], [1.25, 1.3], [-1.25, -1.2], [1.25, -1.2]].forEach(([x, z]) => { const w = new THREE.Mesh(wheelG, wm); w.rotation.z = Math.PI / 2; w.position.set(x, .55, z); g.add(w); wheels.push(w); });
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(2.1, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .22 })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = .08; shadow.scale.set(1, 1.5, 1); g.add(shadow);
+  scene.add(g); g.userData.wheels = wheels; return g;
+}
+
+/* =====================================================================
+   GAME STATE
+   ===================================================================== */
+let st = null, raf = 0, lastT = 0;
+const keys = { left: false, right: false, gas: false, brake: false };
+
+function start(mode, level) {
+  // clear old gates
+  if (st) { st.gates.forEach((g) => scene.remove(g.group)); st.ai.forEach((a) => scene.remove(a.mesh)); scene.remove(st.kart); }
+  const pool = shuffle(level.pool.slice()), qs = [];
+  for (let k = 0; k < LAPS * GATES_PER_LAP; k++) qs.push(GEN[pool[k % pool.length]]());
+  const kart = makeKart(0xff6b6b, 0xffffff);
+  const h0 = Math.atan2(TAN[3].x, TAN[3].z);
+  const startPos = P[3].clone().addScaledVector(RIGHT[3], 0).addScaledVector(TAN[3], -14);
+  const ai = [[0x4dabf7, 0xffd43b, -LANE, 19.6, -9], [0x69db7c, 0xff8fab, LANE, 20.6, -9], [0xb197fc, 0x74c0fc, 0, 21.4, 4]].map(([c, h, off, sp, s0]) => {
+    const m = makeKart(c, h); return { mesh: m, s: s0, off, target: off, base: sp, v: 0, laps: 0 };
+  });
+  st = { hold: 0, mode, level, qs, qi: 0, gates: [], kart, pos: startPos, head: h0, v: 0, idx: 0, prog: -1, lap: 0, ai, battery: 10, boost: 0, spin: 0,
+    t: 0, lapStart: 0, lapTimes: [], phase: "count", count: 3.6, paused: false, over: false, correct: 0, asked: 0, log: [], finishT: 0, wob: 0, nextGate: 0, place: 1, lastWarn: 0 };
+  // gates for the first lap
+  buildLapGates();
+  GK.show("scrPlay"); resize();
+  $("work").innerHTML = ""; $("pit").hidden = true;
+  $("touch").classList.toggle("on", matchMedia("(pointer: coarse)").matches);
+  paintBattery(); paintQ();
+  cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop);
+}
+function buildLapGates() {
+  st.gates.forEach((g) => scene.remove(g.group));
+  st.gates = GATE_IDX.map((_, gi) => { const qi = st.lap * GATES_PER_LAP + gi, q = st.qs[qi]; const g = makeGate(gi, q); g.qi = qi; g.done = false; return g; });
+}
+function resize() {
+  const narrow = innerWidth < 760, q = $("qbar");
+  if (narrow && q.parentNode.classList.contains("hud3")) $("race").after(q);
+  if (!narrow && !q.parentNode.classList.contains("hud3")) document.querySelector(".hud3").appendChild(q);
+  const tc = $("touch");
+  if (narrow && tc.parentNode.id === "race") q.after(tc);
+  if (!narrow && tc.parentNode.id !== "race") $("race").appendChild(tc);
+  const w = canvas.clientWidth, h = canvas.clientHeight; if (!w) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", () => { if (!$("scrPlay").hidden) resize(); });
+
+/* ---------- HUD ---------- */
+const ord = (n) => n + (["th", "st", "nd", "rd"][n] || "th");
+function paintBattery() {
+  const b = $("hBatt"); b.className = "bars" + (st.battery <= 0 ? " empty" : st.battery <= 3 ? " low" : "");
+  b.innerHTML = Array.from({ length: 10 }, (_, k) => `<i class="${k < Math.ceil(st.battery) ? "on" : ""}"></i>`).join("");
+}
+function paintQ() {
+  const g = st.gates.find((x) => !x.done);
+  if (!g) { $("qbar").innerHTML = `<div class="meta"><span>Lap ${Math.min(LAPS, st.lap + 1)}</span><span>Head for the finish line</span></div><div class="qq">🏁 No more gates this lap. Keep driving!</div>`; return; }
+  const q = st.qs[g.qi];
+  $("qbar").innerHTML = `<div class="meta"><span>Gate ${g.qi + 1} of ${LAPS * GATES_PER_LAP} · ${q.kind}</span><span id="gDist"></span></div><div class="qq">${q.q}</div>
+    <div class="lanes">${q.opts.map((o, k) => `<div class="lane l${k}"><small>${["LEFT", "MIDDLE", "RIGHT"][k]}</small>${o}</div>`).join("")}</div>`;
+}
+function say(html, ms = 1200) { const m = $("msg"); m.innerHTML = html; clearTimeout(say.t); if (ms) say.t = setTimeout(() => (m.innerHTML = ""), ms); }
+
+/* ---------- loop ---------- */
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  if (st && !st.paused && $("pit").hidden) update(dt);
+  if (st) render();
+  if (st && !st.over) raf = requestAnimationFrame(loop);
+}
+function nearestIdx(pos, guess) {
+  let best = guess, bd = Infinity;
+  for (let d = -20; d <= 40; d++) { const i = at(guess + d), p = P[i], dd = (p.x - pos.x) ** 2 + (p.z - pos.z) ** 2; if (dd < bd) { bd = dd; best = i; } }
+  return best;
+}
+function update(dt) {
+  st.t += dt;
+  if (st.phase === "count") {
+    const before = Math.ceil(st.count); st.count -= dt; const after = Math.ceil(st.count);
+    if (after !== before && after > 0) { say(after, 900); MI.sound("tick"); }
+    if (st.count <= 0) { st.phase = "race"; st.lapStart = st.t; say("GO!", 900); MI.sound("whoosh"); }
+    return;
+  }
+  const racing = st.phase === "race";
+  // ----- player
+  const auto = st.mode === "auto";
+  const gas = racing && (keys.gas || auto) && !keys.brake, brake = keys.brake;
+  const lat = (st.pos.clone().sub(P[st.idx])).dot(RIGHT[st.idx]);
+  const offroad = Math.abs(lat) > HALF + .6;
+  let vmax = st.boost > 0 ? 34 : 24;
+  if (offroad) vmax = Math.min(vmax, 11);
+  if (st.battery <= 0) vmax = Math.min(vmax, 12);
+  if (!racing) vmax = 8;
+  if (gas) st.v += (st.boost > 0 ? 30 : 15) * dt; else if (brake) st.v -= 32 * dt; else st.v -= 5 * dt;
+  if (st.v > vmax) st.v = Math.max(vmax, st.v - 28 * dt);
+  st.v = Math.max(brake ? -6 : 0, st.v);
+  if (st.spin > 0) { st.spin -= dt; st.v *= Math.pow(0.35, dt); }
+  const steer = (keys.left ? 1 : 0) - (keys.right ? 1 : 0);
+  const grip = Math.min(1, Math.abs(st.v) / 6) * Math.sign(st.v || 1);
+  st.head += steer * 1.9 * dt * grip;
+  if (steer) st.hold = Math.max(-HALF + 1.5, Math.min(HALF - 1.5, lat));
+  else if (st.v > 1 && st.spin <= 0) { // hands off: follow the road and keep this lane
+    const j = at(st.idx + 9), aim = P[j].clone().addScaledVector(RIGHT[j], st.hold);
+    const want = Math.atan2(aim.x - st.pos.x, aim.z - st.pos.z); let d = want - st.head; d = Math.atan2(Math.sin(d), Math.cos(d)); st.head += d * Math.min(1, 3.5 * dt);
+  }
+  const fwd = new THREE.Vector3(Math.sin(st.head), 0, Math.cos(st.head));
+  st.pos.addScaledVector(fwd, st.v * dt);
+  const ni = nearestIdx(st.pos, st.idx);
+  // keep inside the barriers
+  const lat2 = (st.pos.clone().sub(P[ni])).dot(RIGHT[ni]);
+  if (Math.abs(lat2) > HALF + 7) { st.pos.addScaledVector(RIGHT[ni], (Math.sign(lat2) * (HALF + 7) - lat2)); st.v *= .9; }
+  // progress and laps
+  let d = ni - st.idx; if (d < -N / 2) d += N; if (d > N / 2) d -= N;
+  st.prog += d; st.idx = ni;
+  if (st.battery > 0 && racing) { const b0 = Math.ceil(st.battery); st.battery = Math.max(0, st.battery - dt / 5.5); if (Math.ceil(st.battery) !== b0) paintBattery(); }
+  if (st.boost > 0) st.boost -= dt;
+  // gates
+  st.gates.forEach((g) => { if (g.done || !racing) return; const gp = st.lap * N + g.i; if (st.prog >= gp) judgeGate(g, (st.pos.clone().sub(P[g.i])).dot(RIGHT[g.i])); });
+  const g = st.gates.find((x) => !x.done); if (g && $("gDist")) { const m = Math.max(0, (st.lap * N + g.i - st.prog) * SEG); $("gDist").textContent = `${Math.round(m)} m ahead`; }
+  // lap complete
+  if (racing && st.prog >= (st.lap + 1) * N) lapDone();
+  if (st.battery <= 0 && racing && st.t - st.lastWarn > .5) { $("warn").hidden = false; $("warn").textContent = "🔋 Battery empty! Answer the next gate correctly to recharge."; st.lastWarn = st.t; }
+  else if (st.battery > 0) $("warn").hidden = true;
+  // ----- AI karts (they follow the road, never crash)
+  st.ai.forEach((a, k) => {
+    const myLap = st.prog / N, theirLap = a.s / N, gap = theirLap - myLap;
+    let target = a.base + (gap > .25 ? -2.5 : gap < -.25 ? 2.5 : 0);   // gentle catch-up so races stay close
+    if (st.phase !== "race") target = Math.max(4, a.v - 6);
+    a.v += Math.sign(target - a.v) * Math.min(Math.abs(target - a.v), 8 * dt);
+    a.s += a.v * dt / SEG;
+    if (Math.random() < dt * .3) a.target = pick([-LANE, 0, LANE]);
+    a.off += (a.target - a.off) * Math.min(1, dt * .8);
+    const i = at(a.s), j = at(a.s + 1), f = a.s - Math.floor(a.s);
+    a.mesh.position.copy(P[i]).lerp(P[j], f).addScaledVector(RIGHT[i], a.off);
+    a.mesh.rotation.y = Math.atan2(TAN[i].x, TAN[i].z);
+    a.mesh.userData.wheels.forEach((w) => (w.rotation.x += a.v * dt / .55));
+  });
+  // bump karts apart (no crashes, just a nudge)
+  st.ai.forEach((a) => { const d = st.pos.clone().sub(a.mesh.position).setY(0), L = d.length(); if (L < 3 && L > .01) { st.pos.addScaledVector(d.normalize(), 3 - L); st.v *= .97; } });
+  // place
+  st.place = 1 + st.ai.filter((a) => a.s > st.prog).length;
+  // kart mesh
+  st.kart.position.copy(st.pos);
+  st.kart.rotation.y = st.head + (st.spin > 0 ? (1 - st.spin / 1.2) * Math.PI * 2 : 0);
+  st.kart.userData.wheels.forEach((w) => (w.rotation.x += st.v * dt / .55));
+  // HUD numbers
+  $("hKmh").textContent = Math.round(st.v * 3.6); $("hMs").textContent = st.v.toFixed(1);
+  $("hLap").textContent = `${Math.min(LAPS, st.lap + 1)}/${LAPS}`; $("hPos").textContent = ord(st.place);
+  if (st.phase === "done" && st.t > st.finishT + 2.5) endRace();
+}
+function judgeGate(g, lat) {
+  g.done = true; st.asked++;
+  const lane = lat < -LANE / 2 ? 0 : lat > LANE / 2 ? 2 : 1, q = st.qs[g.qi], ok = lane === q.ans;
+  g.boards.forEach((b, k) => { b.material.color.set(k === q.ans ? 0xb2f2bb : 0x555555); });
+  if (ok) { st.correct++; st.boost = 2.6; st.battery = Math.min(10, st.battery + 4); say("⚡ TURBO!", 900); MI.sound("good"); GK.burst($("race"), 12); }
+  else { st.spin = 1.2; say("💫 Spin out!", 900); MI.sound("bad"); }
+  paintBattery();
+  $("work").innerHTML = `<div class="feedback-box ${ok ? "good" : "bad"}"><div class="head">Gate ${g.qi + 1}: ${ok ? "✓ Correct, turbo boost!" : `✗ You took the ${["left", "middle", "right"][lane]} lane (${q.opts[lane]}). The answer was <b>${q.opts[q.ans]}</b>.`}</div>${q.work}</div>`;
+  st.log.push({ q, ok, picked: q.opts[lane] });
+  paintQ();
+}
+function lapDone() {
+  const lapT = st.t - st.lapStart; st.lapTimes.push(lapT); st.lap++; st.lapStart = st.t;
+  if (st.lap >= LAPS) { st.phase = "done"; st.finishT = st.t; st.finalPlace = st.place; say(`🏁 FINISH!<small>${ord(st.place)} place</small>`, 2500); MI.sound("win"); return; }
+  buildLapGates(); paintQ();
+  say(`Lap ${st.lap + 1}`, 1000);
+  if (st.level.pits) pitStop(Math.round(lapT));
+}
+
+/* ---------- pit stop: speed of your own lap ---------- */
+function pitStop(t) {
+  const useKmh = st.lap === 2, ms = LAP_M / t, kmh = ms * 3.6;
+  const right = useKmh ? `${sf3(kmh)} km/h` : `${sf3(ms)} m/s`;
+  const wrong = useKmh ? [`${sf3(ms)} km/h`, `${sf3(ms / 3.6)} km/h`, `${sf3(LAP_M / 1000 / t * 60)} km/h`] : [`${sf3(kmh)} m/s`, `${sf3(t / LAP_M)} m/s`, `${sf3(LAP_M / (t / 60))} m/s`];
+  const o = build(right, wrong, 4);
+  const work = useKmh
+    ? steps([`Distance = ${LAP_M} m = ${LAP_M / 1000} km, time = ${t} s = ${t}/3600 h`, `Speed = ${LAP_M / 1000} ÷ (${t}/3600) = <b>${sf3(kmh)} km/h</b> (3 s.f.)`, `Or: ${sf3(ms)} m/s × 3.6 = ${sf3(kmh)} km/h`])
+    : steps([`Average speed = total distance ÷ total time`, `= ${LAP_M} m ÷ ${t} s = <b>${sf3(ms)} m/s</b> (3 s.f.)`]);
+  const q = { kind: "Pit stop: your lap", q: `Your lap ${st.lap}: ${LAP_M} m in ${t} s. Average speed in ${useKmh ? "km/h" : "m/s"}?`, opts: o.opts, ans: o.ans, work };
+  $("pit").hidden = false;
+  $("pit").innerHTML = `<div class="card"><h2>🔧 Pit stop</h2><div style="color:var(--muted)">The race is paused. A correct answer fully charges your battery.</div>
+    <div class="data"><div class="pill"><small>Lap ${st.lap} distance</small>${LAP_M} m</div><div class="pill"><small>Your lap time</small>${t} s</div></div>
+    <div style="font-size:19px">What was your average speed for lap ${st.lap}, in <b>${useKmh ? "km/h" : "m/s"}</b>? (3 s.f.)</div>
+    <div class="choices">${o.opts.map((x, k) => `<button data-k="${k}">${x}</button>`).join("")}</div><div id="pitFb"></div></div>`;
+  $("pit").querySelectorAll("button[data-k]").forEach((b) => b.onclick = () => {
+    const k = +b.dataset.k, ok = k === o.ans; st.asked++;
+    $("pit").querySelectorAll("button[data-k]").forEach((x, j) => { x.disabled = true; if (j === o.ans) x.classList.add("right"); else if (j === k) x.classList.add("wrong"); });
+    if (ok) { st.correct++; st.battery = 10; MI.sound("good"); } else { st.battery = Math.min(10, st.battery + 3); MI.sound("bad"); }
+    paintBattery(); st.log.push({ q, ok, picked: o.opts[k] });
+    $("pitFb").innerHTML = `<div class="feedback-box ${ok ? "good" : "bad"}"><div class="head">${ok ? "✓ Correct! Battery full." : "✗ Not quite."}</div>${work}</div><div style="text-align:right;margin-top:8px"><button class="btn big game" id="pitGo">Back to the race ▶</button></div>`;
+    $("pitGo").onclick = () => { $("pit").hidden = true; lastT = performance.now(); };
+  });
+}
+
+/* ---------- render ---------- */
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+function render() {
+  const fwd = new THREE.Vector3(Math.sin(st.head), 0, Math.cos(st.head));
+  const want = st.pos.clone().addScaledVector(fwd, -10).add(new THREE.Vector3(0, 4.6, 0));
+  const look = st.pos.clone().addScaledVector(fwd, 8).add(new THREE.Vector3(0, 1.2, 0));
+  if (!camPos.lengthSq()) { camPos.copy(want); camLook.copy(look); }
+  camPos.lerp(want, .12); camLook.lerp(look, .2);
+  camera.position.copy(camPos); camera.lookAt(camLook);
+  const fov = 68 + (st.boost > 0 ? 12 : 0) + Math.min(6, st.v / 5);
+  camera.fov += (fov - camera.fov) * .08; camera.updateProjectionMatrix();
+  renderer.render(scene, camera);
+  drawMini();
+}
+const mini = $("mini"), mctx = mini.getContext("2d");
+let mb = null;
+function drawMini() {
+  if (!mb) { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; P.forEach((p) => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }); const s = 250 / Math.max(x1 - x0, z1 - z0); mb = { x0, z0, s, ox: (300 - (x1 - x0) * s) / 2, oz: (300 - (z1 - z0) * s) / 2 }; }
+  const tx = (p) => mb.ox + (p.x - mb.x0) * mb.s, tz = (p) => mb.oz + (p.z - mb.z0) * mb.s;
+  mctx.clearRect(0, 0, 300, 300); mctx.lineWidth = 14; mctx.strokeStyle = "rgba(255,255,255,.85)"; mctx.lineJoin = "round"; mctx.beginPath();
+  P.forEach((p, i) => (i ? mctx.lineTo(tx(p), tz(p)) : mctx.moveTo(tx(p), tz(p)))); mctx.closePath(); mctx.stroke();
+  st.gates.forEach((g) => { if (g.done) return; mctx.fillStyle = "#ffd43b"; mctx.beginPath(); mctx.arc(tx(P[g.i]), tz(P[g.i]), 9, 0, 7); mctx.fill(); });
+  st.ai.forEach((a) => { const p = a.mesh.position; mctx.fillStyle = "#" + a.mesh.children[0].material.color.getHexString(); mctx.beginPath(); mctx.arc(tx(p), tz(p), 9, 0, 7); mctx.fill(); });
+  mctx.fillStyle = "#ff6b6b"; mctx.strokeStyle = "#fff"; mctx.lineWidth = 4; mctx.beginPath(); mctx.arc(tx(st.pos), tz(st.pos), 12, 0, 7); mctx.fill(); mctx.stroke();
+}
+
+/* ---------- end ---------- */
+function endRace() {
+  if (st.over) return; st.over = true; cancelAnimationFrame(raf);
+  const total = st.asked || 1, frac = st.correct / (LAPS * GATES_PER_LAP + (st.level.pits ? LAPS - 1 : 0));
+  const stars = frac >= .9 ? 3 : frac >= .7 ? 2 : frac >= .45 ? 1 : 0;
+  const raceT = st.lapTimes.reduce((a, b) => a + b, 0), done = st.lapTimes.length;
+  const avg = done ? (done * LAP_M) / raceT : 0;
+  const review = `<h2 style="margin-top:30px">Race report</h2><div class="review">
+    <div class="card"><b>🏎️ Your race in numbers</b><div class="line">Distance = ${done} × ${LAP_M} m = ${done * LAP_M} m</div><div class="line">Time = ${st.lapTimes.map((t) => Math.round(t) + " s").join(" + ") || "0 s"} = ${Math.round(raceT)} s</div><div class="line">Average speed = ${done * LAP_M} ÷ ${Math.round(raceT)} = ${sf3(avg)} m/s = ${sf3(avg * 3.6)} km/h</div></div>
+    ${st.log.map((l, i) => `<div class="card"><b>${l.ok ? "✅" : "❌"} ${l.q.kind}</b><div style="margin:4px 0">${l.q.q}</div><div class="reason">You chose: ${l.picked} · Answer: ${l.q.opts[l.q.ans]}</div>${l.q.work}</div>`).join("")}</div>`;
+  GK.finish({ game: "rate-racers", level: st.level.id, stars, title: done >= LAPS ? `🏁 ${ord(st.finalPlace || st.place)} place!` : "Race ended",
+    starNote: "Stars come from right answers: ⭐ 45% · ⭐⭐ 70% · ⭐⭐⭐ 90%.",
+    statsHTML: `<div class="pill"><small>Right answers</small>${st.correct} / ${LAPS * GATES_PER_LAP + (st.level.pits ? LAPS - 1 : 0)}</div><div class="pill"><small>Place</small>${ord(st.finalPlace || st.place)}</div><div class="pill"><small>Race time</small>${Math.round(raceT)} s</div>`, reviewHTML: review });
+}
+
+/* ---------- input ---------- */
+const KEYMAP = { ArrowLeft: "left", a: "left", A: "left", ArrowRight: "right", d: "right", D: "right", ArrowUp: "gas", w: "gas", W: "gas", ArrowDown: "brake", s: "brake", S: "brake", " ": "brake" };
+document.addEventListener("keydown", (e) => {
+  if (!st || $("scrPlay").hidden) return;
+  if (KEYMAP[e.key]) { keys[KEYMAP[e.key]] = true; e.preventDefault(); }
+  if ((e.key === "p" || e.key === "P" || e.key === "Escape") && $("pit").hidden) { st.paused = !st.paused; say(st.paused ? "Paused<small>Press P to carry on</small>" : "", st.paused ? 0 : 1); lastT = performance.now(); }
+});
+document.addEventListener("keyup", (e) => { if (KEYMAP[e.key]) keys[KEYMAP[e.key]] = false; });
+$("touch").querySelectorAll("button").forEach((b) => {
+  const k = b.dataset.k, on = (v) => (e) => { e.preventDefault(); keys[k] = v; };
+  b.addEventListener("pointerdown", on(true)); b.addEventListener("pointerup", on(false)); b.addEventListener("pointerleave", on(false)); b.addEventListener("pointercancel", on(false));
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden && st && !st.over && $("pit").hidden) { st.paused = true; say("Paused<small>Press P to carry on</small>", 0); } });
+$("quitBtn").onclick = () => { if (st && !st.over) endRace(); };
+
+GK.setup({
+  game: "rate-racers",
+  modes: [
+    { id: "auto", label: "🛞 Just steer", desc: "The kart drives itself; you steer with ← → and brake with ↓. Best for most players." },
+    { id: "manual", label: "🎮 Full control", desc: "Hold ↑ to drive, ↓ to brake, ← → to steer." }
+  ],
+  levels: LEVELS, onStart: (m, l) => { start(m, l); }
+});
+window.__rr = { GEN, LEVELS, get st() { return st; }, LAP_M, LEN, N, GATE_IDX, P, RIGHT, judgeGate, pitStop, keys, step: (dt) => update(dt) };
+</script>
+</body>
+</html>

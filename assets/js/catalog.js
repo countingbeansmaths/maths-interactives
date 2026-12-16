@@ -464,6 +464,15 @@ window.SITE = {
       path: "sec2/g1/ch04-functions-graphs/notes-4-4.html"
     },
     {
+      id: "s2g1-mochi-flight",
+      level: "sec2", course: "g1", chapter: 5, section: "5.1",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Mochi Flight",
+      blurb: "Flap through the cloud gate with the right answer: direct and inverse proportion.",
+      path: "sec2/g1/ch05-proportion/mochi-flight.html",
+      minutes: 10
+    },
+    {
       id: "s2g1-notes-5-1",
       level: "sec2", course: "g1", chapter: 5, section: "5.1",
       type: "notes", stages: ["Teach", "Reinforce"],
@@ -478,6 +487,15 @@ window.SITE = {
       title: "Inverse proportion",
       blurb: "More workers, less time: the product stays the same.",
       path: "sec2/g1/ch05-proportion/notes-5-2.html"
+    },
+    {
+      id: "s2g1-rate-racers",
+      level: "sec2", course: "g1", chapter: 6, section: "6.2",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Rate Racers",
+      blurb: "A 3D kart race: steer into the right answer lane for a turbo, and work out your own lap speed.",
+      path: "sec2/g1/ch06-rate-speed/rate-racers.html",
+      minutes: 12
     },
     {
       id: "s2g1-notes-6-1",
@@ -502,6 +520,15 @@ window.SITE = {
       title: "Converting rates",
       blurb: "Switching between km/h and m/s.",
       path: "sec2/g1/ch06-rate-speed/notes-6-3.html"
+    },
+    {
+      id: "s2g1-budget-voyage",
+      level: "sec2", course: "g1", chapter: 7, section: "7.1",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Budget Voyage",
+      blurb: "Travel from the bank to the money changer, shops and restaurants. Earn a passport stamp for each money question.",
+      path: "sec2/g1/ch07-practical-situations/budget-voyage.html",
+      minutes: 15
     },
     {
       id: "s2g1-notes-7-1",
@@ -542,6 +569,15 @@ window.SITE = {
       title: "Utilities bills",
       blurb: "Water, electricity and gas bills with GST.",
       path: "sec2/g1/ch07-practical-situations/notes-7-5.html"
+    },
+    {
+      id: "s2g1-copy-cat-studio",
+      level: "sec2", course: "g1", chapter: 8, section: "8.1",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Copy Cat Studio",
+      blurb: "Turn and flip pieces to fit their frames, match corresponding corners, and use scale factors to find missing lengths.",
+      path: "sec2/g1/ch08-congruence-similarity/copy-cat-studio.html",
+      minutes: 15
     },
     {
       id: "s2g1-notes-8-1",

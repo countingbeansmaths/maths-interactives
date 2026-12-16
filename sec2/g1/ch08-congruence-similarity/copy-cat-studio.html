@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copy Cat Studio</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=19">
+<link rel="stylesheet" href="../../../assets/css/game.css?v=19">
+<style>
+  .studio-top { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+  .studio-top .cat { font-size: 40px; line-height: 1; animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-4px) rotate(-4deg); } }
+  .studio-top .ttl { flex: 1; }
+  .studio-top .ttl b { display: block; font-size: 20px; }
+  .studio-top .ttl small { color: var(--muted); font-weight: 700; }
+  .dots { display: flex; gap: 5px; }
+  .dots i { width: 14px; height: 14px; border-radius: 50%; background: #e3e6f3; }
+  .dots i.cur { background: #ffd43b; box-shadow: 0 0 0 3px #fff3bf; } .dots i.ok { background: #2b9348; } .dots i.part { background: #f08c00; } .dots i.no { background: #e5484d; }
+  .board { background: #fff; border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }
+  .paper { background-color: #fffdf7; background-image: linear-gradient(#eef1f8 1px, transparent 1px), linear-gradient(90deg, #eef1f8 1px, transparent 1px); background-size: 26px 26px; border-bottom: 1px solid #eceff7; position: relative; }
+  .paper svg { display: block; width: 100%; height: auto; max-height: 46vh; }
+  .paper .stmt { position: absolute; left: 14px; top: 10px; background: #1f2547; color: #fff; border-radius: 10px; padding: 4px 12px; font-size: 18px; font-weight: 700; }
+  .paper .nts { position: absolute; right: 12px; bottom: 8px; font-size: 12px; color: var(--muted); font-weight: 700; }
+  .task { padding: 16px 20px 18px; }
+  .task .q { font-size: 20px; line-height: 1.5; }
+  .ansrow { display: flex; flex-wrap: wrap; gap: 12px 22px; margin-top: 12px; align-items: center; }
+  .ansrow label { font-size: 22px; display: flex; align-items: center; gap: 6px; font-family: "Times New Roman", Times, serif; }
+  .ansrow input { width: 110px; font: inherit; font-family: system-ui, sans-serif; font-size: 20px; font-weight: 800; padding: 6px 10px; border: 3px solid var(--line); border-radius: 12px; text-align: center; }
+  .ansrow input:focus { outline: none; border-color: #7c8cf8; }
+  .ansrow input.right { border-color: var(--good); background: var(--good-soft); } .ansrow input.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .ansrow .fix { font-family: system-ui; font-size: 14px; font-weight: 800; color: var(--good); }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .choices button { border: 3px solid var(--line); background: #fff; border-radius: 14px; padding: 12px; font: inherit; font-size: 20px; font-weight: 800; cursor: pointer; }
+  .choices button:hover:not(:disabled) { border-color: #b9bfe0; }
+  .choices button.right { border-color: var(--good); background: var(--good-soft); } .choices button.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .choices button .m { font-size: 1.15em; }
+  .task .feedback-box .line { font-family: "Times New Roman", Times, serif; font-size: 19px; }
+  .next-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+  /* fit-the-frame */
+  .fit { display: grid; grid-template-columns: 1.1fr 1fr; gap: 0; }
+  .fit .frame, .fit .bench { position: relative; }
+  .fit .lab { position: absolute; left: 12px; top: 8px; font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .fit .bench { border-left: 2px dashed #e3e6f3; }
+  .tray { display: flex; gap: 10px; padding: 12px 20px 0; flex-wrap: wrap; }
+  .tray button { border: 3px solid var(--line); background: #fffdf7; border-radius: 14px; padding: 6px; cursor: pointer; }
+  .tray button.sel { border-color: #7c8cf8; box-shadow: 0 0 0 4px #e5e8ff; }
+  .tray button:disabled { opacity: .5; }
+  .tray svg { display: block; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 20px 0; }
+  .tools .btn { font-size: 16px; }
+  .piece { transition: transform .35s cubic-bezier(.3,1.4,.5,1); transform-box: fill-box; transform-origin: center; }
+  @media (max-width: 600px) { .paper svg { max-height: none; } .studio-top { flex-wrap: wrap; } .studio-top .dots { flex: 1 1 100%; justify-content: center; } .studio-top .ttl b { font-size: 17px; } }
+  @media (max-width: 760px) { .fit { grid-template-columns: 1fr; } .fit .bench { border-left: 0; border-top: 2px dashed #e3e6f3; } .choices { grid-template-columns: 1fr; } .task .q { font-size: 18px; } .paper .stmt { font-size: 15px; } }
+</style>
+</head>
+<body data-item="s2g1-copy-cat-studio" data-root="../../../">
+<div class="gwrap">
+
+  <section class="screen" id="scrStart">
+    <div class="start-hero">
+      <h1>🐱 Copy Cat Studio</h1>
+      <p>Copy Cat makes perfect copies, and sometimes bigger or smaller ones. Turn and flip pieces to fit their frames, match up corresponding corners, and use scale factors to find the missing lengths. Watch out for pieces that are the same shape but a different size!</p>
+      <a class="sq-link" id="sqLink" href="../../../squishies.html"></a>
+    </div>
+    <div class="pick-title">1. Choose how to play</div>
+    <div class="opts" id="modeOpts"></div>
+    <div class="pick-title">2. Choose a studio job</div>
+    <div class="opts" id="levelOpts"></div>
+    <div class="go-row"><button class="btn big game" id="goBtn">Open the studio ▶</button></div>
+  </section>
+
+  <section class="screen" id="scrPlay" hidden>
+    <div class="studio-top"><span class="cat">🐱</span><div class="ttl"><b id="tTitle"></b><small id="tSub"></small></div><div class="dots" id="dots"></div></div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section class="screen end" id="scrEnd" hidden>
+    <h1 id="endTitle"></h1>
+    <div id="endStats"></div>
+    <div class="end-btns"><button class="btn big game" id="againBtn">New jobs</button><button class="btn big ghost" id="menuBtn">Change job</button></div>
+    <div id="reviewWrap"></div>
+  </section>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=19"></script>
+<script src="../../../assets/js/common.js?v=19"></script>
+<script src="../../../assets/js/squishies.js?v=19"></script>
+<script src="../../../assets/js/gamekit.js?v=19"></script>
+<script>
+(function () {
+  const R = MI.rand, pick = MI.pick, shuffle = MI.shuffle;
+  const $ = (id) => document.getElementById(id);
+  const r2 = (x) => Math.round((x + 1e-9) * 100) / 100;
+  const num = (x) => String(r2(x));
+  const V = (s) => `<i class="m">${s}</i>`;
+  const steps = (lines) => lines.map((l) => `<div class="line">${l}</div>`).join("");
+  const TRI = (s) => `△${V(s)}`;
+  const ANG = (s) => `∠${V(s)}`;
+  const NAMESETS = [["A", "B", "C"], ["D", "E", "F"], ["K", "L", "M"], ["P", "Q", "R"], ["X", "Y", "Z"], ["S", "T", "U"], ["G", "H", "J"]];
+  const two = () => { const [a, b] = shuffle(NAMESETS.slice()).slice(0, 2); return [a, b]; };
+  const INK = "#1f2547", FILL1 = "#d0ebff", FILL2 = "#ffe3ec", FILL3 = "#e6fcf5", UNK = "#d9480f";
+
+  /* =====================================================================
+     DRAWING HELPERS
+     ===================================================================== */
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], add = (a, b) => [a[0] + b[0], a[1] + b[1]], mul = (a, k) => [a[0] * k, a[1] * k];
+  const len = (a) => Math.hypot(a[0], a[1]), unit = (a) => mul(a, 1 / (len(a) || 1));
+  const cent = (P) => P.reduce((s, p) => add(s, mul(p, 1 / P.length)), [0, 0]);
+  function bbox(P) { const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; }
+  function transform(P, deg, flip) { const t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t); return P.map(([x, y]) => { const X = flip ? -x : x; return [X * c - y * s, X * s + y * c]; }); }
+  /* place figures (model units) into boxes with ONE common scale so sizes compare honestly */
+  function layout(figs, boxes, pad = 46) {
+    let s = Infinity;
+    figs.forEach((P, i) => { const b = bbox(P), B = boxes[i]; s = Math.min(s, (B.w - 2 * pad) / Math.max(1e-6, b.x1 - b.x0), (B.h - 2 * pad) / Math.max(1e-6, b.y1 - b.y0)); });
+    return figs.map((P, i) => { const b = bbox(P), B = boxes[i], cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2; return P.map(([x, y]) => [B.x + B.w / 2 + (x - cx) * s, B.y + B.h / 2 + (y - cy) * s]); });
+  }
+  const lab = (txt, x, y, o = {}) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="${o.size || 17}" ${o.italic ? 'font-style="italic" font-family="Times New Roman, serif"' : 'font-family="system-ui, sans-serif" font-weight="700"'} fill="${o.col || INK}">${txt}</text>`;
+  /* value text: "x°", "12 cm", "y cm" — the letter part goes italic */
+  function valLab(v, x, y, unk) {
+    const m = String(v).match(/^([a-z])(.*)$/);
+    if (m) return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="18" fill="${UNK}" font-weight="700"><tspan font-style="italic" font-family="Times New Roman, serif" font-size="21">${m[1]}</tspan><tspan font-family="system-ui, sans-serif">${m[2]}</tspan></text>`;
+    return lab(v, x, y, { size: 16, col: unk ? UNK : "#364fc7" });
+  }
+  /* polygon with vertex names, side labels {i: text} (side i = P[i]→P[i+1]) and angle labels {i: text} */
+  function poly(P, o = {}) {
+    const G = cent(P), n = P.length; let s = `<polygon points="${P.map((p) => p.join(",")).join(" ")}" fill="${o.fill || FILL1}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    (o.ticks || []).forEach(([i, k]) => { const a = P[i], b = P[(i + 1) % n], m = mul(add(a, b), .5), d = unit(sub(b, a)), nn = [-d[1], d[0]]; for (let t = 0; t < k; t++) { const c = add(m, mul(d, (t - (k - 1) / 2) * 5)); s += `<line x1="${add(c, mul(nn, 6))[0]}" y1="${add(c, mul(nn, 6))[1]}" x2="${add(c, mul(nn, -6))[0]}" y2="${add(c, mul(nn, -6))[1]}" stroke="${INK}" stroke-width="2"/>`; } });
+    Object.entries(o.angles || {}).forEach(([i, t]) => {
+      i = +i; const p = P[i], u1 = unit(sub(P[(i + n - 1) % n], p)), u2 = unit(sub(P[(i + 1) % n], p)), r = 20;
+      const a1 = add(p, mul(u1, r)), a2 = add(p, mul(u2, r)), cross = u1[0] * u2[1] - u1[1] * u2[0];
+      s += `<path d="M${a1[0].toFixed(1)} ${a1[1].toFixed(1)} A${r} ${r} 0 0 ${cross > 0 ? 1 : 0} ${a2[0].toFixed(1)} ${a2[1].toFixed(1)}" fill="none" stroke="${INK}" stroke-width="1.8"/>`;
+      const bis = unit(add(u1, u2)), ang = Math.acos(Math.max(-1, Math.min(1, u1[0] * u2[0] + u1[1] * u2[1]))), d = 30 + 26 * Math.max(0, (1.2 - ang));
+      const q = add(p, mul(bis, d)); s += valLab(t, q[0], q[1], /^[a-z]/.test(t));
+    });
+    Object.entries(o.sides || {}).forEach(([i, t]) => {
+      i = +i; const a = P[i], b = P[(i + 1) % n], m = mul(add(a, b), .5), d = unit(sub(b, a)); let nn = [-d[1], d[0]];
+      if ((m[0] - G[0]) * nn[0] + (m[1] - G[1]) * nn[1] < 0) nn = mul(nn, -1);
+      const q = add(m, mul(nn, 17 + (Math.abs(nn[0]) > .7 ? 14 : 0))); s += valLab(t, q[0], q[1], /^[a-z]/.test(t));
+    });
+    (o.names || []).forEach((t, i) => { if (!t) return; const q = add(P[i], mul(unit(sub(P[i], G)), 17)); s += lab(t, q[0], q[1], { italic: true, size: 22 }); });
+    return s;
+  }
+  const svgWrap = (inner, w = 760, h = 300) => `<svg viewBox="0 0 ${w} ${h}">${inner}</svg>`;
+  const narrow = () => innerWidth < 600;
+  const B2 = () => narrow() ? [{ x: 0, y: 20, w: 380, h: 270 }, { x: 0, y: 300, w: 380, h: 270 }] : [{ x: 0, y: 30, w: 380, h: 270 }, { x: 380, y: 30, w: 380, h: 270 }];
+  const svgWrap2 = (inner) => narrow() ? svgWrap(inner, 380, 580) : svgWrap(inner);
+  /* a triangle from its angles at vertex 0 and vertex 1, with side 0→1 of length c */
+  function triFromAngles(A, B, c) { const a = A * Math.PI / 180, C = 180 - A - B, b = c * Math.sin(B * Math.PI / 180) / Math.sin(C * Math.PI / 180); return [[0, 0], [c, 0], [b * Math.cos(a), -b * Math.sin(a)]]; }
+  function triFromSides(a, b, c) { const x = (b * b + c * c - a * a) / (2 * c); return [[0, 0], [c, 0], [x, -Math.sqrt(Math.max(0, b * b - x * x))]]; } // side 0→1 = c, 1→2 = a, 2→0 = b
+  const angleAt = (P, i) => { const n = P.length, u1 = unit(sub(P[(i + n - 1) % n], P[i])), u2 = unit(sub(P[(i + 1) % n], P[i])); return Math.acos(Math.max(-1, Math.min(1, u1[0] * u2[0] + u1[1] * u2[1]))) * 180 / Math.PI; };
+
+  /* =====================================================================
+     TASKS
+     ===================================================================== */
+  /* ---------- 1. Fit the frame (congruence through rotation and reflection) ---------- */
+  const SHAPES = [
+    [[0, 0], [3, 0], [3, 1], [1, 2], [0, 2]],
+    [[0, 0], [3, 0], [3, 1], [1, 1], [1, 2], [0, 2]],
+    [[0, 0], [4, 0], [1, 2]],
+    [[0, 0], [1, 0], [1, 1], [2, 1], [2, 3], [0, 3]],
+    [[0, 0], [3, 0], [2, 2], [0, 1]],
+    [[0, 0], [2, 0], [3, 1], [3, 2], [0, 2]],
+    [[0, 0], [3, 0], [3, 2], [2, 2], [2, 1], [0, 1]]
+  ];
+  const rot = (P) => P.map(([x, y]) => [-y, x]), flp = (P) => P.map(([x, y]) => [-x, y]);
+  function orient(P, r, f) { let Q = P; for (let k = 0; k < ((r % 4) + 4) % 4; k++) Q = rot(Q); return f ? flp(Q) : Q; }
+  const norm = (P) => { const b = bbox(P); return P.map(([x, y]) => `${r2(x - b.x0)},${r2(y - b.y0)}`).sort().join(" "); };
+  function simplePoly(P) {
+    const n = P.length; if (new Set(P.map(String)).size !== n) return false;
+    let area = 0; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; area += a[0] * b[1] - b[0] * a[1]; } if (Math.abs(area) < 1) return false;
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const hit = (p1, p2, p3, p4) => { const d1 = cr(p3, p4, p1), d2 = cr(p3, p4, p2), d3 = cr(p1, p2, p3), d4 = cr(p1, p2, p4); return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0)); };
+    for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) { if (i === 0 && j === n - 1) continue; if (hit(P[i], P[(i + 1) % n], P[j], P[(j + 1) % n])) return false; }
+    // no vertex lying on another edge (collinear overlap)
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { if (j === i || (j + 1) % n === i) continue; const a = P[j], b = P[(j + 1) % n], c = P[i]; if (Math.abs(cr(a, b, c)) < 1e-9 && Math.min(a[0], b[0]) <= c[0] && c[0] <= Math.max(a[0], b[0]) && Math.min(a[1], b[1]) <= c[1] && c[1] <= Math.max(a[1], b[1])) return false; }
+    return true;
+  }
+  function genFit() {
+    const base = pick(SHAPES), tr = R(0, 3), tf = R(0, 1), target = orient(base, tr, tf);
+    // decoys: an enlargement (similar, not congruent) and a near-miss (different shape)
+    const big = base.map(([x, y]) => [x * 1.5, y * 1.5]);
+    let miss;
+    for (let tries = 0; tries < 200; tries++) {
+      const i = R(0, base.length - 1), d = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]);
+      const M = base.map((p, j) => (j === i ? [p[0] + d[0], p[1] + d[1]] : p));
+      if (simplePoly(M) && ![0, 1, 2, 3].some((r) => [0, 1].some((f) => norm(orient(M, r, f)) === norm(base)))) { miss = M; break; }
+    }
+    const pieces = shuffle([{ kind: "same", P: base }, { kind: "big", P: big }, { kind: "miss", P: miss }]).map((p) => ({ ...p, r: R(0, 3), f: R(0, 1) }));
+    // make sure the congruent piece does not start already lined up
+    pieces.forEach((p) => { if (p.kind === "same" && norm(orient(p.P, p.r, p.f)) === norm(target)) p.r++; });
+    return { type: "fit", title: "Fit the frame", sub: "8.1 Congruent figures", target, pieces, points: 1,
+      q: `Pick the piece that is <b>congruent</b> to the frame. Then turn ⟳ and flip ⇋ it until it lines up, and press <b>Fit it</b>.` };
+  }
+  /* ---------- 2. Corresponding parts from the naming order ---------- */
+  function genCorr() {
+    const [n1, n2] = two(), sim = Math.random() < .35;
+    const A = R(40, 75), B = R(40, 80), base = triFromAngles(A, B, 10), perm = shuffle([0, 1, 2]), order = shuffle([0, 1, 2]);
+    const P2 = transform(base, R(40, 320), Math.random() < .5).map((p) => mul(p, sim ? 1.4 : 1));
+    // figure 2 vertex i corresponds to figure 1 vertex i; we just give figure 2 shuffled letters
+    const L2 = perm.map((k) => n2[k]);
+    const s1 = order.map((i) => n1[i]).join(""), s2 = order.map((i) => L2[i]).join("");
+    const askSide = Math.random() < .6;
+    let q, opts, right, work;
+    if (askSide) {
+      const i = R(0, 2), j = (i + 1) % 3, sideName = n1[i] + n1[j], ans = L2[i] + L2[j];
+      const others = [L2[j] + L2[(j + 1) % 3], L2[(j + 1) % 3] + L2[i]];
+      q = `${TRI(s1)} ${sim ? "is similar to" : "≅"} ${TRI(s2)}. Which side ${sim ? "corresponds to" : "is equal to"} ${V(sideName)}?`;
+      opts = shuffle([ans, ...others]); right = opts.indexOf(ans);
+      work = steps([`Line up the names: ${order.map((k) => `${V(n1[k])} ↔ ${V(L2[k])}`).join(", ")}`, `${V(n1[i])} ↔ ${V(L2[i])} and ${V(n1[j])} ↔ ${V(L2[j])}, so ${V(sideName)} ↔ <b>${V(ans)}</b>`]);
+      opts = opts.map((o) => V(o));
+    } else {
+      const i = R(0, 2), ans = L2[i];
+      q = `${TRI(s1)} ${sim ? "is similar to" : "≅"} ${TRI(s2)}. Which angle is equal to ${ANG(n1[i])}?`;
+      const o = shuffle([0, 1, 2]); opts = o.map((k) => ANG(L2[k])); right = o.indexOf(i);
+      work = steps([`Line up the names: ${order.map((k) => `${V(n1[k])} ↔ ${V(L2[k])}`).join(", ")}`, `${ANG(n1[i])} = <b>${ANG(ans)}</b>`]);
+    }
+    const [F1, F2] = layout([base, P2], B2());
+    const fig = svgWrap2(poly(F1, { names: n1, fill: FILL1 }) + poly(F2, { names: L2, fill: FILL2 }));
+    return { type: "mcq", title: "Match the corners", sub: sim ? "8.2 Similar figures" : "8.1 Congruent figures", fig, q, opts, ans: right, work, points: 1, nts: true };
+  }
+  /* ---------- 3. Congruent triangles: find x, y, z ---------- */
+  function genCong() {
+    const [n1, n2] = two(); let A, B; do { A = R(35, 75); B = R(35, 80); } while (180 - A - B < 30);
+    const C = 180 - A - B, c = R(9, 18), base = triFromAngles(A, B, c);
+    const a = r2(len(sub(base[2], base[1])) * 1), b = r2(len(sub(base[0], base[2])));
+    const aL = Math.round(a), bL = Math.round(b); // shown lengths (whole cm)
+    const perm = shuffle([0, 1, 2]), L2 = perm.map((k) => n2[k]), order = shuffle([0, 1, 2]);
+    const s1 = order.map((i) => n1[i]).join(""), s2 = order.map((i) => L2[i]).join("");
+    const P2 = transform(base, R(50, 310), Math.random() < .5);
+    // fig1 shows angle 0, angle 1, side 1→2 (a) and side 0→1 (c). fig2 asks: x at vertex 0, y at vertex 2 (angle sum), z on side 1→2.
+    const [F1, F2] = layout([base, P2], B2());
+    const fig = svgWrap2(poly(F1, { names: n1, angles: { 0: A + "°", 1: B + "°" }, sides: { 0: c + " cm", 1: aL + " cm" }, fill: FILL1 }) +
+                        poly(F2, { names: L2, angles: { 0: "x°", 2: "y°" }, sides: { 1: "z cm" }, fill: FILL2 }));
+    const fields = [{ v: "x", unit: "°", ans: A }, { v: "y", unit: "°", ans: C }, { v: "z", unit: "cm", ans: aL }];
+    return { type: "input", title: "Copy check", sub: "8.1 Congruent figures", fig, nts: true,
+      q: `${TRI(s1)} ≅ ${TRI(s2)}. Find the values of ${V("x")}, ${V("y")} and ${V("z")}.`, fields, points: 3,
+      work: steps([`Line up the names: ${order.map((k) => `${V(n1[k])} ↔ ${V(L2[k])}`).join(", ")}`,
+        `${ANG(L2[0])} = ${ANG(n1[0])}, so ${V("x")} = <b>${A}</b>`,
+        `${ANG(L2[2])} = ${ANG(n1[2])} = 180° − ${A}° − ${B}° = ${C}° (angle sum of a triangle), so ${V("y")} = <b>${C}</b>`,
+        `${V(L2[1] + L2[2])} = ${V(n1[1] + n1[2])} = ${aL} cm, so ${V("z")} = <b>${aL}</b>`]) };
+  }
+  /* ---------- 4. Congruent, similar or neither? ---------- */
+  function genClassify() {
+    const kind = R(0, 2), rect = Math.random() < .5;
+    let F, why, ans = kind;
+    if (rect) {
+      const w = pick([4, 5, 6, 8]), h = pick([2, 3]) + (w > 5 ? 1 : 0);
+      let w2, h2;
+      if (kind === 0) { [w2, h2] = [h, w]; }
+      else if (kind === 1) { const k = pick([1.5, 2, 2.5, 0.5]); [w2, h2] = [w * k, h * k]; if (Math.random() < .5) [w2, h2] = [h2, w2]; }
+      else { const k = pick([1.5, 2]); [w2, h2] = [w * k, h * k + pick([1, -1, 2])]; }
+      const P1 = [[0, 0], [w, 0], [w, h], [0, h]], P2 = [[0, 0], [w2, 0], [w2, h2], [0, h2]];
+      const [A1, A2] = layout([P1, P2], B2(), 50);
+      F = svgWrap2(poly(A1, { sides: { 0: w + " cm", 1: h + " cm" }, fill: FILL1 }) + poly(A2, { sides: { 0: num(w2) + " cm", 1: num(h2) + " cm" }, fill: FILL2 }));
+      const L1 = Math.max(w, h), S1 = Math.min(w, h), L2 = Math.max(w2, h2), S2 = Math.min(w2, h2);
+      why = [`Compare long sides: ${num(L2)} ÷ ${L1} = ${num(L2 / L1)}`, `Compare short sides: ${num(S2)} ÷ ${S1} = ${num(S2 / S1)}`,
+        kind === 0 ? `Both ratios are 1 (1 : 1), so the rectangles are <b>congruent</b> (and so also similar).` : kind === 1 ? `The ratios are equal and not 1, so the rectangles are <b>similar, not congruent</b>.` : `The ratios are different, so the rectangles are <b>neither</b> similar nor congruent.`];
+    } else {
+      const sets = [[6, 8, 10], [5, 6, 8], [4, 7, 9], [6, 9, 12], [5, 7, 10], [8, 9, 12]], [a, b, c] = pick(sets);
+      let s2;
+      if (kind === 0) s2 = [a, b, c];
+      else if (kind === 1) { const k = pick([1.5, 2, 0.5, 2.5]); s2 = [a * k, b * k, c * k]; }
+      else { const k = pick([1.5, 2]); s2 = [a * k, b * k + pick([1, 2]), c * k]; }
+      const P1 = triFromSides(a, b, c), P2 = transform(triFromSides(...s2), R(60, 300), Math.random() < .5);
+      const [A1, A2] = layout([P1, P2], B2(), 50);
+      F = svgWrap2(poly(A1, { sides: { 0: c + " cm", 1: a + " cm", 2: b + " cm" }, fill: FILL1 }) + poly(A2, { sides: { 0: num(s2[2]) + " cm", 1: num(s2[0]) + " cm", 2: num(s2[1]) + " cm" }, fill: FILL2 }));
+      const r = [s2[0] / a, s2[1] / b, s2[2] / c];
+      why = [`Match shortest with shortest, and so on:`, `${num(s2[0])} ÷ ${a} = ${num(r[0])}, &nbsp; ${num(s2[1])} ÷ ${b} = ${num(r[1])}, &nbsp; ${num(s2[2])} ÷ ${c} = ${num(r[2])}`,
+        kind === 0 ? `All ratios are 1, so the triangles are <b>congruent</b> (and so also similar).` : kind === 1 ? `All ratios are equal (not 1), so the triangles are <b>similar, not congruent</b>.` : `The ratios are not all equal, so the triangles are <b>neither</b>.`];
+    }
+    return { type: "mcq", title: "Copy or not?", sub: "8.2 Similar figures", fig: F, nts: true, q: `How are these two ${rect ? "rectangles" : "triangles"} related?`,
+      opts: ["Congruent", "Similar, not congruent", "Neither"], ans, work: steps(why), points: 1 };
+  }
+  /* ---------- 5. Similar triangles: find lengths with the scale factor ---------- */
+  function genSimilar() {
+    const [n1, n2] = two(); let A, B; do { A = R(38, 75); B = R(38, 80); } while (180 - A - B < 32);
+    const k = pick([1.5, 2, 2.5, 3, 0.5]), sides = triFromAngles(A, B, 10);
+    // pick nice side lengths in the same ratio as the drawing (rounded so the numbers are friendly)
+    const raw = [len(sub(sides[1], sides[0])), len(sub(sides[2], sides[1])), len(sub(sides[0], sides[2]))], m = pick([1, 1.2, 1.4]);
+    const L = raw.map((x) => Math.max(3, Math.round(x * m) * (k === 0.5 ? 2 : 1)));
+    const perm = shuffle([0, 1, 2]), L2 = perm.map((q) => n2[q]), order = shuffle([0, 1, 2]);
+    const s1 = order.map((i) => n1[i]).join(""), s2 = order.map((i) => L2[i]).join("");
+    const P2 = transform(sides, R(40, 320), Math.random() < .5).map((p) => mul(p, Math.min(1.8, Math.max(.6, k))));
+    const known = R(0, 2), u = [0, 1, 2].filter((i) => i !== known);
+    const lbl2 = {}; lbl2[known] = num(L[known] * k) + " cm"; lbl2[u[0]] = "x cm"; lbl2[u[1]] = "y cm";
+    const C = 180 - A - B, angV = R(0, 1);
+    const [F1, F2] = layout([sides, P2], B2(), 44);
+    const fig = svgWrap2(poly(F1, { names: n1, sides: { 0: L[0] + " cm", 1: L[1] + " cm", 2: L[2] + " cm" }, angles: angV ? { 0: A + "°" } : { 1: B + "°" }, fill: FILL1 }) +
+                        poly(F2, { names: L2, sides: lbl2, angles: angV ? { 0: "z°" } : { 1: "z°" }, fill: FILL3 }));
+    const sn = (f, i) => f[i] + f[(i + 1) % 3];
+    const fields = [{ v: "x", unit: "cm", ans: r2(L[u[0]] * k) }, { v: "y", unit: "cm", ans: r2(L[u[1]] * k) }, { v: "z", unit: "°", ans: angV ? A : B }];
+    return { type: "input", title: "Enlarge-o-matic", sub: "8.2 Similar figures", fig, nts: true, q: `${TRI(s1)} is similar to ${TRI(s2)}. Find ${V("x")}, ${V("y")} and ${V("z")}.`, fields, points: 3,
+      work: steps([`Line up the names: ${order.map((q) => `${V(n1[q])} ↔ ${V(L2[q])}`).join(", ")}`,
+        `Scale factor: ${V(sn(L2, known))} ÷ ${V(sn(n1, known))} = ${num(L[known] * k)} ÷ ${L[known]} = ${k}`,
+        `${V("x")} = ${L[u[0]]} × ${k} = <b>${num(L[u[0]] * k)}</b>`, `${V("y")} = ${L[u[1]]} × ${k} = <b>${num(L[u[1]] * k)}</b>`,
+        `Similar figures have equal angles, so ${V("z")} = <b>${angV ? A : B}</b>`]) };
+  }
+  /* ---------- 6. One triangle inside another ---------- */
+  function genNested() {
+    const k = pick([1.5, 2, 2.5, 3]), p = pick([4, 6, 8, 10]), q = p * (k - 1), r = pick([5, 6, 7, 9, 12]), s = pick([4, 5, 6, 8]);
+    const x = r * k, y = s * (k - 1);
+    // A at top, C bottom-left, B bottom-right; D on AC, E on AB, DE parallel to CB
+    const Ap = [0, -1], Cp = [-0.62, 0.55], Bp = [0.75, 0.55], f = 1 / k;
+    const Dp = add(Ap, mul(sub(Cp, Ap), f)), Ep = add(Ap, mul(sub(Bp, Ap), f));
+    const [pts] = layout([[Ap, Cp, Bp, Dp, Ep]], [{ x: 150, y: 10, w: 460, h: 290 }], 30);
+    const [A, C, B, D, E] = pts;
+    const seg = (a, b, t, col) => { const m = mul(add(a, b), .5), d = unit(sub(b, a)); let nn = [-d[1], d[0]]; const G = cent([A, B, C]); if ((m[0] - G[0]) * nn[0] + (m[1] - G[1]) * nn[1] < 0) nn = mul(nn, -1); const o = add(m, mul(nn, 22)); return valLab(t, o[0], o[1], col); };
+    let g = `<polygon points="${[A, C, B].map((p) => p.join(",")).join(" ")}" fill="${FILL1}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    g += `<polygon points="${[A, D, E].map((p) => p.join(",")).join(" ")}" fill="${FILL2}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    // parallel arrows
+    [[D, E], [C, B]].forEach(([a, b]) => { const m = mul(add(a, b), .5), d = unit(sub(b, a)), nn = [-d[1], d[0]]; const t = add(m, mul(d, 6)); g += `<path d="M${add(t, add(mul(d, -9), mul(nn, 6))).join(" ")} L${t.join(" ")} L${add(t, add(mul(d, -9), mul(nn, -6))).join(" ")}" fill="none" stroke="${INK}" stroke-width="2"/>`; });
+    const G = cent([A, B, C]);
+    [[A, "A"], [C, "C"], [B, "B"], [D, "D"], [E, "E"]].forEach(([pt, t]) => { let d = unit(sub(pt, G)); if (t === "D") d = [-1, 0]; if (t === "E") d = [1, 0]; const o = add(pt, mul(d, 18)); g += lab(t, o[0], o[1], { italic: true, size: 22 }); });
+    g += seg(A, D, p + " cm") + seg(D, C, q + " cm") + seg(A, E, s + " cm") + seg(E, B, "y cm", true) + seg(C, B, "x cm", true);
+    const m = mul(add(D, E), .5); g += valLab(r + " cm", m[0], m[1] + 16);
+    return { type: "input", title: "Shrink ray", sub: "8.2 Similar figures", fig: svgWrap(g), nts: true,
+      q: `${TRI("ADE")} is similar to ${TRI("ACB")}, with ${V("DE")} parallel to ${V("CB")}. Find ${V("x")} and ${V("y")}.`, points: 2,
+      fields: [{ v: "x", unit: "cm", ans: x }, { v: "y", unit: "cm", ans: y }],
+      work: steps([`${V("AD")} ↔ ${V("AC")}: ${V("AC")} = ${p} + ${q} = ${p + q} cm`, `Scale factor = ${p + q} ÷ ${p} = ${k}`,
+        `${V("CB")} = ${r} × ${k}, so ${V("x")} = <b>${num(x)}</b>`, `${V("AB")} = ${s} × ${k} = ${num(s * k)} cm`, `${V("y")} = ${num(s * k)} − ${s} = <b>${num(y)}</b>`]) };
+  }
+  /* ---------- 7. Heights from similar triangles (sight line or shadows) ---------- */
+  function genHeight() {
+    if (Math.random() < .5) {
+      const d1 = pick([4, 5, 8, 10]), h = pick([2, 3, 4, 5]), d2 = d1 * pick([3, 4, 5, 7, 9]), ans = h * (d1 + d2) / d1;
+      const H = 300, ex = 70, ey = 236, lx = 260, bx = 640, top = 34, lt = ey - (ey - top) * (lx - ex) / (bx - ex);
+      const arrow = (x, y1, y2, t, unk, dx) => `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${unk ? UNK : "#364fc7"}" stroke-width="2"/><path d="M${x - 5} ${y1 + 7} L${x} ${y1} L${x + 5} ${y1 + 7} M${x - 5} ${y2 - 7} L${x} ${y2} L${x + 5} ${y2 - 7}" fill="none" stroke="${unk ? UNK : "#364fc7"}" stroke-width="2"/>` + valLab(t, x + dx, (y1 + y2) / 2, unk);
+      let g = `<line x1="10" y1="290" x2="750" y2="290" stroke="#2f9e44" stroke-width="4"/>`;
+      g += `<rect x="${bx}" y="${top}" width="74" height="${290 - top}" fill="#c5d0e6" stroke="${INK}" stroke-width="2"/>`;
+      for (let yy = top + 12; yy < 276; yy += 22) for (let xx = bx + 10; xx < bx + 64; xx += 19) g += `<rect x="${xx}" y="${yy}" width="9" height="12" fill="#fff"/>`;
+      g += `<line x1="${ex}" y1="${ey}" x2="${bx}" y2="${ey}" stroke="${INK}" stroke-width="2" stroke-dasharray="6 5"/>`;
+      g += `<line x1="${lx}" y1="${lt}" x2="${lx}" y2="290" stroke="${INK}" stroke-width="5"/><circle cx="${lx}" cy="${lt}" r="8" fill="#ffd43b" stroke="${INK}" stroke-width="2"/>`;
+      g += `<line x1="${ex}" y1="${ey}" x2="${bx}" y2="${top}" stroke="${UNK}" stroke-width="2.5"/>`;
+      g += `<line x1="${ex}" y1="${ey}" x2="${ex}" y2="290" stroke="${INK}" stroke-width="3"/><circle cx="${ex}" cy="${ey - 10}" r="10" fill="#ffd8a8" stroke="${INK}" stroke-width="2"/><circle cx="${ex + 4}" cy="${ey - 11}" r="2" fill="${INK}"/>`;
+      g += valLab(d1 + " m", (ex + lx) / 2, ey + 18) + valLab(d2 + " m", (lx + bx) / 2, ey + 18) + arrow(lx + 22, lt, ey, h + " m", false, 26) + arrow(bx - 22, top, ey, "h m", true, -28);
+      return { type: "input", title: "Sky-high copy", sub: "8.2 Similar figures", fig: svgWrap(g), nts: true,
+        q: `Mia's eye level is the dashed line. She stands ${d1} m from a lamppost whose top is ${h} m above her eye level. The building is ${d2} m beyond the lamppost, and her line of sight passes over the lamppost to the top of the building. How far above her eye level is the top of the building?`, points: 1,
+        fields: [{ v: "h", unit: "m", ans }],
+        work: steps([`The small and big triangles are similar (they share the angle at Mia's eye).`, `Distances: ${d1} m ↔ ${d1} + ${d2} = ${d1 + d2} m, so the scale factor = ${d1 + d2} ÷ ${d1} = ${num((d1 + d2) / d1)}`, `${V("h")} = ${h} × ${num((d1 + d2) / d1)} = <b>${num(ans)}</b>`]) };
+    }
+    const pole = pick([1.2, 1.5, 1.6, 2]), sh = pick([0.8, 1, 1.2, 2.4, 3]), k = pick([4, 5, 6, 8, 10]), tree = r2(pole * k), tsh = r2(sh * k);
+    const gy = 262, px = 110, ph = 78, ps = 70, tx = 400, th = 200, ts = 180;
+    const arrowV = (x, y1, y2, t, unk, dx) => `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${unk ? UNK : "#364fc7"}" stroke-width="2"/><path d="M${x - 5} ${y1 + 7} L${x} ${y1} L${x + 5} ${y1 + 7} M${x - 5} ${y2 - 7} L${x} ${y2} L${x + 5} ${y2 - 7}" fill="none" stroke="${unk ? UNK : "#364fc7"}" stroke-width="2"/>` + valLab(t, x + dx, (y1 + y2) / 2, unk);
+    let g = `<line x1="10" y1="${gy}" x2="750" y2="${gy}" stroke="#2f9e44" stroke-width="4"/>`;
+    // shadows and sun rays (parallel)
+    g += `<polygon points="${px},${gy} ${px},${gy - ph} ${px + ps},${gy}" fill="#ffe3ec"/><polygon points="${tx},${gy} ${tx},${gy - th} ${tx + ts},${gy}" fill="#d0ebff"/>`;
+    g += `<line x1="${px - 20}" y1="${gy - ph - 22}" x2="${px + ps}" y2="${gy}" stroke="#f08c00" stroke-width="2" stroke-dasharray="6 5"/><line x1="${tx - 20}" y1="${gy - th - 22}" x2="${tx + ts}" y2="${gy}" stroke="#f08c00" stroke-width="2" stroke-dasharray="6 5"/>`;
+    g += `<line x1="${px}" y1="${gy}" x2="${px}" y2="${gy - ph}" stroke="${INK}" stroke-width="5"/>`;
+    g += `<rect x="${tx - 6}" y="${gy - th * .55}" width="12" height="${th * .55}" fill="#8d5a3b"/><circle cx="${tx}" cy="${gy - th + 34}" r="40" fill="#51cf66" stroke="#2b8a3e" stroke-width="2"/><circle cx="${tx - 26}" cy="${gy - th + 62}" r="26" fill="#51cf66" stroke="#2b8a3e" stroke-width="2"/><circle cx="${tx + 26}" cy="${gy - th + 62}" r="26" fill="#51cf66" stroke="#2b8a3e" stroke-width="2"/><line x1="${tx}" y1="${gy}" x2="${tx}" y2="${gy - th}" stroke="${INK}" stroke-width="2" stroke-dasharray="3 4"/>`;
+    g += arrowV(px - 22, gy - ph, gy, pole + " m", false, -30) + arrowV(tx - 72, gy - th, gy, "h m", true, -28);
+    g += valLab(sh + " m", px + ps / 2, gy + 20) + valLab(num(tsh) + " m", tx + ts / 2, gy + 20) + `<text x="690" y="58" font-size="40">☀️</text>`;
+    return { type: "input", title: "Shadow copy", sub: "8.2 Similar figures", fig: svgWrap(g), nts: true,
+      q: `At the same time of day, a ${pole} m pole casts a ${sh} m shadow and a tree casts a ${num(tsh)} m shadow. The pole and tree make similar triangles with their shadows. How tall is the tree?`, points: 1,
+      fields: [{ v: "h", unit: "m", ans: tree }],
+      work: steps([`Shadows: ${num(tsh)} ÷ ${sh} = ${k}, so the tree's triangle is ${k} times as big.`, `${V("h")} = ${pole} × ${k} = <b>${num(tree)}</b>`]) };
+  }
+  const GEN = { fit: genFit, corr: genCorr, cong: genCong, classify: genClassify, similar: genSimilar, nested: genNested, height: genHeight };
+  const LEVELS = [
+    { id: 1, name: "Perfect copies", desc: "Turn and flip pieces into their frames. Name the corresponding parts (8.1).", plan: ["fit", "fit", "corr", "fit", "cong", "corr", "fit", "cong", "fit", "corr"] },
+    { id: 2, name: "Corresponding parts", desc: "Use the naming order to find unknown angles and sides (8.1).", plan: ["corr", "cong", "corr", "cong", "fit", "cong", "corr", "cong", "corr", "cong"] },
+    { id: 3, name: "Enlarge-o-matic", desc: "Similar or not, scale factors, a triangle inside a triangle, heights (8.2).", plan: ["classify", "similar", "classify", "nested", "similar", "height", "classify", "nested", "similar", "height"] },
+    { id: 4, name: "Studio masterpiece", desc: "Everything from the chapter, mixed.", plan: ["fit", "classify", "cong", "similar", "corr", "nested", "fit", "height", "cong", "classify"] }
+  ];
+
+  /* =====================================================================
+     GAME FLOW
+     ===================================================================== */
+  let st = null;
+  function start(mode, level) {
+    const tasks = level.plan.map((k) => GEN[k]());
+    st = { mode, level, tasks, i: 0, got: 0, total: tasks.reduce((s, t) => s + t.points, 0), log: [] };
+    GK.show("scrPlay"); $("dots").innerHTML = tasks.map(() => "<i></i>").join(""); show();
+  }
+  function paintDots() { [...$("dots").children].forEach((d, i) => { if (i === st.i && !d.className) d.className = "cur"; }); }
+  function show() {
+    const t = st.tasks[st.i]; t.done = false;
+    $("tTitle").textContent = `Job ${st.i + 1} of ${st.tasks.length}: ${t.title}`; $("tSub").textContent = t.sub; paintDots();
+    if (t.type === "fit") return showFit(t);
+    let html = `<div class="paper">${t.fig}${t.nts ? '<span class="nts">Not drawn to scale</span>' : ""}</div><div class="task"><div class="q">${t.q}</div>`;
+    if (t.type === "mcq") html += `<div class="choices">${t.opts.map((o, k) => `<button data-k="${k}">${o}</button>`).join("")}</div>`;
+    else html += `<div class="ansrow">${t.fields.map((f, k) => `<label>${V(f.v)} = <input id="in${k}" inputmode="decimal" autocomplete="off"> <span style="font-family:system-ui;font-size:17px">${f.unit}</span><span class="fix" id="fx${k}"></span></label>`).join("")}<button class="btn big game" id="checkBtn">Check ✓</button></div>`;
+    html += `<div id="fb"></div></div>`;
+    $("board").innerHTML = html;
+    if (t.type === "mcq") $("board").querySelectorAll(".choices button").forEach((b) => (b.onclick = () => mcq(t, +b.dataset.k)));
+    else {
+      $("checkBtn").onclick = () => check(t);
+      t.fields.forEach((f, k) => $("in" + k).addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const nx = $("in" + (k + 1)); if (nx && !nx.value) nx.focus(); else check(t); } }));
+      if (!matchMedia("(pointer: coarse)").matches) $("in0").focus();
+    }
+  }
+  function mcq(t, k) {
+    if (t.done) return; t.done = true; const ok = k === t.ans;
+    $("board").querySelectorAll(".choices button").forEach((b, j) => { b.disabled = true; if (j === t.ans) b.classList.add("right"); else if (j === k) b.classList.add("wrong"); });
+    settle(t, ok ? 1 : 0, t.opts[k]);
+  }
+  const close = (v, a) => Math.abs(v - a) <= 0.011 + Math.abs(a) * 0.004;
+  function check(t) {
+    if (t.done) return;
+    const vals = t.fields.map((f, k) => parseFloat(($("in" + k).value || "").replace(/[^0-9.\-]/g, "")));
+    if (vals.some((v) => isNaN(v))) { MI.toast ? MI.toast("Fill in every box first.") : null; const e = t.fields.findIndex((_, k) => isNaN(vals[k])); $("in" + e).focus(); return; }
+    t.done = true; let got = 0;
+    t.fields.forEach((f, k) => { const ok = close(vals[k], f.ans); got += ok ? 1 : 0; const el = $("in" + k); el.classList.add(ok ? "right" : "wrong"); el.disabled = true; if (!ok) $("fx" + k).textContent = "→ " + num(f.ans); });
+    $("checkBtn").disabled = true;
+    settle(t, got, t.fields.map((f, k) => `${f.v} = ${vals[k]}`).join(", "));
+  }
+  function settle(t, got, picked) {
+    st.got += got; const full = got === t.points;
+    $("dots").children[st.i].className = full ? "ok" : got ? "part" : "no";
+    if (full) { MI.sound("good"); GK.burst($("board"), 12); } else MI.sound(got ? "pop" : "bad");
+    st.log.push({ t, got, picked });
+    const last = st.i === st.tasks.length - 1;
+    const head = full ? (t.points > 1 ? "✓ All correct! Perfect copy." : "✓ Correct!") : got ? `Partly right: ${got} out of ${t.points}.` : "✗ Not quite.";
+    $("fb").innerHTML = `<div class="feedback-box ${full ? "good" : "bad"}"><div class="head">${head}</div>${t.work}</div><div class="next-row"><button class="btn big game" id="nextBtn">${last ? "See my studio report 🏁" : "Next job ▶"}</button></div>`;
+    $("nextBtn").onclick = () => { st.i++; if (st.i >= st.tasks.length) finish(); else { show(); window.scrollTo({ top: 0, behavior: "smooth" }); } };
+    $("nextBtn").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  /* ---------- fit the frame ---------- */
+  const U = 34;
+  function shapeSVG(P, w, h, fill, dash) {
+    const b = bbox(P), ox = (w - (b.x1 - b.x0) * U) / 2 - b.x0 * U, oy = (h - (b.y1 - b.y0) * U) / 2 - b.y0 * U;
+    return `<polygon points="${P.map(([x, y]) => `${(ox + x * U).toFixed(1)},${(oy + y * U).toFixed(1)}`).join(" ")}" fill="${fill}" stroke="${INK}" stroke-width="${dash ? 3 : 2.5}" ${dash ? 'stroke-dasharray="9 6"' : ""} stroke-linejoin="round"/>`;
+  }
+  function showFit(t) {
+    t.sel = null; t.r = 0; t.f = 0; t.rotDeg = 0; t.flipS = 1;
+    $("board").innerHTML = `<div class="task" style="padding-bottom:10px"><div class="q">${t.q}</div></div><div class="paper fit"><div class="frame"><span class="lab">Frame</span><svg viewBox="0 0 360 300" id="frameSvg">${shapeSVG(t.target, 360, 300, "rgba(124,140,248,.08)", true)}</svg></div>
+      <div class="bench"><span class="lab">Workbench</span><svg viewBox="0 0 360 300" id="benchSvg"><text x="180" y="150" text-anchor="middle" fill="#adb5bd" font-weight="700" font-size="16">Pick a piece below</text></svg></div></div>
+      <div class="tray" id="tray">${t.pieces.map((p, k) => { const Q = orient(p.P, p.r, p.f), b = bbox(Q), w = (b.x1 - b.x0) * U + 24, h = (b.y1 - b.y0) * U + 24; return `<button data-k="${k}" title="Piece ${k + 1}"><svg width="${w * .62}" height="${h * .62}" viewBox="0 0 ${w} ${h}">${shapeSVG(Q, w, h, [FILL2, FILL3, "#fff3bf"][k], false)}</svg></button>`; }).join("")}</div>
+      <div class="tools"><button class="btn ghost" id="rotB" disabled>⟳ Turn 90°</button><button class="btn ghost" id="flipB" disabled>⇋ Flip</button><button class="btn game" id="fitB" disabled>Fit it ✓</button></div>
+      <div class="task" style="padding-top:8px"><div id="fb"></div></div>`;
+    $("tray").querySelectorAll("button").forEach((b) => (b.onclick = () => { if (t.done) return; t.sel = +b.dataset.k; t.rotDeg = 0; t.flipS = 1; t.r = 0; t.f = 0; $("tray").querySelectorAll("button").forEach((x) => x.classList.toggle("sel", x === b)); drawBench(t); ["rotB", "flipB", "fitB"].forEach((id) => ($(id).disabled = false)); MI.sound("pop"); }));
+    $("rotB").onclick = () => { t.r++; t.rotDeg += 90; applyBench(t); MI.sound("tick"); };
+    $("flipB").onclick = () => { t.f ^= 1; t.flipS *= -1; applyBench(t); MI.sound("tick"); };
+    $("fitB").onclick = () => fitTry(t);
+  }
+  function drawBench(t) {
+    const p = t.pieces[t.sel], Q = orient(p.P, p.r, p.f);
+    $("benchSvg").innerHTML = `<g class="piece" id="pieceG">${shapeSVG(Q, 360, 300, [FILL2, FILL3, "#fff3bf"][t.sel], false)}</g>`;
+    applyBench(t);
+  }
+  function applyBench(t) { const g = $("pieceG"); if (g) g.style.transform = `scale(${t.flipS}, 1) rotate(${t.rotDeg}deg)`; }
+  function fitTry(t) {
+    if (t.done) return;
+    const p = t.pieces[t.sel], Q = orient(orient(p.P, p.r, p.f), t.r, t.f);
+    if (p.kind !== "same") {
+      t.done = true; ["rotB", "flipB", "fitB"].forEach((id) => ($(id).disabled = true)); $("tray").querySelectorAll("button").forEach((b) => (b.disabled = true));
+      const good = t.pieces.findIndex((x) => x.kind === "same");
+      $("tray").children[good].style.borderColor = "var(--good)";
+      t.work = steps([p.kind === "big" ? `That piece is the <b>same shape but bigger</b>: it is an enlargement. It is <b>similar</b> to the frame, but not congruent.` : `That piece is a <b>different shape</b>: one corner has moved, so it can never fit.`, `The congruent piece (outlined in green) is the same shape <b>and</b> the same size. Turning (rotation) and flipping (reflection) do not change size or shape.`]);
+      return settle(t, 0, p.kind === "big" ? "the enlarged piece" : "the different piece");
+    }
+    if (norm(Q) !== norm(t.target)) { MI.sound("bad"); $("fb").innerHTML = `<div class="feedback-box bad"><div class="head">Right piece, but not lined up yet.</div>Keep turning or flipping it, then press <b>Fit it</b> again.</div>`; return; }
+    t.done = true; ["rotB", "flipB", "fitB"].forEach((id) => ($(id).disabled = true)); $("tray").querySelectorAll("button").forEach((b) => (b.disabled = true));
+    $("frameSvg").innerHTML = shapeSVG(t.target, 360, 300, [FILL2, FILL3, "#fff3bf"][t.sel], false);
+    const used = [t.r % 4 ? `a turn of ${(t.r % 4) * 90}°` : "", t.f ? "a flip" : ""].filter(Boolean).join(" and ");
+    t.work = steps([`A perfect fit! You used ${used || "no moves"}.`, `Rotations and reflections keep the same shape and size, so the piece is <b>congruent</b> to the frame.`]);
+    settle(t, 1, "the congruent piece");
+  }
+
+  function finish() {
+    const f = st.got / st.total, stars = f >= .9 ? 3 : f >= .72 ? 2 : f >= .5 ? 1 : 0;
+    const review = `<h2 style="margin-top:30px">Studio report</h2><div class="review">${st.log.map((l, i) => `<div class="card"><b>${l.got === l.t.points ? "✅" : l.got ? "🟠" : "❌"} Job ${i + 1} · ${l.t.title}</b><div style="margin:4px 0">${l.t.q}</div><div class="reason">Points: ${l.got} / ${l.t.points}</div>${l.t.work}</div>`).join("")}</div>`;
+    GK.finish({ game: "copy-cat-studio", level: st.level.id, stars, title: stars === 3 ? "🐱 Purr-fect copies!" : stars ? "🐱 Studio jobs done!" : "Studio jobs done",
+      starNote: "⭐ 50% · ⭐⭐ 72% · ⭐⭐⭐ 90% of the points.",
+      statsHTML: `<div class="pill"><small>Points</small>${st.got} / ${st.total}</div><div class="pill"><small>Perfect jobs</small>${st.log.filter((l) => l.got === l.t.points).length} / ${st.tasks.length}</div>`, reviewHTML: review });
+  }
+
+  GK.setup({
+    game: "copy-cat-studio",
+    modes: [
+      { id: "calc", label: "✏️ Paper and calculator", desc: "Work out the lengths on paper; a calculator is fine." },
+      { id: "head", label: "🧠 In my head", desc: "Same jobs. Try the scale factors mentally!" }
+    ],
+    levels: LEVELS, onStart: start
+  });
+  window.__cc = { GEN, LEVELS, get st() { return st; }, norm, orient, fitTry, check, mcq, play: (k) => { st.tasks[st.i] = GEN[k](); show(); return st.tasks[st.i]; } };
+})();
+</script>
+</body>
+</html>

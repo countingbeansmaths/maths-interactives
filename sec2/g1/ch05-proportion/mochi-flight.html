@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mochi Flight</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=19">
+<link rel="stylesheet" href="../../../assets/css/game.css?v=19">
+<style>
+  .fly-top { display: flex; gap: 12px; align-items: stretch; margin-bottom: 10px; }
+  .qcard { flex: 1; background: #1f2547; color: #fff; border-radius: 18px; padding: 12px 18px; display: flex; gap: 16px; align-items: center; min-height: 96px; }
+  .qcard .tag { flex: none; text-align: center; background: rgba(255,255,255,.12); border-radius: 12px; padding: 6px 10px; font-weight: 900; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; }
+  .qcard .tag b { display: block; font-size: 24px; letter-spacing: 0; }
+  .qcard .q { font-size: 20px; line-height: 1.4; flex: 1; }
+  .qcard .q .mx, .qcard .q .m { font-size: 1.1em; }
+  .qcard .chips { display: flex; flex-direction: column; gap: 5px; flex: none; }
+  .qcard .chip { background: #fff; color: var(--ink); border-radius: 10px; padding: 3px 10px; font-weight: 800; font-size: 15px; white-space: nowrap; }
+  .qcard .chip small { color: var(--muted); font-weight: 700; margin-right: 6px; font-size: 11px; text-transform: uppercase; }
+  .qcard table { border-collapse: collapse; margin-top: 6px; background: #fff; color: var(--ink); border-radius: 8px; overflow: hidden; font-size: 17px; }
+  .qcard td, .qcard th { border: 1px solid #d8dcef; padding: 3px 12px; text-align: center; }
+  .qcard th { background: #eef0fa; font-weight: 700; text-align: left; }
+  .qcard svg.mini { background: #fff; border-radius: 10px; display: block; margin-top: 6px; }
+  .stage { position: relative; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); background: #bfe3ff; max-width: max(560px, calc((100vh - 250px) * 16 / 9)); margin: 0 auto; }
+  .fly-top, .work-strip { max-width: max(560px, calc((100vh - 250px) * 16 / 9)); margin-left: auto; margin-right: auto; }
+  .stage canvas { display: block; width: 100%; aspect-ratio: 16 / 9; touch-action: none; cursor: pointer; }
+  .stage .ctl { position: absolute; right: 12px; top: 12px; display: flex; gap: 8px; }
+  .stage .ctl button { border: 0; border-radius: 12px; background: rgba(255,255,255,.85); font-size: 18px; width: 42px; height: 42px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+  .stage .overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20,26,58,.35); color: #fff; text-align: center; font-weight: 900; font-size: 26px; pointer-events: none; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  .stage .overlay small { display: block; font-size: 16px; font-weight: 700; margin-top: 6px; }
+  .work-strip { margin-top: 10px; min-height: 64px; }
+  .work-strip .feedback-box { margin-top: 0; }
+  .work-strip .line { font-family: "Times New Roman", Times, serif; font-size: 19px; }
+  .help { color: var(--muted); font-size: 14px; margin-top: 8px; text-align: center; }
+  @media (max-width: 760px) {
+    .fly-top { flex-direction: column; }
+    .qcard { flex-wrap: wrap; } .qcard .q { font-size: 17px; flex-basis: 100%; order: 2; } .qcard .chips { flex-direction: row; flex-wrap: wrap; order: 3; }
+  }
+</style>
+</head>
+<body data-item="s2g1-mochi-flight" data-root="../../../">
+<div class="gwrap">
+
+  <section class="screen" id="scrStart">
+    <div class="start-hero">
+      <h1>🍡 Mochi Flight</h1>
+      <p>Mochi is flying the proportion post across the city! Each cloud gate has openings with answers on them. Work out the answer, then flap through the right opening. Wrong openings cost a heart, and 3 right in a row wins one back.</p>
+      <a class="sq-link" id="sqLink" href="../../../squishies.html"></a>
+    </div>
+    <div class="pick-title">1. Choose a speed</div>
+    <div class="opts" id="modeOpts"></div>
+    <div class="pick-title">2. Choose a flight</div>
+    <div class="opts" id="levelOpts"></div>
+    <div class="go-row"><button class="btn big game" id="goBtn">Take off ▶</button></div>
+  </section>
+
+  <section class="screen" id="scrPlay" hidden>
+    <div class="fly-top">
+      <div class="qcard"><div class="tag">Gate<b id="gateNo">1</b></div><div class="q" id="qText"></div><div class="chips" id="chips"></div></div>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="cv"></canvas>
+      <div class="ctl"><button id="pauseBtn" title="Pause (P)">⏸</button><button id="quitBtn" title="End flight">✕</button></div>
+      <div class="overlay" id="overlay"></div>
+    </div>
+    <div class="work-strip" id="work"></div>
+    <div class="help">Flap: <b>Space</b>, <b>↑</b> or tap the sky · Pause: <b>P</b></div>
+  </section>
+
+  <section class="screen end" id="scrEnd" hidden>
+    <h1 id="endTitle"></h1>
+    <div id="endStats"></div>
+    <div class="end-btns"><button class="btn big game" id="againBtn">Fly again</button><button class="btn big ghost" id="menuBtn">Change flight</button></div>
+    <div id="reviewWrap"></div>
+  </section>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=19"></script>
+<script src="../../../assets/js/common.js?v=19"></script>
+<script src="../../../assets/js/squishies.js?v=19"></script>
+<script src="../../../assets/js/gamekit.js?v=19"></script>
+<script>
+(function () {
+  const R = MI.rand, pick = MI.pick, shuffle = MI.shuffle;
+  const $ = (id) => document.getElementById(id);
+
+  /* =====================================================================
+     QUESTIONS (Chapter 5: 5.1 direct proportion, 5.2 inverse proportion)
+     Each generator returns { q: html, opts: [plain text], ans: index, work: html, kind }
+     ===================================================================== */
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const num = (x) => String(r2(x));
+  const money = (x) => "$" + (Number.isInteger(r2(x)) ? r2(x) : r2(x).toFixed(2));
+  const V = (l) => `<i class="m">${l}</i>`;
+  const mx = (s) => `<span class="mx">${s}</span>`;
+  const arrow = (a, b) => `${a} &nbsp;→&nbsp; ${b}`;
+  /* options: correct first, then wrong ones; keeps 3 (or n) distinct, then shuffles */
+  function build(correct, wrongs, n = 3, pad) {
+    const out = [correct];
+    const ok = (w) => w && !out.includes(w) && +String(w).replace(/^[a-z] = /, "").replace(/[^0-9.\-]/g, "") > 0;
+    for (const w of wrongs) if (out.length < n && ok(w)) out.push(w);
+    let k = 1;
+    while (out.length < n && pad) { const w = pad(k++); if (ok(w)) out.push(w); if (k > 40) break; }
+    const opts = shuffle(out);
+    return { opts, ans: opts.indexOf(correct) };
+  }
+  const steps = (lines) => lines.map((l) => `<div class="line">${l}</div>`).join("");
+
+  const ITEMS = [["identical notebooks", "notebooks"], ["bottles of the same green tea", "bottles"], ["packets of the same seaweed snack", "packets"], ["identical phone cables", "cables"], ["tubs of the same ice cream", "tubs"]];
+  const GEN = {
+    /* 5.1 direct: unitary method for cost */
+    cost() {
+      const [long, short] = pick(ITEMS), u = pick([1.2, 1.5, 2.4, 0.8, 3.5, 2.25, 1.6, 4.5]);
+      let a = R(3, 8), b; do { b = R(2, 15); } while (b === a);
+      const p = r2(a * u), ans = r2(u * b);
+      const o = build(money(ans), [money(p * a / b), money(p + (b - a)), money(p * b)], 3, (k) => money(ans + k * u));
+      return { kind: "Direct proportion", q: `${a} ${long} cost ${money(p)}. How much do ${b} of them cost?`, ...o,
+        work: steps([arrow(`${a} ${short}`, money(p)), arrow(`1 ${short.replace(/s$/, "")}`, `${money(p)} ÷ ${a} = ${money(u)}`), arrow(`${b} ${short}`, `${money(u)} × ${b} = <b>${money(ans)}</b>`)]) };
+    },
+    /* 5.1 direct: recipes */
+    recipe() {
+      const thing = pick([["pancakes", "flour", "g"], ["cupcakes", "sugar", "g"], ["bowls of soup", "water", "ml"], ["cups of bubble tea", "milk", "ml"]]);
+      const s = pick([4, 6, 8, 10]), per = pick(thing[2] === "g" ? [15, 20, 25, 30, 12.5] : [150, 120, 175, 250]);
+      let t; do { t = R(3, 18); } while (t === s);
+      const q0 = s * per, ans = per * t, u = thing[2];
+      const o = build(`${num(ans)} ${u}`, [`${num(q0 * s / t)} ${u}`, `${num(q0 + (t - s))} ${u}`, `${num(q0 * t)} ${u}`], 3, (k) => `${num(ans + k * per)} ${u}`);
+      return { kind: "Direct proportion", q: `A recipe for ${s} ${thing[0]} uses ${num(q0)} ${u} of ${thing[1]}. How much ${thing[1]} is needed for ${t} ${thing[0]}?`, ...o,
+        work: steps([arrow(`${s} ${thing[0]}`, `${num(q0)} ${u}`), arrow(`1`, `${num(q0)} ÷ ${s} = ${num(per)} ${u}`), arrow(`${t} ${thing[0]}`, `${num(per)} × ${t} = <b>${num(ans)} ${u}</b>`)]) };
+    },
+    /* 5.1 direct: find the quantity from the money */
+    reverse() {
+      const k = pick([2.4, 3.2, 1.8, 4, 2.5, 6]), m = R(2, 6), p = r2(k * m), want = R(3, 12);
+      const c = r2(k * want), food = pick(["rice", "potatoes", "grapes", "cashew nuts"]);
+      const o = build(`${num(want)} kg`, [`${num(p * c / m)} kg`, `${num(c / m)} kg`, `${num(want + 1)} kg`], 3, (j) => `${num(want + j + 1)} kg`);
+      return { kind: "Direct proportion", q: `${m} kg of ${food} cost ${money(p)}. What mass of ${food} can you buy with ${money(c)}?`, ...o,
+        work: steps([arrow(money(p), `${m} kg`), arrow("$1", `${m} ÷ ${num(p)} kg`), arrow(money(c), `${m} ÷ ${num(p)} × ${num(c)} = <b>${num(want)} kg</b>`)]) };
+    },
+    /* 5.1 direct: maximum number (round down) */
+    maxServe() {
+      const n = pick([2, 4, 5]), per = pick([35, 45, 60, 75, 85, 70]), total = n * per;
+      let have, raw; do { have = pick([500, 600, 750, 900, 1000, 1200]); raw = have / per; } while (raw - Math.floor(raw) < .35 || Number.isInteger(raw));
+      const ans = Math.floor(raw), what = pick([["smoothies", "yoghurt", "ml"], ["servings of laksa", "coconut milk", "ml"], ["mugs of hot chocolate", "milk", "ml"]]);
+      const o = build(`${ans}`, [`${ans + 1}`, `${num(raw)}`, `${Math.round(have / total)}`], 3, (k) => `${ans - k}`);
+      return { kind: "Direct proportion", q: `A recipe for ${n} ${what[0]} uses ${total} ${what[2]} of ${what[1]}. What is the <b>maximum</b> number of ${what[0]} you can make with ${have} ${what[2]}?`, ...o,
+        work: steps([arrow(`${total} ${what[2]}`, `${n} ${what[0]}`), arrow(`1 ${what[2]}`, `${n} ÷ ${total}`), arrow(`${have} ${what[2]}`, `${n} ÷ ${total} × ${have} = ${num(raw)}`), `Round <b>down</b>: there is not enough for another one, so the maximum is <b>${ans}</b>.`]) };
+    },
+    /* 5.2 inverse: helpers and time */
+    helpers() {
+      const job = pick(["set up the school hall", "paint the corridor mural", "pack the charity boxes", "clean the canteen"]);
+      let w, h, w2, tot; do { w = R(3, 8); h = R(3, 12); tot = w * h; w2 = R(2, 12); } while (w2 === w || !Number.isInteger(tot / w2 * 2));
+      const ans = tot / w2;
+      const o = build(`${num(ans)} h`, [`${num(h * w2 / w)} h`, `${num(h + (w - w2))} h`, `${num(tot * w2)} h`], 3, (k) => `${num(ans + k)} h`);
+      return { kind: "Inverse proportion", q: `${w} helpers take ${h} hours to ${job}. How long would ${w2} helpers take, working at the same rate?`, ...o,
+        work: steps([arrow(`${w} helpers`, `${h} h`), arrow(`1 helper`, `${h} × ${w} = ${tot} h`), arrow(`${w2} helpers`, `${tot} ÷ ${w2} = <b>${num(ans)} h</b>`), `More helpers, less time: multiply first, then divide.`]) };
+    },
+    /* 5.2 inverse: how long supplies last */
+    lasts() {
+      let n, d, m, tot; do { n = R(3, 10); d = R(4, 15); tot = n * d; m = R(2, 15); } while (m === n || tot % m);
+      const ans = tot / m, what = pick(["A tank of water", "A sack of rice", "A box of snacks"]);
+      const o = build(`${ans} days`, [`${num(d * m / n)} days`, `${d + n - m} days`, `${ans + 2} days`], 3, (k) => `${ans + k} days`);
+      return { kind: "Inverse proportion", q: `${what} can last ${n} campers for ${d} days. How many days will it last ${m} campers?`, ...o,
+        work: steps([arrow(`${n} campers`, `${d} days`), arrow(`1 camper`, `${d} × ${n} = ${tot} days`), arrow(`${m} campers`, `${tot} ÷ ${m} = <b>${ans} days</b>`)]) };
+    },
+    /* 5.2 inverse: how many people needed */
+    needed() {
+      let w, h, h2, tot; do { w = R(3, 9); h = R(4, 12); tot = w * h; h2 = R(2, 10); } while (h2 === h || tot % h2);
+      const ans = tot / h2;
+      const o = build(`${ans} workers`, [`${num(w * h2 / h)} workers`, `${w + h - h2} workers`, `${ans + 1} workers`], 3, (k) => `${ans + k + 1} workers`);
+      return { kind: "Inverse proportion", q: `${w} workers can tile a floor in ${h} hours. How many workers are needed to tile it in ${h2} hours?`, ...o,
+        work: steps([arrow(`${h} h`, `${w} workers`), arrow(`1 h`, `${w} × ${h} = ${tot} workers`), arrow(`${h2} h`, `${tot} ÷ ${h2} = <b>${ans} workers</b>`)]) };
+    },
+    /* 5.2 inverse: sharing a fixed cost */
+    share() {
+      let tot, a, b; do { tot = pick([60, 72, 84, 90, 96, 120, 144, 180]); a = R(3, 8); b = R(2, 12); } while (a === b || tot % a || tot % b);
+      const each = tot / a, ans = tot / b;
+      const o = build(money(ans), [money(each * b / a), money(each + (a - b)), money(tot)], 3, (k) => money(ans + k));
+      return { kind: "Inverse proportion", q: `When ${a} friends share the cost of a birthday cake equally, each pays ${money(each)}. How much does each pay if ${b} friends share it?`, ...o,
+        work: steps([arrow(`${a} friends`, `${money(each)} each`), arrow(`1 friend`, `${money(each)} × ${a} = ${money(tot)}`), arrow(`${b} friends`, `${money(tot)} ÷ ${b} = <b>${money(ans)}</b> each`)]) };
+    },
+    /* tables with one missing value */
+    tableInv() {
+      let k, xs; do { k = pick([24, 30, 36, 48, 60, 72]); xs = shuffle([2, 3, 4, 5, 6, 8, 10, 12].filter((x) => k % x === 0)).slice(0, 3).sort((a, b) => a - b); } while (xs.length < 3);
+      const ys = xs.map((x) => k / x), hide = R(0, 2), isX = Math.random() < .5;
+      const ans = isX ? xs[hide] : ys[hide], L = isX ? "b" : "a";
+      const cell = (v, i, row) => (i === hide && row === (isX ? "x" : "y") ? V(L) : v);
+      const j = (hide + 1) % 3, direct = isX ? xs[j] / ys[j] * ys[hide] : ys[j] / xs[j] * xs[hide];
+      const o = build(`${L} = ${ans}`, [`${L} = ${num(direct)}`, `${L} = ${ans * 2}`, `${L} = ${ans + 3}`], 3, (n) => `${L} = ${ans + n}`);
+      return { kind: "Inverse proportion", q: `Workers and time taken are in <b>inverse</b> proportion. Find ${V(L)}.<table><tr><th>Workers</th>${xs.map((x, i) => `<td>${cell(x, i, "x")}</td>`).join("")}</tr><tr><th>Hours</th>${ys.map((y, i) => `<td>${cell(y, i, "y")}</td>`).join("")}</tr></table>`, ...o,
+        work: steps([`Use a full column: ${xs[(hide + 1) % 3]} × ${ys[(hide + 1) % 3]} = ${k} (always the same)`, isX ? `${V(L)} = ${k} ÷ ${ys[hide]} = <b>${ans}</b>` : `${V(L)} = ${k} ÷ ${xs[hide]} = <b>${ans}</b>`]) };
+    },
+    tableDir() {
+      const k = pick([1.5, 2.5, 3, 4, 6, 7]), xs = shuffle([2, 4, 5, 6, 8, 10, 12]).slice(0, 3).sort((a, b) => a - b), ys = xs.map((x) => r2(k * x));
+      const hide = R(0, 2), isX = Math.random() < .5, ans = isX ? xs[hide] : ys[hide], L = isX ? "b" : "a";
+      const cell = (v, i, row) => (i === hide && row === (isX ? "x" : "y") ? V(L) : v);
+      const known = (hide + 1) % 3;
+      const o = build(`${L} = ${num(ans)}`, [`${L} = ${num(isX ? ys[hide] * k : xs[hide] / k)}`, `${L} = ${num(ans + (isX ? 1 : k))}`, `${L} = ${num(ans * 2)}`], 3, (j) => `${L} = ${num(ans + j * 2)}`);
+      return { kind: "Direct proportion", q: `Mass and cost are in <b>direct</b> proportion. Find ${V(L)}.<table><tr><th>Mass (kg)</th>${xs.map((x, i) => `<td>${cell(x, i, "x")}</td>`).join("")}</tr><tr><th>Cost ($)</th>${ys.map((y, i) => `<td>${cell(y, i, "y")}</td>`).join("")}</tr></table>`, ...o,
+        work: steps([`1 kg costs ${num(ys[known])} ÷ ${xs[known]} = $${num(k)}`, isX ? `${V(L)} = ${num(ys[hide])} ÷ ${num(k)} = <b>${num(ans)}</b>` : `${V(L)} = ${num(k)} × ${xs[hide]} = <b>${num(ans)}</b>`]) };
+    },
+    /* deciding: direct, inverse or neither */
+    situation() {
+      const S = [
+        ["The number of identical pens bought and the total cost", 0, "Twice as many pens cost twice as much."],
+        ["The number of workers and the time taken to build the same wall", 1, "Twice as many workers take half the time."],
+        ["A taxi fare ($4 to start, then $0.30 per km) and the distance travelled", 2, "The $4 starting charge means doubling the distance does not double the fare."],
+        ["The speed of a bus and the time taken for the same journey", 1, "Twice as fast takes half the time."],
+        ["A person's age and their height", 2, "Height does not grow in a fixed ratio with age."],
+        ["The number of people sharing a $150 bill equally and the amount each pays", 1, "Twice as many people pay half as much each."],
+        ["Court rental (1 h for $10, 2 h for $16, 3 h for $22) and the number of hours", 2, "2 hours is not 2 × $10, so the cost is not in direct proportion."],
+        ["The side length of a square and its perimeter", 0, "Perimeter = 4 × side, so doubling the side doubles the perimeter."],
+        ["The side length of a square and its area", 2, "Doubling the side makes the area 4 times as big, not 2 times."],
+        ["The number of taps filling the same tank and the time taken", 1, "More taps, less time, in the same ratio."],
+        ["The mass of cashew nuts sold at $4 per 100 g and their price", 0, "The price per gram stays the same."],
+        ["The number of hours worked at $12 per hour and the pay", 0, "Pay = 12 × hours."]
+      ];
+      const [s, a, why] = pick(S), L = ["DIRECT", "INVERSE", "NEITHER"];
+      return { kind: "Direct or inverse?", q: `${s}: are they in direct proportion, inverse proportion, or neither?`, opts: L.slice(), ans: a,
+        work: steps([`<b>${L[a].charAt(0) + L[a].slice(1).toLowerCase()}</b>. ${why}`]) };
+    },
+    tableKind() {
+      const t = R(0, 2), xs = [2, 4, 8];
+      let ys, why;
+      if (t === 0) { const k = pick([3, 5, 1.5, 6]); ys = xs.map((x) => r2(k * x)); why = `When ${V("x")} doubles, ${V("y")} doubles (${V("y")} ÷ ${V("x")} is always ${num(k)}).`; }
+      else if (t === 1) { const k = pick([48, 64, 96, 40]); ys = xs.map((x) => k / x); why = `When ${V("x")} doubles, ${V("y")} halves (${V("x")} × ${V("y")} is always ${k}).`; }
+      else { const k = pick([3, 5, 2]), c = pick([2, 4, 6]); ys = xs.map((x) => k * x + c); why = `${V("y")} goes up but does not double when ${V("x")} doubles (${ys[0]} → ${ys[1]}).`; }
+      return { kind: "Direct or inverse?", q: `How are ${V("x")} and ${V("y")} related?<table><tr><th>${V("x")}</th>${xs.map((x) => `<td>${x}</td>`).join("")}</tr><tr><th>${V("y")}</th>${ys.map((y) => `<td>${num(y)}</td>`).join("")}</tr></table>`,
+        opts: ["DIRECT", "INVERSE", "NEITHER"], ans: t, work: steps([why]) };
+    },
+    graphKind() {
+      const t = R(0, 2), W = 170, H = 110, ox = 18, oy = 96;
+      let path, why;
+      if (t === 0) { path = `M${ox} ${oy} L${W - 10} 14`; why = "A straight line through the origin: direct proportion."; }
+      else if (t === 1) { let d = ""; for (let x = 0.55; x <= 6; x += .15) { const px = ox + x * 24, py = oy - 46 / x * 1.6; d += (d ? "L" : "M") + px.toFixed(1) + " " + Math.max(8, py).toFixed(1); } path = d; why = "A curve that falls as it goes right, getting closer to the axes: inverse proportion."; }
+      else { path = `M${ox} ${oy - 34} L${W - 10} 14`; why = "A straight line that does not pass through the origin: not direct proportion (neither)."; }
+      const svg = `<svg class="mini" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="M${ox} 6 V${oy} H${W - 4}" stroke="#5d6585" stroke-width="2" fill="none"/><text x="${ox - 12}" y="${oy + 12}" font-size="11" fill="#5d6585">0</text><path d="${path}" stroke="#e8590c" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+      return { kind: "Direct or inverse?", q: `What does this graph show about the two quantities?${svg}`, opts: ["DIRECT", "INVERSE", "NEITHER"], ans: t, work: steps([why]) };
+    },
+    /* 5.1 value for money */
+    value() {
+      const prod = pick(["cornflakes", "mineral water", "laundry powder", "orange juice"]), unit = /water|juice/.test(prod) ? "ml" : "g";
+      let sA, sB, pA, pB, uA, uB;
+      do {
+        [sA, sB] = shuffle(unit === "g" ? [250, 300, 400, 500, 750] : [500, 750, 1000, 1500]).slice(0, 2);
+        const base = pick([0.9, 1.1, 1.2, 1.4, 0.75]);
+        pA = Math.round(base * sA / 100 * (0.92 + Math.random() * .16) * 20) / 20; pB = Math.round(base * sB / 100 * (0.92 + Math.random() * .16) * 20) / 20;
+        uA = pA / sA; uB = pB / sB;
+      } while (Math.abs(uA - uB) / Math.min(uA, uB) < .06);
+      const best = uA < uB ? 0 : 1, per = unit === "g" ? 100 : 100;
+      return { kind: "Value for money", q: `Which is better value for money? <b>Brand A:</b> ${sA} ${unit} for ${money(pA)} &nbsp; <b>Brand B:</b> ${sB} ${unit} for ${money(pB)}`, opts: ["BRAND A", "BRAND B"], ans: best,
+        work: steps([`Compare the cost of the same amount (${per} ${unit}):`, `A: ${money(pA)} ÷ ${sA} × ${per} = ${money(uA * per)} (to the nearest cent)`, `B: ${money(pB)} ÷ ${sB} × ${per} = ${money(uB * per)}`, `<b>Brand ${best ? "B" : "A"}</b> costs less for the same amount.`]) };
+    }
+  };
+
+  const LEVELS = [
+    { id: 1, name: "Direct proportion", desc: "Costs, recipes and the unitary method (5.1).", pool: ["cost", "recipe", "reverse", "cost", "recipe", "tableDir"], sky: ["#7cc8ff", "#d8f0ff"] },
+    { id: 2, name: "Inverse proportion", desc: "Workers, time and sharing (5.2).", pool: ["helpers", "lasts", "needed", "share", "tableInv"], sky: ["#ffb86b", "#ffe9c7"] },
+    { id: 3, name: "Direct or inverse?", desc: "Decide from words, tables and graphs; best value for money.", pool: ["situation", "tableKind", "graphKind", "value", "situation"], sky: ["#ff8fab", "#ffe0e9"] },
+    { id: 4, name: "Night delivery", desc: "Everything mixed, including the maximum-number questions.", pool: ["cost", "helpers", "maxServe", "value", "tableInv", "situation", "recipe", "needed", "graphKind", "tableDir", "maxServe", "lasts"], sky: ["#3b3f8f", "#9a8fe0"] }
+  ];
+  const GATES = 12;
+
+  /* =====================================================================
+     WORLD
+     ===================================================================== */
+  const W = 960, H = 540, GROUND = 488, PX = 230, GW = 86, RAD = 22;
+  const cv = $("cv"), ctx = cv.getContext("2d");
+  let scale = 1;
+  function fit() {
+    const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.max(320, Math.round(r.width * dpr)); cv.height = Math.round(cv.width * 9 / 16); scale = cv.width / W;
+  }
+  window.addEventListener("resize", () => { if (!$("scrPlay").hidden) fit(); });
+
+  const hash = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+  const LAYOUT = { 3: [[78, 176], [212, 310], [346, 444]], 2: [[120, 236], [290, 406]] };
+  const GATE_COLS = [["#ffa8c8", "#f06595"], ["#8cc8ff", "#4c9be8"], ["#9fe6a0", "#51b863"], ["#ffd98a", "#f2a93b"], ["#c8a8ff", "#9775fa"]];
+  const POS = { 3: ["Top", "Middle", "Bottom"], 2: ["Top", "Bottom"] };
+
+  let st = null, raf = 0, last = 0;
+  function start(mode, level) {
+    const pool = shuffle(level.pool.slice());
+    const gates = [];
+    const spacing = 860;
+    for (let i = 0; i < GATES; i++) {
+      const q = GEN[pool[i % pool.length]]();
+      const lay = LAYOUT[q.opts.length].map(([a, b]) => { const sh = (hash(i + level.id * 13) - .5) * 30; return [a + sh, b + sh]; });
+      gates.push({ x: 1180 + i * spacing, q, open: lay, col: GATE_COLS[i % GATE_COLS.length], done: false, pickIdx: null, ok: null, bumped: false });
+    }
+    st = { mode, level, gates, i: 0, cam: 0, speed: mode === "slow" ? 66 : 95, y: 250, vy: 0, flapT: 0, hearts: 5, max: 5, correct: 0, streak: 0, score: 0, ghost: 0,
+      started: false, paused: false, over: false, endT: 0, parts: [], pops: [], t: 0, log: [] };
+    GK.show("scrPlay"); fit();
+    $("work").innerHTML = ""; overlay("Tap or press Space to fly", "Read the question first. The openings are listed on the right.");
+    showQ(); cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop);
+  }
+  function overlay(a, b) { const o = $("overlay"); o.hidden = !a; o.innerHTML = a ? `<div>${a}${b ? `<small>${b}</small>` : ""}</div>` : ""; }
+  function showQ() {
+    const g = st.gates[st.i];
+    if (!g) { $("qText").innerHTML = "🏁 All gates done. Fly to the finish!"; $("chips").innerHTML = ""; $("gateNo").textContent = "✓"; return; }
+    $("gateNo").textContent = `${st.i + 1}/${GATES}`;
+    $("qText").innerHTML = `<div style="font-size:12px;opacity:.7;font-weight:800;text-transform:uppercase;letter-spacing:.06em">${g.q.kind}</div>${g.q.q}`;
+    $("chips").innerHTML = g.q.opts.map((o, k) => `<div class="chip"><small>${POS[g.q.opts.length][k]}</small>${o.replace(/^([a-z]) = /, '<i class="m">$1</i> = ')}</div>`).join("");
+  }
+  function flap() {
+    if (!st || st.over) return;
+    if (st.paused) return togglePause();
+    if (!st.started) { st.started = true; overlay(""); }
+    st.vy = -330; st.flapT = .25;
+  }
+  function togglePause() {
+    if (!st || st.over || !st.started) return;
+    st.paused = !st.paused; overlay(st.paused ? "Paused" : "", st.paused ? "Press P or tap to carry on" : ""); $("pauseBtn").textContent = st.paused ? "▶" : "⏸";
+  }
+
+  /* ---------- update ---------- */
+  function update(dt) {
+    st.t += dt;
+    if (!st.started || st.paused) { if (!st.started) st.y = 250 + Math.sin(st.t * 2.4) * 8; return; }
+    if (st.over) return;
+    st.cam += st.speed * dt;
+    st.vy = Math.min(420, st.vy + 820 * dt); st.y += st.vy * dt; st.flapT = Math.max(0, st.flapT - dt);
+    if (st.y < RAD) { st.y = RAD; st.vy = 40; }
+    if (st.y > GROUND - RAD) { st.y = GROUND - RAD; st.vy = -260; puff(PX, GROUND - 4, "#ffffff", 6); }
+    st.ghost = Math.max(0, st.ghost - dt);
+    const wx = st.cam + PX, g = st.gates[st.i];
+    if (g) {
+      // wall bump while inside the gate
+      if (!st.ghost && wx + RAD * .7 > g.x && wx - RAD * .7 < g.x + GW && !inOpen(g, st.y)) {
+        g.bumped = true; st.ghost = 1.4; loseHeart(); MI.sound("bad"); puff(PX, st.y, "#c9cdf2", 14); st.vy = -120;
+      }
+      if (wx >= g.x + GW / 2 && !g.done) judge(g);
+    }
+    if (st.i >= GATES && !st.endT) st.endT = st.t + 2.2;
+    if (st.endT && st.t > st.endT) finish(true);
+    // particles
+    st.parts.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.g || 0) * dt; p.life -= dt; });
+    st.parts = st.parts.filter((p) => p.life > 0);
+    st.pops.forEach((p) => { p.y -= 40 * dt; p.life -= dt; });
+    st.pops = st.pops.filter((p) => p.life > 0);
+  }
+  const inOpen = (g, y) => g.open.findIndex(([a, b]) => y - RAD * .8 > a && y + RAD * .8 < b) >= 0;
+  function judge(g) {
+    g.done = true;
+    const idx = g.open.findIndex(([a, b]) => st.y > a && st.y < b);
+    g.pickIdx = idx; g.ok = !g.bumped && idx === g.q.ans;
+    const right = g.q.opts[g.q.ans];
+    if (g.ok) {
+      st.correct++; st.streak++; const pts = 100 + 20 * (st.streak - 1); st.score += pts;
+      MI.sound("good"); burst(PX, st.y); st.pops.push({ x: PX + 30, y: st.y - 30, txt: "+" + pts, col: "#2b9348", life: 1.2 });
+      if (st.streak % 3 === 0 && st.hearts < st.max) { st.hearts++; st.pops.push({ x: PX - 10, y: st.y - 60, txt: "+❤", col: "#e5484d", life: 1.4 }); }
+    } else {
+      st.streak = 0;
+      if (!g.bumped) { loseHeart(); MI.sound("bad"); puff(PX, st.y, "#ffb3c1", 12); }
+    }
+    const head = g.ok ? "✓ Correct!" : g.bumped ? `✗ Bonk! You hit the gate. The answer was <b>${right}</b>.` : idx < 0 ? `✗ Missed. The answer was <b>${right}</b>.` : `✗ Not that one. The answer was <b>${right}</b>.`;
+    $("work").innerHTML = `<div class="feedback-box ${g.ok ? "good" : "bad"}"><div class="head">Gate ${st.i + 1}: ${head}</div>${g.q.work}</div>`;
+    st.log.push({ q: g.q, ok: g.ok, picked: idx >= 0 && !g.bumped ? g.q.opts[idx] : "—" });
+    st.i++; showQ();
+    if (st.hearts <= 0) setTimeout(() => finish(false), 700);
+  }
+  function loseHeart() { st.hearts = Math.max(0, st.hearts - 1); }
+  function burst(x, y) { for (let k = 0; k < 18; k++) { const a = Math.random() * Math.PI * 2, s = 60 + Math.random() * 160; st.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: 120, life: .7 + Math.random() * .4, col: pick(["#ffd43b", "#ff8fab", "#8fd3ff", "#b2f2bb"]), star: true, r: 4 + Math.random() * 4 }); } }
+  function puff(x, y, col, n) { for (let k = 0; k < n; k++) { const a = Math.random() * Math.PI * 2, s = 30 + Math.random() * 80; st.parts.push({ x, y, vx: Math.cos(a) * s - 40, vy: Math.sin(a) * s, life: .5 + Math.random() * .3, col, r: 5 + Math.random() * 6 }); } }
+
+  /* ---------- drawing ---------- */
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function draw() {
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    const L = st.level, night = L.id === 4;
+    // sky
+    const sky = ctx.createLinearGradient(0, 0, 0, GROUND); sky.addColorStop(0, L.sky[0]); sky.addColorStop(1, L.sky[1]);
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    // sun or moon
+    const sx = 780 - (st.cam * .02) % 60, sy = 96;
+    const glow = ctx.createRadialGradient(sx, sy, 10, sx, sy, 110); glow.addColorStop(0, night ? "rgba(255,255,230,.5)" : "rgba(255,246,190,.85)"); glow.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = glow; ctx.fillRect(sx - 120, sy - 120, 240, 240);
+    ctx.fillStyle = night ? "#fffbe6" : "#fff3b0"; ctx.beginPath(); ctx.arc(sx, sy, night ? 30 : 38, 0, 7); ctx.fill();
+    if (night) { ctx.fillStyle = "#fff"; for (let k = 0; k < 60; k++) { const x = (hash(k) * W * 1.3 - st.cam * .03) % W, y = hash(k + 99) * 300; ctx.globalAlpha = .4 + .5 * Math.abs(Math.sin(st.t + k)); ctx.fillRect((x + W) % W, y, 2, 2); } ctx.globalAlpha = 1; }
+    // far hills
+    ctx.fillStyle = night ? "#4b4f9e" : "rgba(120,170,160,.55)";
+    ctx.beginPath(); ctx.moveTo(0, GROUND);
+    for (let x = 0; x <= W; x += 20) { const wx = x + st.cam * .12; ctx.lineTo(x, 360 - 40 * Math.sin(wx / 170) - 25 * Math.sin(wx / 71)); }
+    ctx.lineTo(W, GROUND); ctx.fill();
+    // clouds
+    for (let k = 0; k < 7; k++) {
+      const span = W + 400, x = ((hash(k) * span - st.cam * (.2 + hash(k + 5) * .15) - st.t * 6) % span + span) % span - 200, y = 40 + hash(k + 20) * 180, s = .6 + hash(k + 40) * .7;
+      ctx.fillStyle = night ? "rgba(255,255,255,.18)" : "rgba(255,255,255,.85)";
+      [[0, 0, 34], [30, -12, 28], [58, 0, 30], [26, 10, 30]].forEach(([dx, dy, r]) => { ctx.beginPath(); ctx.arc(x + dx * s, y + dy * s, r * s, 0, 7); ctx.fill(); });
+    }
+    // city blocks
+    const bw = 64, off = st.cam * .35;
+    for (let k = Math.floor(off / bw) - 1; k < Math.floor(off / bw) + W / bw + 2; k++) {
+      const x = k * bw - off, h = 70 + hash(k) * 120, top = GROUND - h;
+      ctx.fillStyle = night ? "#2a2d6b" : ["#a9c7d8", "#b8d4c8", "#c8c1dd", "#d8c7b8"][Math.floor(hash(k + 3) * 4)];
+      rr(x + 4, top, bw - 10, h + 4, 6); ctx.fill();
+      ctx.fillStyle = night ? "rgba(255,224,102,.75)" : "rgba(255,255,255,.55)";
+      for (let wy = top + 12; wy < GROUND - 14; wy += 16) for (let wx2 = x + 12; wx2 < x + bw - 14; wx2 += 13) if (hash(k * 31 + wy + wx2) > (night ? .45 : .2)) ctx.fillRect(wx2, wy, 6, 8);
+    }
+    // ground
+    const gr = ctx.createLinearGradient(0, GROUND, 0, H); gr.addColorStop(0, night ? "#2f9e44" : "#69db7c"); gr.addColorStop(1, night ? "#1b5e2a" : "#37b24d");
+    ctx.fillStyle = gr; ctx.fillRect(0, GROUND, W, H - GROUND);
+    ctx.fillStyle = night ? "#40c057" : "#8ce99a";
+    for (let k = Math.floor(st.cam / 26) - 1; k < Math.floor(st.cam / 26) + W / 26 + 2; k++) { const x = k * 26 - st.cam; ctx.beginPath(); ctx.moveTo(x, GROUND + 2); ctx.lineTo(x + 6, GROUND - 7 - hash(k) * 6); ctx.lineTo(x + 12, GROUND + 2); ctx.fill(); if (hash(k + 7) > .8) { ctx.fillStyle = pick(["#fff", "#ffd43b", "#ff8fab"]); ctx.beginPath(); ctx.arc(x + 14, GROUND + 18 + hash(k) * 20, 3, 0, 7); ctx.fill(); ctx.fillStyle = night ? "#40c057" : "#8ce99a"; } }
+    // finish banner
+    const fx = 1180 + GATES * 860 - 300 - st.cam;
+    if (fx < W + 100) { for (let y = 0; y < GROUND; y += 30) for (let c = 0; c < 2; c++) { ctx.fillStyle = (Math.floor(y / 30) + c) % 2 ? "#1f2547" : "#fff"; ctx.fillRect(fx + c * 15, y, 15, 30); } ctx.font = "900 34px system-ui"; ctx.fillStyle = "#1f2547"; ctx.fillText("FINISH", fx + 46, 220); }
+    // gates
+    st.gates.forEach((g, gi) => { const x = g.x - st.cam; if (x > -GW - 60 && x < W + 60) drawGate(g, x, gi === st.i); });
+    // particles
+    st.parts.forEach((p) => { ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 2)); ctx.fillStyle = p.col; if (p.star) starShape(p.x, p.y, p.r); else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); } });
+    ctx.globalAlpha = 1;
+    drawMochi();
+    st.pops.forEach((p) => { ctx.globalAlpha = Math.min(1, p.life * 1.5); ctx.font = "900 26px system-ui"; ctx.fillStyle = p.col; ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.strokeText(p.txt, p.x, p.y); ctx.fillText(p.txt, p.x, p.y); });
+    ctx.globalAlpha = 1;
+    drawHUD();
+  }
+  function starShape(x, y, r) { ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr2 = k % 2 ? r * .45 : r; ctx.lineTo(x + rr2 * Math.cos(a), y + rr2 * Math.sin(a)); } ctx.fill(); }
+  function drawGate(g, x, current) {
+    const [c1, c2] = g.col, segs = [];
+    let y = 0; g.open.forEach(([a, b]) => { segs.push([y, a]); y = b; }); segs.push([y, GROUND]);
+    segs.forEach(([a, b]) => {
+      if (b - a < 4) return;
+      const gr = ctx.createLinearGradient(x, 0, x + GW, 0); gr.addColorStop(0, c2); gr.addColorStop(.35, c1); gr.addColorStop(.7, c1); gr.addColorStop(1, c2);
+      ctx.fillStyle = gr; rr(x, a - 10, GW, b - a + 20, 18); ctx.fill();
+      ctx.strokeStyle = "rgba(31,37,71,.25)"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,.45)"; rr(x + 12, a - 4, 10, Math.max(0, b - a + 8), 5); ctx.fill();
+      // cloud puffs at the edges of the openings
+      ctx.fillStyle = "#fff";
+      [[a, -1], [b, 1]].forEach(([yy, s]) => { if (yy <= 2 || yy >= GROUND - 2) return; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x + 14 + k * 29, yy - s * 8, 10, 0, 7); ctx.fill(); } });
+    });
+    // answer badges
+    g.open.forEach(([a, b], k) => {
+      const cy = (a + b) / 2, label = g.q.opts[k];
+      ctx.font = "800 21px system-ui";
+      const tw = Math.max(70, measure(label) + 26), bx = x + GW / 2 - tw / 2, pulse = current && !g.done ? 1 + Math.sin(st.t * 4) * .03 : 1;
+      let bg = "#ffffff", bd = "#1f2547", fg = "#1f2547";
+      if (g.done && k === g.q.ans) { bg = "#d3f9d8"; bd = "#2b9348"; fg = "#2b9348"; }
+      else if (g.done && k === g.pickIdx && !g.ok) { bg = "#ffe3e8"; bd = "#e5484d"; fg = "#c92a2a"; }
+      ctx.save(); ctx.translate(x + GW / 2, cy); ctx.scale(pulse, pulse); ctx.translate(-(x + GW / 2), -cy);
+      ctx.fillStyle = "rgba(0,0,0,.12)"; rr(bx + 2, cy - 19, tw, 40, 14); ctx.fill();
+      ctx.fillStyle = bg; rr(bx, cy - 21, tw, 40, 14); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = bd; ctx.stroke();
+      ctx.fillStyle = fg; ctx.textBaseline = "middle"; drawLabel(label, x + GW / 2, cy + 1);
+      ctx.restore();
+    });
+    ctx.textBaseline = "alphabetic";
+  }
+  function measure(s) { const m = s.match(/^([a-z]) = (.*)$/); if (!m) return ctx.measureText(s).width; ctx.font = "italic 700 23px 'Times New Roman'"; const a = ctx.measureText(m[1]).width; ctx.font = "800 21px system-ui"; return a + ctx.measureText(" = " + m[2]).width; }
+  function drawLabel(s, cx, cy) {
+    const m = s.match(/^([a-z]) = (.*)$/); ctx.textAlign = "left";
+    if (!m) { ctx.font = "800 21px system-ui"; ctx.textAlign = "center"; ctx.fillText(s, cx, cy); return; }
+    const w = measure(s); let x = cx - w / 2;
+    ctx.font = "italic 700 23px 'Times New Roman'"; ctx.fillText(m[1], x, cy); x += ctx.measureText(m[1]).width;
+    ctx.font = "800 21px system-ui"; ctx.fillText(" = " + m[2], x, cy);
+  }
+  function drawMochi() {
+    const x = PX, y = st.y, tilt = Math.max(-.45, Math.min(.6, st.vy / 600));
+    ctx.save(); ctx.translate(x, y); ctx.rotate(tilt);
+    if (st.ghost && Math.floor(st.t * 12) % 2) ctx.globalAlpha = .35;
+    // trail
+    // wings
+    const flapA = st.flapT > 0 ? Math.sin(st.t * 40) * .8 : Math.sin(st.t * 6) * .2;
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#f2b8c6"; ctx.lineWidth = 2;
+    ctx.save(); ctx.translate(-8, -6); ctx.rotate(-.6 - flapA); ctx.beginPath(); ctx.ellipse(-12, 0, 15, 8, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+    // body
+    ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.beginPath(); ctx.ellipse(2, 4, RAD + 4, RAD - 1, 0, 0, 7); ctx.fill();
+    const bg = ctx.createRadialGradient(-6, -8, 4, 0, 0, RAD + 6); bg.addColorStop(0, "#fff5f8"); bg.addColorStop(1, "#ffc2d4");
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(0, 0, RAD + 4, RAD - 2, 0, 0, 7); ctx.fill(); ctx.strokeStyle = "#f08aa8"; ctx.lineWidth = 2; ctx.stroke();
+    // face
+    ctx.fillStyle = "#2b2233"; [[4, -2], [17, -2]].forEach(([ex, ey]) => { ctx.beginPath(); ctx.ellipse(ex, ey, 3.2, 3.8, 0, 0, 7); ctx.fill(); });
+    ctx.fillStyle = "#fff"; [[5, -3.5], [18, -3.5]].forEach(([ex, ey]) => { ctx.beginPath(); ctx.arc(ex, ey, 1.2, 0, 7); ctx.fill(); });
+    ctx.fillStyle = "rgba(255,120,150,.55)"; [[-2, 5], [23, 5]].forEach(([ex, ey]) => { ctx.beginPath(); ctx.ellipse(ex, ey, 4, 2.6, 0, 0, 7); ctx.fill(); });
+    ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(8, 5); ctx.quadraticCurveTo(10.5, 8, 13, 5); ctx.quadraticCurveTo(15.5, 8, 18, 5); ctx.stroke();
+    // front wing
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#f2b8c6"; ctx.save(); ctx.translate(-4, 2); ctx.rotate(-.3 + flapA); ctx.beginPath(); ctx.ellipse(-12, 0, 14, 7, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+    // mail bag
+    ctx.fillStyle = "#e8590c"; rr(-16, 10, 16, 12, 3); ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillRect(-12, 14, 8, 2);
+    ctx.restore();
+  }
+  function drawHUD() {
+    // hearts
+    for (let k = 0; k < st.max; k++) { ctx.font = "26px system-ui"; ctx.globalAlpha = k < st.hearts ? 1 : .25; ctx.fillText("❤️", 18 + k * 32, 40); }
+    ctx.globalAlpha = 1;
+    // progress dots
+    const x0 = W / 2 - GATES * 13;
+    st.gates.forEach((g, k) => { ctx.beginPath(); ctx.arc(x0 + k * 26 + 13, 30, 8, 0, 7); ctx.fillStyle = !g.done ? (k === st.i ? "#fff" : "rgba(255,255,255,.45)") : g.ok ? "#2b9348" : "#e5484d"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(31,37,71,.5)"; ctx.stroke(); });
+    // score
+    ctx.font = "900 22px system-ui"; ctx.textAlign = "left"; ctx.fillStyle = "#1f2547"; ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 4;
+    const s = `★ ${st.score}`; ctx.strokeText(s, 18, 76); ctx.fillText(s, 18, 76);
+    if (st.streak >= 2) { const t = `${st.streak} in a row!`; ctx.font = "800 16px system-ui"; ctx.strokeText(t, 18, 100); ctx.fillStyle = "#e8590c"; ctx.fillText(t, 18, 100); }
+  }
+
+  function loop(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (st) { update(dt); draw(); }
+    if (st && !st.over) raf = requestAnimationFrame(loop);
+  }
+
+  /* ---------- end ---------- */
+  function finish(made) {
+    if (st.over) return; st.over = true; cancelAnimationFrame(raf); draw();
+    const c = st.correct, stars = c >= 11 ? 3 : c >= 9 ? 2 : c >= 6 ? 1 : 0;
+    const review = `<h2 style="margin-top:30px">Every gate and its working</h2><div class="review">${st.log.map((l, i) => `<div class="card"><b>${l.ok ? "✅" : "❌"} Gate ${i + 1} · ${l.q.kind}</b><div style="margin:4px 0">${l.q.q}</div><div class="reason">You chose: ${l.picked} · Answer: ${l.q.opts[l.q.ans]}</div>${l.q.work}</div>`).join("")}</div>`;
+    GK.finish({ game: "mochi-flight", level: st.level.id, stars, title: made ? (stars ? "📮 Delivered!" : "You made it to the finish!") : "Mochi needs a rest!",
+      starNote: "⭐ 6 gates · ⭐⭐ 9 gates · ⭐⭐⭐ 11 gates right.",
+      statsHTML: `<div class="pill"><small>Gates right</small>${c} / ${GATES}</div><div class="pill"><small>Score</small>${st.score}</div><div class="pill"><small>Hearts left</small>${st.hearts}</div>`, reviewHTML: review });
+  }
+
+  /* ---------- input ---------- */
+  cv.addEventListener("pointerdown", (e) => { e.preventDefault(); flap(); });
+  document.addEventListener("keydown", (e) => {
+    if (!st || $("scrPlay").hidden) return;
+    if ([" ", "ArrowUp", "w", "W"].includes(e.key)) { e.preventDefault(); flap(); }
+    if (e.key === "p" || e.key === "P" || e.key === "Escape") togglePause();
+  });
+  $("pauseBtn").onclick = (e) => { e.stopPropagation(); togglePause(); };
+  $("quitBtn").onclick = (e) => { e.stopPropagation(); if (st && !st.over) finish(false); };
+  document.addEventListener("visibilitychange", () => { if (document.hidden && st && st.started && !st.paused && !st.over) togglePause(); });
+
+  GK.setup({
+    game: "mochi-flight",
+    modes: [
+      { id: "normal", label: "🍡 Normal speed", desc: "About 9 seconds to work out each gate. Earn ⭐ and squishies." },
+      { id: "slow", label: "🐢 Slow and steady", desc: "More thinking time for each gate. Still earns ⭐." }
+    ],
+    levels: LEVELS, onStart: start
+  });
+  window.__mf = { GEN, LEVELS, get st() { return st; }, judge, flap };
+})();
+</script>
+</body>
+</html>
