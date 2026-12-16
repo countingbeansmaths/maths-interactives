@@ -52,6 +52,9 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   $("tip").innerHTML = SQUISH.iosTip();
+  // ?preview shows every squishy for this visit only; nothing is saved and real stars are unchanged
+  const preview = new URLSearchParams(location.search).has("preview");
+  if (preview) document.querySelector(".sq-top").insertAdjacentHTML("beforebegin", `<div class="card" style="margin-bottom:16px;background:#fff8e6;border-color:#ffd66b;text-align:center;font-weight:700">👀 Preview: every squishy is shown for this visit only. No stars are saved or changed.</div>`);
   const t = SQUISH.total(), L = SQUISH.LIST, got = SQUISH.unlocked(t), nx = SQUISH.next(t);
   $("tot").innerHTML = `⭐ ${t} <small>stars · ${got.length} of ${L.length} squishies</small>`;
   const prev = got.length ? got[got.length - 1].at : 0;
@@ -67,7 +70,7 @@
   $("from").innerHTML = rows.map((r) => `<tr><td>Ch ${r.g.chapter} · <a href="${r.g.path}">${r.g.title}</a></td><td>⭐ ${r.lv}</td></tr>`).join("");
 
   $("grid").innerHTML = L.map((q, i) => {
-    const has = t >= q.at;
+    const has = preview || t >= q.at;
     return `<div class="sq-card ${has ? "" : "locked"}" data-i="${i}">${SQUISH.svg(q, !has)}
       ${has ? `<b>${q.name}</b><span>Unlocked at ⭐ ${q.at}</span>` : `<b class="lock">🔒 ???</b><span>Unlocks at ⭐ ${q.at}</span>`}</div>`;
   }).join("");
