@@ -58,6 +58,7 @@
   let ctx = null;
   function tone(freq, start, dur, type = "sine", vol = 0.18) {
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
     const o = ctx.createOscillator();
     const g = ctx.createGain();
     o.type = type; o.frequency.value = freq;

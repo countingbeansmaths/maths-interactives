@@ -193,7 +193,13 @@
   /* play a squishy's reaction on its <svg> */
   function play(q, svgEl) {
     const r = R[q.id] || fallback;
-    if (soundOn()) { try { r.sound(); } catch (e) { /* audio blocked */ } }
+    if (soundOn()) {
+      try {
+        const c = ac();
+        if (c.state !== "running") c.resume().then(() => r.sound()).catch(() => {});  // browsers may start audio paused
+        else r.sound();
+      } catch (e) { /* audio blocked */ }
+    }
     if (busy.has(svgEl)) return;
     busy.add(svgEl);
     svgEl.style.transformOrigin = r.origin || "50% 85%";
