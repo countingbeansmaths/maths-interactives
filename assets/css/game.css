@@ -127,3 +127,5 @@ sup { line-height: 0; }
 .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .85em; line-height: 1.1; margin: 0 2px; }
 .fr > span:first-child { border-bottom: 2px solid currentColor; padding: 0 2px; }
 .serif { font-family: "Times New Roman", Times, serif; }
+.sq-part { position: fixed; pointer-events: none; z-index: 900; line-height: 1; }
+.sq-card svg { overflow: visible; }

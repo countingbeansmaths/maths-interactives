@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Squishies</title>
-<link rel="stylesheet" href="assets/css/site.css?v=19">
-<link rel="stylesheet" href="assets/css/game.css?v=19">
+<link rel="stylesheet" href="assets/css/site.css?v=20">
+<link rel="stylesheet" href="assets/css/game.css?v=20">
 <style>
   .sq-top { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 6px 0 22px; }
   @media (max-width: 760px) { .sq-top { grid-template-columns: 1fr; } }
@@ -43,10 +43,11 @@
   <div id="tip"></div>
 </div>
 
-<script src="assets/js/catalog.js?v=19"></script>
-<script src="assets/js/common.js?v=19"></script>
-<script src="assets/js/squishies.js?v=19"></script>
-<script src="assets/js/gamekit.js?v=19"></script>
+<script src="assets/js/catalog.js?v=20"></script>
+<script src="assets/js/common.js?v=20"></script>
+<script src="assets/js/squishies.js?v=20"></script>
+<script src="assets/js/gamekit.js?v=20"></script>
+<script src="assets/js/squish-play.js?v=20"></script>
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -72,8 +73,7 @@
   }).join("");
   $("grid").addEventListener("click", (e) => {
     const c = e.target.closest(".sq-card"); if (!c || c.classList.contains("locked")) return;
-    c.classList.remove("squish"); void c.offsetWidth; c.classList.add("squish");
-    MI.sound("pop"); GK.burst(c.querySelector("svg"), 8);
+    SQUISH.play(L[+c.dataset.i], c.querySelector("svg"));
   });
 })();
 </script>
