@@ -83,6 +83,13 @@
   .pit .explain .ansline { margin-top: 8px; font-size: 18px; font-weight: 800; }
   .pit .explain .ansline .mx { font-weight: 400; font-size: 1.15em; }
   .pit .cp-next { text-align: right; margin-top: 10px; }
+  .pit .diag { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+  .pit .diag li { display: flex; gap: 10px; align-items: flex-start; background: #fff; border-radius: 12px; padding: 8px 12px; font-size: 17px; line-height: 1.45; border: 2px solid var(--line); }
+  .pit .diag li > span { font-weight: 900; font-size: 18px; flex: none; }
+  .pit .diag li.ok { border-color: #b2e5c6; } .pit .diag li.ok > span { color: var(--good); }
+  .pit .diag li.no { border-color: #f5b8c1; } .pit .diag li.no > span { color: var(--bad); }
+  .pit .diag .mx { font-size: 1.1em; }
+  .pit .steps-btn { margin-top: 10px; font-size: 15px; padding: 8px 14px; }
   .touch { position: absolute; inset: auto 0 0 0; display: none; justify-content: space-between; padding: 10px; pointer-events: none; }
   .touch.on { display: flex; }
   .touch button { pointer-events: auto; width: 84px; height: 84px; border-radius: 50%; border: 0; background: rgba(255,255,255,.55); font-size: 30px; font-weight: 900; touch-action: none; }
@@ -195,8 +202,22 @@ function expandQ(a, ins, neg) {
   const mult = `(${sgnNum(a)})`;
   return { kind: "Expanding brackets", q: `Expand ${M(lhs)}.`, tpl: `${lhs} = {box}`, want: want(out), full: rhs,
     hint: neg && a === -1 ? `${M(`${MINUS}(…)`)} means ${M(`${MINUS}1 ×`)} each term, so <u>every</u> sign inside changes.` : `Multiply ${M(sgnNum(a))} by <u>each</u> term in the bracket, signs included.`,
-    work: steps([`${lhs}`, `= ${ins.map(([c, v]) => `${mult}(${term(c, v)})`).join(" + ")}`, `= <b>${rhs}</b>`]) };
+    work: steps([`${lhs}`, `= ${ins.map(([c, v]) => `${mult}(${term(c, v)})`).join(" + ")}`, `= <b>${rhs}</b>`]),
+    checks: ins.map(([c, v]) => {
+      const how = `${br(a)} × ${brT(c, v)} = ${term(a * c, v)}`, slips = [];
+      if (a === -1) slips.push({ val: c, msg: `A minus sign in front of a bracket changes <u>every</u> sign inside it: ${M(how)}.` });
+      if (v && a + c !== a * c) slips.push({ val: a + c, msg: `You added ${M(sgnNum(a))} and ${M(sgnNum(c))}. Multiply instead: ${M(how)}.` });
+      slips.push({ val: c, msg: `Did you multiply ${M(term(c, v))} by ${M(sgnNum(a))}? ${M(how)}.` });
+      slips.push({ val: -a * c, msg: `Check the sign: ${M(how)}, not ${M(plusT(-a * c, v))}. ${signRule(a, c)}` });
+      return { key: v, right: a * c, how, slips };
+    }) };
 }
+/* a number or term in brackets only when it is negative; +6 shown with its sign */
+const br = (n) => (n < 0 ? `(${sgnNum(n)})` : String(n));
+const brT = (c, v) => (c < 0 ? `(${term(c, v)})` : term(c, v));
+const plusT = (c, v) => (c > 0 ? "+" : "") + term(c, v);
+/* the sign rule for a × c, in words */
+const signRule = (a, c) => (a < 0 && c < 0 ? "Negative × negative = positive." : a < 0 || c < 0 ? "Negative × positive = negative." : "Positive × positive = positive.");
 const PAIRS = [["x", "y"], ["a", "b"], ["p", "q"], ["m", "n"]];
 const NAMES = ["Aisha", "Wei Jie", "Priya", "Farhan", "Mei Ling", "Ravi", "Nur", "Jun Hao", "Siti", "Arjun"];
 
@@ -217,6 +238,32 @@ function parseLin(raw) {
   if (dup) return { err: "Simplify: collect the like terms in your answer into one term each." };
   return out;
 }
+/* FEEDBACK ENGINE for typed expressions.
+   Layer 1: does a wrong term match a known mistake? Say exactly what went wrong.
+   Layer 2: otherwise check term by term: what is right, what is wrong, and the correct working for that term.
+   Layer 3: (in the panel) the full worked steps sit behind "Show me the steps". */
+function diagnose(got, checks) {
+  const name = (k) => (k ? `${V(k)}-term` : "number term");
+  const nzT = Object.entries(got).filter(([, c]) => c !== 0), keys = checks.map((c) => c.key);
+  const sum = checks.reduce((t, c) => t + c.right, 0);
+  if (checks.length > 1 && nzT.length === 1 && nzT[0][1] === sum && keys.includes(nzT[0][0]) && !checks.some((c) => c.key === nzT[0][0] && c.right === sum)) {
+    const parts = checks.map((c) => M(term(c.right, c.key))).join(" and ");
+    return [{ ok: false, layer: 1, msg: `${parts} are <u>not</u> like terms, so they can't be combined into ${M(term(sum, nzT[0][0]))}. Your answer should have ${checks.length} terms.` }];
+  }
+  const lines = [];
+  checks.forEach((c) => {
+    const g = got[c.key] || 0;
+    if (g === c.right) return lines.push({ ok: true, layer: 2, msg: `Your ${name(c.key)} ${M(term(g, c.key))} is right.` });
+    const slip = c.slips.find((x) => x.val === g && x.val !== c.right);
+    if (slip) return lines.push({ ok: false, layer: 1, msg: slip.msg });
+    if (!g) return lines.push({ ok: false, layer: 2, msg: `Your answer is missing the ${name(c.key)}: ${M(c.how)}.` });
+    lines.push({ ok: false, layer: 2, msg: `Check your ${name(c.key)}: ${M(c.how)}, but you wrote ${M(term(g, c.key))}.` });
+  });
+  nzT.filter(([k]) => !keys.includes(k)).forEach(([k, c]) => lines.push({ ok: false, layer: 2, msg: k ? `There is no ${V(k)}-term in this answer. Where did ${M(term(c, k))} come from?` : `There is no number term in this answer. Where did ${M(sgnNum(c))} come from?` }));
+  return lines;
+}
+/* show what the student typed, in maths style */
+const fmtTyped = (raw) => raw.replace(/[<>&*×·]/g, "").replace(/\s+/g, "").replace(/[−–—]/g, "-").replace(/([+-])/g, " $1 ").trim().replace(/^- /, "-").replace(/-/g, MINUS).replace(/[a-zA-Z]/g, (l) => V(l.toLowerCase()));
 const sameLin = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].every((k) => (a[k] || 0) === (b[k] || 0));
 const linStr = (w) => Object.entries(w).filter(([, c]) => c).map(([v, c]) => (c < 0 ? "-" : "+") + (Math.abs(c) === 1 && v ? "" : Math.abs(c)) + v).join("").replace(/^\+/, "");
 const want = (ts) => { const o = {}; ts.forEach(([c, v]) => (o[v] = (o[v] || 0) + c)); return o; };
@@ -291,7 +338,17 @@ const GEN = {
     const lhs = `${a}(${ex([[1, v], [b, ""]])}) ${sgn(c)} ${second}(${ex([[1, v], [d, ""]])})`, rhs = ex([[s, v], [k, ""]]);
     return { kind: "Expanding brackets", q: `Expand and simplify ${M(lhs)}.`, tpl: `${lhs} = {box}`, want: want([[s, v], [k, ""]]), full: rhs,
       hint: `Expand each bracket first (the second bracket is multiplied by ${M(sgnNum(c))}, sign included), then collect like terms.`,
-      work: steps([`${lhs}`, `= ${ex([[a, v], [a * b, ""], [c, v], [c * d, ""]])}`, `= <b>${rhs}</b>`]) };
+      work: steps([`${lhs}`, `= ${ex([[a, v], [a * b, ""], [c, v], [c * d, ""]])}`, `= <b>${rhs}</b>`]),
+      checks: [
+        { key: v, right: s, how: `${term(a, v)} + ${brT(c, v)} = ${term(s, v)}`, slips: [
+          { val: a - c, msg: `The second bracket is multiplied by ${M(sgnNum(c))}, sign included: ${M(`${br(c)} × ${V(v)} = ${term(c, v)}`)}. So ${M(`${term(a, v)} + ${brT(c, v)} = ${term(s, v)}`)}.` },
+          { val: 2, msg: `Multiply the ${V(v)} in <u>each</u> bracket: ${M(`${a} × ${V(v)} = ${term(a, v)}`)} and ${M(`${br(c)} × ${V(v)} = ${term(c, v)}`)}.` }] },
+        { key: "", right: k, how: `${a} × ${br(b)} + ${br(c)} × ${br(d)} = ${sgnNum(k)}`, slips: [
+          { val: a * b - c * d, msg: `Check the sign of ${M(`${br(c)} × ${br(d)}`)}: it is ${M(sgnNum(c * d))}. ${signRule(c, d)} So the number term is ${M(`${sgnNum(a * b)} + ${br(c * d)} = ${sgnNum(k)}`)}.` },
+          { val: a * b + d, msg: `Did you multiply ${M(sgnNum(d))} by ${M(sgnNum(c))}? ${M(`${br(c)} × ${br(d)} = ${sgnNum(c * d)}`)}.` },
+          { val: b + c * d, msg: `Did you multiply ${M(sgnNum(b))} by ${a}? ${M(`${a} × ${br(b)} = ${sgnNum(a * b)}`)}.` },
+          { val: b + d, msg: `Multiply the numbers inside each bracket too: ${M(`${a} × ${br(b)} = ${sgnNum(a * b)}`)} and ${M(`${br(c)} × ${br(d)} = ${sgnNum(c * d)}`)}.` }] }
+      ] };
   },
   wordExpr() {
     const [A, B, C] = shuffle(NAMES).slice(0, 3), k = R(2, 5), m = R(2, 9), more = Math.random() < .5, x = V("x"), cm = more ? m : -m;
@@ -889,7 +946,7 @@ function openPanel(o) {
           const got = parseLin($("cpIn").value);
           if (!got) { $("cpTries").textContent = `Type the whole answer, for example 3x ${MINUS} 6.`; $("cpIn").focus(); return; }
           if (got.err) { $("cpTries").textContent = got.err; $("cpIn").focus(); return; }
-          return judge(sameLin(got, inp.want), $("cpIn").value);
+          return judge(sameLin(got, inp.want), $("cpIn").value, null, got);
         }
         const raw = $("cpIn").value.replace(/[−–—]/g, "-").replace(/[^0-9.\-]/g, "");
         if (!/^-?(\d+\.?\d*|\.\d+)$/.test(raw)) { $("cpTries").textContent = "Type a number in the box."; $("cpIn").focus(); return; }
@@ -901,7 +958,7 @@ function openPanel(o) {
     } else pit.querySelectorAll(".choices button").forEach((b) => (b.onclick = () => { b.disabled = true; judge(+b.dataset.k === cur.mcq.ans, b.textContent, b); }));
     if (innerWidth < 760) pit.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-  const judge = (ok, said, btn) => {
+  const judge = (ok, said, btn, got) => {
     tries++;
     if (ok) {
       MI.sound("good");
@@ -915,13 +972,17 @@ function openPanel(o) {
     pit.querySelectorAll(".choices button").forEach((b, k) => { b.disabled = true; if (cur.mcq && k === cur.mcq.ans) b.classList.add("right"); });
     if ($("cpIn")) { const el = $("cpIn"); el.classList.remove("wrong"); void el.offsetWidth; el.classList.add("wrong"); el.disabled = true; $("cpGo").disabled = true; if ($("cpPm")) $("cpPm").disabled = true; }
     const more = cur.newQ && (cur.round || 1) < 4, prose = cur.mcq && cur.mcq.prose;
-    $("cpFb").innerHTML = `<div class="feedback-box bad explain"><div class="head">Not quite. Here's how to do it.</div>
-        <div class="hint"><b class="t">Key idea</b><div>${cur.hint}</div></div>
-        <div class="how"><b class="t">Steps</b>${cur.work}</div>
-        <div class="ansline">Correct answer: ${prose ? `<b>${cur.answerText}</b>` : `<b class="mx">${cur.answerText}</b>`}</div>
+    const diag = got && cur.checks ? diagnose(got, cur.checks) : null;
+    const answerLine = `<div class="ansline">Correct answer: ${prose ? `<b>${cur.answerText}</b>` : `<b class="mx">${cur.answerText}</b>`}</div>`;
+    $("cpFb").innerHTML = `<div class="feedback-box bad explain"><div class="head">Not quite.${got ? ` You wrote ${M(fmtTyped(said))}.` : ""}</div>
+        ${diag ? `<ul class="diag">${diag.map((l) => `<li class="${l.ok ? "ok" : "no"}"><span>${l.ok ? "✓" : "✗"}</span><div>${l.msg}</div></li>`).join("")}</ul>`
+               : `<div class="hint"><b class="t">Key idea</b><div>${cur.hint}</div></div>`}
+        <button class="btn ghost steps-btn" id="cpStepsBtn" type="button">📖 Show me the steps</button>
+        <div class="how" id="cpHow" hidden>${diag ? `<div class="hint" style="margin:0 0 8px"><b class="t">Key idea</b><div>${cur.hint}</div></div>` : ""}<b class="t">Steps</b>${cur.work}${answerLine}</div>
         ${!more && cur.newQ ? `<div style="margin-top:6px;font-weight:800">🙋 Put your hand up and ask your teacher about this one. You can carry on racing, but no power-up this time.</div>` : ""}</div>
       <div class="cp-next">${more ? `<button class="btn big game" id="cpNew">Try a similar one ▶</button>` : `<button class="btn big game" id="cpOn">Back to the race ▶</button>`}</div>`;
-    $("cpTries").textContent = more ? "+3 s time penalty. Read the steps, then try one like it with new numbers." : "+3 s time penalty.";
+    $("cpStepsBtn").onclick = () => { $("cpHow").hidden = false; $("cpStepsBtn").remove(); };
+    $("cpTries").textContent = more ? "+3 s time penalty. Read the feedback, then try one like it with new numbers." : "+3 s time penalty.";
     if (more) $("cpNew").onclick = () => { cur.onMiss && cur.onMiss(cur); cur = cur.newQ(); tries = 0; paint(); };
     else $("cpOn").onclick = () => { cur.onGiveUp(cur); };
     setTimeout(() => { const f = $("cpFb"); if (f) f.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 30);
@@ -947,7 +1008,7 @@ function cpSpec(entry, g) {
   const q = entry.q, inp = q.tpl != null ? { tpl: q.tpl, val: q.val, neg: q.neg !== false && !q.want, want: q.want, ansStr: q.want && linStr(q.want) } : null, total = LAPS * GATES_PER_LAP;
   return {
     badge: "?", title: `Maths checkpoint ${g.qi + 1} of ${total}`, sub: `${q.kind} · The race is paused. Answer correctly to drive on and win a power-up.`,
-    q: q.q, work: q.work, hint: q.hint, inp, mcq: inp ? null : { opts: q.opts, ans: q.ans, prose: q.prose }, answerText: ansText(q),
+    q: q.q, work: q.work, hint: q.hint, checks: q.checks, inp, mcq: inp ? null : { opts: q.opts, ans: q.ans, prose: q.prose }, answerText: ansText(q),
     onRight: (first, spec) => finishCheckpoint(g, spec, first),
     onMiss: (spec) => st.log.push({ kind: "cp", q: spec.qobj, ok: false, shown: true }),
     onGiveUp: (spec) => { st.log.push({ kind: "cp", q: spec.qobj, ok: false, shown: true }); g.done = true; g.board.material.map = CP_TEX[1]; g.board.material.needsUpdate = true; st.streak = 0; closePanel("Back to the race!"); },
@@ -1062,7 +1123,7 @@ GK.setup({
   ],
   levels: LEVELS, onStart: (m, l) => { start(m, l); }
 });
-window.__rr = { AI_BASE, AI_TUNE, parseLin, sameLin, linStr, GEN, LEVELS, get st() { return st; }, LAP_M, LEN, N, GATE_IDX, P, RIGHT, MUD, keys, closeEnough, usePower, step: (dt) => update(dt) };
+window.__rr = { AI_BASE, AI_TUNE, diagnose, parseLin, sameLin, linStr, GEN, LEVELS, get st() { return st; }, LAP_M, LEN, N, GATE_IDX, P, RIGHT, MUD, keys, closeEnough, usePower, step: (dt) => update(dt) };
 </script>
 </body>
 </html>
