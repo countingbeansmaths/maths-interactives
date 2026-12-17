@@ -52,6 +52,8 @@
   .pit .ans input.wrong { border-color: var(--bad); background: var(--bad-soft); animation: shake .35s; } .pit .ans input.right { border-color: var(--good); background: var(--good-soft); }
   .pit .ans .tpl { font-size: 26px; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; }
   .pit .ans .tpl input { width: 92px; font-family: inherit; }
+  .pit .ans .tpl input.wide { width: 210px; font-family: "Times New Roman", Times, serif; font-style: italic; font-weight: 400; font-size: 24px; }
+  .pit .ans .tpl input.wide::placeholder { font-style: normal; font-family: inherit; font-size: 16px; color: #adb5bd; }
   .pit .ans .tpl .frac input { width: 74px; font-size: 20px; padding: 3px 6px; margin-bottom: 3px; }
   .pit .ans .pm { border: 3px solid var(--line); background: #fff; border-radius: 12px; font: inherit; font-size: 18px; font-weight: 900; padding: 8px 12px; cursor: pointer; }
   .pit .qtext .mx, .pit .choices .mx { font-size: 1.12em; }
@@ -187,9 +189,37 @@ function choose(correct, wrongs) {
   const opts = shuffle(out); return { opts, ans: opts.indexOf(correct) };
 }
 const VARS = ["x", "y", "a", "p", "m", "k"];
+/* expand a × (terms in order); the answer keeps the bracket's order */
+function expandQ(a, ins, neg) {
+  const inside = ex(ins), lhs = `${outer(a)}(${inside})`, out = ins.map(([c, v]) => [a * c, v]), rhs = ex(out);
+  const mult = `(${sgnNum(a)})`;
+  return { kind: "Expanding brackets", q: `Expand ${M(lhs)}.`, tpl: `${lhs} = {box}`, want: want(out), full: rhs,
+    hint: neg && a === -1 ? `${M(`${MINUS}(…)`)} means ${M(`${MINUS}1 ×`)} each term, so <u>every</u> sign inside changes.` : `Multiply ${M(sgnNum(a))} by <u>each</u> term in the bracket, signs included.`,
+    work: steps([`${lhs}`, `= ${ins.map(([c, v]) => `${mult}(${term(c, v)})`).join(" + ")}`, `= <b>${rhs}</b>`]) };
+}
 const PAIRS = [["x", "y"], ["a", "b"], ["p", "q"], ["m", "n"]];
 const NAMES = ["Aisha", "Wei Jie", "Priya", "Farhan", "Mei Ling", "Ravi", "Nur", "Jun Hao", "Siti", "Arjun"];
 
+/* read a typed expression into { variable: coefficient, "": constant }; null if it can't be read */
+function parseLin(raw) {
+  const s = raw.replace(/[−–—]/g, "-").replace(/\s+/g, "").replace(/[*×·]/g, "").toLowerCase();
+  if (!s) return null;
+  if (/[()]/.test(s)) return { err: "Expand fully: your answer should have no brackets." };
+  const re = /([+-])?(\d+)?([a-z]?)/y, out = {}; let pos = 0, first = true, dup = false;
+  while (pos < s.length) {
+    re.lastIndex = pos; const m = re.exec(s);
+    if (!m || !m[0] || (!m[2] && !m[3]) || (!first && !m[1])) return null;
+    if (m[3] && /[a-z]/.test(s[pos + m[0].length] || "")) return null;
+    const c = (m[1] === "-" ? -1 : 1) * (m[2] ? +m[2] : 1);
+    if (m[3] in out) dup = true;
+    out[m[3]] = (out[m[3]] || 0) + c; pos += m[0].length; first = false;
+  }
+  if (dup) return { err: "Simplify: collect the like terms in your answer into one term each." };
+  return out;
+}
+const sameLin = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].every((k) => (a[k] || 0) === (b[k] || 0));
+const linStr = (w) => Object.entries(w).filter(([, c]) => c).map(([v, c]) => (c < 0 ? "-" : "+") + (Math.abs(c) === 1 && v ? "" : Math.abs(c)) + v).join("").replace(/^\+/, "");
+const want = (ts) => { const o = {}; ts.forEach(([c, v]) => (o[v] = (o[v] || 0) + c)); return o; };
 const GEN = {
   /* ---------- 2.1 like terms ---------- */
   likeSum() {
@@ -239,32 +269,29 @@ const GEN = {
   },
 
   /* ---------- 2.2 brackets ---------- */
+  /* a(bx + c) in all its shapes: 3(2x + 5), 2(1 − 3x), −4(3 − 2x), 5(2x − y) */
   expand() {
-    const v = pick(VARS), a = nz(-6, 6, [0, 1, -1]), b = R(1, 5), c = nz(-9, 9);
-    const lhs = `${outer(a)}(${ex([[b, v], [c, ""]])})`, rhs = ex([[a * b, v], [a * c, ""]]);
-    const askConst = Math.random() < (a < 0 ? .65 : .45);
-    const work = steps([`${lhs} = (${sgnNum(a)})(${term(b, v)}) + (${sgnNum(a)})(${sgnNum(c)})`, `= <b>${rhs}</b>`]);
-    if (askConst) return { kind: "Expanding brackets", q: `Expand ${M(lhs)}.`, tpl: `${lhs} = {box} ${sgn(a * b)} ${term(Math.abs(a * b), v)}`, val: a * c, full: rhs,
-      hint: `Multiply ${M(sgnNum(a))} by <u>each</u> term in the bracket. The number part is (${sgnNum(a)}) × (${sgnNum(c)}).`, work };
-    return { kind: "Expanding brackets", q: `Expand ${M(lhs)}.`, tpl: `${lhs} = {box}${V(v)} ${sgn(a * c)} ${Math.abs(a * c)}`, val: a * b, full: rhs,
-      hint: `Multiply ${M(sgnNum(a))} by <u>each</u> term in the bracket. The ${V(v)}-part is (${sgnNum(a)}) × ${term(b, v)}.`, work };
+    const v = pick(VARS), a = nz(-7, 9, [0, 1, -1]), b = nz(-6, 6, [0]), c = nz(-9, 9), shape = R(1, 4);
+    let ins;
+    if (shape === 1) ins = [[Math.abs(b), v], [c, ""]];          // 3(2x − 5)
+    else if (shape === 2) ins = [[Math.abs(c), ""], [b, v]];     // 2(1 − 3x)
+    else if (shape === 3) ins = [[b, v], [c, ""]];               // 4(−2x + 7)
+    else { const [u, w] = pick(PAIRS); ins = [[R(1, 6), u], [nz(-6, 6), w]]; } // 5(2x − y)
+    return expandQ(a, ins);
   },
   negBracket() {
-    const [u, w] = pick(PAIRS), b = R(2, 7), c = nz(-9, 9);
-    const inside = ex([[1, u], [-b, w], [c, ""]]), right = ex([[-1, u], [b, w], [-c, ""]]);
-    return { kind: "Expanding brackets", q: `Expand ${M(`${MINUS}(${inside})`)}.`,
-      ...choose(right, shuffle([ex([[-1, u], [-b, w], [c, ""]]), ex([[-1, u], [-b, w], [-c, ""]]), ex([[-1, u], [b, w], [c, ""]])])),
-      hint: `A minus sign in front of a bracket changes <u>every</u> sign inside it.`,
-      work: steps([`${MINUS}(${inside}) means ${MINUS}1 × each term`, `= <b>${right}</b>`]) };
+    const v = pick(VARS), b = R(1, 6), c = nz(-9, 9), a = pick([-1, -1, -2, -3, -4, -5]);
+    const ins = Math.random() < .5 ? [[b, v], [c, ""]] : [[Math.abs(c), ""], [-b, v]];
+    return expandQ(a, ins, true);
   },
   expandSimplify() {
     const v = pick(VARS); let a, b, c, d, s, k;
-    do { a = R(2, 5); b = nz(-6, 6); c = nz(-5, 5, [0, 1, -1]); d = nz(-6, 6); s = a + c; k = a * b + c * d; } while ([0, 1, -1].includes(s) || k === 0);
-    const lhs = `${a}(${ex([[1, v], [b, ""]])}) ${sgn(c)} ${Math.abs(c)}(${ex([[1, v], [d, ""]])})`, rhs = ex([[s, v], [k, ""]]);
-    const work = steps([`${lhs}`, `= ${ex([[a, v], [a * b, ""], [c, v], [c * d, ""]])}`, `= <b>${rhs}</b>`]);
-    const hint = `Expand each bracket first. The second bracket is multiplied by ${sgnNum(c)}, sign included.`;
-    if (Math.random() < .5) return { kind: "Expanding brackets", q: `Expand and simplify ${M(lhs)}.`, tpl: `= {box}${V(v)} ${sgn(k)} ${Math.abs(k)}`, val: s, full: rhs, hint, work };
-    return { kind: "Expanding brackets", q: `Expand and simplify ${M(lhs)}.`, tpl: `= {box} ${sgn(s)} ${term(Math.abs(s), v)}`, val: k, full: rhs, hint, work };
+    do { a = R(2, 5); b = nz(-6, 6); c = nz(-5, 5, [0]); d = nz(-6, 6); s = a + c; k = a * b + c * d; } while ([0, 1, -1].includes(s) || k === 0);
+    const second = c === 1 ? "" : c === -1 ? "" : Math.abs(c);
+    const lhs = `${a}(${ex([[1, v], [b, ""]])}) ${sgn(c)} ${second}(${ex([[1, v], [d, ""]])})`, rhs = ex([[s, v], [k, ""]]);
+    return { kind: "Expanding brackets", q: `Expand and simplify ${M(lhs)}.`, tpl: `${lhs} = {box}`, want: want([[s, v], [k, ""]]), full: rhs,
+      hint: `Expand each bracket first (the second bracket is multiplied by ${M(sgnNum(c))}, sign included), then collect like terms.`,
+      work: steps([`${lhs}`, `= ${ex([[a, v], [a * b, ""], [c, v], [c * d, ""]])}`, `= <b>${rhs}</b>`]) };
   },
   wordExpr() {
     const [A, B, C] = shuffle(NAMES).slice(0, 3), k = R(2, 5), m = R(2, 9), more = Math.random() < .5, x = V("x"), cm = more ? m : -m;
@@ -766,13 +793,22 @@ function update(dt) {
 /* ---------- AI driving: smooth along the road, race the player closely ---------- */
 const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const _r = new THREE.Vector3(), _t = new THREE.Vector3(), _d = new THREE.Vector3();
-const AI_TUNE = { chase: 2.1, per: 35 };   // a kart behind the player finds up to `chase` m/s extra, 1 m/s per `per` metres of gap
+const AI_TUNE = { chase: 2.4, per: 30, boost: 5, boostLen: 2.5, boostGap: [18, 30] };   // a kart behind the player finds up to `chase` m/s extra, 1 m/s per `per` metres of gap
 function aiStep(a, dt) {
   const racing = st.phase === "race";
   const gapM = (st.prog - a.s) * SEG;               // + means the player is ahead of this kart
   let target = a.base + Math.sin(st.t * a.wf + a.ph) * .7;
   if (gapM > 0) target += Math.min(AI_TUNE.chase, gapM / AI_TUNE.per);                 // chase a player who got ahead
   else if (gapM < -90) target -= Math.min(2.5, (-gapM - 90) / 50);       // wait a little for a player far behind
+  // karts use their own turbo now and then, when they are close enough to race you
+  if (racing) {
+    a.nextBoost = (a.nextBoost ?? R(...AI_TUNE.boostGap)) - dt;
+    if (a.nextBoost <= 0 && a.bubble <= 0) {
+      a.nextBoost = R(...AI_TUNE.boostGap);
+      if (Math.abs(gapM) < 90) { a.boostT = AI_TUNE.boostLen; if (Math.abs(gapM) < 45 && dt < .05) say(`💨 ${a.name} used a turbo!`, 900); }
+    }
+  }
+  if (a.boostT > 0) { a.boostT -= dt; target += AI_TUNE.boost; if (dt < .05 && Math.random() < dt * 30) puff(a.mesh.position.clone().addScaledVector(_t.copy(TAN[at(a.s)]), -2.2).setY(.8), pick([0xffd43b, 0xff922b, 0xff6b6b]), .9, .35, _t.clone().multiplyScalar(-6)); }
   if (!racing) target = Math.max(4, a.v - 6);
   // traffic: don't drive through another kart; pick a free lane instead
   const blockers = st.ai.filter((b) => b !== a && (b.s - a.s) * SEG > 0 && (b.s - a.s) * SEG < 8 && Math.abs(b.off - a.off) < 2.8);
@@ -783,7 +819,7 @@ function aiStep(a, dt) {
     if (free.length && !free.includes(a.target)) { a.target = free.sort((x, y) => Math.abs(x - a.off) - Math.abs(y - a.off))[0]; a.laneT = 2.5; }
   }
   if (a.bubble > 0) { a.bubble = Math.max(0, a.bubble - dt); target = 0; a.v = Math.min(a.v, 3); }
-  a.v += Math.sign(target - a.v) * Math.min(Math.abs(target - a.v), 8 * dt);
+  a.v += Math.sign(target - a.v) * Math.min(Math.abs(target - a.v), (a.boostT > 0 ? 16 : 8) * dt);
   a.s += a.v * dt / SEG;
   a.laneT -= dt; if (a.laneT <= 0) { a.laneT = 3 + Math.random() * 5; a.target = pick([-LANE, 0, LANE]); }
   const prevOff = a.off;
@@ -844,11 +880,17 @@ function openPanel(o) {
     const inp = cur.inp; st.cur = cur;
     pit.innerHTML = `<div class="card"><div class="cp-head"><span class="badge">${cur.badge}</span><div><h2>${cur.title}</h2><small>${cur.sub}</small></div></div>
       ${cur.extra || ""}<div class="qtext">${cur.q}</div>
-      ${inp ? `<div class="ans"><span class="mx tpl">${inp.tpl.replace("{box}", `<input id="cpIn" inputmode="decimal" autocomplete="off" aria-label="Your answer">`)}</span>${inp.neg ? `<button class="pm" id="cpPm" type="button" title="Make it negative">+/${MINUS}</button>` : ""}<button class="btn big game" id="cpGo">Check ✓</button></div>`
+      ${inp ? `<div class="ans"><span class="mx tpl">${inp.tpl.replace("{box}", inp.want ? `<input id="cpIn" class="wide" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="your answer" aria-label="Your answer">` : `<input id="cpIn" inputmode="decimal" autocomplete="off" aria-label="Your answer">`)}</span>${inp.neg ? `<button class="pm" id="cpPm" type="button" title="Make it negative">+/${MINUS}</button>` : ""}<button class="btn big game" id="cpGo">Check ✓</button></div>`
             : `<div class="choices${cur.mcq.prose ? " prose" : ""}">${cur.mcq.opts.map((x, k) => `<button data-k="${k}">${cur.mcq.prose ? x : `<span class="mx">${x}</span>`}</button>`).join("")}</div>`}
       <div id="cpFb"></div><div class="tries" id="cpTries"></div></div>`;
     if (inp) {
       const go = () => {
+        if (inp.want) {
+          const got = parseLin($("cpIn").value);
+          if (!got) { $("cpTries").textContent = `Type the whole answer, for example 3x ${MINUS} 6.`; $("cpIn").focus(); return; }
+          if (got.err) { $("cpTries").textContent = got.err; $("cpIn").focus(); return; }
+          return judge(sameLin(got, inp.want), $("cpIn").value);
+        }
         const raw = $("cpIn").value.replace(/[−–—]/g, "-").replace(/[^0-9.\-]/g, "");
         if (!/^-?(\d+\.?\d*|\.\d+)$/.test(raw)) { $("cpTries").textContent = "Type a number in the box."; $("cpIn").focus(); return; }
         judge(closeEnough(+raw, inp.val, false), raw);
@@ -902,7 +944,7 @@ function similarQ(gk, old) {
   return best || GEN[gk]();
 }
 function cpSpec(entry, g) {
-  const q = entry.q, inp = q.tpl != null ? { tpl: q.tpl, val: q.val, neg: q.neg !== false } : null, total = LAPS * GATES_PER_LAP;
+  const q = entry.q, inp = q.tpl != null ? { tpl: q.tpl, val: q.val, neg: q.neg !== false && !q.want, want: q.want, ansStr: q.want && linStr(q.want) } : null, total = LAPS * GATES_PER_LAP;
   return {
     badge: "?", title: `Maths checkpoint ${g.qi + 1} of ${total}`, sub: `${q.kind} · The race is paused. Answer correctly to drive on and win a power-up.`,
     q: q.q, work: q.work, hint: q.hint, inp, mcq: inp ? null : { opts: q.opts, ans: q.ans, prose: q.prose }, answerText: ansText(q),
@@ -1020,7 +1062,7 @@ GK.setup({
   ],
   levels: LEVELS, onStart: (m, l) => { start(m, l); }
 });
-window.__rr = { AI_BASE, AI_TUNE, GEN, LEVELS, get st() { return st; }, LAP_M, LEN, N, GATE_IDX, P, RIGHT, MUD, keys, closeEnough, usePower, step: (dt) => update(dt) };
+window.__rr = { AI_BASE, AI_TUNE, parseLin, sameLin, linStr, GEN, LEVELS, get st() { return st; }, LAP_M, LEN, N, GATE_IDX, P, RIGHT, MUD, keys, closeEnough, usePower, step: (dt) => update(dt) };
 </script>
 </body>
 </html>
