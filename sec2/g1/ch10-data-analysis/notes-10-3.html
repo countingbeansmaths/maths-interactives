@@ -4,34 +4,59 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 10.3: Mode, mean and median</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-10-3" data-root="../../../">
 <div class="sheet">
   <h1>10.3 Mode, mean and median</h1>
   <p class="sub">Sec 2 G1 · Chapter 10 Data Analysis</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="data-builder.html">✋ Try the Class Data Builder</a></div>
-
-  <table class="tbl"><tr><th>Measure</th><th>What it is</th><th>Data: 4, 9, 5, 9, 8</th></tr>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button><a class="btn ghost" href="data-builder.html"><svg class='ic' aria-hidden='true'><use href='#ic-manip'/></svg> Try the Class Data Builder</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>find the mode, mean and median of a list of data</li><li>find the mode, mean and median from a frequency table</li><li>give answers to 3 significant figures where necessary</li><li>decide whether the mean or the median better represents a set of data</li></ul></div>
+<table class="tbl"><tr><th>Measure</th><th>What it is</th><th>Data: 4, 9, 5, 9, 8</th></tr>
   <tr><td><b>Mode</b></td><td>the value that appears most often</td><td>9</td></tr>
   <tr><td><b>Mean</b></td><td><span class="frac"><span>sum of all values</span><span>number of values</span></span></td><td><span class="frac"><span>35</span><span>5</span></span> = 7</td></tr>
   <tr><td><b>Median</b></td><td>the middle value when the data is in order</td><td>4, 5, <b>8</b>, 9, 9 → 8</td></tr></table>
   <div class="two">
   <div class="card we"><span class="lbl">Even number of values</span><p class="q">Find the median of 7, 2, 10, 5, 9, 4.</p><div class="math">In order: 2, 4, 5, 7, 9, 10<br>Median = <span class="frac"><span><span class="mx">5 + 7</span></span><span>2</span></span> = 6</div></div>
   <div class="card we"><span class="lbl">From a frequency table</span><p class="q">Books read: 0, 1, 2, 3 with frequencies 2, 7, 4, 2. Find the mean.</p><div class="math">Mean = <span class="frac"><span><span class="mx">0×2 + 1×7 + 2×4 + 3×2</span></span><span><span class="mx">2 + 7 + 4 + 2</span></span></span><br>= <span class="frac"><span>21</span><span>15</span></span> = 1.4</div></div></div>
-  <div class="tip">💡 An outlier pulls the mean towards it, but hardly moves the median.</div>
+  <div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> An outlier pulls the mean towards it, but hardly moves the median.</div>
+<h2><span class="n">1</span> Median from a frequency table</h2>
+  <div class="two">
+    <div class="card we"><span class="lbl">Example</span>
+      <table class="tbl c"><tr><th>Hours of sleep</th><td>6</td><td>7</td><td>8</td><td>9</td></tr><tr><th>Frequency</th><td>3</td><td>6</td><td>8</td><td>3</td></tr></table>
+      <div class="math">Number of values = 3 + 6 + 8 + 3 = 20<br>Median = average of the 10th and 11th values<br>Values 1–3 are 6, values 4–9 are 7, values 10–17 are 8<br>Median = <span class="frac"><span>8 + 8</span><span>2</span></span> = 8 hours</div></div>
+    <div class="card we"><span class="lbl">Mean or median?</span><p class="q">The marks of 6 players in a game are 32, 28, 35, 30, 95, 31. Which better represents the marks?</p>
+      <div class="math">Mean = 251 ÷ 6 ≈ 41.8<br>In order: 28, 30, 31, 32, 35, 95<br>Median = <span class="frac"><span>31 + 32</span><span>2</span></span> = 31.5<br>Five of the six marks are near 31.5. The outlier 95 pulls the mean up, so the <b>median</b> is better.</div></div>
+  </div>
+  <h2><span class="n">2</span> Sum it up</h2>
+  <div class="sumup">
+    <div><b class="h">Mode</b>The value that appears most often. There may be more than one, or none.</div>
+    <div><b class="h">Mean</b><span class="frac"><span>sum of all values</span><span>number of values</span></span></div>
+    <div><b class="h">Median</b>Arrange in order. Odd count: the middle value. Even count: the average of the two middle values.</div>
+    <div><b class="h">Choosing</b>With an outlier, the median usually represents the data better than the mean.</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-10-2.html">← 10.2 Histograms</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -45,6 +70,15 @@ QZ.mount(document.getElementById("check"), [
 () => { let d, mode; do { d = Array.from({ length: R(7, 10) }, () => R(1, 9)); const f = d.map((v) => d.filter((x) => x === v).length), m = Math.max(...f); const ms = [...new Set(d.filter((v, i) => f[i] === m))]; mode = ms.length === 1 && m > 1 ? ms[0] : -1; } while (mode < 0);
   return { q: `Find the mode of ${d.join(", ")}.`, a: { num: mode },
     w: `${mode} appears ${d.filter((x) => x === mode).length} times, more than any other value.` }; },
+() => { const v0 = R(0, 5), f = [R(1, 6), R(2, 8), R(2, 9), R(1, 6), R(1, 4)], N = f.reduce((a, b) => a + b), vals = []; f.forEach((c, i) => { for (let k = 0; k < c; k++) vals.push(v0 + i); });
+  const med = N % 2 ? vals[(N - 1) / 2] : (vals[N / 2 - 1] + vals[N / 2]) / 2, [what, hd] = pick([["goals a team scored in each of its matches", "Goals"], ["books each student borrowed this term", "Books"], ["hours of CCA each student has a week", "Hours"]]);
+  return { q: `The table shows the number of ${what}.` + tbl([[hd, ...f.map((_, i) => v0 + i)], ["Frequency", ...f]]) + "Find the median.", a: { num: med, tol: 0.001 },
+    w: `Number of values = ${f.join(" + ")} = ${N}<br>` + (N % 2 ? `Median = the ${(N + 1) / 2}th value` : `Median = average of the ${N / 2}th and ${N / 2 + 1}th values`) + `<br>Count along the frequencies: median = ${n(med)}` }; },
+() => { const base = R(20, 40), d = Array.from({ length: 5 }, () => base + R(-4, 4)), out = base + R(40, 70), all = shuffle([...d, out]);
+  const mean = all.reduce((a, b) => a + b) / 6, s = [...all].sort((a, b) => a - b), med = (s[2] + s[3]) / 2;
+  return { q: `The points scored by a team in 6 matches are ${all.join(", ")}. The mean is ${n(mean, 1)} and the median is ${n(med, 1)}. Which better represents the points scored?`,
+    a: { mcq: ["The median", "The mean"] },
+    w: `Five of the scores are close to ${n(med, 1)}. The outlier ${out} pulls the mean up to ${n(mean, 1)}, so the <b>median</b> represents the data better.` }; },
 ]);
 })();
 </script>

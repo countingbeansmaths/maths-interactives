@@ -4,17 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 1.3: Properties of special quadrilaterals</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-1-3" data-root="../../../">
 <div class="sheet">
   <h1>1.3 Properties of special quadrilaterals</h1>
   <p class="sub">Sec 2 G1 · Chapter 1 Triangles and Quadrilaterals</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="quad-explorer.html">✋ Try the Quadrilateral Explorer</a></div>
-
-  <div class="key"><div class="big">Angle sum of a quadrilateral = 360°</div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button><a class="btn ghost" href="quad-explorer.html"><svg class='ic' aria-hidden='true'><use href='#ic-manip'/></svg> Try the Quadrilateral Explorer</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>state the properties of a square, rectangle, parallelogram, rhombus, trapezium and kite</li><li>use the angle sum of a quadrilateral (360°) to find an unknown angle</li><li>use the properties of special quadrilaterals to find unknown angles</li><li>find an unknown side of a special quadrilateral when its perimeter is given</li></ul></div>
+<div class="key"><div class="big">Angle sum of a quadrilateral = 360°</div>
   <p>Cut any quadrilateral along a diagonal. You get 2 triangles, so the angles add up to <span class="mx">2 × 180° = 360°</span>.</p>
   <p class="math" style="margin:0"><i>a</i>° + <i>b</i>° + <i>c</i>° + <i>d</i>° = 360° <span class="rs">(angle sum of a quadrilateral)</span></p></div>
   <div class="three"><div class="card" style="padding:12px"><h3 style="margin:0 0 4px">Square</h3><svg viewBox="0 0 140 90"><polygon points="35,10 105,10 105,80 35,80" fill="#e6edeb" stroke="#1c2140" stroke-width="2.5" stroke-linejoin="round"/></svg><p style="font-size:15px;margin:6px 0 0">4 equal sides, 4 right angles. Opposite sides parallel. Diagonals are equal and cut each other at 90°.</p></div><div class="card" style="padding:12px"><h3 style="margin:0 0 4px">Rectangle</h3><svg viewBox="0 0 140 90"><polygon points="15,15 125,15 125,75 15,75" fill="#e6edeb" stroke="#1c2140" stroke-width="2.5" stroke-linejoin="round"/></svg><p style="font-size:15px;margin:6px 0 0">Opposite sides equal and parallel. 4 right angles. Diagonals are equal and bisect each other.</p></div><div class="card" style="padding:12px"><h3 style="margin:0 0 4px">Parallelogram</h3><svg viewBox="0 0 140 90"><polygon points="35,15 130,15 105,75 10,75" fill="#e6edeb" stroke="#1c2140" stroke-width="2.5" stroke-linejoin="round"/></svg><p style="font-size:15px;margin:6px 0 0">Opposite sides equal and parallel. Opposite angles equal. Diagonals bisect each other.</p></div><div class="card" style="padding:12px"><h3 style="margin:0 0 4px">Rhombus</h3><svg viewBox="0 0 140 90"><polygon points="70,5 120,45 70,85 20,45" fill="#e6edeb" stroke="#1c2140" stroke-width="2.5" stroke-linejoin="round"/></svg><p style="font-size:15px;margin:6px 0 0">4 equal sides. Opposite sides parallel. Opposite angles equal. Diagonals bisect each other at 90°.</p></div><div class="card" style="padding:12px"><h3 style="margin:0 0 4px">Trapezium</h3><svg viewBox="0 0 140 90"><polygon points="45,15 100,15 130,75 10,75" fill="#e6edeb" stroke="#1c2140" stroke-width="2.5" stroke-linejoin="round"/></svg><p style="font-size:15px;margin:6px 0 0">Exactly one pair of parallel sides. Angles between the parallel sides add up to 180°.</p></div><div class="card" style="padding:12px"><h3 style="margin:0 0 4px">Kite</h3><svg viewBox="0 0 140 90"><polygon points="70,5 110,35 70,85 30,35" fill="#e6edeb" stroke="#1c2140" stroke-width="2.5" stroke-linejoin="round"/></svg><p style="font-size:15px;margin:6px 0 0">Two pairs of equal <b>adjacent</b> sides. One pair of equal opposite angles. Diagonals cut at 90°.</p></div></div>
@@ -25,16 +35,39 @@
   <div class="card we" style="margin-top:12px"><span class="lbl">Worked example</span>
     <p class="q">A kite has sides 4 cm, 4 cm, <i class="m">x</i> cm and <i class="m">x</i> cm. Its perimeter is 22 cm. Find <i class="m">x</i>.</p>
     <div class="math"><span class="mx">4 + 4</span> + <i>x</i> + <i>x</i> = 22<br>2<i>x</i> = 14<br><i>x</i> = 7</div></div>
+<h2><span class="n">1</span> Properties at a glance</h2>
+  <table class="tbl c">
+    <tr><th>Property</th><th>Square</th><th>Rectangle</th><th>Parallelogram</th><th>Rhombus</th><th>Trapezium</th><th>Kite</th></tr>
+    <tr><td style="text-align:left">All 4 sides equal</td><td>✓</td><td></td><td></td><td>✓</td><td></td><td></td></tr>
+    <tr><td style="text-align:left">Opposite sides equal</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td></td><td></td></tr>
+    <tr><td style="text-align:left">Parallel sides</td><td>2 pairs</td><td>2 pairs</td><td>2 pairs</td><td>2 pairs</td><td>1 pair</td><td>none</td></tr>
+    <tr><td style="text-align:left">All angles 90°</td><td>✓</td><td>✓</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td style="text-align:left">Opposite angles equal</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td></td><td>1 pair</td></tr>
+    <tr><td style="text-align:left">Diagonals cut at 90°</td><td>✓</td><td></td><td></td><td>✓</td><td></td><td>✓</td></tr>
+  </table>
+  <h2><span class="n">2</span> Finding unknown angles</h2>
+  <p>Angles between a pair of parallel sides are <b>interior angles</b>: they add up to 180°.</p>
+  <div class="two">
+    <div class="card we"><span class="lbl">Trapezium</span><p class="q">In trapezium <i class="m">PQRS</i>, <i class="m">PQ</i> ∥ <i class="m">SR</i> and ∠<i class="m">QRS</i> = 72°. Find ∠<i class="m">PQR</i>.</p>
+      <div class="math">∠<i>PQR</i> = 180° − 72° <span class="rs">(interior angles add up to 180°)</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= 108°</div></div>
+    <div class="card we"><span class="lbl">Kite</span><p class="q">In kite <i class="m">ABCD</i>, ∠<i class="m">A</i> = 82° and ∠<i class="m">C</i> = 54°. The other two angles, ∠<i class="m">B</i> and ∠<i class="m">D</i>, are equal. Find ∠<i class="m">B</i>.</p>
+      <div class="math">2 × ∠<i>B</i> = 360° − 82° − 54° <span class="rs">(angle sum of a quadrilateral)</span><br>2 × ∠<i>B</i> = 224°<br>∠<i>B</i> = 112°</div></div>
+    <div class="card we"><span class="lbl">Rhombus</span><p class="q"><i class="m">EFGH</i> is a rhombus with ∠<i class="m">E</i> = 48°. Find ∠<i class="m">G</i>.</p>
+      <div class="math">∠<i>G</i> = 48° <span class="rs">(opposite angles of a rhombus are equal)</span></div></div>
+    <div class="card we"><span class="lbl">Perimeter</span><p class="q">A parallelogram has sides 6 cm and <i class="m">x</i> cm. Its perimeter is 30 cm. Find <i class="m">x</i>.</p>
+      <div class="math">2<i>x</i> + 2 × 6 = 30<br>2<i>x</i> = 18<br><i>x</i> = 9</div><p class="cap">Opposite sides of a parallelogram are equal, so there are two of each length.</p></div>
+  </div>
+  <div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> Name the shape first. Its properties tell you which angles or sides are equal.</div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-1-2.html">← 1.2 Constructing triangles</a><a class="btn ghost" href="notes-1-4.html">1.4 Perpendicular bisectors and angle bisectors →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -50,6 +83,16 @@ QZ.mount(document.getElementById("check"), [
 () => { const shape = pick(["parallelogram", "rhombus"]), t = R(48, 82), opp = Math.random() < .5;
   return { q: `{ABCD} is a ${shape} with ∠{DAB} = ${t}°. Find ∠{${opp ? "BCD" : "ABC"}}.`, a: { num: opp ? t : 180 - t, unit: "°" },
     w: opp ? `∠{BCD} = ∠{DAB} = ${t}° <span class="rs">(opposite angles of a ${shape})</span>` : `∠{ABC} = 180° − ${t}° = ${180 - t}° <span class="rs">(angles between parallel lines)</span>` }; },
+() => { const t = R(55, 125);
+  return { q: `{ABCD} is a trapezium with {AB} ∥ {DC}. ∠{BCD} = ${t}°. Find ∠{ABC}.`, a: { num: 180 - t, unit: "°" },
+    w: `∠{ABC} = 180° − ${t}° <span class="rs">(interior angles add up to 180°)</span><br>= ${180 - t}°` }; },
+() => { const k = R(0, 1);
+  if (k === 0) { const a = R(4, 12), x = R(3, 14), P = 2 * (a + x);
+    return { q: `A parallelogram has sides of ${a} cm and {x} cm. Its perimeter is ${P} cm. Find {x}.`, a: { label: "{x} =", num: x },
+      w: `2{x} + 2 × ${a} = ${P}<br>2{x} = ${P - 2 * a}<br>{x} = ${x}` }; }
+  const a = R(3, 9) + 0.5, x = R(2, 8) + 0.5, P = 2 * (a + x);
+  return { q: `A kite has two short sides of ${n(a, 1)} m each and two long sides of {x} m each. Its perimeter is ${n(P, 1)} m. Find {x}.`, a: { label: "{x} =", num: x },
+    w: `{x} = (${n(P, 1)} − 2 × ${n(a, 1)}) ÷ 2<br>= ${n(x, 1)}` }; },
 ]);
 })();
 </script>

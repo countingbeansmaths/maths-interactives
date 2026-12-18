@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sector Explorer</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/manip.css?v=22">
 <style>
   .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.1; font-size: .85em; margin: 0 2px; }
@@ -43,8 +43,8 @@
   </aside>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/geo.js?v=22"></script>
 <script>
 (function () {
@@ -142,8 +142,8 @@ $("pre").addEventListener("click", (e) => { const b = e.target.closest(".btn"); 
 function markPre() { document.querySelectorAll("#pre .btn").forEach((b) => b.classList.toggle("on", +b.dataset.t === th)); }
 
 const PROMPT = {
-  L: `<b>🤔 Let's Think:</b> Record a few sectors. Compare ${fr(it("θ"), "360°")} with ${fr("arc length", "circumference")}. What do you notice? Use it to write a formula for arc length.`,
-  A: `<b>🤔 Let's Think:</b> Record a few sectors. Compare ${fr(it("θ"), "360°")} with ${fr("area of sector", "area of circle")}. What do you notice? Use it to write a formula for sector area.`,
+  L: `<b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> Record a few sectors. Compare ${fr(it("θ"), "360°")} with ${fr("arc length", "circumference")}. What do you notice? Use it to write a formula for arc length.`,
+  A: `<b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> Record a few sectors. Compare ${fr(it("θ"), "360°")} with ${fr("area of sector", "area of circle")}. What do you notice? Use it to write a formula for sector area.`,
 };
 function setMode(m) {
   mode = m; show = false;

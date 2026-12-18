@@ -4,17 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 9.1: Pythagoras' Theorem</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-9-1" data-root="../../../">
 <div class="sheet">
   <h1>9.1 Pythagoras' Theorem</h1>
   <p class="sub">Sec 2 G1 · Chapter 9 Pythagoras' Theorem</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="pythagoras-explorer.html">✋ Try the Pythagoras Explorer</a></div>
-
-  <div class="two"><div class="key"><div class="big"><i>a</i>² + <i>b</i>² = <i>c</i>²</div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button><a class="btn ghost" href="pythagoras-explorer.html"><svg class='ic' aria-hidden='true'><use href='#ic-manip'/></svg> Try the Pythagoras Explorer</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>identify the hypotenuse of a right-angled triangle</li><li>use Pythagoras' Theorem to find the hypotenuse, or one of the shorter sides</li><li>find the diagonal of a rectangle or square</li><li>use Pythagoras' Theorem twice in a figure made of two right-angled triangles</li><li>solve real-life problems and round answers as asked</li></ul></div>
+<div class="two"><div class="key"><div class="big"><i>a</i>² + <i>b</i>² = <i>c</i>²</div>
   <p>In a <b>right-angled</b> triangle, the square on the hypotenuse equals the sum of the squares on the other two sides.</p>
   <p>The <b>hypotenuse</b> <i class="m">c</i> is the side opposite the right angle. It is always the <b>longest</b> side.</p></div>
   <div class="card"><svg viewBox="0 0 300 220"><polygon points="60,170 220,170 60,50" fill="#e6edeb" stroke="#1c2140" stroke-width="3" stroke-linejoin="round"/>
@@ -26,17 +36,44 @@
    <div class="math"><i>c</i>² = 8² + 15² <span class="rs">(Pythagoras' Theorem)</span><br>= <span class="mx">64 + 225 = 289</span><br><i>c</i> = √<span class="mx">289 = 17</span> cm</div></div>
   <div class="card we"><span class="lbl">Find a shorter side</span><p class="q">A 7.5 m ladder leans on a wall. Its foot is 2.1 m from the wall. How high up the wall does it reach?</p>
    <div class="math"><i>h</i>² + 2.1² = 7.5²<br><i>h</i>² = <span class="mx">56.25 − 4.41 = 51.84</span><br><i>h</i> = √<span class="mx">51.84 = 7.2</span> m</div></div></div>
-  <div class="tip">💡 Finding the hypotenuse: <b>add</b> the squares. Finding a shorter side: <b>subtract</b> from the hypotenuse squared.</div>
+  <div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> Finding the hypotenuse: <b>add</b> the squares. Finding a shorter side: <b>subtract</b> from the hypotenuse squared.</div>
+<h2><span class="n">1</span> More worked examples</h2>
+  <div class="two">
+    <div class="card we"><svg viewBox="0 0 360 170" class="fig" style="max-width:360px">
+ <rect x="30" y="20" width="270" height="120" fill="#e6edeb" stroke="#1c2140" stroke-width="2.5"/>
+ <line x1="30" y1="140" x2="300" y2="20" stroke="#e8590c" stroke-width="2.5"/>
+ <text x="140" y="164" font-size="19" fill="#5d6585" font-family="system-ui, sans-serif">24 m</text><text x="306" y="86" font-size="19" fill="#5d6585" font-family="system-ui, sans-serif">10 m</text><text x="138" y="72" font-size="19" fill="#5d6585" font-family="system-ui, sans-serif"><tspan font-family="Times New Roman, Times, serif" font-style="italic" fill="#e8590c">d</tspan></text>
+</svg><span class="lbl">Diagonal of a rectangle</span><p class="q">A rectangular garden is 24 m long and 10 m wide. Find the length of its diagonal <i class="m">d</i>.</p>
+      <div class="math"><i>d</i>² = 24² + 10² <span class="rs">(Pythagoras' Theorem)</span><br>= 576 + 100 = 676<br><i>d</i> = √676 = 26 m</div></div>
+    <div class="card we"><svg viewBox="-10 0 390 210" class="fig" style="max-width:380px">
+ <polygon points="20,180 128,36 340,180" fill="#e6edeb" stroke="#1c2140" stroke-width="2.5" stroke-linejoin="round"/>
+ <line x1="128" y1="36" x2="128" y2="180" stroke="#e8590c" stroke-width="2.5"/>
+ <path d="M128 166 h14 v14" fill="none" stroke="#1c2140" stroke-width="2"/>
+ <text x="4" y="196" font-family="Times New Roman, Times, serif" font-style="italic" font-size="22" fill="#1c2140">B</text><text x="120" y="28" font-family="Times New Roman, Times, serif" font-style="italic" font-size="22" fill="#1c2140">A</text><text x="120" y="204" font-family="Times New Roman, Times, serif" font-style="italic" font-size="22" fill="#1c2140">D</text><text x="342" y="196" font-family="Times New Roman, Times, serif" font-style="italic" font-size="22" fill="#1c2140">C</text>
+ <text x="70" y="104" text-anchor="end" font-size="19" fill="#5d6585" font-family="system-ui, sans-serif">15 cm</text><text x="58" y="200" font-size="19" fill="#5d6585" font-family="system-ui, sans-serif">9 cm</text><text x="210" y="200" font-size="19" fill="#5d6585" font-family="system-ui, sans-serif">16 cm</text>
+</svg><span class="lbl">Two steps</span><p class="q"><i class="m">AD</i> is perpendicular to <i class="m">BC</i>. <i class="m">AB</i> = 15 cm, <i class="m">BD</i> = 9 cm and <i class="m">DC</i> = 16 cm. Find <i class="m">AD</i>, then <i class="m">AC</i>.</p>
+      <div class="math">In △<i>ABD</i>: <i>AD</i>² + 9² = 15²<br><i>AD</i>² = 225 − 81 = 144, so <i>AD</i> = 12 cm<br>In △<i>ADC</i>: <i>AC</i>² = 12² + 16² = 400<br><i>AC</i> = √400 = 20 cm</div></div>
+  </div>
+  <div class="card we" style="margin-top:12px"><span class="lbl">Real life</span><p class="q">A phone screen has a diagonal of 16.5 cm and a width of 7.5 cm. Find its height, correct to 3 significant figures.</p>
+    <div class="math"><i>h</i>² + 7.5² = 16.5²<br><i>h</i>² = 272.25 − 56.25 = 216<br><i>h</i> = √216 = 14.696… ≈ 14.7 cm</div></div>
+  <div class="warn"><svg class='ic' aria-hidden='true'><use href='#ic-warn'/></svg> Round only at the <b>end</b>. In a two-step question, keep the full value of the first answer for the next step.</div>
+  <h2><span class="n">2</span> Sum it up</h2>
+  <div class="sumup">
+    <div><b class="h">Pythagoras' Theorem</b>In a right-angled triangle, <i class="m">c</i>² = <i class="m">a</i>² + <i class="m">b</i>², where <i class="m">c</i> is the hypotenuse.</div>
+    <div><b class="h">Hypotenuse</b>The longest side, opposite the right angle.</div>
+    <div><b class="h">Find the hypotenuse</b>Add the squares, then take the square root.</div>
+    <div><b class="h">Find a shorter side</b>Subtract: <i class="m">a</i>² = <i class="m">c</i>² − <i class="m">b</i>².</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><span></span><a class="btn ghost" href="notes-9-2.html">9.2 Is it a right-angled triangle? →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -50,6 +87,16 @@ QZ.mount(document.getElementById("check"), [
 () => { const L = R(30, 80) / 10, f = R(8, Math.floor(L * 4)) / 10, h = Math.sqrt(L * L - f * f);
   return { q: `A ${n(L, 1)} m ladder leans against a wall. Its foot is ${n(f, 1)} m from the wall. How high up the wall does it reach? (Give your answer to 1 decimal place.)`, a: { num: +h.toFixed(1), unit: "m", tol: 0.051 },
     w: `{h}² + ${n(f, 1)}² = ${n(L, 1)}²<br>{h}² = ${n(L * L, 2)} − ${n(f * f, 2)} = ${n(L * L - f * f, 2)}<br>{h} = ${n(h, 3)} = ${n(h, 1)} m <span class="rs">(1 d.p.)</span>` }; },
+() => { const L = R(8, 40), W = R(4, 30); if (L === W) return { q: `A square has sides ${L} cm. Find the length of its diagonal, correct to 3 significant figures.`, a: { num: +(L * Math.SQRT2).toPrecision(3), unit: "cm", tol: 0.051 }, w: `{d}² = ${L}² + ${L}² = ${2 * L * L}<br>{d} = √${2 * L * L} ≈ ${(L * Math.SQRT2).toPrecision(3)} cm` };
+  const d = Math.hypot(L, W), ex = Number.isInteger(d);
+  return { q: `A rectangular field is ${L} m long and ${W} m wide. Find the length of its diagonal${ex ? "" : ", correct to 3 significant figures"}.`, a: { num: ex ? d : +d.toPrecision(3), unit: "m", tol: ex ? 0.001 : Math.pow(10, Math.floor(Math.log10(d)) - 2) * 0.51 },
+    w: `{d}² = ${L}² + ${W}² <span class="rs">(Pythagoras' Theorem)</span><br>= ${L * L} + ${W * W} = ${L * L + W * W}<br>{d} = √${L * L + W * W} ${ex ? "=" : "≈"} ${ex ? d : d.toPrecision(3)} m` }; },
+() => { const tr = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [6, 8, 10], [9, 12, 15], [12, 16, 20], [7, 24, 25], [12, 9, 15], [15, 8, 17], [16, 12, 20]];
+  let A, B; do { A = pick(tr); B = pick(tr); } while (A[1] !== B[0] && A[1] !== B[1]);
+  const h = A[1], other = B[0] === h ? B[1] : B[0], hyp = B[2];
+  return { q: `In △{PQR}, {S} is a point on {QR} and {PS} is perpendicular to {QR}. {PQ} = ${A[2]} cm, {QS} = ${A[0]} cm and {SR} = ${other} cm. Find {PR}.`,
+    a: { num: hyp, unit: "cm" },
+    w: `In △{PQS}: {PS}² = ${A[2]}² − ${A[0]}² = ${A[2] ** 2 - A[0] ** 2}, so {PS} = ${h} cm<br>In △{PSR}: {PR}² = ${h}² + ${other}² = ${hyp * hyp}<br>{PR} = √${hyp * hyp} = ${hyp} cm` }; },
 ]);
 })();
 </script>

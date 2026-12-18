@@ -4,32 +4,58 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 4.1: Cartesian coordinates</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+  .gr-wrap svg { width: 100%; height: auto; display: block; margin: 4px auto; }
+</style>
 </head>
 <body data-item="s2g1-notes-4-1" data-root="../../../">
 <div class="sheet">
   <h1>4.1 Cartesian coordinates</h1>
   <p class="sub">Sec 2 G1 · Chapter 4 Functions and Graphs</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="coordinate-artist.html">✋ Try Coordinate Artist</a></div>
-
-  <div class="two"><div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button><a class="btn ghost" href="coordinate-artist.html"><svg class='ic' aria-hidden='true'><use href='#ic-manip'/></svg> Try Coordinate Artist</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>read the coordinates of a point on the Cartesian plane, including negative and decimal coordinates</li><li>plot a point from its coordinates</li><li>use coordinates to describe places on a map</li><li>find the missing corner of a square or rectangle</li></ul></div>
+<div class="two"><div>
   <div class="key"><div class="big">(<i>x</i>, <i>y</i>): across first, then up</div>
   <p>The <b><i class="m">x</i>-axis</b> is horizontal; the <b><i class="m">y</i>-axis</b> is vertical. They cross at the <b>origin</b> (0, 0).</p>
   <p>For the point (4, −1): go 4 right, then 1 down.</p></div>
-  <div class="tip">💡 "Along the corridor, then up the stairs." The <i class="m">x</i>-coordinate always comes first.</div></div>
+  <div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> "Along the corridor, then up the stairs." The <i class="m">x</i>-coordinate always comes first.</div></div>
   <div class="card"><svg viewBox="0 0 260 260"><defs><clipPath id="gc"><rect x="20" y="20" width="220" height="220"/></clipPath></defs><line x1="20" y1="20" x2="20" y2="240" stroke="#e2e5f0"/><line x1="20" y1="20" x2="240" y2="20" stroke="#e2e5f0"/><line x1="42" y1="20" x2="42" y2="240" stroke="#e2e5f0"/><line x1="20" y1="42" x2="240" y2="42" stroke="#e2e5f0"/><line x1="64" y1="20" x2="64" y2="240" stroke="#e2e5f0"/><line x1="20" y1="64" x2="240" y2="64" stroke="#e2e5f0"/><line x1="86" y1="20" x2="86" y2="240" stroke="#e2e5f0"/><line x1="20" y1="86" x2="240" y2="86" stroke="#e2e5f0"/><line x1="108" y1="20" x2="108" y2="240" stroke="#e2e5f0"/><line x1="20" y1="108" x2="240" y2="108" stroke="#e2e5f0"/><line x1="130" y1="20" x2="130" y2="240" stroke="#e2e5f0"/><line x1="20" y1="130" x2="240" y2="130" stroke="#e2e5f0"/><line x1="152" y1="20" x2="152" y2="240" stroke="#e2e5f0"/><line x1="20" y1="152" x2="240" y2="152" stroke="#e2e5f0"/><line x1="174" y1="20" x2="174" y2="240" stroke="#e2e5f0"/><line x1="20" y1="174" x2="240" y2="174" stroke="#e2e5f0"/><line x1="196" y1="20" x2="196" y2="240" stroke="#e2e5f0"/><line x1="20" y1="196" x2="240" y2="196" stroke="#e2e5f0"/><line x1="218" y1="20" x2="218" y2="240" stroke="#e2e5f0"/><line x1="20" y1="218" x2="240" y2="218" stroke="#e2e5f0"/><line x1="240" y1="20" x2="240" y2="240" stroke="#e2e5f0"/><line x1="20" y1="240" x2="240" y2="240" stroke="#e2e5f0"/><line x1="15" y1="130" x2="245" y2="130" stroke="#1c2140" stroke-width="2"/><line x1="130" y1="15" x2="130" y2="245" stroke="#1c2140" stroke-width="2"/><text x="246" y="146" font-style="italic" font-family="Times New Roman, Times, serif" font-size="16">x</text><text x="136" y="18" font-style="italic" font-family="Times New Roman, Times, serif" font-size="16">y</text><text x="118" y="146" font-size="12">0</text><circle cx="218" cy="152" r="5" fill="#e8590c"/><text x="186" y="172" font-size="14" font-weight="700">(4, −1)</text><circle cx="64" cy="86" r="5" fill="#2f7fe0"/><text x="24" y="78" font-size="14" font-weight="700">(−3, 2)</text></svg></div></div>
+<h2><span class="n">1</span> Reading and plotting points</h2>
+  <div class="two">
+    <div class="card we"><div class="gr-wrap" data-gr='{"x": [-5, 5], "y": [-4, 5], "u": 26, "pts": [[3, 4, "P"], [-4, 2, "Q"], [-2, 0, "R"], [-3, -2.5, "S"], [1, -3, "T"]]}'></div></div>
+    <div class="card we"><span class="lbl">Example</span><p class="q">Write down the coordinates of <i class="m">P</i>, <i class="m">Q</i>, <i class="m">R</i>, <i class="m">S</i> and <i class="m">T</i>.</p>
+      <div class="math"><i>P</i>(3, 4) &nbsp; <i>Q</i>(−4, 2) &nbsp; <i>R</i>(−2, 0)<br><i>S</i>(−3, −2.5) &nbsp; <i>T</i>(1, −3)</div>
+      <p class="cap"><i class="m">S</i> is halfway between −2 and −3 on the <i class="m">y</i>-axis, so its <i class="m">y</i>-coordinate is −2.5. <i class="m">R</i> is on the <i class="m">x</i>-axis, so its <i class="m">y</i>-coordinate is 0.</p></div>
+  </div>
+  <h2><span class="n">2</span> Completing a shape</h2>
+  <div class="two">
+    <div class="card we"><span class="lbl">Example</span><p class="q"><i class="m">A</i>(−3, 3), <i class="m">B</i>(2, 3) and <i class="m">C</i>(2, −1) are three corners of rectangle <i class="m">ABCD</i>. Find the coordinates of <i class="m">D</i>.</p>
+      <div class="math"><i>D</i> is below <i>A</i> and level with <i>C</i>.<br><i>D</i>(−3, −1)</div></div>
+    <div class="card we"><div class="gr-wrap" data-gr='{"x": [-4, 3], "y": [-2, 4], "u": 26, "seg": [[[-3, 3], [2, 3], [2, -1], [-3, -1], [-3, 3]]], "pts": [[-3, 3, "A"], [2, 3, "B"], [2, -1, "C"], [-3, -1, "D"]]}'></div></div>
+  </div>
+  <div class="warn"><svg class='ic' aria-hidden='true'><use href='#ic-warn'/></svg> (2, −3) and (−3, 2) are different points. The <i class="m">x</i>-coordinate is always written first.</div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><span></span><a class="btn ghost" href="notes-4-2.html">4.2 Graphs of linear functions →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/grid.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -45,6 +71,10 @@ QZ.mount(document.getElementById("check"), [
   return { q: `{A}(${n(x1)}, ${n(y1)}), {B}(${n(x2)}, ${n(y1)}) and {C}(${n(x2)}, ${n(y2)}) are three corners of square {ABCD}. Find the coordinates of {D}.`,
     a: { parts: [{ label: "{x}-coordinate", num: x1 }, { label: "{y}-coordinate", num: y2 }] },
     w: `{D} is straight above {A} and level with {C}.<br>{D}(${n(x1)}, ${n(y2)})` }; },
+() => { const P = []; while (P.length < 1) { const x = R(-4, 4) + pick([0, 0, 0.5]), y = R(-3, 4); if (x || y) P.push([x, y]); }
+  const [x, y] = P[0];
+  return { q: "Write down the coordinates of {A}." + GR({ x: [-5, 5], y: [-4, 5], u: 24, pts: [[x, y, "A"]] }), a: { parts: [{ label: "{x}-coordinate", num: x }, { label: "{y}-coordinate", num: y }] },
+    w: `Go along the {x}-axis to ${n(x, 1)}, then ${y >= 0 ? "up" : "down"} to ${n(y)}.<br>{A}(${n(x, 1)}, ${n(y)})` }; },
 ]);
 })();
 </script>

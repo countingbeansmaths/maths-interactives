@@ -4,32 +4,52 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 9.2: Is it a right-angled triangle?</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-9-2" data-root="../../../">
 <div class="sheet">
   <h1>9.2 Is it a right-angled triangle?</h1>
   <p class="sub">Sec 2 G1 · Chapter 9 Pythagoras' Theorem</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="pythagoras-explorer.html">✋ Try the Pythagoras Explorer</a></div>
-
-  <div class="key"><div class="big">Test: is (longest side)² = sum of the other two squared?</div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button><a class="btn ghost" href="pythagoras-explorer.html"><svg class='ic' aria-hidden='true'><use href='#ic-manip'/></svg> Try the Pythagoras Explorer</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>use the converse of Pythagoras' Theorem to decide whether a triangle is right-angled</li><li>identify which angle is the right angle</li><li>recognise common Pythagorean triples and their multiples</li></ul></div>
+<div class="key"><div class="big">Test: is (longest side)² = sum of the other two squared?</div>
   <p>If yes, the triangle has a right angle (opposite the longest side). If no, it does not, even if it <b>looks</b> right-angled!</p></div>
   <div class="two">
   <div class="card we"><span class="lbl">Sides 5 cm, 6 cm, 8 cm</span><div class="math"><span class="mx">5² + 6² = 25 + 36 = 61</span><br>8² = 64<br><span class="mx">61 ≠ 64</span>, so it is <b>not</b> right-angled.</div></div>
   <div class="card we"><span class="lbl">Sides 7 cm, 24 cm, 25 cm</span><div class="math"><span class="mx">7² + 24² = 49 + 576 = 625</span><br>25² = 625 ✓<br>It is right-angled.</div></div></div>
   <p><b>Pythagorean triples</b> (whole-number sides of right-angled triangles): 3, 4, 5 · 5, 12, 13 · 8, 15, 17 · 7, 24, 25. Multiples work too: 6, 8, 10.</p>
+<h2><span class="n">1</span> Which angle is 90°?</h2>
+  <div class="card we"><span class="lbl">Example</span><p class="q">In △<i class="m">XYZ</i>, <i class="m">XY</i> = 20 cm, <i class="m">YZ</i> = 21 cm and <i class="m">XZ</i> = 29 cm. Show that the triangle is right-angled and name the right angle.</p>
+    <div class="math">Longest side: <i>XZ</i> = 29 cm<br>20² + 21² = 400 + 441 = 841<br>29² = 841<br>Since <i>XY</i>² + <i>YZ</i>² = <i>XZ</i>², △<i>XYZ</i> is right-angled.<br>The right angle is opposite <i>XZ</i>, so ∠<i>XYZ</i> = 90°.</div></div>
+  <div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> The right angle is at the vertex that is <b>not</b> on the longest side. <i class="m">XZ</i> uses <i class="m">X</i> and <i class="m">Z</i>, so the right angle is at <i class="m">Y</i>.</div>
+  <div class="warn"><svg class='ic' aria-hidden='true'><use href='#ic-warn'/></svg> Always test with the <b>longest</b> side as <i class="m">c</i>. Testing 20² + 29² against 21² proves nothing.</div>
+  <h2><span class="n">2</span> Sum it up</h2>
+  <div class="sumup">
+    <div><b class="h">Test</b>If <i class="m">a</i>² + <i class="m">b</i>² = <i class="m">c</i>² (<i class="m">c</i> the longest side), the triangle is right-angled.</div>
+    <div><b class="h">If not equal</b>The triangle is not right-angled, even if it looks it.</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-9-1.html">← 9.1 Pythagoras' Theorem</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -45,6 +65,11 @@ QZ.mount(document.getElementById("check"), [
 () => { const T = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [6, 8, 10]]), k = pick([1, 2]), s = shuffle(T.map((v) => v * k)), c = Math.max(...s);
   return { q: `A triangle has sides ${s.join(" cm, ")} cm. It is right-angled. Which side is opposite the right angle?`, a: { mcq: s.map((v) => `The ${v} cm side`), ans: s.indexOf(c), keep: true },
     w: `The right angle is opposite the <b>longest</b> side, the hypotenuse: ${c} cm.` }; },
+() => { const t = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41]]), k = pick([1, 1, 2, 3]), s = t.map((x) => x * k), V = shuffle(["A", "B", "C"]);
+  const sides = [[V[0] + V[1], s[0]], [V[1] + V[2], s[1]], [V[0] + V[2], s[2]]], disp = shuffle(sides.slice());
+  return { q: `In △{${V.join("")}}, ${disp.map(([nm, v]) => `{${nm}} = ${v} cm`).join(", ")}. The triangle is right-angled. Which angle is 90°?`,
+    a: { mcq: [`∠{${V[0]}${V[1]}${V[2]}}`, `∠{${V[1]}${V[0]}${V[2]}}`, `∠{${V[0]}${V[2]}${V[1]}}`] },
+    w: `Longest side: {${V[0]}${V[2]}} = ${s[2]} cm<br>${s[0]}² + ${s[1]}² = ${s[0] ** 2 + s[1] ** 2} = ${s[2]}²<br>The right angle is opposite {${V[0]}${V[2]}}, at {${V[1]}}: ∠{${V[0]}${V[1]}${V[2]}} = 90°.` }; },
 ]);
 })();
 </script>

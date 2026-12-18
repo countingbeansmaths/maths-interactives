@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tiny to Titanic</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/game.css?v=22">
 <style>
   .tt-new { text-align: center; margin-bottom: 14px; }
@@ -35,11 +35,11 @@
 <body data-item="s3g1-tiny-to-titanic" data-root="../../../">
 <div class="gwrap" id="rk"></div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
-<script src="../../../assets/js/squishies.js?v=22"></script>
-<script src="../../../assets/js/gamekit.js?v=22"></script>
-<script src="../../../assets/js/roundkit.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
+<script src="../../../assets/js/squishies.js?v=26"></script>
+<script src="../../../assets/js/gamekit.js?v=26"></script>
+<script src="../../../assets/js/roundkit.js?v=26"></script>
 <script>
 (function () {
   const R = MI.rand, pick = MI.pick, { sup, fr, MINUS } = RK;
@@ -139,7 +139,7 @@
       mount(host) {
         el = host;
         host.innerHTML = `<div class="tt-new"><div class="tt-lbl">New number</div>${card(newIt)}</div>
-          <div class="tt-line"><span class="tt-end">🐜 tiny</span><div class="tt-row"></div><span class="tt-end">titanic 🐋</span></div>`;
+          <div class="tt-line"><span class="tt-end">tiny</span><div class="tt-row"></div><span class="tt-end">titanic</span></div>`;
         draw(false);
         host.querySelector(".tt-row").onclick = (e) => {
           const b = e.target.closest(".tt-gap"); if (!b) return;
@@ -165,7 +165,7 @@
   }
 
   RK.start({
-    game: "tiny-to-titanic", icon: "🐋", name: "Tiny to Titanic",
+    game: "tiny-to-titanic", icon: "", name: "Tiny to Titanic",
     pitch: "From specks of dust to whole galaxies! Slot each new number into its place on the size line, from tiniest to most titanic. Watch out for powers of 10 that trick the eye.",
     levels: LEVELS, time: 40, teamTime: 40,
     help: "<b>Tip:</b> in standard form, the power of 10 tells you the size first. Tap a gap to place the card.",

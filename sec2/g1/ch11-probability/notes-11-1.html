@@ -4,30 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 11.1: Listing possible outcomes</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-11-1" data-root="../../../">
 <div class="sheet">
   <h1>11.1 Listing possible outcomes</h1>
   <p class="sub">Sec 2 G1 · Chapter 11 Probability</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button></div>
-
-  <div class="key"><div class="big">Outcomes: everything that could happen</div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>list all the possible outcomes of a chance situation</li><li>count the number of possible outcomes</li><li>list outcomes correctly when some objects are the same (e.g. two green balls)</li></ul></div>
+<div class="key"><div class="big">Outcomes: everything that could happen</div>
   <p>Toss a coin: &#123;H, T&#125;. Roll a die: &#123;1, 2, 3, 4, 5, 6&#125;. An <b>event</b> is the outcomes we are interested in, e.g. "an even number" = &#123;2, 4, 6&#125;.</p></div>
   <div class="card we"><span class="lbl">Worked example</span><p class="q">A spinner has 5 equal parts numbered 1 to 5. List the outcomes, and the outcomes for the event "an odd number".</p>
    <div class="math">Outcomes: {1, 2, 3, 4, 5}<br>Odd number: {1, 3, 5}, so 3 favourable outcomes</div></div>
+<h2><span class="n">1</span> More worked examples</h2>
+  <div class="two">
+    <div class="card we"><svg viewBox="0 0 152 152" class="fig" style="max-width:152px" font-family="system-ui,sans-serif"><path d="M76 76 L76.0 6.0 A70 70 0 0 1 136.6 41.0 Z" fill="#e6edeb" stroke="#1c2140" stroke-width="2"/><text x="97.7" y="45.4" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">P</text><path d="M76 76 L136.6 41.0 A70 70 0 0 1 136.6 111.0 Z" fill="#fde8d7" stroke="#1c2140" stroke-width="2"/><text x="119.4" y="83.0" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">Q</text><path d="M76 76 L136.6 111.0 A70 70 0 0 1 76.0 146.0 Z" fill="#e3e8f7" stroke="#1c2140" stroke-width="2"/><text x="97.7" y="120.6" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">R</text><path d="M76 76 L76.0 146.0 A70 70 0 0 1 15.4 111.0 Z" fill="#f3e6f5" stroke="#1c2140" stroke-width="2"/><text x="54.3" y="120.6" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">S</text><path d="M76 76 L15.4 111.0 A70 70 0 0 1 15.4 41.0 Z" fill="#fff1c9" stroke="#1c2140" stroke-width="2"/><text x="32.6" y="83.0" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">T</text><path d="M76 76 L15.4 41.0 A70 70 0 0 1 76.0 6.0 Z" fill="#e2f3e1" stroke="#1c2140" stroke-width="2"/><text x="54.3" y="45.4" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">U</text><circle cx="76" cy="76" r="5" fill="#1c2140"/></svg><span class="lbl">Spinner</span><p class="q">A spinner has 6 equal parts. (a) List all the possible outcomes. (b) How many are there?</p>
+      <div class="math">(a) P, Q, R, S, T, U<br>(b) 6 possible outcomes</div></div>
+    <div class="card we"><span class="lbl">Repeated colours</span><p class="q">A bag has 3 red beads, 1 white bead and 2 yellow beads. One bead is picked at random. (a) List all the possible outcomes. (b) How many are there?</p>
+      <div class="math">(a) red, red, red, white, yellow, yellow<br>(b) 6 possible outcomes</div>
+      <p class="cap">Each bead is a different outcome, even when two beads have the same colour.</p></div>
+  </div>
+  <div class="warn"><svg class='ic' aria-hidden='true'><use href='#ic-warn'/></svg> Writing only "red, white, yellow" gives 3 outcomes, but these are <b>not</b> equally likely. List every object.</div>
+  <h2><span class="n">2</span> Sum it up</h2>
+  <div class="sumup">
+    <div><b class="h">Outcome</b>One possible result, e.g. rolling a 4.</div>
+    <div><b class="h">Possible outcomes</b>The list of everything that can happen. Count every object, even repeats.</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><span></span><a class="btn ghost" href="notes-11-2.html">11.2 Probability as a measure of chance →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -42,6 +66,9 @@ QZ.mount(document.getElementById("check"), [
 () => { const W = pick(["SCHOOL", "PENCIL", "GARDEN", "PLANET", "TEACHER", "NUMBERS", "MATHS"]), v = [...W].filter((c) => "AEIOU".includes(c));
   return { q: `Letter cards spell <b>${W}</b>. One card is picked. How many outcomes are in the event "a vowel"?`, a: { num: v.length },
     w: `Vowels: ${v.join(", ")}, so ${v.length} outcome${v.length > 1 ? "s" : ""} (one per card).` }; },
+() => { const cs = shuffle(["red", "blue", "green", "yellow", "purple", "orange"]).slice(0, 3), k = cs.map(() => R(1, 5)), tot = k.reduce((a, b) => a + b);
+  return { q: `A box contains ${cs.map((c, i) => `${k[i]} ${c} ball${k[i] > 1 ? "s" : ""}`).join(", ").replace(/, ([^,]*)$/, " and $1")}. One ball is picked at random. How many possible outcomes are there?`,
+    a: { num: tot }, w: `Every ball is a possible outcome: ${cs.map((c, i) => Array(k[i]).fill(c).join(", ")).join(", ")}<br>Number of possible outcomes = ${k.join(" + ")} = ${tot}` }; },
 ]);
 })();
 </script>

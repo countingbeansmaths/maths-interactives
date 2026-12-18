@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Similar Shape Hunt</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=22">
+<style>
+  .board .shp { cursor: pointer; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .cmp th, .cmp td { border: 1px solid var(--line); padding: 5px 6px; text-align: center; }
+  .cmp th { background: var(--manip-soft); font-size: 13px; }
+  .cmp td.r { font-weight: 800; }
+  .dec { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .score { font-size: 26px; font-weight: 900; text-align: center; }
+  #cmpBody { min-height: 60px; }
+  .hint { color: var(--muted); font-size: 15px; }
+</style>
+</head>
+<body data-item="s2g1-similar-shape-hunt" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage"><svg id="board" class="board" viewBox="0 0 900 540" aria-label="Six shapes on a centimetre grid">
+    <g id="gGrid"></g><g id="gShapes"></g></svg>
+    <div class="ctl-bar no-print"><span class="lbl">Measure</span>
+      <label class="toggles" style="display:flex;gap:16px"><label><input type="checkbox" id="tSides"> Side lengths</label><label><input type="checkbox" id="tAng"> Angles</label></label>
+      <span style="flex:1"></span>
+      <button class="btn manipulative" id="newBtn"><svg class='ic' aria-hidden='true'><use href='#ic-shuffle'/></svg> New shapes</button></div>
+  </div>
+  <aside class="panel">
+    <div class="card"><h3>Your mission</h3><p style="margin:0;font-size:16px">Two pairs of these shapes are <b>similar</b>. Click two shapes to compare them. Each small square has sides of 1 cm.</p>
+      <div class="score" id="score" style="margin-top:8px">0 / 2 pairs</div></div>
+    <div class="card"><h3>Compare</h3><div id="cmpBody"><p class="hint">Click a shape to choose it.</p></div>
+      <div class="total" id="ratioBox" style="display:none"><span class="t2">Ratios of corresponding sides</span><button class="reveal" id="ratioBtn">Show</button></div>
+      <div class="dec" id="dec" style="display:none"><button class="btn manipulative" id="ySim">Similar</button><button class="btn ghost" id="nSim">Not similar</button></div>
+      <div id="fb" style="margin-top:10px"></div></div>
+    <div class="prompt"><b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> All rectangles have four 90° angles. Are all rectangles similar? Which measurements really decide it?</div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
+<script>
+(function () {
+const $ = (id) => document.getElementById(id);
+const U = 30, CW = 300, CH = 270, COLS = ["#3b7356", "#5b7bd5"];
+let shapes = [], sel = [], found = [], ratiosShown = false, decided = false;
+const d2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const rnd = (v, k = 1) => Math.round(v * 10 ** k) / 10 ** k;
+const rot = (pts, q) => pts.map(([x, y]) => { for (let i = 0; i < q; i++) [x, y] = [-y, x]; return [x, y]; });
+const flip = (pts) => pts.map(([x, y]) => [-x, y]);
+const scale = (pts, k) => pts.map(([x, y]) => [x * k, y * k]);
+function sides(p) { return p.map((v, i) => d2(v, p[(i + 1) % p.length])); }
+function angles(p) { return p.map((v, i) => { const a = p[(i + p.length - 1) % p.length], b = p[(i + 1) % p.length]; const u = [a[0] - v[0], a[1] - v[1]], w = [b[0] - v[0], b[1] - v[1]]; return Math.acos((u[0] * w[0] + u[1] * w[1]) / (Math.hypot(...u) * Math.hypot(...w))) * 180 / Math.PI; }); }
+function similar(A, B) {
+  if (A.pts.length !== B.pts.length) return false;
+  const a = sides(A.pts).sort((x, y) => x - y), b = sides(B.pts).sort((x, y) => x - y), k = b[0] / a[0];
+  return a.every((v, i) => Math.abs(b[i] / v - k) < 1e-6) && angles(A.pts).sort((x, y) => x - y).every((v, i, arr) => Math.abs(v - angles(B.pts).sort((x, y) => x - y)[i]) < 1e-6);
+}
+const RECTS = [[2, 3], [2, 5], [3, 4], [1, 3], [2, 4], [1, 2], [3, 5]];
+const TRIS = [[[0, 0], [3, 0], [0, 4]], [[0, 0], [4, 0], [2, 3]], [[0, 0], [4, 0], [1, 2]], [[0, 0], [3, 0], [1, 3]], [[0, 0], [4, 0], [3, 2]]];
+function rect(w, h) { return [[0, 0], [w, 0], [w, h], [0, h]]; }
+function fits(p) { const xs = p.map((v) => v[0]), ys = p.map((v) => v[1]); return Math.max(...xs) - Math.min(...xs) <= 8.5 && Math.max(...ys) - Math.min(...ys) <= 6.5; }
+function makeRound() {
+  let out;
+  for (let tries = 0; tries < 200; tries++) {
+    const [w, h] = MI.pick(RECTS), kr = MI.pick([1.5, 2, 2.5]), t = MI.pick(TRIS), kt = MI.pick([1.5, 2]);
+    const r1 = rect(w, h), r2 = rot(rect(w * kr, h * kr), MI.pick([0, 1])), r3 = MI.pick([rect(w * kr, h * kr + 1), rect(w + 1, h + 1), rect(w * kr + 1, h * kr)]);
+    const t1 = t, t2 = rot(Math.random() < .5 ? flip(scale(t, kt)) : scale(t, kt), MI.rand(0, 3));
+    const t3v = t.map((v) => v.slice()); t3v[2][0] += MI.pick([-1, 1]); const t3 = rot(scale(t3v, MI.pick([1.5, 2])), MI.rand(0, 3));
+    out = [{ pts: r1, pair: 0 }, { pts: r2, pair: 0 }, { pts: r3, pair: -1 }, { pts: t1, pair: 1 }, { pts: t2, pair: 1 }, { pts: t3, pair: -2 }];
+    const ok = out.every((s) => fits(s.pts)) && !similar(out[2], out[0]) && !similar(out[5], out[3]) && angles(t3).every((a) => a > 1);
+    if (ok) break;
+  }
+  return MI.shuffle(out).map((s, i) => ({ ...s, name: "ABCDEF"[i] }));
+}
+function centre(p) { const xs = p.map((v) => v[0]), ys = p.map((v) => v[1]); return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; }
+function screenPts(s, i) { const cx = (i % 3) * CW + CW / 2, cy = Math.floor(i / 3) * CH + CH / 2 + 12, [mx, my] = centre(s.pts); return s.pts.map(([x, y]) => [cx + (x - mx) * U, cy - (y - my) * U]); }
+function draw() {
+  let g = ""; for (let x = 0; x <= 900; x += U) g += `<line x1="${x}" y1="0" x2="${x}" y2="540" stroke="#efe7d8"/>`; for (let y = 0; y <= 540; y += U) g += `<line x1="0" y1="${y}" x2="900" y2="${y}" stroke="#efe7d8"/>`;
+  g += `<line x1="300" y1="0" x2="300" y2="540" stroke="#e0d5c3" stroke-width="2"/><line x1="600" y1="0" x2="600" y2="540" stroke="#e0d5c3" stroke-width="2"/><line x1="0" y1="270" x2="900" y2="270" stroke="#e0d5c3" stroke-width="2"/>`;
+  $("gGrid").innerHTML = g;
+  let h = "";
+  shapes.forEach((s, i) => {
+    const P = screenPts(s, i), f = found.indexOf(s.pair), isSel = sel.includes(i);
+    const fill = f >= 0 && s.pair >= 0 ? COLS[f] + "33" : isSel ? "#fff1c9" : "#fffdf8", stroke = f >= 0 && s.pair >= 0 ? COLS[f] : isSel ? "#b1501e" : "#2a211a";
+    h += `<g class="shp" data-i="${i}"><rect x="${(i % 3) * CW + 4}" y="${Math.floor(i / 3) * CH + 4}" width="${CW - 8}" height="${CH - 8}" fill="transparent"/>`;
+    h += `<polygon points="${P.map((v) => v.join(",")).join(" ")}" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 4 : 3}" stroke-linejoin="round"/>`;
+    h += `<text x="${(i % 3) * CW + 16}" y="${Math.floor(i / 3) * CH + 34}" font-size="22" font-weight="900" fill="${stroke}">${s.name}</text>`;
+    const [cx, cy] = [P.reduce((a, v) => a + v[0], 0) / P.length, P.reduce((a, v) => a + v[1], 0) / P.length];
+    if ($("tSides").checked) sides(s.pts).forEach((L, k) => { const a = P[k], b = P[(k + 1) % P.length], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, ex = b[0] - a[0], ey = b[1] - a[1], el = Math.hypot(ex, ey) || 1;
+      let nx = ey / el, ny = -ex / el; if (nx * (mx - cx) + ny * (my - cy) < 0) { nx = -nx; ny = -ny; }
+      const off = 14 + 14 * Math.abs(nx);
+      h += `<text x="${mx + nx * off}" y="${my + ny * off + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#7a3a17" paint-order="stroke" stroke="#fff" stroke-width="4">${rnd(L)} cm</text>`; });
+    if ($("tAng").checked) angles(s.pts).forEach((A, k) => { const v = P[k], dx = cx - v[0], dy = cy - v[1], dd = Math.hypot(dx, dy) || 1;
+      h += `<text x="${v[0] + dx / dd * 24}" y="${v[1] + dy / dd * 24 + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#3a4f9a">${Math.round(A)}°</text>`; });
+    h += `</g>`;
+  });
+  $("gShapes").innerHTML = h;
+  $("score").textContent = `${found.length} / 2 pairs`;
+}
+function compare() {
+  const fb = $("fb"); $("ratioBox").style.display = "none"; $("dec").style.display = "none";
+  if (sel.length === 0) { $("cmpBody").innerHTML = `<p class="hint">Click a shape to choose it.</p>`; return; }
+  if (sel.length === 1) { $("cmpBody").innerHTML = `<p class="hint">Shape <b>${shapes[sel[0]].name}</b> chosen. Now click another shape.</p>`; return; }
+  const [A, B] = sel.map((i) => shapes[i]);
+  if (A.pts.length !== B.pts.length) { $("cmpBody").innerHTML = `<p class="hint">Shape <b>${A.name}</b> is a ${A.pts.length === 3 ? "triangle" : "rectangle"} and shape <b>${B.name}</b> is a ${B.pts.length === 3 ? "triangle" : "rectangle"}.</p>`; fb.innerHTML = `<div class="feedback info">Similar figures have the <b>same shape</b>, so these two can never be similar. Choose two shapes of the same kind.</div>`; return; }
+  const a = sides(A.pts).sort((x, y) => x - y), b = sides(B.pts).sort((x, y) => x - y), [S, Lg] = a[a.length - 1] > b[b.length - 1] ? [B, A] : [A, B];
+  const s1 = sides(S.pts).sort((x, y) => x - y), s2 = sides(Lg.pts).sort((x, y) => x - y), idx = S.pts.length === 4 ? [0, 2] : [0, 1, 2];
+  let t = `<table class="cmp"><tr><th>Side</th><th>Shape ${S.name}</th><th>Shape ${Lg.name}</th><th class="rc">${Lg.name} ÷ ${S.name}</th></tr>`;
+  idx.forEach((k, j) => t += `<tr><td>${["shortest", S.pts.length === 4 ? "longest" : "middle", "longest"][j]}</td><td>${rnd(s1[k])} cm</td><td>${rnd(s2[k])} cm</td><td class="r"><span class="rv" style="visibility:${ratiosShown ? "visible" : "hidden"}">${rnd(s2[k] / s1[k], 2)}</span></td></tr>`);
+  t += `</table><p class="hint" style="margin:6px 0 0">Angles: ${S.name}: ${angles(S.pts).map(Math.round).sort((x, y) => x - y).map((x) => x + "°").join(", ")} &nbsp;·&nbsp; ${Lg.name}: ${angles(Lg.pts).map(Math.round).sort((x, y) => x - y).map((x) => x + "°").join(", ")}</p>`;
+  $("cmpBody").innerHTML = t; $("ratioBox").style.display = ratiosShown ? "none" : ""; $("dec").style.display = decided ? "none" : "";
+}
+function decide(yes) {
+  if (sel.length < 2) return;
+  const [A, B] = sel.map((i) => shapes[i]), sim = similar(A, B); decided = true;
+  const s1 = sides(A.pts).sort((x, y) => x - y), s2 = sides(B.pts).sort((x, y) => x - y), r = s1.map((v, i) => rnd(Math.max(s2[i] / v, v / s2[i]), 2));
+  const why = sim ? `Every pair of corresponding sides is in the same ratio (${r[0]}) and the angles are equal.` : `The ratios of corresponding sides are not all the same (${[...new Set(r)].join(", ")})${A.pts.length === 4 ? ", even though every angle is 90°" : ""}.`;
+  if (yes === sim) {
+    MI.sound("good"); $("fb").innerHTML = `<div class="feedback good">Correct! Shapes ${A.name} and ${B.name} are ${sim ? "" : "<b>not</b> "}similar. ${why}</div>`;
+    if (sim && !found.includes(A.pair)) { found.push(A.pair); if (found.length === 2) { MI.sound("win"); MI.confetti && MI.confetti(); $("fb").innerHTML += `<div class="feedback good" style="margin-top:8px">You found both pairs! Press <b>New shapes</b> to hunt again.</div>`; } }
+  } else { MI.sound("bad"); $("fb").innerHTML = `<div class="feedback bad">Not quite. ${why} ${ratiosShown ? "" : "Press <b>Show</b> to see the ratios."}</div>`; decided = false; }
+  draw(); compare();
+}
+$("board").addEventListener("click", (e) => { const g = e.target.closest(".shp"); if (!g) return; const i = +g.dataset.i;
+  if (sel.includes(i)) sel = sel.filter((j) => j !== i); else { if (sel.length === 2) sel = []; sel.push(i); }
+  ratiosShown = false; decided = false; $("fb").innerHTML = ""; MI.sound("tick"); draw(); compare(); });
+$("ratioBtn").addEventListener("click", () => { ratiosShown = true; MI.sound("pop"); compare(); });
+$("ySim").addEventListener("click", () => decide(true)); $("nSim").addEventListener("click", () => decide(false));
+$("tSides").addEventListener("change", draw); $("tAng").addEventListener("change", draw);
+function newRound() { shapes = makeRound(); sel = []; found = []; ratiosShown = false; decided = false; $("fb").innerHTML = ""; draw(); compare(); }
+$("newBtn").addEventListener("click", () => { MI.sound("whoosh"); newRound(); });
+newRound();
+})();
+</script>
+</body>
+</html>

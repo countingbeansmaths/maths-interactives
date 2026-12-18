@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hawker Hunt</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/game.css?v=22">
 <style>
   .hh { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -33,16 +33,17 @@
 <body data-item="s3g1-hawker-hunt" data-root="../../../">
 <div class="gwrap" id="rk"></div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
-<script src="../../../assets/js/squishies.js?v=22"></script>
-<script src="../../../assets/js/gamekit.js?v=22"></script>
-<script src="../../../assets/js/roundkit.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/pieces.js?v=2"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
+<script src="../../../assets/js/squishies.js?v=26"></script>
+<script src="../../../assets/js/gamekit.js?v=26"></script>
+<script src="../../../assets/js/roundkit.js?v=26"></script>
 <script>
 (function () {
   const R = MI.rand, pick = MI.pick, { num, MINUS } = RK;
-  const FOOD = [["🧋", "bubble tea"], ["☕", "kopi"], ["🍞", "kaya toast"], ["🥟", "curry puff"], ["🍡", "kueh"], ["🍧", "ice kachang"], ["🥚", "soft-boiled egg"], ["🍢", "satay stick"], ["🥭", "mango juice"], ["🍩", "doughnut"]];
-  const STALLS = ["🏮", "🍜", "🥢", "🧺"];
+  const FOOD = [["bubbletea", "bubble tea"], ["kopi", "kopi"], ["kayatoast", "kaya toast"], ["curryPuff", "curry puff"], ["kueh", "kueh"], ["iceKachang", "ice kachang"], ["egg", "soft-boiled egg"], ["satay", "satay stick"], ["mangoJuice", "mango juice"], ["doughnut", "doughnut"]].map(([k, n]) => [PIECE.svg(k), n]);
+  const STALLS = ["lantern", "noodles", "chopsticks", "basket"].map((k) => PIECE.svg(k));
   const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
   const lcm = (a, b) => Math.abs(a * b) / gcd(a, b);
   const money = (c) => (c < 0 ? MINUS : "") + "$" + (Math.abs(c) / 100).toFixed(2);
@@ -97,7 +98,7 @@
       const s = op === "add" ? 1 : -1;
       const A = a1 * k[1] + s * a2 * k[2], B = b1 * k[1] + s * b2 * k[2], C = T1 * k[1] + s * T2 * k[2];
       const gone = A === 0 && B !== 0 ? (alg ? "x" : fx[1]) : B === 0 && A !== 0 ? (alg ? "y" : fy[1]) : null;
-      res.innerHTML = `<div class="hh-eq">${eq(A, B, C, true)}</div><div class="msg ${gone ? "" : "no"}">${gone ? `✨ The ${gone} cancelled! Now find ${alg ? (gone === "x" ? "y" : "x") : "the other price"}.` : "Nothing cancelled yet. Try different multipliers."}</div>`;
+      res.innerHTML = `<div class="hh-eq">${eq(A, B, C, true)}</div><div class="msg ${gone ? "" : "no"}">${gone ? `${PIECE.svg("sparkle")} The ${gone} cancelled! Now find ${alg ? (gone === "x" ? "y" : "x") : "the other price"}.` : "Nothing cancelled yet. Try different multipliers."}</div>`;
     }
     const lab = alg ? ["", ""] : [fx[1], fy[1]];
     return {
@@ -152,7 +153,7 @@
   }
 
   RK.start({
-    game: "hawker-hunt", icon: "🍢", name: "Hawker Hunt",
+    game: "hawker-hunt", icon: "", name: "Hawker Hunt",
     pitch: "Two receipts, two mystery prices! Use the elimination desk to multiply receipts, add or subtract them until one item cancels, then crack both prices. Works with <i class='m'>x</i> and <i class='m'>y</i> too.",
     levels: LEVELS, time: 120, teamTime: 120,
     help: "<b>Tip:</b> the desk is your rough paper. It is not marked; only your two answers are.",

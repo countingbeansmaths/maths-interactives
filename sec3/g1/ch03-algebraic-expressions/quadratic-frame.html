@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Multiplication Frame</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/manip.css?v=22">
 <style>
   .newcell { animation: popin .45s cubic-bezier(.3,1.5,.5,1); transform-box: fill-box; transform-origin: center; }
@@ -66,8 +66,8 @@
   </aside>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/geo.js?v=22"></script>
 <script>
 (function () {
@@ -246,7 +246,7 @@ function tryPair(m, n, quiet) {
   document.querySelectorAll("#pairs .btn").forEach((b) => { const k = b.dataset.m + "," + b.dataset.n; b.classList.toggle("yes", tried[k] === true); b.classList.toggle("no", tried[k] === false); });
 }
 $("pairs").addEventListener("click", (e) => { const b = e.target.closest(".btn"); if (b) tryPair(+b.dataset.m, +b.dataset.n); });
-$("preF").innerHTML = PRE_F.map(([b, c], i) => `<button class="btn ghost" data-i="${i}"><span>${polyH([[1, 2], [b, 1], [c, 0]])}</span></button>`).join("") + `<button class="btn ghost" id="rndF" style="font-family:var(--font)">🎲 New</button>`;
+$("preF").innerHTML = PRE_F.map(([b, c], i) => `<button class="btn ghost" data-i="${i}"><span>${polyH([[1, 2], [b, 1], [c, 0]])}</span></button>`).join("") + `<button class="btn ghost" id="rndF" style="font-family:var(--font)"><svg class='ic' aria-hidden='true'><use href='#ic-shuffle'/></svg> New</button>`;
 $("preF").addEventListener("click", (e) => {
   const b = e.target.closest(".btn"); if (!b) return; MI.sound("tick");
   if (b.id === "rndF") { let m, n; do { m = MI.rand(-7, 7); n = MI.rand(-7, 7); } while (!m || !n || m + n === 0 || Math.abs(m * n) > 24 || Math.abs(m * n) === 1); setF(m + n, m * n); }
@@ -255,8 +255,8 @@ $("preF").addEventListener("click", (e) => {
 
 /* ---------- tabs ---------- */
 const PROMPT = {
-  E: `<b>🤔 Let's Think:</b> Expand (${it("x")} + 2)(${it("x")} − 2). Why is there no ${it("x")}-term in the answer? Turn off the discs and expand again using only the frame.`,
-  F: `<b>🤔 Let's Think:</b> In ${it("x")}² + 7${it("x")} + 10, every sign is +. Which factor pairs can you skip? What if the constant is negative?`,
+  E: `<b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> Expand (${it("x")} + 2)(${it("x")} − 2). Why is there no ${it("x")}-term in the answer? Turn off the discs and expand again using only the frame.`,
+  F: `<b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> In ${it("x")}² + 7${it("x")} + 10, every sign is +. Which factor pairs can you skip? What if the constant is negative?`,
 };
 let mode = "E";
 function setMode(m) {

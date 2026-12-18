@@ -4,17 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 5.1: Direct proportion</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-5-1" data-root="../../../">
 <div class="sheet">
   <h1>5.1 Direct proportion</h1>
   <p class="sub">Sec 2 G1 · Chapter 5 Proportion</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button></div>
-
-  <div class="key"><div class="big">One goes up, the other goes up by the same factor</div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button><a class="btn ghost" href="proportion-lab.html"><svg class='ic' aria-hidden='true'><use href='#ic-manip'/></svg> Try the Proportion Lab</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>recognise when two quantities are in direct proportion</li><li>use the unitary method to find an unknown quantity, in both directions (cost for a given mass, mass for a given cost)</li><li>scale a recipe up or down, and find the most that can be made from a limited ingredient</li><li>compare two brands to decide which gives better value for money</li></ul></div>
+<div class="key"><div class="big">One goes up, the other goes up by the same factor</div>
   <p>Double the books, double the mass. The ratio <span class="frac"><span><i>y</i></span><span><i>x</i></span></span> stays the same.</p>
   <p><b>Unitary method:</b> find the value for <b>1</b> first, then multiply.</p></div>
   <div class="two">
@@ -22,18 +32,34 @@
    <div class="math">6 kg → $15.30<br>1 kg → $<span class="mx">15.30 ÷ 6</span> = $2.55 <span class="rs">(÷ 6 both sides)</span><br>14 kg → $<span class="mx">2.55 × 14</span> = $35.70 <span class="rs">(× 14 both sides)</span></div></div>
   <div class="card we"><span class="lbl">Value for money</span><p class="q">Box A: 400 g of cereal for $5.20. Box B: 500 g for $6.80. Which is better value?</p>
    <div class="math">A: 500 g → $<span class="mx">5.20 ÷ 400 × 500</span> = $6.50<br>B: 500 g → $6.80<br>Box A is better value.</div></div></div>
-  <div class="tip">💡 Compare costs of the <b>same</b> amount (or the amount you get for the same money) before you decide.</div>
-  <div class="warn">⚠️ Not everything is in direct proportion. If renting a bike costs $8 for the first hour and $5 for each extra hour, 3 hours is <b>not</b> 3 × $8.</div>
+  <div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> Compare costs of the <b>same</b> amount (or the amount you get for the same money) before you decide.</div>
+  <div class="warn"><svg class='ic' aria-hidden='true'><use href='#ic-warn'/></svg> Not everything is in direct proportion. If renting a bike costs $8 for the first hour and $5 for each extra hour, 3 hours is <b>not</b> 3 × $8.</div>
+<h2><span class="n">1</span> Working both ways</h2>
+  <div class="two">
+    <div class="card we"><span class="lbl">Example</span><p class="q">The cost of nuts is directly proportional to their mass. 4 kg of nuts cost $30. (a) Find the cost of 7 kg. (b) Find the mass of nuts that $22.50 can buy.</p>
+      <div class="math">(a) 4 kg → $30<br>1 kg → $30 ÷ 4 = $7.50<br>7 kg → $7.50 × 7 = $52.50<br>(b) $30 → 4 kg<br>$1 → <span class="frac"><span>4</span><span>30</span></span> kg<br>$22.50 → <span class="frac"><span>4</span><span>30</span></span> × 22.50 = 3 kg</div></div>
+    <div class="card we"><span class="lbl">Recipe</span><p class="q">A recipe for 6 muffins uses 150 g of flour, 2 eggs and 90 ml of milk. (a) How much flour is needed for 15 muffins? (b) What is the greatest number of muffins that can be made with 7 eggs?</p>
+      <div class="math">(a) 1 muffin → 150 ÷ 6 = 25 g<br>15 muffins → 25 × 15 = 375 g<br>(b) 2 eggs → 6 muffins<br>1 egg → 3 muffins<br>7 eggs → 21 muffins</div>
+      <p class="cap">When the answer is "the greatest number", round <b>down</b> to a whole number if needed.</p></div>
+  </div>
+  <h2><span class="n">2</span> Sum it up</h2>
+  <table class="tbl c" style="max-width:520px"><tr><th><i class="m">x</i></th><td>2</td><td>4</td><td>8</td></tr><tr><th><i class="m">y</i></th><td>3</td><td>6</td><td>12</td></tr></table>
+  <div class="sumup">
+    <div><b class="h">Direct proportion</b>When <i class="m">x</i> is doubled, <i class="m">y</i> is doubled. When <i class="m">x</i> is halved, <i class="m">y</i> is halved.</div>
+    <div><b class="h">Unitary method</b>Find the value for 1 unit first, then multiply.</div>
+    <div><b class="h">Value for money</b>Compare the cost of the <b>same quantity</b> of each brand.</div>
+    <div><b class="h">Check</b>Does the answer make sense? More kg should cost more.</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><span></span><a class="btn ghost" href="notes-5-2.html">5.2 Inverse proportion →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -50,6 +76,20 @@ QZ.mount(document.getElementById("check"), [
   const [s, yes] = pick(S);
   return { q: `Is ${s} in direct proportion?`, a: { mcq: ["Yes", "No"], ans: yes ? 0 : 1, keep: true },
     w: yes ? "Yes. Doubling one doubles the other, and 0 of one gives 0 of the other." : "No. There is a fixed charge, so doubling one does not double the other." }; },
+() => { const u = R(5, 30) / 2, a = R(3, 8), b = R(2, 12) / 2, thing = pick(["prawns", "grapes", "cherries", "beef"]);
+  return { q: `The cost of ${thing} is directly proportional to the mass. ${a} kg cost ${money(u * a)}. Find the mass of ${thing} that ${money(u * b)} can buy.`, a: { num: b, unit: "kg", tol: 0.001 },
+    w: `${money(u * a)} → ${a} kg<br>1 kg costs ${money(u * a)} ÷ ${a} = ${money(u)}<br>Mass = ${money(u * b)} ÷ ${money(u)} = ${n(b)} kg` }; },
+() => { const m = pick([4, 6, 8]), g = R(3, 8) * 25, k = pick([2, 3, 4, 5]), want = m / 2 * pick([3, 5]);
+  const per = g / m, eg = m / 2;
+  if (Math.random() < .5) return { q: `A recipe for ${m} pancakes uses ${g} g of flour. How much flour is needed for ${want} pancakes?`, a: { num: per * want, unit: "g", tol: 0.01 },
+    w: `1 pancake → ${g} ÷ ${m} = ${n(per)} g<br>${want} pancakes → ${n(per)} × ${want} = ${n(per * want)} g` };
+  const have = R(5, 13), tot = have * m / 3;
+  return { q: `A recipe for ${m} pancakes uses 3 eggs. What is the greatest number of pancakes that can be made with ${have} eggs?`, a: { num: Math.floor(tot + 1e-9) },
+    w: `3 eggs → ${m} pancakes<br>1 egg → ${frac(m, 3)} pancakes<br>${have} eggs → ${frac(m, 3)} × ${have} = ${frac(have * m, 3)} pancakes${Number.isInteger(tot) ? "" : `<br>You cannot make part of a pancake, so round down: <b>${Math.floor(tot)}</b> pancakes`}` }; },
+() => { let sa, sb, pa, pb; do { sa = pick([300, 400, 500, 750]); sb = pick([200, 250, 500, 600, 1000]); pa = R(15, 60) / 10; pb = R(15, 60) / 10; } while (sa === sb || Math.abs(pa / sa - pb / sb) < 0.0003);
+  const A = pa / sa * sb, better = A < pb ? 0 : 1;
+  return { q: `Brand A: ${sa} ml of juice for ${money(pa)}. Brand B: ${sb} ml of the same juice for ${money(pb)}. Which brand is better value for money?`, a: { mcq: ["Brand A", "Brand B"], ans: better, keep: true },
+    w: `Cost of ${sb} ml of Brand A = ${money(pa)} ÷ ${sa} × ${sb} = ${money(A)}<br>Brand B: ${sb} ml cost ${money(pb)}<br><b>Brand ${better ? "B" : "A"}</b> is cheaper for the same amount.` }; },
 ]);
 })();
 </script>

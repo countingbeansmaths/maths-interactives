@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Standard Form Slider</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/manip.css?v=22">
 <style>
   .gap { cursor: pointer; }
@@ -33,23 +33,23 @@
     <div class="card"><h3>Type your own</h3>
       <div style="display:flex;gap:6px"><input id="numIn" class="num-in" inputmode="decimal" placeholder="e.g. 0.00052" aria-label="Number"><button class="btn manipulative" id="goBtn">Go</button></div></div>
     <div class="card"><h3>Standard form?</h3><div class="check no" id="check"></div></div>
-    <div class="prompt"><b>🤔 Let's Think:</b> In standard form, <span class="mx"><i class="m">A</i> × 10<sup><i class="m">n</i></sup></span>, why must 1 ≤ <i class="m">A</i> &lt; 10? When the point moves left, why does the index go up?</div>
+    <div class="prompt"><b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> In standard form, <span class="mx"><i class="m">A</i> × 10<sup><i class="m">n</i></sup></span>, why must 1 ≤ <i class="m">A</i> &lt; 10? When the point moves left, why does the index go up?</div>
   </aside>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script>
 (function () {
 
 const svg = document.getElementById("board"), $ = (id) => document.getElementById(id);
 const FACTS = [
-  ["🌏 People on Earth (about)", "8100000000"],
-  ["✈️ Singapore to London (m, about)", "10880000"],
-  ["⏱️ Seconds in one year", "31536000"],
-  ["💇 Width of a hair (m, about)", "0.00007"],
-  ["🍚 Mass of a grain of rice (kg, about)", "0.000025"],
-  ["🩸 Width of a red blood cell (m)", "0.0000075"],
+  ["People on Earth (about)", "8100000000"],
+  ["Singapore to London (m, about)", "10880000"],
+  ["Seconds in one year", "31536000"],
+  ["Width of a hair (m, about)", "0.00007"],
+  ["Mass of a grain of rice (kg, about)", "0.000025"],
+  ["Width of a red blood cell (m)", "0.0000075"],
 ];
 const SERIF = `font-family="'Times New Roman', Times, serif"`;
 let digits = [], origPt = 0, pt = 0, label = "";

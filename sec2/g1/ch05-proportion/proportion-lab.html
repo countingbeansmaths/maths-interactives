@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proportion Lab</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
+<link rel="stylesheet" href="../../../assets/css/manip.css?v=22">
+<style>
+  .ctx { font-size: 17px; font-weight: 700; line-height: 1.4; }
+  .ctl-bar output { font-weight: 900; font-size: 20px; min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; }
+  .slider-row { grid-template-columns: 112px 1fr 64px; }
+  .verdict { font-size: 15px; line-height: 1.45; }
+  #pt { cursor: grab; }
+</style>
+</head>
+<body data-item="s2g1-proportion-lab" data-root="../../../">
+
+<div class="wrap">
+  <div class="stage"><svg id="board" class="board" viewBox="0 0 900 540" aria-label="Table and graph of two quantities">
+    <g id="gTable"></g><g id="gGraph"></g></svg>
+    <div class="ctl-bar no-print"><span class="lbl" id="xName">x</span>
+      <input type="range" id="xs" min="1" max="10" step="1" value="2"><output id="xo">2</output>
+      <button class="btn manipulative" id="plotBtn"><svg class='ic' aria-hidden='true'><use href='#ic-plus'/></svg> Plot this point</button>
+      <button class="btn ghost" id="allBtn">Plot 1 to 10</button>
+      <button class="btn ghost" id="resetBtn"><svg class='ic' aria-hidden='true'><use href='#ic-reset'/></svg> Clear</button></div>
+  </div>
+  <aside class="panel">
+    <div class="tabs no-print"><button id="mDir" class="on">Direct</button><button id="mInv">Inverse</button><button id="mFix">Fixed fee</button></div>
+    <div class="card"><h3>The situation</h3><div class="ctx" id="ctx"></div><div id="sliders" style="margin-top:8px"></div></div>
+    <div class="card readout"><h3>This point</h3>
+      <div class="row"><span id="rx">x</span><b id="vx"></b></div>
+      <div class="row"><span id="ry">y</span><b id="vy"></b></div>
+      <div class="row"><span><i class="m">y</i> ÷ <i class="m">x</i></span><b id="vd"></b></div>
+      <div class="row"><span><i class="m">x</i> × <i class="m">y</i></span><b id="vp"></b></div></div>
+    <div class="card toggles"><h3>Show</h3>
+      <label><input type="checkbox" id="tJoin" checked> Join the points</label>
+      <label><input type="checkbox" id="tDbl"> Double <i class="m">x</i>: what happens to <i class="m">y</i>?</label></div>
+    <div class="total verdict" id="verdict"><span class="t2">Is this direct proportion, inverse proportion or neither?</span><button class="reveal" id="revBtn">Reveal</button></div>
+    <div class="prompt" id="think"></div>
+  </aside>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
+<script>
+(function () {
+const $ = (id) => document.getElementById(id);
+const fmt = (v) => (Math.round(v * 100) / 100).toString();
+const MODES = {
+  dir: { x: "Mass (kg)", y: "Cost ($)", xs: "mass", ys: "cost", money: true,
+    pars: [{ k: "p", lab: "Price per kg", min: 1, max: 12, step: 0.5, v: 4, pre: "$" }],
+    f: (x, P) => P.p * x, ctx: (P) => `Cashew nuts cost <b>$${fmt(P.p)}</b> per kg.`,
+    think: "Double the mass. What happens to the cost? Does the line pass through the origin (0, 0)? Why must it?" },
+  inv: { x: "Number of helpers", y: "Time (hours)", xs: "helpers", ys: "time", money: false,
+    pars: [{ k: "w", lab: "Job size (helper-hours)", min: 12, max: 120, step: 12, v: 24, pre: "" }],
+    f: (x, P) => P.w / x, ctx: (P) => `Packing the hall takes <b>${P.w}</b> helper-hours. The helpers share the work equally.`,
+    think: "Double the number of helpers. What happens to the time? Will the curve ever touch the axes?" },
+  fix: { x: "Hours", y: "Cost ($)", xs: "hours", ys: "cost", money: true,
+    pars: [{ k: "a", lab: "Booking fee", min: 0, max: 20, step: 1, v: 5, pre: "$" }, { k: "b", lab: "Price per hour", min: 1, max: 10, step: 1, v: 6, pre: "$" }],
+    f: (x, P) => P.a + P.b * x, ctx: (P) => `A badminton court costs <b>$${P.a}</b> to book, plus <b>$${P.b}</b> per hour.`,
+    think: "The graph is a straight line. Is the cost directly proportional to the hours? What booking fee would make it direct proportion?" },
+};
+let mode = "dir", P = {}, pts = [], shown = false;
+const M = () => MODES[mode];
+const X0 = 420, X1 = 860, Y0 = 470, Y1 = 50;
+function yMax() { let m = 0; for (let x = 1; x <= 10; x++) m = Math.max(m, M().f(x, P)); const st = [5, 10, 20, 25, 50, 100, 200]; const s = st.find((s) => m / s <= 8) || 250; return Math.ceil(m / s) * s || s; }
+function yStep(ym) { return [1, 2, 5, 10, 20, 25, 50, 100].find((s) => ym / s <= 10); }
+const gx = (x) => X0 + x / 10 * (X1 - X0), gy = (y, ym) => Y0 - y / ym * (Y0 - Y1);
+function draw() {
+  const m = M(), x = +$("xs").value, y = m.f(x, P), ym = yMax(), st = yStep(ym);
+  /* table */
+  let t = `<text x="30" y="44" font-size="17" font-weight="800" fill="#6a5d4e">TABLE OF VALUES</text>`;
+  const rows = pts.slice().sort((a, b) => a - b);
+  t += `<rect x="30" y="60" width="330" height="40" rx="8" fill="#3b7356"/><text x="110" y="87" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">${m.x}</text><text x="275" y="87" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">${m.y}</text>`;
+  rows.forEach((v, i) => { const yy = 100 + i * 36, cur = v === x;
+    t += `<rect x="30" y="${yy}" width="330" height="36" fill="${cur ? "#fff1c9" : i % 2 ? "#faf6ee" : "#fff"}" stroke="#e0d5c3"/><text x="110" y="${yy + 25}" text-anchor="middle" font-size="19" font-weight="${cur ? 900 : 600}" fill="#2a211a">${v}</text><text x="275" y="${yy + 25}" text-anchor="middle" font-size="19" font-weight="${cur ? 900 : 600}" fill="#2a211a">${m.money ? "$" : ""}${fmt(m.f(v, P))}</text>`; });
+  if (!rows.length) t += `<text x="195" y="140" text-anchor="middle" font-size="16" fill="#9a8b78">Move the slider, then press</text><text x="195" y="164" text-anchor="middle" font-size="16" fill="#9a8b78">"Plot this point".</text>`;
+  $("gTable").innerHTML = t;
+  /* graph */
+  let g = `<rect x="${X0}" y="${Y1}" width="${X1 - X0}" height="${Y0 - Y1}" fill="#fffdf8"/>`;
+  for (let i = 0; i <= 10; i++) g += `<line x1="${gx(i)}" y1="${Y1}" x2="${gx(i)}" y2="${Y0}" stroke="#ece3d3"/><text x="${gx(i)}" y="${Y0 + 22}" text-anchor="middle" font-size="14" fill="#6a5d4e">${i}</text>`;
+  for (let v = 0; v <= ym; v += st) g += `<line x1="${X0}" y1="${gy(v, ym)}" x2="${X1}" y2="${gy(v, ym)}" stroke="#ece3d3"/><text x="${X0 - 8}" y="${gy(v, ym) + 5}" text-anchor="end" font-size="14" fill="#6a5d4e">${v}</text>`;
+  g += `<line x1="${X0}" y1="${Y0}" x2="${X1 + 10}" y2="${Y0}" stroke="#2a211a" stroke-width="2"/><line x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y1 - 10}" stroke="#2a211a" stroke-width="2"/>`;
+  g += `<text x="${(X0 + X1) / 2}" y="${Y0 + 50}" text-anchor="middle" font-size="16" font-weight="700" fill="#2a211a">${m.x}</text><text x="${X0 - 6}" y="${Y1 - 18}" font-size="16" font-weight="700" fill="#2a211a">${m.y}</text>`;
+  g += `<circle cx="${X0}" cy="${Y0}" r="5" fill="none" stroke="#c23b3b" stroke-width="2"/><text x="${X0 - 10}" y="${Y0 + 42}" text-anchor="end" font-size="13" fill="#c23b3b">(0, 0)</text>`;
+  if ($("tJoin").checked && pts.length > 1) {
+    const lo = Math.min(...pts), hi = Math.max(...pts); let d = "";
+    for (let k = 0; k <= 80; k++) { const xx = lo + (hi - lo) * k / 80; d += `${k ? "L" : "M"}${gx(xx).toFixed(1)} ${gy(m.f(xx, P), ym).toFixed(1)}`; }
+    g += `<path d="${d}" fill="none" stroke="#3b7356" stroke-width="3"/>`;
+    if (mode !== "inv") { const ext = `M${gx(0)} ${gy(m.f(0, P), ym)} L${gx(lo)} ${gy(m.f(lo, P), ym)}`; g += `<path d="${ext}" fill="none" stroke="#3b7356" stroke-width="2" stroke-dasharray="6 5"/>`; }
+  }
+  pts.forEach((v) => g += `<circle cx="${gx(v)}" cy="${gy(m.f(v, P), ym)}" r="7" fill="#3b7356" stroke="#fff" stroke-width="2"/>`);
+  g += `<line x1="${gx(x)}" y1="${Y0}" x2="${gx(x)}" y2="${gy(y, ym)}" stroke="#b1501e" stroke-width="2" stroke-dasharray="5 4"/><line x1="${X0}" y1="${gy(y, ym)}" x2="${gx(x)}" y2="${gy(y, ym)}" stroke="#b1501e" stroke-width="2" stroke-dasharray="5 4"/>`;
+  g += `<circle id="pt" cx="${gx(x)}" cy="${gy(y, ym)}" r="10" fill="#b1501e" stroke="#fff" stroke-width="3"/>`;
+  if ($("tDbl").checked) {
+    if (2 * x <= 10) {
+      const y2 = m.f(2 * x, P), r = y2 / y, word = Math.abs(r - 2) < 1e-9 ? "× 2" : Math.abs(r - 0.5) < 1e-9 ? "÷ 2" : `× ${fmt(r)}`;
+      g += `<circle cx="${gx(2 * x)}" cy="${gy(y2, ym)}" r="10" fill="#5b7bd5" stroke="#fff" stroke-width="3"/><line x1="${gx(2 * x)}" y1="${Y0}" x2="${gx(2 * x)}" y2="${gy(y2, ym)}" stroke="#5b7bd5" stroke-width="2" stroke-dasharray="5 4"/>`;
+      g += `<path d="M${gx(x)} ${Y0 - 14} Q${(gx(x) + gx(2 * x)) / 2} ${Y0 - 44} ${gx(2 * x) - 8} ${Y0 - 14}" fill="none" stroke="#5b7bd5" stroke-width="2.5" marker-end="url(#ar)"/><text x="${(gx(x) + gx(2 * x)) / 2}" y="${Y0 - 46}" text-anchor="middle" font-size="16" font-weight="900" fill="#5b7bd5">× 2</text>`;
+      const bx = mode === "inv" ? X1 - 256 : X0 + 12;
+      g += `<rect x="${bx}" y="${Y1 + 6}" width="244" height="58" rx="10" fill="#e3e8f7" stroke="#5b7bd5"/><text x="${bx + 122}" y="${Y1 + 30}" text-anchor="middle" font-size="15" font-weight="700" fill="#2a211a">${m.xs} ${x} → ${2 * x} (doubled)</text><text x="${bx + 122}" y="${Y1 + 53}" text-anchor="middle" font-size="15" font-weight="900" fill="#3a4f9a">${m.ys} ${m.money ? "$" : ""}${fmt(y)} → ${m.money ? "$" : ""}${fmt(y2)} (${word})</text>`;
+    } else g += `<text x="${X1 - 8}" y="${Y1 + 26}" text-anchor="end" font-size="15" fill="#5b7bd5">Choose a value of 5 or less to double it.</text>`;
+  }
+  g += `<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5b7bd5"/></marker></defs>`;
+  $("gGraph").innerHTML = g;
+  /* readouts */
+  $("xo").textContent = x; $("rx").textContent = m.x; $("ry").textContent = m.y;
+  $("vx").textContent = x; $("vy").textContent = (m.money ? "$" : "") + fmt(y);
+  $("vd").textContent = fmt(y / x); $("vp").textContent = fmt(x * y);
+  $("ctx").innerHTML = m.ctx(P);
+  verdict();
+}
+function verdict() {
+  const v = $("verdict");
+  $("revBtn").style.display = shown ? "none" : "";
+  if (!shown) { v.classList.remove("shown"); v.querySelector(".t2").innerHTML = "Is this direct proportion, inverse proportion or neither?"; return; }
+  v.classList.add("shown");
+  const m = M(); let s;
+  if (mode === "dir" || (mode === "fix" && P.a === 0)) s = `<b>Direct proportion.</b> ${m.ys[0].toUpperCase() + m.ys.slice(1)} ÷ ${m.xs} is always ${fmt(mode === "dir" ? P.p : P.b)}. Double ${m.xs} → double ${m.ys}. The line passes through (0, 0).`;
+  else if (mode === "inv") s = `<b>Inverse proportion.</b> helpers × time is always ${P.w}. Double the helpers → halve the time.`;
+  else s = `<b>Neither.</b> It is a straight line, but it does not pass through (0, 0): the $${P.a} fee is paid even for 0 hours. Cost ÷ hours changes. Set the fee to $0 to make it direct proportion.`;
+  v.querySelector(".t2").innerHTML = s;
+}
+function sliders() {
+  $("sliders").innerHTML = M().pars.map((p) => `<div class="slider-row"><span style="font-size:14px">${p.lab}</span><input type="range" id="p_${p.k}" min="${p.min}" max="${p.max}" step="${p.step}" value="${P[p.k]}"><output id="o_${p.k}">${p.pre}${P[p.k]}</output></div>`).join("");
+  M().pars.forEach((p) => $("p_" + p.k).addEventListener("input", (e) => { P[p.k] = +e.target.value; $("o_" + p.k).textContent = p.pre + fmt(P[p.k]); draw(); }));
+}
+function setMode(k) {
+  mode = k; ["Dir", "Inv", "Fix"].forEach((n) => $("m" + n).classList.toggle("on", "m" + n === "m" + k[0].toUpperCase() + k.slice(1)));
+  P = {}; M().pars.forEach((p) => P[p.k] = p.v); pts = []; shown = false; $("xs").value = 2;
+  $("xName").textContent = M().x; $("think").innerHTML = `<b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> ${M().think}`;
+  sliders(); draw();
+}
+$("xs").addEventListener("input", draw);
+$("plotBtn").addEventListener("click", () => { const x = +$("xs").value; if (!pts.includes(x)) { pts.push(x); MI.sound("pop"); } else MI.sound("tick"); draw(); });
+$("allBtn").addEventListener("click", () => { pts = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; MI.sound("whoosh"); draw(); });
+$("resetBtn").addEventListener("click", () => { pts = []; shown = false; draw(); });
+$("tJoin").addEventListener("change", draw); $("tDbl").addEventListener("change", draw);
+$("revBtn").addEventListener("click", (e) => { e.stopPropagation(); shown = true; MI.sound("good"); verdict(); });
+$("mDir").addEventListener("click", () => setMode("dir")); $("mInv").addEventListener("click", () => setMode("inv")); $("mFix").addEventListener("click", () => setMode("fix"));
+/* drag the orange point along the x-axis */
+const svg = $("board"); let drag = false;
+const toX = (e) => { const r = svg.getBoundingClientRect(), sx = (e.clientX - r.left) * 900 / r.width; return Math.max(1, Math.min(10, Math.round((sx - X0) / (X1 - X0) * 10))); };
+svg.addEventListener("pointerdown", (e) => { if (e.target.id === "pt") { drag = true; svg.setPointerCapture(e.pointerId); } });
+svg.addEventListener("pointermove", (e) => { if (drag) { const x = toX(e); if (x !== +$("xs").value) { $("xs").value = x; draw(); } } });
+svg.addEventListener("pointerup", () => drag = false);
+setMode("dir");
+})();
+</script>
+</body>
+</html>

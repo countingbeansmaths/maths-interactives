@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pattern Garden</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/game.css?v=22">
 <style>
   .pg-bed { background: linear-gradient(#eaf7ff, #f3fbe9 70%, #d9c3a5 70%, #cfb48f); border-radius: 22px; padding: 16px 12px 10px; box-shadow: var(--shadow); display: flex; justify-content: center; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
@@ -24,11 +24,11 @@
 <body data-item="s3g1-pattern-garden" data-root="../../../">
 <div class="gwrap" id="rk"></div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
-<script src="../../../assets/js/squishies.js?v=22"></script>
-<script src="../../../assets/js/gamekit.js?v=22"></script>
-<script src="../../../assets/js/roundkit.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
+<script src="../../../assets/js/squishies.js?v=26"></script>
+<script src="../../../assets/js/gamekit.js?v=26"></script>
+<script src="../../../assets/js/roundkit.js?v=26"></script>
 <script>
 (function () {
   const R = MI.rand, pick = MI.pick, { num, m, signed, MINUS } = RK;
@@ -161,7 +161,7 @@
   }
 
   RK.start({
-    game: "pattern-garden", icon: "🌱", name: "Pattern Garden",
+    game: "pattern-garden", icon: "", name: "Pattern Garden",
     pitch: "Every pot in this garden follows a rule. Spot the common difference, write the <i class='m'>n</i>th term, and use it to see far into the pattern: the 50th pot, the 100th pot, or whether a number grows here at all.",
     levels: LEVELS, time: 70, teamTime: 70,
     help: "<b>Tip:</b> the common difference goes in front of " + RK.m("n") + ". Check your rule with term 1.",

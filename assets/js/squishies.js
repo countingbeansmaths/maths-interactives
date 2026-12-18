@@ -155,7 +155,7 @@
   }
   /* iPad / iPhone Safari (not opened from a home-screen icon): Safari may clear a site's saved data after 7 days away */
   const iosTip = () => navigator.standalone === false
-    ? `<div class="ios-tip">📱 <b>On an iPad?</b> Safari can forget your stars if you don't open this site for a week. Tap <b>Share</b> then <b>Add to Home Screen</b>, and always play from that icon. Do it before you start collecting, because stars don't move across.</div>` : "";
+    ? `<div class="ios-tip"><svg class='ic' aria-hidden='true'><use href='#ic-warn'/></svg> <b>On an iPad?</b> Safari can forget your stars if you don't open this site for a week. Tap <b>Share</b> then <b>Add to Home Screen</b>, and always play from that icon. Do it before you start collecting, because stars don't move across.</div>` : "";
   const best = (game, level) => (load(setOf(game))[game] || {})[level] || 0;
   const svg = (q, locked) => `<svg viewBox="0 0 120 120" class="squishy-svg${locked ? " locked" : ""}">${shadow}${q.svg()}</svg>`;
 

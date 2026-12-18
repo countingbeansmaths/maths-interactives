@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Algebra Racers</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/game.css?v=22">
 <style>
   .race { position: relative; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); background: #9fd6ff; max-width: max(560px, calc((100vh - 120px) * 16 / 9)); margin: 0 auto; }
@@ -129,7 +129,7 @@
 
   <section class="screen" id="scrStart">
     <div class="start-hero">
-      <h1>🏎️ Algebra Racers</h1>
+      <h1>Algebra Racers</h1>
       <p>A 3-lap kart race powered by algebra. At every <b>maths checkpoint</b> the race pauses for a quick question: get it right to drive on, then <b>choose a power-up</b> such as a turbo to overtake, a bubble for the kart ahead, or a shield against mud. A wrong answer costs 3 seconds, but you'll see the steps and get a similar question to try.</p>
       <a class="sq-link" id="sqLink" href="../../../squishies.html"></a>
     </div>
@@ -166,10 +166,10 @@
   </section>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
-<script src="../../../assets/js/squishies.js?v=22"></script>
-<script src="../../../assets/js/gamekit.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
+<script src="../../../assets/js/squishies.js?v=26"></script>
+<script src="../../../assets/js/gamekit.js?v=26"></script>
 <script type="module">
 import * as THREE from "../../../assets/vendor/three.module.min.js";
 const R = MI.rand, pick = MI.pick, shuffle = MI.shuffle;
@@ -674,10 +674,10 @@ function makeKart(bodyCol, helmet) {
    POWER-UPS
    ===================================================================== */
 const PU = {
-  turbo: { ico: "⚡", name: "Turbo", desc: "Top speed for 4 seconds. Great for overtaking." },
-  bubble: { ico: "🫧", name: "Bubble", desc: "The kart just ahead floats in a bubble for 3 seconds." },
-  shield: { ico: "🛡️", name: "Shield", desc: "Mud cannot slow you down for 15 seconds." },
-  draft: { ico: "🌀", name: "Slipstream", desc: "Extra speed for 8 seconds while a kart is ahead of you." }
+  turbo: { ico: "<svg class='ic' aria-hidden='true'><use href='#ic-bolt'/></svg>", name: "Turbo", desc: "Top speed for 4 seconds. Great for overtaking." },
+  bubble: { ico: "<svg class='ic' aria-hidden='true'><use href='#ic-bubble'/></svg>", name: "Bubble", desc: "The kart just ahead floats in a bubble for 3 seconds." },
+  shield: { ico: "<svg class='ic' aria-hidden='true'><use href='#ic-shield'/></svg>", name: "Shield", desc: "Mud cannot slow you down for 15 seconds." },
+  draft: { ico: "<svg class='ic' aria-hidden='true'><use href='#ic-swirl'/></svg>", name: "Slipstream", desc: "Extra speed for 8 seconds while a kart is ahead of you." }
 };
 const MAX_SLOTS = 3;
 const AI_BASE = [22.8, 23.4, 24.0];   // player cruises at 24; Purple matches you
@@ -738,16 +738,16 @@ function paintSlots() {
 }
 function paintFx() {
   const f = [];
-  if (st.boost > 0) f.push(`⚡ Turbo ${st.boost.toFixed(1)} s`);
-  if (st.shield > 0) f.push(`🛡️ Shield ${Math.ceil(st.shield)} s`);
-  if (st.draft > 0) f.push(`🌀 Slipstream ${Math.ceil(st.draft)} s`);
+  if (st.boost > 0) f.push(`<svg class='ic' aria-hidden='true'><use href='#ic-bolt'/></svg> Turbo ${st.boost.toFixed(1)} s`);
+  if (st.shield > 0) f.push(`<svg class='ic' aria-hidden='true'><use href='#ic-shield'/></svg> Shield ${Math.ceil(st.shield)} s`);
+  if (st.draft > 0) f.push(`<svg class='ic' aria-hidden='true'><use href='#ic-swirl'/></svg> Slipstream ${Math.ceil(st.draft)} s`);
   const html = f.map((x) => `<span>${x}</span>`).join(""); if ($("fx").innerHTML !== html) $("fx").innerHTML = html;
 }
 function paintQ() {
   const g = st.gates.find((x) => !x.done), total = LAPS * GATES_PER_LAP;
   const doneN = st.log.filter((l) => l.kind === "cp").length;
   $("qbar").innerHTML = `<div class="meta"><span>${st.level.name}</span><span>Checkpoints ${doneN} / ${total}</span></div>
-    <div class="qq" id="gDist">${g ? "Next maths checkpoint ahead" : st.lap >= LAPS - 1 ? "🏁 Final stretch: head for the finish!" : "🏁 Head for the finish line"}</div><div class="track"><i id="gBar" style="width:0%"></i></div>`;
+    <div class="qq" id="gDist">${g ? "Next maths checkpoint ahead" : st.lap >= LAPS - 1 ? "<svg class='ic' aria-hidden='true'><use href='#ic-flag'/></svg> Final stretch: head for the finish!" : "<svg class='ic' aria-hidden='true'><use href='#ic-flag'/></svg> Head for the finish line"}</div><div class="track"><i id="gBar" style="width:0%"></i></div>`;
 }
 function say(html, ms = 1200) { const m = $("msg"); m.innerHTML = html; clearTimeout(say.t); if (ms) say.t = setTimeout(() => (m.innerHTML = ""), ms); }
 
@@ -760,10 +760,10 @@ function usePower(k = 0) {
     const behind = st.ai.filter((a) => a.s <= st.prog && !a.bubble).sort((a, b) => b.s - a.s);
     const tgt = ahead[0] || behind[0];
     if (!tgt) { say("No kart to bubble!", 900); return; }
-    tgt.bubble = 3; say(`🫧 ${tgt.name} is bubbled!`, 1100);
-  } else if (p === "turbo") { st.boost = 4; say("⚡ TURBO!", 900); }
-  else if (p === "shield") { st.shield = 15; say("🛡️ Shield on!", 900); }
-  else if (p === "draft") { st.draft = 8; say("🌀 Slipstream!", 900); }
+    tgt.bubble = 3; say(`<svg class='ic' aria-hidden='true'><use href='#ic-bubble'/></svg> ${tgt.name} is bubbled!`, 1100);
+  } else if (p === "turbo") { st.boost = 4; say("<svg class='ic' aria-hidden='true'><use href='#ic-bolt'/></svg> TURBO!", 900); }
+  else if (p === "shield") { st.shield = 15; say("<svg class='ic' aria-hidden='true'><use href='#ic-shield'/></svg> Shield on!", 900); }
+  else if (p === "draft") { st.draft = 8; say("<svg class='ic' aria-hidden='true'><use href='#ic-swirl'/></svg> Slipstream!", 900); }
   st.used[p]++; st.slots.splice(k, 1); paintSlots(); MI.sound("whoosh");
 }
 
@@ -828,8 +828,8 @@ function update(dt) {
     let di = st.idx - m.i; if (di > N / 2) di -= N; if (di < -N / 2) di += N;
     if (Math.abs(di) < 3 && Math.abs(lat2 - m.off) < 2.9) {
       m.hitLap = st.lap;
-      if (st.shield > 0) { say("🛡️ Shield!", 700); MI.sound("pop"); }
-      else { st.mud = 1.6; st.v = Math.min(st.v, 9); say("💦 Splat! Mud!", 900); MI.sound("bad"); }
+      if (st.shield > 0) { say("<svg class='ic' aria-hidden='true'><use href='#ic-shield'/></svg> Shield!", 700); MI.sound("pop"); }
+      else { st.mud = 1.6; st.v = Math.min(st.v, 9); say("Splat! Mud!", 900); MI.sound("bad"); }
     }
   });
   // checkpoints: the race pauses until the answer is right
@@ -879,7 +879,7 @@ function aiStep(a, dt) {
     a.nextBoost = (a.nextBoost ?? R(...AI_TUNE.boostGap)) - dt;
     if (a.nextBoost <= 0 && a.bubble <= 0) {
       a.nextBoost = R(...AI_TUNE.boostGap);
-      if (Math.abs(gapM) < 90) { a.boostT = AI_TUNE.boostLen; if (Math.abs(gapM) < 45 && dt < .05) say(`💨 ${a.name} used a turbo!`, 900); }
+      if (Math.abs(gapM) < 90) { a.boostT = AI_TUNE.boostLen; if (Math.abs(gapM) < 45 && dt < .05) say(`${a.name} used a turbo!`, 900); }
     }
   }
   if (a.boostT > 0) { a.boostT -= dt; target += AI_TUNE.boost; if (dt < .05 && Math.random() < dt * 30) puff(a.mesh.position.clone().addScaledVector(_t.copy(TAN[at(a.s)]), -2.2).setY(.8), pick([0xffd43b, 0xff922b, 0xff6b6b]), .9, .35, _t.clone().multiplyScalar(-6)); }
@@ -935,7 +935,7 @@ function updPuffs(dt) {
 }
 function lapDone() {
   const lapT = st.t - st.lapStart; st.lapTimes.push(lapT); st.lap++; st.lapStart = st.t;
-  if (st.lap >= LAPS) { st.phase = "done"; st.finishT = st.t; st.finalPlace = st.place; say(`🏁 FINISH!<small>${ord(st.place)} place</small>`, 2500); MI.sound("win"); return; }
+  if (st.lap >= LAPS) { st.phase = "done"; st.finishT = st.t; st.finalPlace = st.place; say(`<svg class='ic' aria-hidden='true'><use href='#ic-flag'/></svg> FINISH!<small>${ord(st.place)} place</small>`, 2500); MI.sound("win"); return; }
   buildLapGates(); paintQ();
   say(`Lap ${st.lap + 1}`, 1000);
 }
@@ -996,9 +996,9 @@ function openPanel(o) {
     $("cpFb").innerHTML = `<div class="feedback-box bad explain"><div class="head">Not quite.${got ? ` You wrote ${M(fmtTyped(said))}.` : ""}</div>
         ${diag ? `<ul class="diag">${diag.map((l) => `<li class="${l.ok ? "ok" : "no"}"><span>${l.ok ? "✓" : "✗"}</span><div>${l.msg}</div></li>`).join("")}</ul>`
                : `<div class="hint"><b class="t">Key idea</b><div>${cur.hint}</div></div>`}
-        <button class="btn ghost steps-btn" id="cpStepsBtn" type="button">📖 Show me the steps</button>
+        <button class="btn ghost steps-btn" id="cpStepsBtn" type="button"><svg class='ic' aria-hidden='true'><use href='#ic-book'/></svg> Show me the steps</button>
         <div class="how" id="cpHow" hidden>${diag ? `<div class="hint" style="margin:0 0 8px"><b class="t">Key idea</b><div>${cur.hint}</div></div>` : ""}<b class="t">Steps</b>${cur.work}${answerLine}</div>
-        ${!more && cur.newQ ? `<div style="margin-top:6px;font-weight:800">🙋 Put your hand up and ask your teacher about this one. You can carry on racing, but no power-up this time.</div>` : ""}</div>
+        ${!more && cur.newQ ? `<div style="margin-top:6px;font-weight:800"><svg class='ic' aria-hidden='true'><use href='#ic-hand'/></svg> Put your hand up and ask your teacher about this one. You can carry on racing, but no power-up this time.</div>` : ""}</div>
       <div class="cp-next">${more ? `<button class="btn big game" id="cpNew">Try a similar one ▶</button>` : `<button class="btn big game" id="cpOn">Back to the race ▶</button>`}</div>`;
     $("cpStepsBtn").onclick = () => { $("cpHow").hidden = false; $("cpStepsBtn").remove(); };
     $("cpTries").textContent = more ? "+3 s time penalty. Read the feedback, then try one like it with new numbers." : "+3 s time penalty.";
@@ -1050,7 +1050,7 @@ function finishCheckpoint(g, spec, first) {
   // falling behind (3rd or 4th) at the last two checkpoints: two power-ups to fight back
   const comeback = g.qi >= LAPS * GATES_PER_LAP - 2 && st.place >= 3;
   $("work").innerHTML = `<div class="feedback-box good"><div class="head">Checkpoint ${g.qi + 1}: ✓ ${first ? "Right first time!" : "Got it!"}</div>${spec.work}</div>`;
-  const prompt = comeback ? `💪 You're in ${ord(st.place)} place. Choose <u>two</u> power-ups to catch up:` : bonus ? "🔥 3 in a row! Choose <u>two</u> power-ups:" : "Choose a power-up to drive on:";
+  const prompt = comeback ? `You're in ${ord(st.place)} place. Choose <u>two</u> power-ups to catch up:` : bonus ? "3 in a row! Choose <u>two</u> power-ups:" : "Choose a power-up to drive on:";
   choosePower(spec.work, comeback || bonus ? 2 : 1, first ? "Right first time!" : "Correct!", prompt);
 }
 function choosePower(work, picks, head, prompt) {
@@ -1115,26 +1115,26 @@ function raceReport(raceT, used) {
   const all = [...types.values()], strengths = all.filter((t) => t.first && t.first / t.n >= .6), afi = all.filter((t) => t.misses.length).sort((a, b) => b.misses.length - a.misses.length);
   const cps = LAPS * GATES_PER_LAP;
   const strHTML = strengths.length
-    ? `<div class="chips">${strengths.map((t) => `<span class="chip">✅ <b>${t.kind}</b> · ${t.first} of ${t.n} right first time</span>`).join("")}</div>`
+    ? `<div class="chips">${strengths.map((t) => `<span class="chip"><svg class='ic' aria-hidden='true'><use href='#ic-check'/></svg> <b>${t.kind}</b> · ${t.first} of ${t.n} right first time</span>`).join("")}</div>`
     : `<p class="muted">No question type was mostly right first time in this race yet. Keep going: read the feedback and try again!</p>`;
   const afiHTML = afi.length ? afi.map((t) => {
     const m = t.misses[0], mi = m.miss || {}, q = m.q;
-    const open = t.misses.filter((l) => l.gaveUp).length, fixed = t.later ? `You got ${t.later === 1 ? "a similar one" : `${t.later} similar ones`} right afterwards 👍` : "";
+    const open = t.misses.filter((l) => l.gaveUp).length, fixed = t.later ? `You got ${t.later === 1 ? "a similar one" : `${t.later} similar ones`} right afterwards` : "";
     const status = [fixed, open ? `${open === 1 ? "One question" : `${open} questions`} still not right: ask your teacher about ${open === 1 ? "it" : "them"}.` : ""].filter(Boolean).join(" ");
     const wrongN = t.misses.filter((l) => !l.gaveUp).length + open;
     return `<div class="afi-card">
-      <div class="afi-head"><b>🎯 ${t.kind}</b><span>${wrongN} wrong ${wrongN === 1 ? "try" : "tries"} · ${t.first} right first time</span></div>
+      <div class="afi-head"><b><svg class='ic' aria-hidden='true'><use href='#ic-target'/></svg> ${t.kind}</b><span>${wrongN} wrong ${wrongN === 1 ? "try" : "tries"} · ${t.first} right first time</span></div>
       <div class="afi-status">${status}</div>
       ${mi.why && mi.why.length ? `<div class="afi-row"><b>Your mistake</b><ul>${mi.why.map((w) => `<li>${w}</li>`).join("")}</ul></div>` : ""}
       <div class="afi-row"><b>Remember</b><div>${q.hint}</div></div>
       <details><summary>See the worked example</summary>
         <div class="afi-ex"><div>${q.q}</div>${mi.said ? `<div class="muted">You answered: ${mi.said}</div>` : ""}${q.work}<div>Correct answer: <b class="${q.prose ? "" : "mx"}">${ansText(q)}</b></div></div>
       </details></div>`;
-  }).join("") : `<p class="muted">Nothing to fix this race 🎉. Every question was right first time. Try a harder race next!</p>`;
+  }).join("") : `<p class="muted">Nothing to fix this race. Every question was right first time. Try a harder race next!</p>`;
   return `<h2 style="margin-top:30px">Race report</h2><div class="rep">
-    <div class="rep-top"><b>🏎️ Your race</b> · Right first time on <b>${st.firstTry} of ${cps}</b> checkpoints · Race time ${Math.round(raceT)} s${st.penalty ? ` (including ${st.penalty} s of penalties)` : ""}<div class="muted">Power-ups used: ${used}</div></div>
-    <div class="rep-sec good"><h3>💪 Strengths</h3>${strHTML}</div>
-    <div class="rep-sec afi"><h3>🎯 Areas for improvement</h3>${afiHTML}</div></div>`;
+    <div class="rep-top"><b>Your race</b> · Right first time on <b>${st.firstTry} of ${cps}</b> checkpoints · Race time ${Math.round(raceT)} s${st.penalty ? ` (including ${st.penalty} s of penalties)` : ""}<div class="muted">Power-ups used: ${used}</div></div>
+    <div class="rep-sec good"><h3><svg class='ic' aria-hidden='true'><use href='#ic-check'/></svg> Strengths</h3>${strHTML}</div>
+    <div class="rep-sec afi"><h3><svg class='ic' aria-hidden='true'><use href='#ic-target'/></svg> Areas for improvement</h3>${afiHTML}</div></div>`;
 }
 /* ---------- end ---------- */
 function endRace() {
@@ -1144,8 +1144,8 @@ function endRace() {
   const raceT = st.lapTimes.reduce((a, b) => a + b, 0), done = st.lapTimes.length;
   const used = Object.entries(st.used).filter(([, n]) => n).map(([k, n]) => `${PU[k].ico} ${PU[k].name} × ${n}`).join(", ") || "none";
   const review = raceReport(raceT, used);
-  GK.finish({ game: "algebra-racers", level: st.level.id, stars, title: done >= LAPS ? `🏁 ${ord(st.finalPlace || st.place)} place!` : "Race ended",
-    starNote: "Stars come from answers right first time: ⭐ 40% · ⭐⭐ 65% · ⭐⭐⭐ 85%.",
+  GK.finish({ game: "algebra-racers", level: st.level.id, stars, title: done >= LAPS ? `${ord(st.finalPlace || st.place)} place!` : "Race ended",
+    starNote: "Stars come from answers right first time: ★ 40% · ★★ 65% · ★★★ 85%.",
     statsHTML: `<div class="pill"><small>Right first time</small>${st.firstTry} / ${totalQ}</div><div class="pill"><small>Place</small>${ord(st.finalPlace || st.place)}</div><div class="pill"><small>Race time</small>${Math.round(raceT)} s</div>`, reviewHTML: review });
 }
 
@@ -1169,8 +1169,8 @@ $("quitBtn").onclick = () => { if (st && !st.over) endRace(); };
 GK.setup({
   game: "algebra-racers",
   modes: [
-    { id: "auto", label: "🛞 Just steer", desc: "The kart drives itself; you steer with ← → and brake with ↓. Best for most players." },
-    { id: "manual", label: "🎮 Full control", desc: "Hold ↑ to drive, ↓ to brake, ← → to steer." }
+    { id: "auto", label: "Just steer", desc: "The kart drives itself; you steer with ← → and brake with ↓. Best for most players." },
+    { id: "manual", label: "Full control", desc: "Hold ↑ to drive, ↓ to brake, ← → to steer." }
   ],
   levels: LEVELS, onStart: (m, l) => { start(m, l); }
 });

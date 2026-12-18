@@ -4,17 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 12.2: Surface area</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-12-2" data-root="../../../">
 <div class="sheet">
   <h1>12.2 Surface area</h1>
   <p class="sub">Sec 2 G1 · Chapter 12 Prisms and Cylinders</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="net-folder.html">✋ Try the Net Folder</a></div>
-
-  <div class="key"><div class="big">Surface area = total area of the net</div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button><a class="btn ghost" href="net-folder.html"><svg class='ic' aria-hidden='true'><use href='#ic-manip'/></svg> Try the Net Folder</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>find the total surface area of a prism by adding the areas of its faces</li><li>find the total surface area of a closed cylinder</li><li>find the external surface area of an open container</li><li>find the curved surface area when the circumference is given</li></ul></div>
+<div class="key"><div class="big">Surface area = total area of the net</div>
   <p class="math" style="margin:0">Prism: 2 × base area + perimeter of base × length</p>
   <p class="math" style="margin:0">Cylinder: 2π<i>r</i>² + 2π<i>rh</i></p></div>
   <div class="two">
@@ -22,17 +32,33 @@
    <div class="math">2 triangles: 2 × <span class="frac"><span>1</span><span>2</span></span> × <span class="mx">6 × 8 = 48</span> cm²<br>3 rectangles: <span class="mx">(6 + 8 + 10) × 12 = 288</span> cm²<br>Total = 336 cm²</div></div>
   <div class="card we"><span class="lbl">Cylinder</span><p class="q">Find the total surface area of a cylinder with radius 14 cm and height 5 cm. (Take π = <span class="frac"><span>22</span><span>7</span></span>.)</p>
    <div class="math">2π<i>r</i>² = 2 × <span class="frac"><span>22</span><span>7</span></span> × 14² = 1232 cm²<br>2π<i>rh</i> = 2 × <span class="frac"><span>22</span><span>7</span></span> × <span class="mx">14 × 5 = 440</span> cm²<br>Total = 1672 cm²</div></div></div>
-  <div class="tip">💡 Unroll the curved surface of a cylinder: it is a rectangle with width = circumference 2π<i class="m">r</i> and height <i class="m">h</i>.</div>
+  <div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> Unroll the curved surface of a cylinder: it is a rectangle with width = circumference 2π<i class="m">r</i> and height <i class="m">h</i>.</div>
+<h2><span class="n">1</span> More worked examples</h2>
+  <div class="two">
+    <div class="card we"><span class="lbl">Open container</span><p class="q">A cylindrical flower pot has no lid. Its diameter is 18 cm and its height is 20 cm. Find its external surface area, correct to 3 significant figures. (Use π = 3.142.)</p>
+      <div class="math"><i>r</i> = 18 ÷ 2 = 9 cm<br>Curved surface = 2 × 3.142 × 9 × 20 = 1131.12 cm²<br>1 base = 3.142 × 9² = 254.502 cm²<br>Total = 1385.622 ≈ 1390 cm²</div>
+      <p class="cap">An open container has only <b>one</b> circular base.</p></div>
+    <div class="card we"><span class="lbl">Label on a can</span><p class="q">The circumference of a can is 24 cm and its height is 11 cm. A label covers the whole curved surface. Find the area of the label.</p>
+      <div class="math">Unrolled, the label is a rectangle:<br>width = circumference = 24 cm, height = 11 cm<br>Area = 24 × 11 = 264 cm²</div></div>
+  </div>
+  <div class="warn"><svg class='ic' aria-hidden='true'><use href='#ic-warn'/></svg> Read the question: diameter or radius? Open or closed? Inside or outside surface?</div>
+  <h2><span class="n">2</span> Sum it up</h2>
+  <div class="sumup">
+    <div><b class="h">Prism</b>Total surface area = sum of the areas of all its faces (draw the net if it helps).</div>
+    <div><b class="h">Closed cylinder</b>2π<i class="m">r</i>² + 2π<i class="m">r</i><i class="m">h</i></div>
+    <div><b class="h">Open cylinder</b>π<i class="m">r</i>² + 2π<i class="m">r</i><i class="m">h</i></div>
+    <div><b class="h">Curved surface</b>2π<i class="m">r</i><i class="m">h</i> = circumference × height</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-12-1.html">← 12.1 Prisms and cylinders</a><a class="btn ghost" href="notes-12-3.html">12.3 Volume →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -46,6 +72,13 @@ QZ.mount(document.getElementById("check"), [
 () => { const T = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15]]), L = R(5, 15), tri = T[0] * T[1], rect = (T[0] + T[1] + T[2]) * L;
   return { q: `A prism has a right-angled triangle as its cross-section, with sides ${T[0]} cm, ${T[1]} cm and ${T[2]} cm. It is ${L} cm long. Find its total surface area.`, a: { num: tri + rect, unit: "cm²" },
     w: `2 triangles: 2 × [[1|2]] × ${T[0]} × ${T[1]} = ${tri} cm²<br>3 rectangles: (${T[0]} + ${T[1]} + ${T[2]}) × ${L} = ${rect} cm²<br>Total = ${tri + rect} cm²` }; },
+() => { const d = R(3, 15) * 2, h = R(5, 30), r = d / 2, A = 2 * 3.142 * r * h + 3.142 * r * r, t = Math.pow(10, Math.floor(Math.log10(A)) - 2);
+  return { q: `An open cylindrical container has a diameter of ${d} cm and a height of ${h} cm. Find its external surface area, correct to 3 significant figures. (Use π = 3.142.)`,
+    a: { num: +A.toPrecision(3), unit: "cm²", tol: t * 0.51 },
+    w: `{r} = ${d} ÷ 2 = ${r} cm<br>Curved surface = 2 × 3.142 × ${r} × ${h} = ${n(2 * 3.142 * r * h, 3)} cm²<br>1 base = 3.142 × ${r}² = ${n(3.142 * r * r, 3)} cm²<br>Total = ${n(A, 3)} ≈ ${A.toPrecision(3)} cm²` }; },
+() => { const c = R(15, 40), h = R(6, 18), it = pick(["tin of biscuits", "can of soup", "jar of jam"]);
+  return { q: `The circumference of a ${it} is ${c} cm and its height is ${h} cm. A label covers the whole curved surface. Find the area of the label.`, a: { num: c * h, unit: "cm²" },
+    w: `The unrolled label is a rectangle, ${c} cm (the circumference) by ${h} cm.<br>Area = ${c} × ${h} = ${c * h} cm²` }; },
 ]);
 })();
 </script>

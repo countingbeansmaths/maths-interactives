@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Factor Café</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/game.css?v=22">
 <style>
   .fc-counter { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; background: linear-gradient(#fff7ec, #ffe8cc); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); }
@@ -30,16 +30,17 @@
 <body data-item="s3g1-factor-cafe" data-root="../../../">
 <div class="gwrap" id="rk"></div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
-<script src="../../../assets/js/squishies.js?v=22"></script>
-<script src="../../../assets/js/gamekit.js?v=22"></script>
-<script src="../../../assets/js/roundkit.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/pieces.js?v=2"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
+<script src="../../../assets/js/squishies.js?v=26"></script>
+<script src="../../../assets/js/gamekit.js?v=26"></script>
+<script src="../../../assets/js/roundkit.js?v=26"></script>
 <script>
 (function () {
   const R = MI.rand, pick = MI.pick, { num, MINUS } = RK;
   const x = `<i class="m">x</i>`;
-  const CUST = ["🐱", "🐰", "🐻", "🐼", "🐨", "🦊", "🐸", "🐧", "🐹", "🦔"];
+  const CUST = ["cat", "rabbit", "bear", "panda", "koala", "fox", "frog", "penguin", "hamster", "hedgehog"].map((k) => PIECE.svg(k));
   const DISH = ["noodle bowl", "waffle stack", "bubble tea", "toast set", "rice bowl", "pancake tower"];
 
   const term = (c, v, first) => {
@@ -135,7 +136,7 @@
   }
 
   RK.start({
-    game: "factor-cafe", icon: "🧇", name: "Factor Café",
+    game: "factor-cafe", icon: "", name: "Factor Café",
     pitch: "Cute customers, tricky orders! Each order is a quadratic expression. Pick the number chips that multiply to the last number and add to the middle number, and serve it up factorised.",
     levels: LEVELS, time: 50, teamTime: 50,
     help: '<b>Recipe:</b> for <i class="m">x</i>² + <i class="m">bx</i> + <i class="m">c</i>, find two numbers that multiply to make <i class="m">c</i> and add to make <i class="m">b</i>.',

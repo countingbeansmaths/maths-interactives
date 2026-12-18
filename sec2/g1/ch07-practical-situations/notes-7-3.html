@@ -4,29 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 7.3: Instalments</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-7-3" data-root="../../../">
 <div class="sheet">
   <h1>7.3 Instalments</h1>
   <p class="sub">Sec 2 G1 · Chapter 7 Maths in Practical Situations</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button></div>
-
-  <div class="key"><div class="big">Instalment price = deposit + all the instalments</div><p>It is usually <b>more</b> than the cash price. The difference is the extra you pay for paying over time.</p></div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>find the deposit when it is given as a percentage of the price</li><li>find the amount of each monthly instalment</li><li>find the total amount paid on an instalment plan</li><li>find how much more an instalment plan costs than paying cash</li></ul></div>
+<div class="key"><div class="big">Instalment price = deposit + all the instalments</div><p>It is usually <b>more</b> than the cash price. The difference is the extra you pay for paying over time.</p></div>
   <div class="card we"><span class="lbl">Worked example</span><p class="q">A laptop costs $1800 in cash, or a 15% deposit and 18 monthly instalments of $88. How much more is the instalment plan?</p>
    <div class="math">Deposit = 15% × $1800 = $270<br>Instalments = 18 × $88 = $1584<br>Total = $270 + $1584 = $1854<br>Extra = $1854 − $1800 = $54</div></div>
+<h2><span class="n">1</span> Deposit as a percentage</h2>
+  <div class="card we"><span class="lbl">Example</span><p class="q">Rina bought a phone for $1650. She paid a deposit of 20% of the price, then 10 equal monthly instalments. Find each instalment.</p>
+    <div class="math">The instalments cover 100% − 20% = 80% of the price.<br>80% of $1650 = $1320<br>Each instalment = $1320 ÷ 10 = $132</div></div>
+  <div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> People choose instalments to spread the cost over time, but the total is usually <b>more</b> than the cash price.</div>
+  <h2><span class="n">2</span> Sum it up</h2>
+  <div class="sumup">
+    <div><b class="h">Deposit</b>The first payment, often a % of the cash price.</div>
+    <div><b class="h">Instalment price</b>Deposit + (number of instalments × each instalment).</div>
+    <div><b class="h">Extra cost</b>Instalment price − cash price.</div>
+    <div><b class="h">Each instalment</b>(Price − deposit) ÷ number of instalments, when there is no extra charge.</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-7-2.html">← 7.2 Simple interest</a><a class="btn ghost" href="notes-7-4.html">7.4 Taxation →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -40,6 +61,10 @@ QZ.mount(document.getElementById("check"), [
 () => { const N = pick([6, 10, 12, 20, 24]), m = R(30, 150), D = R(1, 5) * 100, tot = D + N * m;
   return { q: `The total instalment price of a scooter is $${tot}. This is a $${D} deposit plus ${N} equal monthly instalments. Find each instalment.`, a: { num: m, pre: "$" },
     w: `Instalments altogether = $${tot} − $${D} = $${tot - D}<br>Each = $${tot - D} ÷ ${N} = $${m}` }; },
+() => { let P, pc, N; do { P = R(12, 60) * 50; pc = pick([10, 15, 20, 25, 30]); N = pick([6, 8, 10, 12, 18, 24]); } while ((P * (100 - pc)) % (100 * N) !== 0 && (P * (100 - pc) / 100 / N * 100) % 1 !== 0);
+  const rest = P * (100 - pc) / 100, item = pick(["fridge", "laptop", "bicycle", "washing machine", "television"]);
+  return { q: `A ${item} costs ${money(P)}. Ali pays a deposit of ${pc}% of the price, followed by ${N} equal monthly instalments. Find the amount of each instalment.`, a: { num: rest / N, pre: "$", tol: 0.006 },
+    w: `Instalments cover ${100 - pc}% of the price.<br>${100 - pc}% of ${money(P)} = ${money(rest)}<br>Each instalment = ${money(rest)} ÷ ${N} = ${money(rest / N)}` }; },
 ]);
 })();
 </script>

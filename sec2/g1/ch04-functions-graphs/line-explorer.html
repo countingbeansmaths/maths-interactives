@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Line Explorer</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/manip.css?v=22">
 <style>
 
@@ -21,7 +21,7 @@
 
 <div class="wrap">
   <div class="stage"><svg id="board" class="board" viewBox="0 0 900 560" aria-label="Graph of a straight line"><g id="gGrid"></g><g id="gPins"></g><g id="gLine"></g><g id="gPt"></g></svg>
-    <div class="ctl-bar no-print"><span class="ends" style="flex:1">Drag the orange point along the line.</span><button class="btn ghost" id="pinBtn">📌 Pin this line</button><button class="btn ghost" id="clearPins">🗑 Clear pins</button></div>
+    <div class="ctl-bar no-print"><span class="ends" style="flex:1">Drag the orange point along the line.</span><button class="btn ghost" id="pinBtn"><svg class='ic' aria-hidden='true'><use href='#ic-pin'/></svg> Pin this line</button><button class="btn ghost" id="clearPins"><svg class='ic' aria-hidden='true'><use href='#ic-trash'/></svg> Clear pins</button></div>
   </div>
   <aside class="panel">
     <div class="card"><div class="eqn" id="eqn"></div>
@@ -31,12 +31,12 @@
     </div>
     <div class="card"><h3>Table of values</h3><table class="tv" id="tv"></table></div>
     <div class="card"><h3>Compare (textbook activity)</h3><div class="presets" id="sets"></div><div class="pins" id="pinList" style="margin-top:8px"></div></div>
-    <div class="prompt" id="think"><b>🤔 Let's Think:</b> What happens to the line when you change <i class="m">a</i>? What happens when you change <i class="m">b</i>?</div>
+    <div class="prompt" id="think"><b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> What happens to the line when you change <i class="m">a</i>? What happens when you change <i class="m">b</i>?</div>
   </aside>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/geo.js?v=22"></script>
 <script>
 (function () {
@@ -119,7 +119,7 @@ const SETS = [
   { name: "Flat and upright", lines: [[0, 1], [0, 3], ["v", -4], ["v", 2]], q: "<i class='m'>y</i> = 1 and <i class='m'>y</i> = 3 are horizontal. <i class='m'>x</i> = −4 and <i class='m'>x</i> = 2 are vertical. Why?" },
 ];
 $("sets").innerHTML = SETS.map((s, i) => `<button class="btn ghost" data-i="${i}">${s.name}</button>`).join("");
-$("sets").addEventListener("click", (e) => { const bt = e.target.closest(".btn"); if (!bt) return; const s = SETS[+bt.dataset.i]; pins = s.lines.map(([a, b]) => ({ a, b })); $("think").innerHTML = `<b>🤔 Let's Think:</b> ${s.q}`; MI.sound("whoosh"); draw(); });
+$("sets").addEventListener("click", (e) => { const bt = e.target.closest(".btn"); if (!bt) return; const s = SETS[+bt.dataset.i]; pins = s.lines.map(([a, b]) => ({ a, b })); $("think").innerHTML = `<b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> ${s.q}`; MI.sound("whoosh"); draw(); });
 draw();
 
 })();

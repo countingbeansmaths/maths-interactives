@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coin Toss Lab</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/manip.css?v=22">
 <style>
 
@@ -30,7 +30,7 @@
       <button class="btn ghost" id="resetBtn">↺ Reset</button></div>
   </div>
   <aside class="panel">
-    <div class="tabs no-print"><button id="mCoin" class="on">🪙 Coin</button><button id="mDie">🎲 Die</button></div>
+    <div class="tabs no-print"><button id="mCoin" class="on"><svg class='ic' aria-hidden='true'><use href='#ic-coin'/></svg> Coin</button><button id="mDie"><svg class='ic' aria-hidden='true'><use href='#ic-die'/></svg> Die</button></div>
     <div class="card"><h3>Predict first</h3><div class="pred" id="predRow"></div><div id="predFb" style="margin-top:6px;font-size:15px"></div></div>
     <div class="card readout"><h3>Results</h3>
       <div class="row"><span id="evLbl">Heads</span><b id="hits">0</b></div>
@@ -38,12 +38,12 @@
       <div class="row"><span>Experimental probability</span><b id="prob">–</b></div>
       <div class="row"><span>Theoretical probability</span><b id="theo">0.5</b></div></div>
     <div class="card"><h3>Record real tosses from class</h3><div class="real" id="realBtns"></div></div>
-    <div class="prompt"><b>🤔 Let's Think:</b> After 100 tosses, did you get exactly 50 heads? What about after 1000? What happens to the red line as you toss more?</div>
+    <div class="prompt"><b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> After 100 tosses, did you get exactly 50 heads? What about after 1000? What happens to the red line as you toss more?</div>
   </aside>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/geo.js?v=22"></script>
 <script>
 (function () {

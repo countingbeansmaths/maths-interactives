@@ -4,31 +4,60 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 6.2: Speed and average speed</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-6-2" data-root="../../../">
 <div class="sheet">
   <h1>6.2 Speed and average speed</h1>
   <p class="sub">Sec 2 G1 · Chapter 6 Rate and Speed</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button></div>
-
-  <div class="key"><div class="big">Speed = <span class="frac"><span>Distance</span><span>Time</span></span></div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>calculate speed in km/h and in m/s</li><li>find the distance travelled or the time taken at a given speed, in the units asked for</li><li>calculate the average speed for a journey with stops</li><li>read journey times from a table or map and find an average speed</li></ul></div>
+<div class="key"><div class="big">Speed = <span class="frac"><span>Distance</span><span>Time</span></span></div>
   <p class="math" style="margin:0">Distance = Speed × Time &nbsp;&nbsp;&nbsp; Time = <span class="frac"><span>Distance</span><span>Speed</span></span></p>
   <p class="math" style="margin:0">Average speed = <span class="frac"><span>Total distance</span><span>Total time</span></span></p></div>
   <div class="card we"><span class="lbl">Worked example</span><p class="q">Priya cycles 10 km in 45 min, rests for 15 min, then cycles 14 km in 1 h. Find her average speed for the whole trip in km/h.</p>
    <div class="math">Total distance = <span class="mx">10 + 14 = 24</span> km<br>Total time = 45 min + 15 min + 1 h = 2 h <span class="rs">(include the rest!)</span><br>Average speed = <span class="mx">24 ÷ 2 = 12</span> km/h</div></div>
+<h2><span class="n">1</span> The speed triangle</h2>
+  <div class="two">
+    <div class="card we"><svg viewBox="0 0 240 170" style="max-width:240px;margin:auto"><polygon points="120,10 230,160 10,160" fill="#e6edeb" stroke="#0a6b55" stroke-width="3"/><line x1="55" y1="100" x2="185" y2="100" stroke="#0a6b55" stroke-width="3"/><line x1="120" y1="100" x2="120" y2="160" stroke="#0a6b55" stroke-width="3"/><g font-size="30" font-weight="900" fill="#0a6b55" text-anchor="middle" font-family="system-ui,sans-serif"><text x="120" y="80">D</text><text x="82" y="145">S</text><text x="158" y="145">T</text></g></svg>
+      <p class="cap">Cover the one you want. D over S×T: Speed = D ÷ T, Time = D ÷ S, Distance = S × T.</p></div>
+    <div class="card we"><span class="lbl">Speed in two units</span><p class="q">A train travels 216 km in 3 hours. Find its speed in (a) km/h, (b) m/s.</p>
+      <div class="math">(a) 216 ÷ 3 = 72 km/h<br>(b) 216 000 m ÷ 10 800 s = 20 m/s</div></div>
+    <div class="card we"><span class="lbl">Distance in minutes</span><p class="q">Ben drives at 84 km/h. How far does he travel in 40 minutes?</p>
+      <div class="math">40 min = <span class="frac"><span>40</span><span>60</span></span> h = <span class="frac"><span>2</span><span>3</span></span> h<br>Distance = 84 × <span class="frac"><span>2</span><span>3</span></span> = 56 km</div></div>
+    <div class="card we"><span class="lbl">Time in seconds</span><p class="q">A snail moves at 1.2 m/min. How long does it take to move 90 cm? Give your answer in seconds.</p>
+      <div class="math">90 cm = 0.9 m<br>Time = 0.9 ÷ 1.2 = 0.75 min<br>= 0.75 × 60 = 45 s</div></div>
+  </div>
+  <h2><span class="n">2</span> Reading a journey table</h2>
+  <div class="two">
+    <div class="card we"><table class="tbl c" style="max-width:520px"><tr><th>Station</th><th>Time from Ash Park</th></tr>
+<tr><td>Ash Park</td><td>0 min</td></tr><tr><td>Birch Hill</td><td>4 min</td></tr><tr><td>Cedar Bay</td><td>11 min</td></tr><tr><td>Dune Point</td><td>19 min</td></tr><tr><td>Elm Gate</td><td>26 min</td></tr></table></div>
+    <div class="card we"><span class="lbl">Example</span><p class="q">The table shows train times along a line. The track from Birch Hill to Elm Gate is 13.2 km. Find (a) the time from Birch Hill to Elm Gate, (b) the average speed of the train in km/h.</p>
+      <div class="math">(a) 26 − 4 = 22 min<br>(b) 22 min = <span class="frac"><span>22</span><span>60</span></span> h<br>Speed = 13.2 ÷ <span class="frac"><span>22</span><span>60</span></span> = 36 km/h</div></div>
+  </div>
+  <div class="warn"><svg class='ic' aria-hidden='true'><use href='#ic-warn'/></svg> Check the units match before you divide: km with hours gives km/h, m with seconds gives m/s.</div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-6-1.html">← 6.1 Rate and average rate</a><a class="btn ghost" href="notes-6-3.html">6.3 Converting rates →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -43,6 +72,14 @@ QZ.mount(document.getElementById("check"), [
   return { q: `A car travels ${n(s1 * t1)} km in ${n(t1, 1)} h${rest ? `, stops for ${rest * 60} min,` : ","} then travels ${n(s2 * t2)} km in ${n(t2, 1)} h. Find its average speed for the whole journey. (Give your answer to 1 decimal place if needed.)`,
     a: { num: D / T, unit: "km/h", tol: 0.051 },
     w: `Total distance = ${n(s1 * t1)} + ${n(s2 * t2)} = ${n(D)} km<br>Total time = ${n(t1, 1)} + ${rest ? `${rest} + ` : ""}${n(t2, 1)} = ${n(T, 1)} h${rest ? ' <span class="rs">(include the stop)</span>' : ""}<br>Average speed = ${n(D)} ÷ ${n(T, 1)} = ${n(D / T, 1)} km/h` }; },
+() => { let s, m; do { s = pick([45, 48, 60, 72, 75, 84, 90, 96]); m = pick([10, 15, 20, 25, 35, 40, 45, 50]); } while ((s * m) % 60);
+  return { q: `A van travels at ${s} km/h. How far does it travel in ${m} minutes?`, a: { num: (s * m) / 60, unit: "km" },
+    w: `${m} min = [[${m}|60]] h<br>Distance = ${s} × [[${m}|60]] = ${(s * m) / 60} km` }; },
+() => { const t = [0, R(3, 6)]; for (let i = 0; i < 3; i++) t.push(t.at(-1) + R(4, 9)); const st = ["Ash Park", "Birch Hill", "Cedar Bay", "Dune Point", "Elm Gate"];
+  let i, j, sp, d; do { i = R(0, 2); j = R(i + 2, 4); sp = pick([30, 36, 40, 42, 45, 48, 54, 60]); d = sp * (t[j] - t[i]) / 60; } while (!Number.isInteger(d * 10));
+  return { q: `The table shows train times along a line.` + tbl([["Station", "Time from Ash Park"], ...st.map((s, k) => [s, t[k] + " min"])]) + `The track from ${st[i]} to ${st[j]} is ${n(d, 1)} km. Find the average speed of the train between these stations, in km/h.`,
+    a: { num: sp, unit: "km/h", tol: 0.01 },
+    w: `Time = ${t[j]} − ${t[i]} = ${t[j] - t[i]} min = [[${t[j] - t[i]}|60]] h<br>Speed = ${n(d, 1)} ÷ [[${t[j] - t[i]}|60]] = ${sp} km/h` }; },
 ]);
 })();
 </script>

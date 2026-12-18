@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coordinate Artist</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/manip.css?v=22">
 <style>
 
@@ -23,19 +23,19 @@
   <div class="stage"><svg id="board" class="board" viewBox="0 0 900 560" aria-label="Cartesian plane"><g id="gGrid"></g><g id="gArt"></g><g id="gHover"></g></svg>
     <div class="ctl-bar no-print" id="barDraw"><span class="ends" style="flex:1">Click grid points to join them with straight lines.</span>
       <label class="ends"><input type="checkbox" id="half"> half units</label>
-      <button class="btn ghost" id="newBtn">✚ New line</button><button class="btn ghost" id="undoBtn">↶ Undo</button><button class="btn ghost" id="clearBtn">🗑 Clear</button></div>
+      <button class="btn ghost" id="newBtn"><svg class='ic' aria-hidden='true'><use href='#ic-plus'/></svg> New line</button><button class="btn ghost" id="undoBtn">↶ Undo</button><button class="btn ghost" id="clearBtn"><svg class='ic' aria-hidden='true'><use href='#ic-trash'/></svg> Clear</button></div>
   </div>
   <aside class="panel">
     <div class="tabs no-print"><button id="tD" class="on">Draw</button><button id="tP">Picture</button><button id="tN">Name it</button></div>
     <div id="pD" class="panel">
       <div class="card"><h3>Your points</h3><div class="coords" id="list">Click on the grid to start.</div></div>
-      <div class="prompt"><b>🤔 Let's Think:</b> Draw a picture, then read out only the coordinates to a friend. Can they draw the same picture without looking?</div>
+      <div class="prompt"><b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> Draw a picture, then read out only the coordinates to a friend. Can they draw the same picture without looking?</div>
     </div>
     <div id="pP" class="panel" hidden>
       <div class="card"><h3>Plot this point</h3><div class="target" id="tgt">–</div><div id="pfb" style="margin-top:6px"></div>
         <div class="bar" style="height:10px;background:#e9ebf5;border-radius:99px;overflow:hidden;margin-top:8px"><i id="pbar" style="display:block;height:100%;width:0;background:var(--manip);transition:width .3s"></i></div></div>
       <div class="card"><h3>Pictures</h3><div class="presets" id="pics"></div></div>
-      <div class="tip prompt">💡 Go <b>across</b> first (<i class="m">x</i>), then <b>up or down</b> (<i class="m">y</i>).</div>
+      <div class="tip prompt"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> Go <b>across</b> first (<i class="m">x</i>), then <b>up or down</b> (<i class="m">y</i>).</div>
     </div>
     <div id="pN" class="panel" hidden>
       <div class="card"><h3>What are the coordinates of the orange point?</h3>
@@ -47,8 +47,8 @@
   </aside>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/geo.js?v=22"></script>
 <script>
 (function () {
@@ -105,7 +105,7 @@ svg.addEventListener("click", (e) => {
   if (mode === "D") { paths[paths.length - 1].push(p); MI.sound("tick"); drawArt(); }
   else if (mode === "P" && pic && pidx < pic.pts.length) {
     const t = pic.pts[pidx];
-    if (p.x === t[0] && p.y === t[1]) { pidx++; miss = null; MI.sound(pidx >= pic.pts.length ? "win" : "good"); if (pidx >= pic.pts.length) { MI.confetti && MI.confetti(); $("pfb").innerHTML = `<div class="feedback good">🎉 You drew a ${pic.name}!</div>`; } else $("pfb").innerHTML = ""; showTarget(); }
+    if (p.x === t[0] && p.y === t[1]) { pidx++; miss = null; MI.sound(pidx >= pic.pts.length ? "win" : "good"); if (pidx >= pic.pts.length) { MI.confetti && MI.confetti(); $("pfb").innerHTML = `<div class="feedback good">You drew a ${pic.name}!</div>`; } else $("pfb").innerHTML = ""; showTarget(); }
     else {
       miss = p; MI.sound("bad");
       const swap = p.x === t[1] && p.y === t[0];

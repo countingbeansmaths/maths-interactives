@@ -80,7 +80,7 @@
     $("rk").innerHTML = `
       <section class="screen" id="scrStart">
         <div class="start-hero">
-          <h1>${cfg.icon} ${cfg.name}</h1>
+          <h1>${cfg.name}</h1>
           <p>${cfg.pitch}</p>
           <a class="sq-link" id="sqLink" href="${document.body.dataset.root || ""}squishies.html"></a>
         </div>
@@ -151,7 +151,7 @@
     function paint() {
       $("rkScore").textContent = st.score;
       $("rkRound").textContent = `${Math.min(st.locked ? st.i : st.i + 1, st.n)} / ${st.n}`;
-      $("rkStreak").textContent = st.streak ? `🔥 ${st.streak}` : "0";
+      $("rkStreak").textContent = st.streak ? `${st.streak}` : "0";
       GK.teamHUD(st);
       const b = $("turnBanner"); b.hidden = st.mode !== "team";
       if (st.mode === "team") { b.className = "turn-banner " + st.turn; b.textContent = `${GK.teamName(st.turn)}'s turn`; }
@@ -193,7 +193,7 @@
         st.streak = 0; MI.sound("bad");
         $("rkStage").classList.remove("shake"); void $("rkStage").offsetWidth; $("rkStage").classList.add("shake");
       }
-      const head = res.ok ? `✓ Correct! +${pts}` : timeout ? "⏱ Time's up!" : "✗ Not quite";
+      const head = res.ok ? `✓ Correct! +${pts}` : timeout ? "Time's up!" : "✗ Not quite";
       $("rkFb").innerHTML = `<div class="feedback-box ${res.ok ? "good" : "bad"}"><div class="head">${head}${res.note ? ` <span style="font-weight:600">${res.note}</span>` : ""}</div>
         ${(sol.lines || []).map((l) => `<div class="line">${l}</div>`).join("")}
         ${sol.reason ? `<div class="reason">${sol.reason}</div>` : ""}</div>`;
@@ -210,16 +210,16 @@
       st.over = true; clearInterval(timer);
       const played = st.log.length;
       const review = played ? `<h2 style="margin-top:30px">Review</h2><div class="review">${st.log.map((r, k) => `
-        <div class="card rk-rev ${r.ok ? "ok" : "no"}"><div class="rk-rev-h">${r.ok ? "✓" : "✗"} Round ${k + 1}${st.mode === "team" ? ` · ${r.team === "red" ? "🔴" : "🔵"}` : ""}</div>
+        <div class="card rk-rev ${r.ok ? "ok" : "no"}"><div class="rk-rev-h">${r.ok ? "✓" : "✗"} Round ${k + 1}${st.mode === "team" ? ` · ${r.team === "red" ? "<i class='tdot red'></i>" : "<i class='tdot blue'></i>"}` : ""}</div>
         <div class="rk-rev-q">${r.prompt}</div>${r.lines.map((l) => `<div class="line">${l}</div>`).join("")}</div>`).join("")}</div>` : "";
       if (st.mode === "solo") {
         const stars = st.right >= STARS[2] ? 3 : st.right >= STARS[1] ? 2 : st.right >= STARS[0] ? 1 : 0;
-        GK.finish({ game: cfg.game, level: st.level.id, stars, title: stars === 3 ? "🌟 Amazing!" : stars ? "🎉 Well done!" : "💪 Keep practising!",
-          starNote: `⭐ ${STARS[0]} correct · ⭐⭐ ${STARS[1]} · ⭐⭐⭐ ${STARS[2]}.`,
+        GK.finish({ game: cfg.game, level: st.level.id, stars, title: stars === 3 ? "Amazing!" : stars ? "Well done!" : "Keep practising!",
+          starNote: `★ ${STARS[0]} correct · ★★ ${STARS[1]} · ★★★ ${STARS[2]}.`,
           statsHTML: `<div class="pill"><small>Correct</small>${st.right} / ${st.n}</div><div class="pill"><small>Best streak</small>${st.best}</div><div class="pill"><small>Score</small>${st.score}</div>`,
           reviewHTML: review });
       } else {
-        GK.finish({ title: st.red === st.blue ? "It's a draw! 🤝" : st.red > st.blue ? "🔴 Red team wins!" : "🔵 Blue team wins!",
+        GK.finish({ title: st.red === st.blue ? "It's a draw!" : st.red > st.blue ? "<i class='tdot red'></i> Red team wins!" : "<i class='tdot blue'></i> Blue team wins!",
           statsHTML: `<div class="team red turn"><small>RED</small>${st.red}</div><div class="team blue turn"><small>BLUE</small>${st.blue}</div>`, reviewHTML: review });
       }
     }
@@ -238,8 +238,8 @@
     GK.setup({
       game: cfg.game,
       modes: [
-        { id: "solo", label: `${cfg.icon} Solo`, desc: `${N} rounds. Earn stars and unlock squishies.` },
-        { id: "team", label: "🔴 Red vs 🔵 Blue", desc: `${N} rounds for the class. Teams take turns. Right answers score points.` }
+        { id: "solo", label: `Solo`, desc: `${N} rounds. Earn stars and unlock squishies.` },
+        { id: "team", label: "<i class='tdot red'></i> Red vs <i class='tdot blue'></i> Blue", desc: `${N} rounds for the class. Teams take turns. Right answers score points.` }
       ],
       levels: cfg.levels, onStart: begin
     });

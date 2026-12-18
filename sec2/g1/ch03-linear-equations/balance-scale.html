@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Balance Scale</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/manip.css?v=22">
 <style>
 
@@ -42,12 +42,12 @@
     <div class="card"><h3>Working</h3><div class="log" id="log"></div></div>
     <div class="card"><h3>Equations</h3><div class="presets" id="presets"></div>
       <div class="mk-row" style="margin-top:10px"><input id="ia" value="2"><i class="m">x</i> + <input id="ib" value="5"> = <input id="ic" value="0"><i class="m">x</i> + <input id="id" value="11"><button class="btn ghost" id="makeBtn" style="font-family:var(--font);font-size:14px;padding:6px 10px">Make</button></div></div>
-    <div class="prompt"><b>🤔 Let's Think:</b> What happens to the scale when you take something off one side only? What must you do to keep it balanced?</div>
+    <div class="prompt"><b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> What happens to the scale when you take something off one side only? What must you do to keep it balanced?</div>
   </aside>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/geo.js?v=22"></script>
 <script>
 (function () {
@@ -100,11 +100,11 @@ function render(first) {
       <g transform="translate(${sx},${PIV + 250})">${discs(s, name)}</g>`;
   };
   pan("panL", CX - HALF, -1, S.L, "L"); pan("panR", CX + HALF, 1, S.R, "R");
-  $("needle").innerHTML = Math.abs(t) < 0.01 ? `<text x="${CX}" y="${PIV - 34}" text-anchor="middle" font-size="22" font-weight="900" fill="#1a9e55">⚖ balanced</text>` : `<text x="${CX}" y="${PIV - 34}" text-anchor="middle" font-size="22" font-weight="900" fill="#d6334a">not balanced!</text>`;
+  $("needle").innerHTML = Math.abs(t) < 0.01 ? `<text x="${CX}" y="${PIV - 34}" text-anchor="middle" font-size="22" font-weight="900" fill="#1a9e55">balanced</text>` : `<text x="${CX}" y="${PIV - 34}" text-anchor="middle" font-size="22" font-weight="900" fill="#d6334a">not balanced!</text>`;
   $("eqn").innerHTML = Math.abs(t) < 0.01 ? eqStr() : `${side(S.L.x, S.L.o)} <span style="color:var(--bad)">≠</span> ${side(S.R.x, S.R.o)}`;
   const solved = (S.L.x === 1 && S.L.o === 0 && S.R.x === 0) || (S.R.x === 1 && S.R.o === 0 && S.L.x === 0);
   $("shareBtn").disabled = !canShare(); $("minus1").disabled = !(S.L.o && S.R.o) || pending; $("minusX").disabled = !(S.L.x && S.R.x) || pending;
-  if (solved && !pending) { msg(`🎉 Solved! ${it(Q.v)} = ${S.L.x ? S.R.o : S.L.o}. Check: put it back into the first equation.`, "good"); }
+  if (solved && !pending) { msg(`Solved! ${it(Q.v)} = ${S.L.x ? S.R.o : S.L.o}. Check: put it back into the first equation.`, "good"); }
   return solved;
 }
 function canShare() { if (pending) return false; const xs = S.L.x ? S.L : S.R, os = S.L.x ? S.R : S.L; return (S.L.x === 0 || S.R.x === 0) && xs.x > 1 && xs.o === 0 && os.o % xs.x === 0; }
@@ -147,7 +147,7 @@ $("shareBtn").addEventListener("click", () => {
 $("undoBtn").addEventListener("click", () => { if (!hist.length) return; const h = JSON.parse(hist.pop()); S = h.S; pending = h.pending; $("log").innerHTML = h.log; msg("Undone."); render(); });
 $("restartBtn").addEventListener("click", () => load(Q));
 const eqLabel = (q) => { const sd = (n, o) => { const p = []; if (n) p.push((n === 1 ? "" : n) + it(q.v)); if (o || !n) p.push(o); return p.join(" + "); }; return `${sd(q.a, q.b)} = ${sd(q.c, q.d)}`; };
-$("presets").innerHTML = PRE.map((q, i) => `<button class="btn ghost" data-i="${i}">${eqLabel(q)}</button>`).join("") + `<button class="btn ghost" data-i="r">🎲 Random</button>`;
+$("presets").innerHTML = PRE.map((q, i) => `<button class="btn ghost" data-i="${i}">${eqLabel(q)}</button>`).join("") + `<button class="btn ghost" data-i="r"><svg class='ic' aria-hidden='true'><use href='#ic-shuffle'/></svg> Random</button>`;
 $("presets").addEventListener("click", (e) => {
   const b = e.target.closest(".btn"); if (!b) return;
   if (b.dataset.i === "r") { let q; do { const x = MI.rand(1, 5), c = MI.rand(0, 2), a = c + MI.rand(1, 3), b2 = MI.rand(0, 6); q = { a, b: b2, c, d: (a - c) * x + b2, v: MI.pick(["x", "y", "p"]) }; } while (q.a + q.b > 15 || q.c + q.d > 15); load(q); }

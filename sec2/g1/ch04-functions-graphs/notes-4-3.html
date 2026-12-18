@@ -4,17 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 4.3: Gradient and y-intercept</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+  .gr-wrap svg { width: 100%; height: auto; display: block; margin: 4px auto; }
+</style>
 </head>
 <body data-item="s2g1-notes-4-3" data-root="../../../">
 <div class="sheet">
   <h1>4.3 Gradient and <i class="m">y</i>-intercept</h1>
   <p class="sub">Sec 2 G1 · Chapter 4 Functions and Graphs</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="line-explorer.html">✋ Try the Line Explorer</a></div>
-
-  <div class="two"><div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button><a class="btn ghost" href="line-explorer.html"><svg class='ic' aria-hidden='true'><use href='#ic-manip'/></svg> Try the Line Explorer</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>find the gradient of a line from its graph, using vertical change ÷ horizontal change</li><li>state the gradient and <i class="m">y</i>-intercept of <i class="m">y</i> = <i class="m">a</i><i class="m">x</i> + <i class="m">b</i>, including forms such as <i class="m">y</i> = 5 − <i class="m">x</i> and <i class="m">y</i> = <span class="frac"><span>2</span><span>3</span></span><i class="m">x</i> − 3</li><li>write the equation of a line from its graph</li><li>write the equations of horizontal lines (<i class="m">y</i> = <i class="m">b</i>) and vertical lines (<i class="m">x</i> = <i class="m">k</i>)</li></ul></div>
+<div class="two"><div>
   <div class="key"><div class="big"><i>y</i> = <i>ax</i> + <i>b</i></div>
   <p><b><i class="m">a</i> = gradient</b>: how steep. Positive slopes up ↗, negative slopes down ↘, bigger number = steeper.</p>
   <p><b><i class="m">b</i> = <i class="m">y</i>-intercept</b>: where the line cuts the <i class="m">y</i>-axis.</p></div>
@@ -22,16 +33,38 @@
   <tr><td><i class="m">y</i> = 4<i class="m">x</i> − 3</td><td>4</td><td>−3</td></tr><tr><td><i class="m">y</i> = 6 − <i class="m">x</i></td><td>−1</td><td>6</td></tr><tr><td><i class="m">y</i> = <i class="m">x</i></td><td>1</td><td>0</td></tr><tr><td><i class="m">y</i> = 2</td><td>0</td><td>2</td></tr></table>
   <p><span class="mx"><i class="m">y</i> = 2</span> is a horizontal line. <span class="mx"><i class="m">x</i> = −3</span> is a vertical line.</p></div>
   <div class="card"><svg viewBox="0 0 260 260"><defs><clipPath id="gc"><rect x="20" y="20" width="220" height="220"/></clipPath></defs><line x1="20" y1="20" x2="20" y2="240" stroke="#e2e5f0"/><line x1="20" y1="20" x2="240" y2="20" stroke="#e2e5f0"/><line x1="42" y1="20" x2="42" y2="240" stroke="#e2e5f0"/><line x1="20" y1="42" x2="240" y2="42" stroke="#e2e5f0"/><line x1="64" y1="20" x2="64" y2="240" stroke="#e2e5f0"/><line x1="20" y1="64" x2="240" y2="64" stroke="#e2e5f0"/><line x1="86" y1="20" x2="86" y2="240" stroke="#e2e5f0"/><line x1="20" y1="86" x2="240" y2="86" stroke="#e2e5f0"/><line x1="108" y1="20" x2="108" y2="240" stroke="#e2e5f0"/><line x1="20" y1="108" x2="240" y2="108" stroke="#e2e5f0"/><line x1="130" y1="20" x2="130" y2="240" stroke="#e2e5f0"/><line x1="20" y1="130" x2="240" y2="130" stroke="#e2e5f0"/><line x1="152" y1="20" x2="152" y2="240" stroke="#e2e5f0"/><line x1="20" y1="152" x2="240" y2="152" stroke="#e2e5f0"/><line x1="174" y1="20" x2="174" y2="240" stroke="#e2e5f0"/><line x1="20" y1="174" x2="240" y2="174" stroke="#e2e5f0"/><line x1="196" y1="20" x2="196" y2="240" stroke="#e2e5f0"/><line x1="20" y1="196" x2="240" y2="196" stroke="#e2e5f0"/><line x1="218" y1="20" x2="218" y2="240" stroke="#e2e5f0"/><line x1="20" y1="218" x2="240" y2="218" stroke="#e2e5f0"/><line x1="240" y1="20" x2="240" y2="240" stroke="#e2e5f0"/><line x1="20" y1="240" x2="240" y2="240" stroke="#e2e5f0"/><line x1="15" y1="130" x2="245" y2="130" stroke="#1c2140" stroke-width="2"/><line x1="130" y1="15" x2="130" y2="245" stroke="#1c2140" stroke-width="2"/><text x="246" y="146" font-style="italic" font-family="Times New Roman, Times, serif" font-size="16">x</text><text x="136" y="18" font-style="italic" font-family="Times New Roman, Times, serif" font-size="16">y</text><text x="118" y="146" font-size="12">0</text><line x1="20" y1="328" x2="240" y2="-112" stroke="#e5484d" stroke-width="3" clip-path="url(#gc)"/><line x1="20" y1="-2" x2="240" y2="218" stroke="#2f7fe0" stroke-width="3" clip-path="url(#gc)"/><line x1="20" y1="229.0" x2="240" y2="119.0" stroke="#0e9384" stroke-width="3" clip-path="url(#gc)"/></svg><p style="font-size:14px;margin:4px 0 0"><b style="color:#e5484d"><i>y</i> = 2<i>x</i> + 1</b> · <b style="color:#2f7fe0"><i>y</i> = −<i>x</i> + 1</b> · <b style="color:#0e9384"><i>y</i> = 0.5<i>x</i> − 2</b></p></div></div>
+<h2><span class="n">1</span> Gradient from a graph</h2>
+  <div class="two">
+    <div class="card we"><span class="lbl">Example</span><p class="q">Find the gradient of the line through (−1, −1) and (2, 5).</p>
+      <div class="math">Gradient = <span class="frac"><span>vertical change</span><span>horizontal change</span></span><br>= <span class="frac"><span>5 − (−1)</span><span>2 − (−1)</span></span> = <span class="frac"><span>6</span><span>3</span></span> = 2</div>
+      <p class="cap">Draw a right-angled triangle under the line: across first (the run), then up (the rise).</p></div>
+    <div class="card we"><div class="gr-wrap" data-gr='{"x": [-3, 4], "y": [-3, 7], "ux": 36, "uy": 22, "lines": [{"m": 2, "c": 1}], "tri": [[-1, -1, 2, 5]], "pts": [[-1, -1, ""], [2, 5, ""]]}'></div></div>
+  </div>
+  <div class="two">
+    <div class="card we"><span class="lbl">Negative gradient</span><p class="q">A line passes through (0, 4) and (2, −2). Find its gradient and write its equation.</p>
+      <div class="math">Gradient = <span class="frac"><span>−2 − 4</span><span>2 − 0</span></span> = <span class="frac"><span>−6</span><span>2</span></span> = −3<br><i>y</i>-intercept = 4<br><i>y</i> = −3<i>x</i> + 4</div>
+      <p class="cap">The line goes <b>down</b> from left to right, so the gradient is negative.</p></div>
+    <div class="card we"><span class="lbl">Rewrite first</span><p class="q">State the gradient and <i class="m">y</i>-intercept of <i class="m">y</i> = 7 − 2<i class="m">x</i> and <i class="m">y</i> = <span class="frac"><span>3</span><span>4</span></span><i class="m">x</i> − 1.</p>
+      <div class="math"><i>y</i> = 7 − 2<i>x</i> = −2<i>x</i> + 7: gradient −2, <i>y</i>-intercept 7<br><i>y</i> = <span class="frac"><span>3</span><span>4</span></span><i>x</i> − 1: gradient <span class="frac"><span>3</span><span>4</span></span>, <i>y</i>-intercept −1</div></div>
+  </div>
+  <h2><span class="n">2</span> Horizontal and vertical lines</h2>
+  <div class="two">
+    <div class="card we"><div class="gr-wrap" data-gr='{"x": [-4, 4], "y": [-3, 3], "u": 26, "hy": [2, -1.5], "vx": [-2.5, 3]}'></div></div>
+    <div class="card we"><p class="q">Every point on a horizontal line has the same <i class="m">y</i>-coordinate. Every point on a vertical line has the same <i class="m">x</i>-coordinate.</p>
+      <div class="math">Horizontal: <i>y</i> = 2 and <i>y</i> = −1.5 <span class="rs">(gradient 0)</span><br>Vertical: <i>x</i> = −2.5 and <i>x</i> = 3</div></div>
+  </div>
+  <div class="warn"><svg class='ic' aria-hidden='true'><use href='#ic-warn'/></svg> A horizontal line is <i class="m">y</i> = …, not <i class="m">x</i> = …. Think: "<i class="m">y</i> stays the same all along the line."</div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-4-2.html">← 4.2 Graphs of linear functions</a><a class="btn ghost" href="notes-4-4.html">4.4 Graphs in practical situations →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/grid.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -46,6 +79,14 @@ QZ.mount(document.getElementById("check"), [
 () => { const m = nz(-5, 5), c = nz(-8, 8);
   return { q: `Write down the equation of the line with gradient ${n(m)} and {y}-intercept ${n(c)}.`, a: { label: "{y} =", expr: plain([[m, "x"], [c, ""]]) },
     w: `{y} = {a}{x} + {b} with {a} = ${n(m)} and {b} = ${n(c)}<br>{y} = ${lin([[m, "x"], [c, ""]])}` }; },
+() => { let x1, y1, run, rise; do { x1 = R(-3, 0); y1 = R(-3, 2); run = R(1, 3); rise = nz(-6, 6); } while (rise % run !== 0 || Math.abs(y1 + rise) > 6);
+  const m = rise / run, c = y1 - m * x1;
+  return { q: "Find the gradient of the line shown." + GR({ x: [-4, 4], y: [-7, 7], ux: 32, uy: 16, ys: 2, yg: 1, lines: [{ m, c }], pts: [[x1, y1, ""], [x1 + run, y1 + rise, ""]] }), a: { label: "Gradient =", num: m },
+    w: `Use the marked points (${n(x1)}, ${n(y1)}) and (${n(x1 + run)}, ${n(y1 + rise)}).<br>Gradient = [[${n(y1 + rise)} − (${n(y1)})|${n(x1 + run)} − (${n(x1)})]] = [[${n(rise)}|${run}]] = ${n(m)}` }; },
+() => { const hor = Math.random() < .5, k = R(-3, 3) + pick([0, 0.5]);
+  return { q: "Which is the equation of the line shown?" + GR({ x: [-4, 4], y: [-4, 4], u: 24, ...(hor ? { hy: [k] } : { vx: [k] }) }),
+    a: { mcq: [hor ? `{y} = ${n(k, 1)}` : `{x} = ${n(k, 1)}`, hor ? `{x} = ${n(k, 1)}` : `{y} = ${n(k, 1)}`, `{y} = ${n(k, 1)}{x}`] },
+    w: hor ? `Every point on this horizontal line has {y}-coordinate ${n(k, 1)}, so the line is {y} = ${n(k, 1)}.` : `Every point on this vertical line has {x}-coordinate ${n(k, 1)}, so the line is {x} = ${n(k, 1)}.` }; },
 ]);
 })();
 </script>

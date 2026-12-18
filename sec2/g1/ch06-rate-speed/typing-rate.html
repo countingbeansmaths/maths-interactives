@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Typing Rate Challenge</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/manip.css?v=22">
 <style>
 
@@ -51,12 +51,12 @@
       <div class="ans-row"><input id="nameIn" placeholder="Name" style="width:140px"><button class="btn ghost" id="saveBtn" disabled>Save my rate</button></div>
       <div class="lb" id="lb" style="margin-top:8px"></div>
       <button class="btn ghost" id="nextBtn" style="width:100%;margin-top:8px">↺ Next student</button></div>
-    <div class="prompt"><b>🤔 Let's Think:</b> Why is the average rate <b>not</b> just the two rates added and divided by 2?</div>
+    <div class="prompt"><b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> Why is the average rate <b>not</b> just the two rates added and divided by 2?</div>
   </aside>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/geo.js?v=22"></script>
 <script>
 (function () {
@@ -98,7 +98,7 @@ $("typeIn").addEventListener("input", () => {
     $("tm").textContent = f1(t) + " s"; $("rt").textContent = f1(s.length / t);
     $("typeIn").disabled = true;
     if (round === 0) { $("note").innerHTML = "✓ Sentence 1 done! Get ready for sentence 2…"; $("note").className = "feedback good"; setTimeout(() => { $("note").className = "feedback info"; $("note").innerHTML = "Sentence 2 is longer. Keep going!"; start(1); }, 1600); }
-    else { MI.sound("win"); $("note").className = "feedback good"; $("note").innerHTML = "🎉 Both done! Now work out your <b>average rate</b> in the panel."; $("avgIn").focus(); }
+    else { MI.sound("win"); $("note").className = "feedback good"; $("note").innerHTML = "Both done! Now work out your <b>average rate</b> in the panel."; $("avgIn").focus(); }
   }
 });
 $("avgBtn").addEventListener("click", () => {

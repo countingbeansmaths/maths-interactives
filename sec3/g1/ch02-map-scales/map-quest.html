@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Map Quest</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/game.css?v=22">
 <style>
   .mq { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: center; }
@@ -21,16 +21,18 @@
 <body data-item="s3g1-map-quest" data-root="../../../">
 <div class="gwrap" id="rk"></div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
-<script src="../../../assets/js/squishies.js?v=22"></script>
-<script src="../../../assets/js/gamekit.js?v=22"></script>
-<script src="../../../assets/js/roundkit.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/pieces.js?v=2"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
+<script src="../../../assets/js/squishies.js?v=26"></script>
+<script src="../../../assets/js/gamekit.js?v=26"></script>
+<script src="../../../assets/js/roundkit.js?v=26"></script>
 <script>
 (function () {
   const R = MI.rand, pick = MI.pick, { num, sup } = RK;
   const CM = 40, W = 14, H = 9;                 // map is 14 cm by 9 cm; 40 px = 1 cm on screen
-  const PLACES = ["🏖️ Beach", "🗼 Lighthouse", "🧋 Bubble tea shop", "🎡 Ferris wheel", "🏕️ Campsite", "⛵ Jetty", "🍦 Ice cream kiosk", "🏫 School", "📚 Library", "🌸 Flower garden", "🐢 Turtle cove", "🚲 Bike hire"];
+  const PIC = { "Beach": "beach", "Lighthouse": "lighthouse", "Bubble tea shop": "bubbletea", "Ferris wheel": "ferris", "Campsite": "tent", "Jetty": "sailboat", "Ice cream kiosk": "icecream", "School": "school", "Library": "books", "Flower garden": "flower", "Turtle cove": "turtle", "Bike hire": "bike" };
+  const PLACES = Object.keys(PIC);
   const nfmt = (n) => num(n);                    // 25 000
   const r1 = (x) => Math.round(x * 10) / 10;
 
@@ -55,6 +57,7 @@
   function pin(x, y, label, col = "#e8590c") {
     const above = y > 1.2 * CM;
     return `<g><path d="M${x} ${y} l-9 -16 a10 10 0 1 1 18 0z" fill="${col}" stroke="#fff" stroke-width="2"/><circle cx="${x}" cy="${y - 20}" r="4" fill="#fff"/>
+      ${PIC[label] ? `<circle cx="${x - label.length * 4.4 - 14}" cy="${above ? y - 39 : y + 17}" r="12" fill="#fff"/>` + PIECE.inner(PIC[label], x - label.length * 4.4 - 14, above ? y - 39 : y + 17, 20) : ""}
       <text x="${x}" y="${above ? y - 34 : y + 22}" text-anchor="middle" font-size="15" font-weight="800" fill="#1c2140" paint-order="stroke" stroke="#fff" stroke-width="4">${label}</text></g>`;
   }
   /* ruler from (x,y) along angle a (radians), length L cm, sitting just below the line */
@@ -124,7 +127,7 @@
       mapHTML = island() + `<g><rect x="${x0 * CM}" y="${y0 * CM}" width="${w * CM}" height="${h * CM}" fill="#7cc46a" stroke="#2f7d32" stroke-width="3" rx="3"/>
         ${Array.from({ length: w - 1 }, (_, i) => `<line x1="${(x0 + i + 1) * CM}" y1="${y0 * CM}" x2="${(x0 + i + 1) * CM}" y2="${(y0 + h) * CM}" stroke="#2f7d32" stroke-width="1" stroke-dasharray="3 3"/>`).join("")}
         ${Array.from({ length: h - 1 }, (_, i) => `<line x1="${x0 * CM}" y1="${(y0 + i + 1) * CM}" x2="${(x0 + w) * CM}" y2="${(y0 + i + 1) * CM}" stroke="#2f7d32" stroke-width="1" stroke-dasharray="3 3"/>`).join("")}
-        <text x="${(x0 + w / 2) * CM}" y="${(y0 + h / 2) * CM + 6}" text-anchor="middle" font-size="17" font-weight="800" fill="#fff" paint-order="stroke" stroke="#2f7d32" stroke-width="4">🌳 Nature park</text></g>
+        ${PIECE.inner("tree", (x0 + w / 2) * CM, (y0 + h / 2) * CM - 20, 26)}<text x="${(x0 + w / 2) * CM}" y="${(y0 + h / 2) * CM + 14}" text-anchor="middle" font-size="17" font-weight="800" fill="#fff" paint-order="stroke" stroke="#2f7d32" stroke-width="4">Nature park</text></g>
         <g transform="translate(${0.4 * CM} ${(H - 0.5) * CM})"><rect x="0" y="-${CM}" width="${CM}" height="${CM}" fill="none" stroke="#1c2140" stroke-width="1.5"/><text x="${CM + 6}" y="-14" font-size="12" font-weight="700" fill="#1c2140">= 1 cm²</text></g>`;
       prompt = `The map scale is <b>1 : ${nfmt(n)}</b>. What is the real area of the nature park?<span class="sub">Each small square on the park is 1 cm². Give your answer in km².</span>`;
       short = `1 : ${nfmt(n)}, map area ${A} cm². Real area?`;
@@ -191,7 +194,7 @@
   }
 
   RK.start({
-    game: "map-quest", icon: "🗺️", name: "Map Quest",
+    game: "map-quest", icon: "", name: "Map Quest",
     pitch: "Explore a little island with a map and a ruler. Turn map lengths into real distances, drop flags in the right spots and find real areas. Remember: for areas, square the scale!",
     levels: LEVELS, time: 75, teamTime: 75,
     help: "<b>Remember:</b> 1 km = 1000 m = 100 000 cm. A scale of 1 : 50 000 means 1 cm on the map is 50 000 cm in real life.",

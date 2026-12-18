@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Formula Solver</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/manip.css?v=22">
 <style>
   .sheet { padding: 22px 26px; min-height: 430px; background: #fbfcff; }
@@ -40,13 +40,13 @@
   <aside class="panel">
     <div class="card"><h3>Formula</h3><div class="presets" id="forms"></div><div class="key" id="key" style="margin-top:8px"></div></div>
     <div class="card"><h3>Make this the subject</h3><div class="chips" id="chips"></div></div>
-    <div class="card known"><h3>What we know <button class="btn ghost" id="newBtn" style="float:right;font-size:13px;padding:3px 10px;text-transform:none;letter-spacing:0">🎲 New numbers</button></h3><div id="known"></div></div>
+    <div class="card known"><h3>What we know <button class="btn ghost" id="newBtn" style="float:right;font-size:13px;padding:3px 10px;text-transform:none;letter-spacing:0"><svg class='ic' aria-hidden='true'><use href='#ic-shuffle'/></svg> New numbers</button></h3><div id="known"></div></div>
     <div class="prompt" id="prompt"></div>
   </aside>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script>
 (function () {
 
@@ -61,7 +61,7 @@ const num = (x) => String(x).replace("-", "−");
 /* Each formula: letters, ranges, the steps to make each letter the subject, and how to calculate it. */
 const FORMS = {
   bmi: {
-    name: "⚖️ Body Mass Index", ctx: "A health app works out Body Mass Index (BMI) from weight and height.",
+    name: "Body Mass Index", ctx: "A health app works out Body Mass Index (BMI) from weight and height.",
     vars: { B: ["BMI", "kg/m²", 15, 30, 0.1, 1], w: ["weight", "kg", 40, 90, 0.5, 1], h: ["height", "m", 1.4, 1.9, 0.01, 2] },
     main: "B", start: `${v("B")} = ${fr(v("w"), sq(v("h")))}`,
     steps: {
@@ -73,7 +73,7 @@ const FORMS = {
     init: { B: 21.5, w: 56, h: 1.62 },
   },
   speed: {
-    name: "🚲 Distance, speed, time", ctx: "A cyclist rides at a steady speed.",
+    name: "Distance, speed, time", ctx: "A cyclist rides at a steady speed.",
     vars: { D: ["distance", "km", 2, 60, 1, 0], S: ["speed", "km/h", 8, 30, 1, 0], T: ["time", "h", 0.25, 4, 0.25, 2] },
     main: "D", start: `${v("D")} = ${v("S")}${v("T")}`,
     steps: {
@@ -85,7 +85,7 @@ const FORMS = {
     init: { D: 27, S: 18, T: 1.5 },
   },
   temp: {
-    name: "🌡️ °C and °F", ctx: "Some weather apps show temperature in degrees Fahrenheit (°F).",
+    name: "°C and °F", ctx: "Some weather apps show temperature in degrees Fahrenheit (°F).",
     vars: { F: ["temperature", "°F", 32, 212, 1, 1], C: ["temperature", "°C", 0, 100, 1, 1] },
     main: "F", start: `${v("F")} = 1.8${v("C")} + 32`,
     steps: {
@@ -144,10 +144,10 @@ function setForm(k) {
   $("key").innerHTML = Object.entries(F.vars).map(([s, [l, u]]) => `${v(s)} = ${l}${u && u !== l ? ` (${u})` : ""}`).join("<br>");
   $("chips").innerHTML = Object.keys(F.vars).map((s) => `<button class="btn ghost" data-s="${s}">${v(s)}</button>`).join("");
   $("prompt").innerHTML = {
-    bmi: `<b>🤔 Let's Think:</b> To make ${v("h")} the subject we undo the steps in reverse order. Why do we take only the <b>positive</b> square root?`,
-    speed: `<b>🤔 Let's Think:</b> ${v("D")} = ${v("S")}${v("T")}. Make ${v("S")} the subject, then ${v("T")}. What do you notice about the two steps?`,
-    temp: `<b>🤔 Let's Think:</b> Why must we take away 32 <b>before</b> dividing by 1.8?`,
-    rect: `<b>🤔 Let's Think:</b> Could you make ${v("l")} the subject by expanding the bracket first? Do you get the same answer?`,
+    bmi: `<b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> To make ${v("h")} the subject we undo the steps in reverse order. Why do we take only the <b>positive</b> square root?`,
+    speed: `<b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> ${v("D")} = ${v("S")}${v("T")}. Make ${v("S")} the subject, then ${v("T")}. What do you notice about the two steps?`,
+    temp: `<b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> Why must we take away 32 <b>before</b> dividing by 1.8?`,
+    rect: `<b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> Could you make ${v("l")} the subject by expanding the bracket first? Do you get the same answer?`,
   }[k];
   setSubj(subj, true);
 }

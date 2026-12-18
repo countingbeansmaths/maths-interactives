@@ -4,31 +4,52 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 10.2: Histograms</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-10-2" data-root="../../../">
 <div class="sheet">
   <h1>10.2 Histograms</h1>
   <p class="sub">Sec 2 G1 · Chapter 10 Data Analysis</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="data-builder.html">✋ Try the Class Data Builder</a></div>
-
-  <div class="two"><div><div class="key"><div class="big">Bars for grouped data, with no gaps</div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button><a class="btn ghost" href="data-builder.html"><svg class='ic' aria-hidden='true'><use href='#ic-manip'/></svg> Try the Class Data Builder</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>read a frequency table with class intervals such as 10 &lt; <i class="m">t</i> ≤ 20</li><li>draw and read a histogram</li><li>find the total frequency, the modal class and how many values lie above or below a value</li><li>write a part of the data as a percentage of the total</li></ul></div>
+<div class="two"><div><div class="key"><div class="big">Bars for grouped data, with no gaps</div>
   <p>Group the data into <b>equal class intervals</b>, e.g. 0 &lt; <i>t</i> ≤ 10, 10 &lt; <i>t</i> ≤ 20. The height of each bar is the frequency.</p></div>
   <table class="tbl c"><tr><th>Time <i class="m">t</i> (min)</th><th>Frequency</th></tr><tr><td>0 &lt; <i class="m">t</i> ≤ 10</td><td>2</td></tr><tr><td>10 &lt; <i class="m">t</i> ≤ 20</td><td>6</td></tr><tr><td>20 &lt; <i class="m">t</i> ≤ 30</td><td>9</td></tr><tr><td>30 &lt; <i class="m">t</i> ≤ 40</td><td>5</td></tr><tr><td>40 &lt; <i class="m">t</i> ≤ 50</td><td>3</td></tr></table></div>
   <div class="card"><span class="lbl">Time taken to travel to school</span><svg viewBox="0 0 320 170"><line x1="40" y1="140" x2="300" y2="140" stroke="#1c2140" stroke-width="2"/><line x1="40" y1="140" x2="40" y2="15" stroke="#1c2140" stroke-width="2"/><rect x="40" y="114" width="50" height="26" fill="#e1f5f2" stroke="#0e9384" stroke-width="2"/><rect x="90" y="62" width="50" height="78" fill="#e1f5f2" stroke="#0e9384" stroke-width="2"/><rect x="140" y="23" width="50" height="117" fill="#e1f5f2" stroke="#0e9384" stroke-width="2"/><rect x="190" y="75" width="50" height="65" fill="#e1f5f2" stroke="#0e9384" stroke-width="2"/><rect x="240" y="101" width="50" height="39" fill="#e1f5f2" stroke="#0e9384" stroke-width="2"/><text x="40" y="157" font-size="12" text-anchor="middle">0</text><text x="90" y="157" font-size="12" text-anchor="middle">10</text><text x="140" y="157" font-size="12" text-anchor="middle">20</text><text x="190" y="157" font-size="12" text-anchor="middle">30</text><text x="240" y="157" font-size="12" text-anchor="middle">40</text><text x="290" y="157" font-size="12" text-anchor="middle">50</text><text x="34" y="118" font-size="11" text-anchor="end">2</text><text x="34" y="92" font-size="11" text-anchor="end">4</text><text x="34" y="66" font-size="11" text-anchor="end">6</text><text x="34" y="40" font-size="11" text-anchor="end">8</text><text x="170" y="169" font-size="12" text-anchor="middle">Time (min)</text></svg></div></div>
-  <div class="tip">💡 A bar chart has gaps between bars (categories). A histogram has <b>no gaps</b> because the number line is continuous.</div>
+  <div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> A bar chart has gaps between bars (categories). A histogram has <b>no gaps</b> because the number line is continuous.</div>
+<h2><span class="n">1</span> Reading a histogram</h2>
+  <div class="card we"><span class="lbl">Example</span><p class="q">Use the travel-time histogram above.</p>
+    <div class="math">(a) Number of students = 2 + 6 + 9 + 5 + 3 = 25<br>(b) Modal class: 20 &lt; <i>t</i> ≤ 30 <span class="rs">(tallest bar)</span><br>(c) More than 30 min: 5 + 3 = 8 students<br>(d) Percentage = <span class="frac"><span>8</span><span>25</span></span> × 100% = 32%</div></div>
+  <div class="warn"><svg class='ic' aria-hidden='true'><use href='#ic-warn'/></svg> In 10 &lt; <i class="m">t</i> ≤ 20, a time of exactly 10 min belongs to the class <b>before</b>, and exactly 20 min belongs to this class.</div>
+  <h2><span class="n">2</span> Sum it up</h2>
+  <div class="sumup">
+    <div><b class="h">Histogram</b>Bars for grouped numerical data, with no gaps between them.</div>
+    <div><b class="h">Frequency</b>The height of each bar (for equal class widths).</div>
+    <div><b class="h">Modal class</b>The class interval with the highest frequency.</div>
+    <div><b class="h">Bar chart vs histogram</b>Bar charts show categories; histograms show continuous data.</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-10-1.html">← 10.1 Dot diagrams</a><a class="btn ghost" href="notes-10-3.html">10.3 Mode, mean and median →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -44,6 +65,11 @@ QZ.mount(document.getElementById("check"), [
 () => { const f = Array.from({ length: R(4, 5) }, () => R(2, 12)), w = pick([5, 10, 20]), T = tbl([["Score", "Frequency"], ...f.map((v, j) => [`${j * w} &lt; {s} ≤ ${j * w + w}`, v])]);
   return { q: `Here is a frequency table.${T}How many values are there altogether?`, a: { num: f.reduce((a, b) => a + b, 0) },
     w: `Total frequency = ${f.join(" + ")} = ${f.reduce((a, b) => a + b, 0)}` }; },
+() => { const f = [R(1, 8), R(3, 12), R(5, 15), R(2, 10), R(1, 6)], tot = f.reduce((a, b) => a + b), k = R(1, 3), part = f.slice(k).reduce((a, b) => a + b), pc = part / tot * 100;
+  const T = tbl([["Mass {m} (kg)", "Frequency"], ...f.map((v, i) => [`${i * 5} &lt; {m} ≤ ${i * 5 + 5}`, v])]);
+  return { q: `The table shows the masses of some parcels.${T}What percentage of the parcels have a mass of more than ${k * 5} kg? Give your answer correct to 1 decimal place.`,
+    a: { num: Math.round(pc * 10) / 10, unit: "%", tol: 0.051 },
+    w: `Total = ${f.join(" + ")} = ${tot}<br>More than ${k * 5} kg: ${f.slice(k).join(" + ")} = ${part}<br>Percentage = [[${part}|${tot}]] × 100% ≈ ${n(pc, 1)}%` }; },
 ]);
 })();
 </script>

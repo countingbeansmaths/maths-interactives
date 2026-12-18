@@ -4,34 +4,60 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 2.3: Simplifying algebraic fractions</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-2-3" data-root="../../../">
 <div class="sheet">
   <h1>2.3 Simplifying algebraic fractions</h1>
   <p class="sub">Sec 2 G1 · Chapter 2 Linear Algebraic Expressions</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button></div>
-
-  <div class="key"><div class="big">Same denominator first, then combine the numerators</div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>add and subtract algebraic fractions with numerical denominators, such as <span class="frac"><span>3<i class="m">y</i></span><span>5</span></span> − <span class="frac"><span><i class="m">y</i></span><span>10</span></span></li><li>simplify fractions where one term is a whole term, such as <i class="m">x</i> + <span class="frac"><span>2<i class="m">x</i></span><span>5</span></span></li><li>simplify fractions with brackets in the numerator, such as <span class="frac"><span><i class="m">x</i></span><span>8</span></span> + <span class="frac"><span>3(<i class="m">x</i> − 1)</span><span>4</span></span></li><li>write and simplify a fractional expression for a word problem</li></ul></div>
+<div class="key"><div class="big">Same denominator first, then combine the numerators</div>
   <p>Find the LCM of the denominators, rewrite each fraction, then add or subtract.</p></div>
   <div class="two">
   <div class="card we"><span class="lbl">Worked example</span><p class="q">Simplify <span class="frac"><span><i class="m">x</i></span><span>2</span></span> + <span class="frac"><span><i class="m">x</i></span><span>5</span></span>.</p>
    <div class="math">= <span class="frac"><span>5<i>x</i></span><span>10</span></span> + <span class="frac"><span>2<i>x</i></span><span>10</span></span><br>= <span class="frac"><span>7<i>x</i></span><span>10</span></span></div></div>
   <div class="card we"><span class="lbl">Worked example</span><p class="q">Simplify <span class="frac"><span><span class="mx"><i class="m">x</i> + 3</span></span><span>4</span></span> − <span class="frac"><span><span class="mx"><i class="m">x</i> − 1</span></span><span>3</span></span>.</p>
    <div class="math">= <span class="frac"><span>3(<i>x</i> + 3)</span><span>12</span></span> − <span class="frac"><span>4(<i>x</i> − 1)</span><span>12</span></span><br>= <span class="frac"><span>3<i>x</i> + <span class="mx">9 − 4</span><i>x</i> + 4</span><span>12</span></span><br>= <span class="frac"><span>13 − <i>x</i></span><span>12</span></span></div></div></div>
-  <div class="warn">⚠️ Put the numerator in brackets before you subtract. The minus sign applies to the <b>whole</b> numerator.</div>
+  <div class="warn"><svg class='ic' aria-hidden='true'><use href='#ic-warn'/></svg> Put the numerator in brackets before you subtract. The minus sign applies to the <b>whole</b> numerator.</div>
+<h2><span class="n">1</span> More types</h2>
+  <div class="two">
+    <div class="card we"><span class="lbl">Whole term + fraction</span><p class="q">Simplify <i class="m">k</i> + <span class="frac"><span>3<i class="m">k</i></span><span>4</span></span>.</p>
+      <div class="math">= <span class="frac"><span><i class="m">k</i></span><span>1</span></span> + <span class="frac"><span>3<i class="m">k</i></span><span>4</span></span><br>= <span class="frac"><span>4<i class="m">k</i></span><span>4</span></span> + <span class="frac"><span>3<i class="m">k</i></span><span>4</span></span><br>= <span class="frac"><span>7<i class="m">k</i></span><span>4</span></span></div></div>
+    <div class="card we"><span class="lbl">Bracket in the numerator</span><p class="q">Simplify <span class="frac"><span><i class="m">m</i></span><span>6</span></span> + <span class="frac"><span>2(<i class="m">m</i> + 1)</span><span>3</span></span>.</p>
+      <div class="math">= <span class="frac"><span><i class="m">m</i></span><span>6</span></span> + <span class="frac"><span>4(<i class="m">m</i> + 1)</span><span>6</span></span><br>= <span class="frac"><span><i class="m">m</i> + 4<i class="m">m</i> + 4</span><span>6</span></span><br>= <span class="frac"><span>5<i class="m">m</i> + 4</span><span>6</span></span></div></div>
+  </div>
+  <div class="card we" style="margin-top:12px"><span class="lbl">Word problem</span><p class="q">Ryan has $<i class="m">x</i>. Zoe has $6 less than Ryan. Ken has one third of what Zoe has. How much do the three of them have altogether?</p>
+    <div class="math">Zoe: $(<i>x</i> − 6) &nbsp;&nbsp; Ken: $<span class="frac"><span><i class="m">x</i> − 6</span><span>3</span></span><br>Total = <i>x</i> + <i>x</i> − 6 + <span class="frac"><span><i class="m">x</i> − 6</span><span>3</span></span><br>= <span class="frac"><span>3(2<i class="m">x</i> − 6)</span><span>3</span></span> + <span class="frac"><span><i class="m">x</i> − 6</span><span>3</span></span><br>= <span class="frac"><span>6<i class="m">x</i> − 18 + <i class="m">x</i> − 6</span><span>3</span></span><br>= $<span class="frac"><span>7<i class="m">x</i> − 24</span><span>3</span></span></div></div>
+  <h2><span class="n">2</span> Sum it up</h2>
+  <div class="sumup">
+    <div><b class="h">Step 1</b>Find the LCM of the denominators.</div>
+    <div><b class="h">Step 2</b>Rewrite each fraction over the LCM. A whole term has denominator 1.</div>
+    <div><b class="h">Step 3</b>Put each numerator in brackets and expand.</div>
+    <div><b class="h">Step 4</b>Collect like terms in the numerator. Simplify if possible.</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-2-2.html">← 2.2 Expanding brackets</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -46,6 +72,13 @@ QZ.mount(document.getElementById("check"), [
 () => { const [a, b] = pick([[4, 6], [6, 8], [3, 5], [4, 10], [6, 9], [8, 12], [3, 4], [5, 6]]);
   return { q: `What is the LCM of the denominators in [[{x}|${a}]] + [[{x}|${b}]]?`, a: { num: lcm(a, b) },
     w: `Multiples of ${a} and ${b}: the smallest common one is ${lcm(a, b)}.` }; },
+() => { const a = pick([3, 4, 5, 6, 7]), b = R(1, a - 1), add = Math.random() < .6, top = add ? a + b : a - b, v = pick(["x", "y", "k"]);
+  return { q: `Simplify {${v}} ${add ? "+" : "−"} [[${b === 1 ? "" : b}{${v}}|${a}]].`, a: { expr: `${top}*${v}/${a}` },
+    w: (() => { const g = gcd(top, a), T = top / g, D = a / g, fin = D === 1 ? `${T === 1 ? "" : T}{${v}}` : `[[${T === 1 ? "" : T}{${v}}|${D}]]`;
+      return `= [[${a}{${v}}|${a}]] ${add ? "+" : "−"} [[${b === 1 ? "" : b}{${v}}|${a}]]<br>= [[${top === 1 ? "" : top}{${v}}|${a}]]` + (g > 1 ? `<br>= ${fin}` : ""); })() }; },
+() => { let d1, k, d2, c, m, X, C; do { d1 = pick([4, 6, 8, 10]); k = pick([2, 3].filter((t) => d1 % t === 0 && t !== d1)); d2 = d1 / k; c = R(1, 5); m = R(1, 3); X = 1 + k * m; C = -k * m * c; } while (gcd(gcd(X, -C), d1) > 1);
+  return { q: `Simplify [[{x}|${d1}]] + [[${m === 1 ? "" : m}({x} − ${c})|${d2}]].`, a: { expr: `(${X}*x${C})/${d1}` },
+    w: `= [[{x}|${d1}]] + [[${k * m}({x} − ${c})|${d1}]]<br>= [[{x} + ${k * m}{x} − ${k * m * c}|${d1}]]<br>= [[${lin([[X, "x"], [C, ""]])}|${d1}]]` }; },
 ], { like: true });
 QZ.likeTerms(document.querySelector(".sheet"));
 })();

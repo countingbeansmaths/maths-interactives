@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 5.2: Arc Lengths</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
 <style>
@@ -22,7 +22,7 @@
 <div class="sheet">
   <h1>5.2 Arc Lengths</h1>
   <p class="sub">Sec 3 G1 · Chapter 5 Arc Lengths and Sector Areas</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="sector-explorer.html">✋ Try the Sector Explorer</a></div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button><a class="btn ghost" href="sector-explorer.html"><svg class='ic' aria-hidden='true'><use href='#ic-manip'/></svg> Try the Sector Explorer</a></div>
   <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>find the length of an arc as a fraction of the circumference, <span class="frac"><span><i class="m">θ</i></span><span>360°</span></span> × 2π<i class="m">r</i></li><li>find the perimeter of a sector (arc length + 2 radii)</li><li>find the length of a major arc from the minor angle or a reflex angle</li><li>find the radius or the sector angle when the arc length is given</li></ul></div>
 
 <div class="key"><div class="big">Arc length = <span class="frac"><span><i class="m">θ</i></span><span>360°</span></span> × 2π<i class="m">r</i></div><p>The arc is the same fraction of the circumference as the sector angle is of 360°. Perimeter of a sector = arc length + 2<i class="m">r</i>.</p></div>
@@ -35,10 +35,10 @@
 <div class="card we"><span class="lbl">Example 1</span><svg class="fig" viewBox="0 0 230 230" style="max-width:230px" role="img" aria-label="sector diagram"><circle cx="115" cy="115" r="85" fill="none" stroke="#9aa7b0" stroke-width="2" stroke-dasharray="5 5"/><path d="M115,115 L166.7,47.6 A85,85 0 0 0 63.3,47.6 Z" fill="#cfe7dc" stroke="#034638" stroke-width="2.5"/><circle cx="115" cy="115" r="3" fill="#034638"/><text x="101" y="133" font-family="Times New Roman" font-style="italic" font-size="17">O</text><text x="177" y="49" font-family="Times New Roman" font-style="italic" font-size="17">A</text><text x="41" y="49" font-family="Times New Roman" font-style="italic" font-size="17">B</text><text x="115" y="94" text-anchor="middle" font-family="Times New Roman" font-size="15">75°</text><text x="155" y="97" text-anchor="middle" font-family="Times New Roman" font-size="15">6 cm</text></svg><p class="q">A sector has radius 6 cm and angle 75°. Calculate (a) the arc length, (b) the perimeter of the sector, correct to 3 s.f.</p><div class="math">(a) <span class="frac"><span>75</span><span>360</span></span> × 2π × 6 = 7.8539… = 7.85 cm<br>(b) Perimeter = 7.8539… + 6 + 6 = 19.9 cm</div></div>
 <div class="card we"><span class="lbl">Example 2</span><svg class="fig" viewBox="0 0 230 230" style="max-width:230px" role="img" aria-label="sector diagram"><circle cx="115" cy="115" r="85" fill="none" stroke="#9aa7b0" stroke-width="2" stroke-dasharray="5 5"/><path d="M115,115 L192.0,79.1 A85,85 0 1 1 38.0,79.1 Z" fill="#cfe7dc" stroke="#034638" stroke-width="2.5"/><circle cx="115" cy="115" r="3" fill="#034638"/><text x="101" y="133" font-family="Times New Roman" font-style="italic" font-size="17">O</text><text x="203" y="89" font-family="Times New Roman" font-style="italic" font-size="17">A</text><text x="15" y="89" font-family="Times New Roman" font-style="italic" font-size="17">B</text><text x="115" y="94" text-anchor="middle" font-family="Times New Roman" font-size="15">130°</text><text x="161" y="118" text-anchor="middle" font-family="Times New Roman" font-size="15">4.5 m</text></svg><p class="q"><i class="m">A</i> and <i class="m">B</i> lie on a circle with centre <i class="m">O</i> and radius 4.5 m. ∠<i class="m">A</i><i class="m">O</i><i class="m">B</i> = 130°. Calculate the length of the major arc <i class="m">A</i><i class="m">B</i>.</p><div class="math">Major angle = 360° − 130° = 230°<br>Major arc = <span class="frac"><span>230</span><span>360</span></span> × 2π × 4.5 = 18.1 m</div></div>
 </div>
-<div class="warn">⚠️ Use the π key on your calculator and keep the full value until the end. Give the answer to 3 significant figures unless told otherwise.</div>
+<div class="warn"><svg class='ic' aria-hidden='true'><use href='#ic-warn'/></svg> Use the π key on your calculator and keep the full value until the end. Give the answer to 3 significant figures unless told otherwise.</div>
 <h2><span class="n">2</span> Working backwards</h2>
 <div class="two"><div class="card we"><span class="lbl">Example 3</span><p class="q">Mei walks 1.5 km along a circular path, centre <i class="m">O</i>, from <i class="m">A</i> to <i class="m">B</i>. ∠<i class="m">A</i><i class="m">O</i><i class="m">B</i> = 130°. Find the radius <i class="m">O</i><i class="m">A</i> in metres, to 3 s.f.</p><div class="math">1.5 km = 1500 m<br><span class="frac"><span>130</span><span>360</span></span> × 2π<i class="m">r</i> = 1500<br><i class="m">r</i> = <span class="frac"><span>1500 × 360</span><span>2π × 130</span></span> = 661 m</div></div><div class="card we"><span class="lbl">Example 4</span><p class="q">A running track has a bend that is an arc of length 45 m on a circle of radius 80 m. Find the angle of the bend at the centre.</p><div class="math"><span class="frac"><span><i class="m">θ</i></span><span>360</span></span> × 2π × 80 = 45<br><i class="m">θ</i> = <span class="frac"><span>45 × 360</span><span>2π × 80</span></span> = 32.2°</div></div></div>
-<div class="tip">💡 To find <i class="m">r</i> or <i class="m">θ</i>, substitute everything you know into the formula first, then solve the equation.</div>
+<div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> To find <i class="m">r</i> or <i class="m">θ</i>, substitute everything you know into the formula first, then solve the equation.</div>
 
 
   <h2><span class="n">✓</span> Quick check</h2>
@@ -46,10 +46,10 @@
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-5-1.html">← 5.1 Sectors and arcs</a><a class="btn ghost" href="notes-5-3.html">5.3 Sector area →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;

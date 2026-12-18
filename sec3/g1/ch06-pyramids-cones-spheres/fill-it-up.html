@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fill It Up</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/manip.css?v=22">
 <style>
   .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.1; font-size: .85em; margin: 0 2px; }
@@ -35,7 +35,7 @@
     <div class="ctl-bar no-print">
       <span class="ends" id="msg" style="flex:1;white-space:normal"></span>
       <button class="btn ghost" id="resetBtn">↺ Empty</button>
-      <button class="btn manipulative" id="pourBtn">🫘 Pour</button>
+      <button class="btn manipulative" id="pourBtn"><svg class='ic' aria-hidden='true'><use href='#ic-drop'/></svg> Pour</button>
     </div>
   </div>
   <aside class="panel">
@@ -47,8 +47,8 @@
   </aside>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script>
 (function () {
 
@@ -191,7 +191,7 @@ function paint() {
   if (!guess && !pours) $("msg").innerHTML = "Make a prediction, then pour.";
   else if (!pours) $("msg").innerHTML = "Press Pour to empty the beans into the container.";
   else if (!full()) $("msg").innerHTML = `${pours} pour${pours > 1 ? "s" : ""} so far. ${E.cont === "two" ? "" : `The container is ${pours}/3 full.`}`;
-  else $("msg").innerHTML = `<b>Full after ${E.need} pours!</b> ${guess ? (guess === E.need ? "Your prediction was right! 🎉" : `You predicted ${guess}.`) : ""}`;
+  else $("msg").innerHTML = `<b>Full after ${E.need} pours!</b> ${guess ? (guess === E.need ? "Your prediction was right!" : `You predicted ${guess}.`) : ""}`;
   $("work").innerHTML = show ? E.work : `<span style="font-family:var(--font);font-size:15px;color:var(--muted)">${full() ? "What does this tell you about the volume? Then reveal." : "Fill the container first."}</span>`;
   $("revBtn").textContent = show ? "Hide" : "Reveal";
 }
@@ -234,7 +234,7 @@ function setExp(k) {
   document.querySelectorAll("#exps .btn").forEach((b) => b.classList.toggle("on", b.dataset.k === k));
   $("predQ").innerHTML = E.q;
   $("pred").innerHTML = [2, 3, 4, 5].map((n) => `<button class="btn ghost" data-n="${n}">${n}</button>`).join("");
-  $("prompt").innerHTML = `<b>🤔 Let's Think:</b> ${E.think}`;
+  $("prompt").innerHTML = `<b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> ${E.think}`;
   paint();
 }
 $("exps").innerHTML = Object.entries(EXP).map(([k, e]) => `<button class="btn ghost" data-k="${k}">${e.name}</button>`).join("");

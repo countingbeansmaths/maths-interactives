@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scoop Showdown</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/game.css?v=22">
 <style>
   .ss-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -25,11 +25,11 @@
 <body data-item="s3g1-scoop-showdown" data-root="../../../">
 <div class="gwrap" id="rk"></div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
-<script src="../../../assets/js/squishies.js?v=22"></script>
-<script src="../../../assets/js/gamekit.js?v=22"></script>
-<script src="../../../assets/js/roundkit.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
+<script src="../../../assets/js/squishies.js?v=26"></script>
+<script src="../../../assets/js/gamekit.js?v=26"></script>
+<script src="../../../assets/js/roundkit.js?v=26"></script>
 <script>
 (function () {
   const R = MI.rand, pick = MI.pick, { num, fr } = RK, PI = Math.PI;
@@ -142,7 +142,7 @@
   }
 
   RK.start({
-    game: "scoop-showdown", icon: "🍨", name: "Scoop Showdown",
+    game: "scoop-showdown", icon: "", name: "Scoop Showdown",
     pitch: "The ice cream parlour has tubs of every shape: pyramids, cones, spheres and more. Your eyes can trick you, so calculate! Rank three tubs from most to least.",
     levels: LEVELS, time: 120, teamTime: 120,
     help: "<b>Tip:</b> a cone holds ⅓ of the cylinder with the same base and height. Pictures are not drawn to scale.",

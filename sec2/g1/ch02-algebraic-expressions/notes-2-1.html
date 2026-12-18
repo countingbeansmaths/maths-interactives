@@ -4,17 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 2.1: Adding and subtracting linear expressions</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-2-1" data-root="../../../">
 <div class="sheet">
   <h1>2.1 Adding and subtracting linear expressions</h1>
   <p class="sub">Sec 2 G1 · Chapter 2 Linear Algebraic Expressions</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="algebra-discs.html">✋ Try Algebra Discs</a></div>
-
-  <div class="key"><div class="big">Only like terms can be added or subtracted</div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button><a class="btn ghost" href="algebra-discs.html"><svg class='ic' aria-hidden='true'><use href='#ic-manip'/></svg> Try Algebra Discs</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>tell whether an algebraic expression is linear</li><li>name the coefficient of a term and the constant term</li><li>identify like terms and unlike terms</li><li>add and subtract linear expressions by collecting like terms</li><li>write a linear expression for a word problem</li></ul></div>
+<div class="key"><div class="big">Only like terms can be added or subtracted</div>
   <p><b>Like terms</b> have the same variable: <span class="mx">3<i class="m">x</i></span> and <span class="mx">−5<i class="m">x</i></span> are like terms; <span class="mx">3<i class="m">x</i></span> and <span class="mx">3<i class="m">y</i></span> are not.</p>
   <p>In these notes, like terms are shown in the <b>same colour</b>.</p>
   <p>In <span class="mx">4<i class="m">y</i></span>, the number 4 is the <b>coefficient</b>. A term with no variable, like 7, is a <b>constant term</b>.</p></div>
@@ -23,17 +33,36 @@
    <div class="math">= 3<i>x</i> + <i>x</i> + 2<i>y</i> + 4<i>y</i> + <span class="mx">6 − 2</span> <span class="rs">(group like terms)</span><br>= 4<i>x</i> + 6<i>y</i> + 4</div></div>
   <div class="card we"><span class="lbl">Worked example</span><p class="q">Simplify <span class="mx">3<i class="m">a</i> − 5<i class="m">b</i> − 8<i class="m">a</i> + 2<i class="m">b</i></span>.</p>
    <div class="math">= 3<i>a</i> − 8<i>a</i> − 5<i>b</i> + 2<i>b</i><br>= −5<i>a</i> − 3<i>b</i></div></div></div>
-  <div class="tip">💡 The sign belongs to the term <b>after</b> it. Circle each term together with its sign before you group them.</div>
+  <div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> The sign belongs to the term <b>after</b> it. Circle each term together with its sign before you group them.</div>
+<h2><span class="n">1</span> What is a linear expression?</h2>
+  <p>In a <b>linear</b> expression, every term has <b>at most one variable</b> and the power of each variable is 1.</p>
+  <table class="tbl">
+    <tr><th>Linear ✓</th><th>Not linear ✗</th></tr>
+    <tr><td class="math"><i>y</i>, &nbsp; 5<i>p</i></td><td class="math"><i>y</i>² <span class="rs">(power 2)</span></td></tr>
+    <tr><td class="math"><i>x</i> + 7, &nbsp; 2<i>a</i> − 3<i>b</i></td><td class="math"><i>ab</i> + 1 <span class="rs">(two variables in one term)</span></td></tr>
+    <tr><td class="math">4<i>m</i> − <i>n</i> + 9</td><td class="math">3<i>m</i>³ − <i>n</i> <span class="rs">(power 3)</span></td></tr>
+  </table>
+  <div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> <b>Coefficients:</b> in 6<i class="m">k</i> the coefficient is 6. In <i class="m">k</i> it is 1, and in −<i class="m">k</i> it is −1. A term with no variable, like −4, is a <b>constant term</b>.</div>
+  <h2><span class="n">2</span> Word problem</h2>
+  <div class="card we"><span class="lbl">Example</span><p class="q">A box holds <i class="m">p</i> pencils and a tin holds <i class="m">q</i> pencils. Aisha has 6 pencils, then buys 3 boxes and 1 tin. Ben buys 2 boxes and 2 tins, then gives away 4 pencils. How many pencils do they have altogether?</p>
+    <div class="math">Aisha: 6 + 3<i>p</i> + <i>q</i><br>Ben: 2<i>p</i> + 2<i>q</i> − 4<br>Total = 6 + 3<i>p</i> + <i>q</i> + 2<i>p</i> + 2<i>q</i> − 4<br>= 3<i>p</i> + 2<i>p</i> + <i>q</i> + 2<i>q</i> + 6 − 4 <span class="rs">(collect like terms)</span><br>= 5<i>p</i> + 3<i>q</i> + 2</div></div>
+  <h2><span class="n">3</span> Sum it up</h2>
+  <div class="sumup">
+    <div><b class="h">Linear expression</b>Each term has at most one variable, with power 1.</div>
+    <div><b class="h">Like terms</b>Same variable part. All constant terms are like terms.</div>
+    <div><b class="h">Collect, then add</b>Group like terms (keep each sign with its term), then add or subtract the coefficients.</div>
+    <div><b class="h">Order</b>3<i class="m">x</i> − <i class="m">y</i> + 8 and −<i class="m">y</i> + 3<i class="m">x</i> + 8 are the same expression.</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><span></span><a class="btn ghost" href="notes-2-2.html">2.2 Expanding brackets →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -48,6 +77,16 @@ QZ.mount(document.getElementById("check"), [
 () => { const v = pick(["x", "y", "p"]), k = R(2, 9), j = R(2, 9);
   return { q: "Which pair are like terms?", a: { mcq: [`${k}{${v}} and −${j}{${v}}`, `${k}{${v}} and ${k}{${v === "x" ? "y" : "x"}}`, `${k}{${v}} and ${k}{${v}${v === "x" ? "y" : "x"}}`, `${k}{${v}} and ${k}`] },
     w: `Like terms have exactly the same variable part. ${k}{${v}} and −${j}{${v}} both have {${v}} only.` }; },
+() => { const v = pick(["x", "y", "p"]), w = v === "x" ? "y" : "x", k = R(2, 9), c = R(1, 9);
+  const lin1 = [`${k}{${v}} − ${c}`, `{${v}} + ${k}{${w}} − ${c}`, `${c} − {${v}}`];
+  const non = [`{${v}}² + ${c}`, `${k}{${v}${w}} + ${c}`, `${k}{${v}}³ − {${w}}`];
+  const yes = Math.random() < .5, e = pick(yes ? lin1 : non);
+  return { q: `Is ${e} a linear expression?`, a: { mcq: ["Yes", "No"], ans: yes ? 0 : 1, keep: true },
+    w: yes ? `Yes. Every term has at most one variable, and each power is 1.` : `No. ${/²|³/.test(e) ? "A variable has a power that is not 1." : "One term has two variables multiplied together."}` }; },
+() => { const nm = pick([["Daniel", "Mei"], ["Ravi", "Siti"], ["Hana", "Jun"]]), a = R(2, 8), b = R(1, 3), c = R(1, 3), d = R(1, 3), e = R(1, 3), f = R(1, 6);
+  return { q: `A packet has {x} stickers and a sheet has {y} stickers. ${nm[0]} has ${a} stickers, then buys ${b} packet${b > 1 ? "s" : ""} and ${c} sheet${c > 1 ? "s" : ""}. ${nm[1]} buys ${d} packet${d > 1 ? "s" : ""} and ${e} sheet${e > 1 ? "s" : ""}, then uses ${f} stickers. How many stickers do they have altogether?`,
+    a: { expr: `${b + d}*x+${c + e}*y+${a - f}` },
+    w: `${nm[0]}: ${lin([[a, ""], [b, "x"], [c, "y"]])}<br>${nm[1]}: ${lin([[d, "x"], [e, "y"], [-f, ""]])}<br>Total = ${lin([[b + d, "x"], [c + e, "y"], [a - f, ""]])}` }; },
 ], { like: true });
 QZ.likeTerms(document.querySelector(".sheet"));
 })();

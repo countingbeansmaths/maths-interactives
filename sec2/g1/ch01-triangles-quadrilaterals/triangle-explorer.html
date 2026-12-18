@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Triangle Explorer</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <style>
   .wrap { display: grid; grid-template-columns: 1fr 340px; gap: 18px; padding: 18px; max-width: 1400px; margin: 0 auto; }
   @media (max-width: 980px) { .wrap { grid-template-columns: 1fr; } }
@@ -77,7 +77,7 @@
       <g id="gHandles"></g>
     </svg>
     <div class="tear-bar no-print">
-      <span class="lbl">✂️ Tear off the corners</span>
+      <span class="lbl"><svg class='ic' aria-hidden='true'><use href='#ic-scissors'/></svg> Tear off the corners</span>
       <span class="ends">Triangle</span>
       <input type="range" id="tearSlider" min="0" max="100" value="0" aria-label="Tear off the corners">
       <span class="ends">Straight line</span>
@@ -119,7 +119,7 @@
           <button class="btn ghost" data-preset="isosceles">Isosceles</button>
           <button class="btn ghost" data-preset="right">Right-angled</button>
           <button class="btn ghost" data-preset="scalene">Scalene</button>
-          <button class="btn ghost" data-preset="random">🎲 Random</button>
+          <button class="btn ghost" data-preset="random"><svg class='ic' aria-hidden='true'><use href='#ic-shuffle'/></svg> Random</button>
         </div>
         <div class="toggles" style="margin-top:10px">
           <label><input type="checkbox" id="optSnap" checked> Snap corners to the grid</label>
@@ -127,7 +127,7 @@
         </div>
       </div>
 
-      <div class="prompt"><b>🤔 Let's Think:</b> Add up <i class="m">a</i>, <i class="m">b</i> and <i class="m">c</i>. Now drag a corner and add again. What do you notice?</div>
+      <div class="prompt"><b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> Add up <i class="m">a</i>, <i class="m">b</i> and <i class="m">c</i>. Now drag a corner and add again. What do you notice?</div>
     </div>
 
     <!-- ===== Challenges ===== -->
@@ -142,8 +142,8 @@
   </aside>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/geo.js?v=22"></script>
 <script>
 (function () {
@@ -408,7 +408,7 @@
     paintPlay();
   }
   function paintPlay() {
-    playBtn.textContent = playRaf ? "⏸ Pause" : progress >= 1 ? "↩ Put back" : "▶ Play";
+    playBtn.textContent = playRaf ? "❚❚ Pause" : progress >= 1 ? "↩ Put back" : "▶ Play";
   }
   function stopPlay() { cancelAnimationFrame(playRaf); playRaf = 0; paintPlay(); }
   function play(target) {
@@ -502,7 +502,7 @@
     }
   }
   function finishCheck() {
-    if (chState.every((s) => s.done)) { MI.sound("win"); MI.confetti(); MI.toast("All challenges solved! 🎉", 2500); }
+    if (chState.every((s) => s.done)) { MI.sound("win"); MI.confetti(); MI.toast("All challenges solved!", 2500); }
     else {
       const next = chState.findIndex((s) => !s.done);
       activeCh = next; renderChallenges();

@@ -1,29 +1,42 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Maths Interactives</title>
+  <script>
+    /* light or dark, remembered on this device (dark by default) */
+    try { if (localStorage.getItem("mi-theme") === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}
+  </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/icons/icon-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Maths">
-  <meta name="theme-color" content="#034638">
-  <link rel="stylesheet" href="assets/css/site.css?v=22">
+  <meta name="theme-color" content="#16120f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="assets/css/site.css?v=29">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#/"><span class="brand-mark">∑</span><span class="brand-text">Maths Interactives<small>by Mr Chia</small></span></a>
-    <nav class="nav" id="nav"></nav>
-    <div class="class-picker" id="classPicker"></div>
+    <a class="brand" href="#/">
+      <svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="var(--card)" stroke="var(--line)"/><path d="M9 25 L17 9 L25 25 Z" fill="none" stroke="var(--game)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="17" cy="20" r="2.2" fill="var(--notes)"/></svg>
+      <span class="brand-text"><b>Maths Interactives</b><small>Mr Chia</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Browse by type"></nav>
+    <div class="bar-tools">
+      <div class="class-picker" id="classPicker"></div>
+      <button class="theme-btn" id="themeBtn" type="button"></button>
+    </div>
   </header>
 
   <main class="page" id="app"></main>
 
-  <footer class="site-foot">Made with ♥ by <b>Mr Christopher Chia</b> · © 2026</footer>
+  <footer class="site-foot"><span>© 2026 <b>Mr Christopher Chia</b></span><span>Sec 1–4 · G1–G3</span></footer>
 
-  <script src="assets/js/catalog.js?v=22"></script>
-  <script src="assets/js/site.js?v=22"></script>
+  <script src="assets/js/catalog.js?v=27"></script>
+  <script src="assets/js/art.js?v=30"></script>
+  <script src="assets/js/site.js?v=29"></script>
 </body>
 </html>

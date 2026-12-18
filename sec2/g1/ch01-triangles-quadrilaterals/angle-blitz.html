@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Missing Angle Blitz</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <style>
   .blitz { max-width: 1240px; margin: 0 auto; padding: 18px; }
   .screen[hidden] { display: none; }
@@ -99,14 +99,14 @@
   <!-- =============== START =============== -->
   <section class="screen" id="scrStart">
     <div class="start-hero">
-      <h1>⚡ Missing Angle Blitz</h1>
+      <h1>Missing Angle Blitz</h1>
       <p>Find <i class="m">x</i> as fast as you can. Every wrong answer shows you the working, so you learn as you play.</p>
     </div>
 
     <div class="pick-title">1. Choose a mode</div>
     <div class="opts" id="modeOpts">
-      <button class="opt on" data-mode="solo"><b>🏃 Solo Blitz</b><span>60 seconds. Build a streak for bonus points.</span></button>
-      <button class="opt" data-mode="team"><b>🔴 Red vs 🔵 Blue</b><span>10 questions, teams take turns. Wrong answer? The other team can steal!</span></button>
+      <button class="opt on" data-mode="solo"><b>Solo Blitz</b><span>60 seconds. Build a streak for bonus points.</span></button>
+      <button class="opt" data-mode="team"><b><i class='tdot red'></i> Red vs <i class='tdot blue'></i> Blue</b><span>10 questions, teams take turns. Wrong answer? The other team can steal!</span></button>
     </div>
 
     <div class="pick-title">2. Choose a level</div>
@@ -167,8 +167,8 @@
   </section>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/geo.js?v=22"></script>
 <script>
 (function () {
@@ -414,7 +414,7 @@
       const best = Number(localStorage.getItem(bestKey(l.id)) || 0);
       return `<button class="opt ${l.id === levelId ? "on" : ""}" data-level="${l.id}">
         <span class="lvl">${l.id ? "LEVEL " + l.id : "ALL LEVELS"}</span><b>${l.name}</b><span>${l.desc}</span>
-        ${best ? `<span class="best">🏆 Best solo score: ${best}</span>` : ""}</button>`;
+        ${best ? `<span class="best"><svg class='ic' aria-hidden='true'><use href='#ic-trophy'/></svg> Best solo score: ${best}</span>` : ""}</button>`;
     }).join("");
   }
   $("levelOpts").onclick = (e) => { const b = e.target.closest(".opt"); if (!b) return; levelId = Number(b.dataset.level); renderLevelOpts(); MI.sound("pop"); };
@@ -486,7 +486,7 @@
 
   function paintTeams() {
     $("score").textContent = st.score;
-    $("streak").textContent = st.streak >= 2 ? `🔥 ${st.streak}` : st.streak;
+    $("streak").textContent = st.streak;
     if (st.mode !== "team") { $("turnBanner").hidden = true; return; }
     $("tRed").querySelector("span").textContent = st.red;
     $("tBlue").querySelector("span").textContent = st.blue;
@@ -544,7 +544,7 @@
         const pts = 10 + Math.min(10, 2 * (st.streak - 1));
         st.score += pts;
         box.className = "ans-box good"; flash("good"); MI.sound("good"); popPoints("+" + pts);
-        if (st.streak > 0 && st.streak % 5 === 0) { MI.toast(`🔥 ${st.streak} in a row!`); MI.confetti(40); }
+        if (st.streak > 0 && st.streak % 5 === 0) { MI.toast(`${st.streak} in a row!`); MI.confetti(40); }
         paintTeams();
         st.paused = true;
         setTimeout(() => { if (!st.over) nextQuestion(); }, 650);
@@ -625,15 +625,15 @@
       const best = Number(localStorage.getItem(key) || 0);
       const isBest = st.score > best;
       if (isBest) localStorage.setItem(key, st.score);
-      $("endTitle").textContent = isBest && st.score > 0 ? "🏆 New best score!" : "⏱ Time's up!";
+      $("endTitle").textContent = isBest && st.score > 0 ? "New best score!" : "Time's up!";
       const answered = st.correct + st.missed.length;
       stats = `<div class="pill"><small>Score</small>${st.score}</div>
                <div class="pill"><small>Correct</small>${st.correct} / ${answered}</div>
                <div class="pill"><small>Best streak</small>${st.bestStreak}</div>`;
       if (st.score > 0) { MI.sound("win"); if (isBest) MI.confetti(); }
     } else {
-      const w = st.red === st.blue ? "It's a draw! 🤝" : st.red > st.blue ? "🔴 Red team wins!" : "🔵 Blue team wins!";
-      $("endTitle").textContent = w;
+      const w = st.red === st.blue ? "It's a draw!" : st.red > st.blue ? "<i class='tdot red'></i> Red team wins!" : "<i class='tdot blue'></i> Blue team wins!";
+      $("endTitle").innerHTML = w;
       stats = `<div class="team red turn"><small>RED</small>${st.red}</div><div class="team blue turn"><small>BLUE</small>${st.blue}</div>`;
       MI.sound("win"); MI.confetti(120);
     }
@@ -644,7 +644,7 @@
       <div class="review">${st.missed.map((m) => `
         <div class="card"><svg viewBox="0 0 640 400">${diagram(m.q.spec, box)}</svg>
           <div class="w"><div class="yours">Answer given: ${m.yours}</div>${workingHTML(m.q)}</div></div>`).join("")}</div>`
-      : (st.mode === "solo" && st.correct ? `<p style="margin-top:24px;font-size:20px">No mistakes. Amazing! 🌟</p>` : "");
+      : (st.mode === "solo" && st.correct ? `<p style="margin-top:24px;font-size:20px">No mistakes. Amazing!</p>` : "");
   }
 
   $("goBtn").onclick = start;

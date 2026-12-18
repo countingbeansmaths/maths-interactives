@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 1.4: Compound Interest</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
 <style>
@@ -22,7 +22,7 @@
 <div class="sheet">
   <h1>1.4 Compound Interest</h1>
   <p class="sub">Sec 3 G1 · Chapter 1 Indices and Standard Form</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button></div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button></div>
   <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>explain the difference between simple interest and compound interest</li><li>use <i class="m">T</i> = <i class="m">P</i>(1 + <span class="frac"><span><i class="m">r</i></span><span>100</span></span>)<sup><i class="m">n</i></sup> to find the total amount when interest is compounded yearly</li><li>adapt the formula when interest is compounded monthly (rate ÷ 12, number of months)</li><li>find the compound interest (<i class="m">T</i> − <i class="m">P</i>), and the principal when the total is given</li><li>give answers to the required accuracy, or in standard form</li></ul></div>
 
 <div class="key"><div class="big">Total amount, <i class="m">T</i> = <i class="m">P</i>(1 + <span class="frac"><span><i class="m">r</i></span><span>100</span></span>)<sup><i class="m">n</i></sup></div><p><i class="m">P</i> = principal (the sum invested or borrowed), <i class="m">r</i> = interest rate per period (%), <i class="m">n</i> = number of periods.<br><b>Compound interest</b> = <i class="m">T</i> − <i class="m">P</i>.</p></div>
@@ -34,10 +34,10 @@
 <h2><span class="n">2</span> Compounded monthly</h2>
 <p>If the rate is <b>per annum</b> but interest is compounded <b>monthly</b>, use a monthly rate of <span class="frac"><span><i class="m">r</i></span><span>12</span></span>% and count the number of months.</p>
 <div class="card we"><span class="lbl">Example 2</span><p class="q">A firm borrows $20 000 at 4.2% per annum, compounded monthly. Find the interest after 2 years, correct to the nearest cent.</p><div class="math">Monthly rate = <span class="frac"><span>4.2</span><span>12</span></span> = 0.35%; &nbsp; <i class="m">n</i> = 2 × 12 = 24 months<br><i class="m">T</i> = 20 000(1 + <span class="frac"><span>0.35</span><span>100</span></span>)<sup>24</sup> = 21 749.387…<br>Interest = 21 749.39 − 20 000 = $1749.39</div></div>
-<div class="warn">⚠️ Keep the full calculator value until the last step. Round only the final answer, or your cents will be off.</div>
+<div class="warn"><svg class='ic' aria-hidden='true'><use href='#ic-warn'/></svg> Keep the full calculator value until the last step. Round only the final answer, or your cents will be off.</div>
 <h2><span class="n">3</span> Finding the principal</h2>
 <div class="card we"><span class="lbl">Example 3</span><p class="q">Siti invests a sum of money at 5% per annum, compounded yearly. She gets back $33 075 after 2 years. How much did she invest? Give your answer in standard form.</p><div class="math">33 075 = <i class="m">P</i>(1 + <span class="frac"><span>5</span><span>100</span></span>)²<br>33 075 = <i class="m">P</i> × 1.1025<br><i class="m">P</i> = 33 075 ÷ 1.1025 = 30 000<br>She invested $3 × 10<sup>4</sup>.</div></div>
-<div class="tip">💡 Compare with <b>simple interest</b> (Sec 2): there the interest is the same every year, because it is always worked out on the original principal. Compound interest grows faster.</div>
+<div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> Compare with <b>simple interest</b> (Sec 2): there the interest is the same every year, because it is always worked out on the original principal. Compound interest grows faster.</div>
 
 
   <h2><span class="n">✓</span> Quick check</h2>
@@ -45,10 +45,10 @@
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-1-3.html">← 1.3 Standard form</a><span></span></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;

@@ -19,9 +19,9 @@ window.SITE = {
 
   /* The three kinds of material on the site. */
   types: {
-    manipulative: { label: "Manipulatives",      single: "Manipulative",  icon: "✋" },
-    game:         { label: "Games & Activities", single: "Game",          icon: "🎮" },
-    notes:        { label: "Short Notes",        single: "Notes",         icon: "📝" }
+    manipulative: { label: "Manipulatives",      single: "Manipulative",  icon: "" },
+    game:         { label: "Games & Activities", single: "Game",          icon: "" },
+    notes:        { label: "Short Notes",        single: "Notes",         icon: "" }
   },
 
   /* Where in the lesson an item is meant to be used. */
@@ -314,6 +314,14 @@ window.SITE = {
       minutes: 15
     },
     {
+      id: "s2g1-proportion-lab",
+      level: "sec2", course: "g1", chapter: 5, section: "5.1",
+      type: "manipulative", stages: ["Teach", "We do"],
+      title: "Proportion Lab",
+      blurb: "Build a table and a graph, double one quantity and see if it is direct, inverse or neither.",
+      path: "sec2/g1/ch05-proportion/proportion-lab.html"
+    },
+    {
       id: "s2g1-typing-rate",
       level: "sec2", course: "g1", chapter: 6, section: "6.1",
       type: "manipulative", stages: ["Teach", "We do"],
@@ -338,6 +346,14 @@ window.SITE = {
       path: "sec2/g1/ch08-congruence-similarity/map-it-onto.html"
     },
     {
+      id: "s2g1-similar-shape-hunt",
+      level: "sec2", course: "g1", chapter: 8, section: "8.2",
+      type: "manipulative", stages: ["Teach", "We do"],
+      title: "Similar Shape Hunt",
+      blurb: "Measure sides and angles, compare the ratios and find the pairs of similar shapes.",
+      path: "sec2/g1/ch08-congruence-similarity/similar-shape-hunt.html"
+    },
+    {
       id: "s2g1-pythagoras-explorer",
       level: "sec2", course: "g1", chapter: 9, section: "9.1",
       type: "manipulative", stages: ["Teach", "We do"],
@@ -352,6 +368,14 @@ window.SITE = {
       title: "Class Data Builder",
       blurb: "Collect class data and watch the dot diagram, histogram and averages build up.",
       path: "sec2/g1/ch10-data-analysis/data-builder.html"
+    },
+    {
+      id: "s2g1-chance-builder",
+      level: "sec2", course: "g1", chapter: 11, section: "11.2",
+      type: "manipulative", stages: ["Teach", "We do"],
+      title: "Chance Builder",
+      blurb: "Build a spinner or a bag of balls, predict how likely an event is, then test it.",
+      path: "sec2/g1/ch11-probability/chance-builder.html"
     },
     {
       id: "s2g1-coin-lab",

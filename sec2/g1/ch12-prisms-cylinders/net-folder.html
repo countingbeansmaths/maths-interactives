@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net Folder</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/manip.css?v=22">
 <style>
 
@@ -32,11 +32,11 @@
 <div class="wrap">
   <div class="stage"><div class="scene" id="scene" aria-label="3D net. Drag to turn it."><div class="world" id="world"></div></div>
     <div class="ctl-bar no-print">
-      <span class="lbl">📦 Fold</span><span class="ends">Net</span>
+      <span class="lbl"><svg class='ic' aria-hidden='true'><use href='#ic-cube'/></svg> Fold</span><span class="ends">Net</span>
       <input type="range" id="fold" min="0" max="100" value="0" aria-label="Fold the net">
       <span class="ends">Solid</span>
       <button class="btn manipulative" id="playBtn">▶ Fold</button>
-      <button class="btn ghost" id="viewBtn" title="Reset view">🎥</button>
+      <button class="btn ghost" id="viewBtn" title="Reset view"><svg class='ic' aria-hidden='true'><use href='#ic-reset'/></svg></button>
     </div>
   </div>
   <aside class="panel">
@@ -45,12 +45,12 @@
     <div class="card"><h3>Surface area <button class="reveal" id="saBtn" style="float:right;font:inherit;font-size:13px;font-weight:800;border:0;border-radius:9px;padding:4px 10px;background:#eef0ff;color:var(--brand);cursor:pointer">Reveal</button></h3><div class="calc" id="sa"></div></div>
     <div class="card"><h3>Volume <button class="reveal" id="volBtn" style="float:right;font:inherit;font-size:13px;font-weight:800;border:0;border-radius:9px;padding:4px 10px;background:#eef0ff;color:var(--brand);cursor:pointer">Reveal</button></h3><div class="calc" id="vol"></div></div>
     <div class="card toggles"><label><input type="checkbox" id="optLbl" checked> Show face areas on the net</label></div>
-    <div class="prompt"><b>🤔 Let's Think:</b> Unfold the cylinder. What shape is the curved surface? How long is it? (Hint: it wraps once around the circle.)</div>
+    <div class="prompt"><b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> Unfold the cylinder. What shape is the curved surface? How long is it? (Hint: it wraps once around the circle.)</div>
   </aside>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/geo.js?v=22"></script>
 <script>
 (function () {

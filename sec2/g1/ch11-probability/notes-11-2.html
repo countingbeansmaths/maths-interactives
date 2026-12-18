@@ -4,33 +4,59 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 11.2: Probability as a measure of chance</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-11-2" data-root="../../../">
 <div class="sheet">
   <h1>11.2 Probability as a measure of chance</h1>
   <p class="sub">Sec 2 G1 · Chapter 11 Probability</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button></div>
-
-  <div class="key"><div class="big"><i>P</i>(event) = <span class="frac"><span>number of favourable outcomes</span><span>total number of equally likely outcomes</span></span></div></div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button><a class="btn ghost" href="chance-builder.html"><svg class='ic' aria-hidden='true'><use href='#ic-manip'/></svg> Try the Chance Builder</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>find the probability of an event as a fraction, decimal or percentage</li><li>find probabilities for a spinner, a die, a bag of objects or the letters of a word</li><li>compare two probabilities to decide which event is more likely</li></ul></div>
+<div class="key"><div class="big"><i>P</i>(event) = <span class="frac"><span>number of favourable outcomes</span><span>total number of equally likely outcomes</span></span></div></div>
   <div class="card"><svg viewBox="0 0 340 80"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#e5484d"/><stop offset=".5" stop-color="#e09b00"/><stop offset="1" stop-color="#1a9e55"/></linearGradient></defs>
 <rect x="20" y="25" width="300" height="14" rx="7" fill="url(#pg)"/>
 <g font-size="13" text-anchor="middle" font-weight="700"><text x="20" y="18">0</text><text x="170" y="18">0.5</text><text x="320" y="18">1</text>
 <text x="20" y="60">impossible</text><text x="95" y="60">unlikely</text><text x="170" y="60">50-50</text><text x="245" y="60">likely</text><text x="320" y="60">sure</text></g></svg></div>
   <div class="card we" style="margin-top:12px"><span class="lbl">Worked example</span><p class="q">A bag has 4 red, 3 blue and 1 yellow marble. One marble is picked at random. Find the probability of getting (a) a blue marble, (b) a red marble, as a percentage.</p>
    <div class="math">(a) <i>P</i>(blue) = <span class="frac"><span>3</span><span>8</span></span><br>(b) <i>P</i>(red) = <span class="frac"><span>4</span><span>8</span></span> = 50%</div></div>
+<h2><span class="n">1</span> More worked examples</h2>
+  <div class="two">
+    <div class="card we"><svg viewBox="0 0 152 152" class="fig" style="max-width:152px" font-family="system-ui,sans-serif"><path d="M76 76 L76.0 6.0 A70 70 0 0 1 125.5 26.5 Z" fill="#e6edeb" stroke="#1c2140" stroke-width="2"/><text x="92.6" y="42.9" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">1</text><path d="M76 76 L125.5 26.5 A70 70 0 0 1 146.0 76.0 Z" fill="#fde8d7" stroke="#1c2140" stroke-width="2"/><text x="116.1" y="66.4" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">2</text><path d="M76 76 L146.0 76.0 A70 70 0 0 1 125.5 125.5 Z" fill="#e3e8f7" stroke="#1c2140" stroke-width="2"/><text x="116.1" y="99.6" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">3</text><path d="M76 76 L125.5 125.5 A70 70 0 0 1 76.0 146.0 Z" fill="#f3e6f5" stroke="#1c2140" stroke-width="2"/><text x="92.6" y="123.1" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">4</text><path d="M76 76 L76.0 146.0 A70 70 0 0 1 26.5 125.5 Z" fill="#fff1c9" stroke="#1c2140" stroke-width="2"/><text x="59.4" y="123.1" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">5</text><path d="M76 76 L26.5 125.5 A70 70 0 0 1 6.0 76.0 Z" fill="#e2f3e1" stroke="#1c2140" stroke-width="2"/><text x="35.9" y="99.6" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">6</text><path d="M76 76 L6.0 76.0 A70 70 0 0 1 26.5 26.5 Z" fill="#e6edeb" stroke="#1c2140" stroke-width="2"/><text x="35.9" y="66.4" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">7</text><path d="M76 76 L26.5 26.5 A70 70 0 0 1 76.0 6.0 Z" fill="#fde8d7" stroke="#1c2140" stroke-width="2"/><text x="59.4" y="42.9" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">8</text><circle cx="76" cy="76" r="5" fill="#1c2140"/></svg><span class="lbl">Fair spinner</span><p class="q">Find the probability that the spinner shows (a) the number 5, (b) a number greater than 5, (c) an even number.</p>
+      <div class="math">(a) <i class="m">P</i>(5) = <span class="frac"><span>1</span><span>8</span></span><br>(b) 6, 7, 8: <i class="m">P</i>(greater than 5) = <span class="frac"><span>3</span><span>8</span></span><br>(c) 2, 4, 6, 8: <i class="m">P</i>(even) = <span class="frac"><span>4</span><span>8</span></span> = <span class="frac"><span>1</span><span>2</span></span></div></div>
+    <div class="card we"><span class="lbl">Letters of a word</span><p class="q">A letter is chosen at random from the word C O M M I T T E E. Find the probability that it is (a) the letter M, (b) a vowel.</p>
+      <div class="math">There are 9 letters.<br>(a) Two Ms: <i class="m">P</i>(M) = <span class="frac"><span>2</span><span>9</span></span><br>(b) O, I, E, E: <i class="m">P</i>(vowel) = <span class="frac"><span>4</span><span>9</span></span></div></div>
+  </div>
+  <div class="card we" style="margin-top:12px"><span class="lbl">Which is more likely?</span><p class="q">Spinner A has 5 equal parts, one of which is red. Spinner B has 8 equal parts, two of which are red. Which spinner is more likely to stop on red?</p>
+    <div class="math"><i class="m">P</i>(A on red) = <span class="frac"><span>1</span><span>5</span></span> = 0.2 &nbsp;&nbsp; <i class="m">P</i>(B on red) = <span class="frac"><span>2</span><span>8</span></span> = 0.25<br>0.25 &gt; 0.2, so spinner B is more likely to stop on red.</div></div>
+  <h2><span class="n">2</span> Sum it up</h2>
+  <div class="sumup">
+    <div><b class="h">Probability</b><i class="m">P</i>(E) = <span class="frac"><span>number of favourable outcomes</span><span>total number of possible outcomes</span></span></div>
+    <div><b class="h">Equally likely</b>The formula works only when every outcome is equally likely (a fair die, a fair spinner, picking at random).</div>
+    <div><b class="h">Comparing</b>Change both probabilities to decimals (or a common denominator), then compare.</div>
+    <div><b class="h">Simplify</b>Give fractions in their simplest form.</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-11-1.html">← 11.1 Listing possible outcomes</a><a class="btn ghost" href="notes-11-3.html">11.3 Sure and impossible events →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -44,6 +70,14 @@ QZ.mount(document.getElementById("check"), [
 () => { const r = R(2, 9), b = R(2, 9), g = R(1, 6), T = r + b + g, [nm, k] = pick([["red", r], ["blue", b], ["green", g]]);
   return { q: `A bag has ${r} red, ${b} blue and ${g} green marbles. One is picked at random. Find {P}(${nm}). Give your answer as a fraction.`, a: { num: k / T, rel: 0.005 },
     w: `Total = ${r} + ${b} + ${g} = ${T}<br>{P}(${nm}) = [[${k}|${T}]]${gcd(k, T) > 1 ? ` = ${frac(k, T)}` : ""}` }; },
+() => { let n1, k1, n2, k2; do { n1 = R(3, 8); k1 = R(1, n1 - 1); n2 = R(3, 10); k2 = R(1, n2 - 1); } while (k1 * n2 === k2 * n1);
+  const more = k1 / n1 > k2 / n2 ? 0 : 1;
+  return { q: `Spinner 1 has ${n1} equal parts and ${k1} of them are labelled B. Spinner 2 has ${n2} equal parts and ${k2} of them are labelled B. Which spinner is more likely to stop on B?`,
+    a: { mcq: ["Spinner 1", "Spinner 2"], ans: more, keep: true },
+    w: `{P}(Spinner 1 on B) = [[${k1}|${n1}]] ≈ ${n(k1 / n1, 3)}<br>{P}(Spinner 2 on B) = [[${k2}|${n2}]] ≈ ${n(k2 / n2, 3)}<br>So <b>Spinner ${more + 1}</b> is more likely to stop on B.` }; },
+() => { const W = pick(["STATISTICS", "BANANA", "COMMITTEE", "SINGAPORE", "MISSISSIPPI", "TOMORROW", "GEOMETRY"]), L = pick([...new Set(W)].filter((c) => W.split(c).length > 2)) || W[0], k = W.split(L).length - 1;
+  return { q: `A letter is chosen at random from the word <b>${[...W].join(" ")}</b>. Find the probability that it is the letter ${L}. Give your answer as a fraction.`, a: { num: k / W.length, rel: 0.005 },
+    w: `There are ${W.length} letters and ${k} of them are ${L}.<br>{P}(${L}) = [[${k}|${W.length}]]${gcd(k, W.length) > 1 ? ` = ${frac(k, W.length)}` : ""}` }; },
 ]);
 })();
 </script>

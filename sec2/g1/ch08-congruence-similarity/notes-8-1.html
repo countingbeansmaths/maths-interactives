@@ -4,33 +4,72 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 8.1: Congruent figures</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-8-1" data-root="../../../">
 <div class="sheet">
   <h1>8.1 Congruent figures</h1>
   <p class="sub">Sec 2 G1 · Chapter 8 Congruence and Similarity</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="map-it-onto.html">✋ Try Map It Onto</a></div>
-
-  <div class="key"><div class="big">Congruent = same shape <u>and</u> same size</div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button><a class="btn ghost" href="map-it-onto.html"><svg class='ic' aria-hidden='true'><use href='#ic-manip'/></svg> Try Map It Onto</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>identify congruent figures: figures with the same shape and the same size</li><li>name corresponding angles and sides from a statement such as △<i class="m">ABC</i> ≡ △<i class="m">EFD</i></li><li>use congruent triangles or quadrilaterals to find unknown angles and lengths</li><li>combine congruence with the properties of isosceles triangles and the angle sum of a triangle</li></ul></div>
+<div class="key"><div class="big">Congruent = same shape <u>and</u> same size</div>
   <p>One figure can be moved exactly onto the other by a <b>translation</b> (slide), <b>rotation</b> (turn) or <b>reflection</b> (flip), or a mix of these.</p></div>
   <div class="two"><div class="card"><svg viewBox="0 0 320 150"><polygon points="20,120 120,120 50,30" fill="#e6edeb" stroke="#1c2140" stroke-width="2.5" stroke-linejoin="round"/><text x="12" y="138" font-style="italic" font-family="Times New Roman, Times, serif" font-size="18" text-anchor="middle">A</text><text x="128" y="138" font-style="italic" font-family="Times New Roman, Times, serif" font-size="18" text-anchor="middle">B</text><text x="48" y="24" font-style="italic" font-family="Times New Roman, Times, serif" font-size="18" text-anchor="middle">C</text><polygon points="180,120 280,120 250,30" fill="#e1f5f2" stroke="#1c2140" stroke-width="2.5" stroke-linejoin="round"/><text x="176" y="138" font-style="italic" font-family="Times New Roman, Times, serif" font-size="18" text-anchor="middle">F</text><text x="288" y="138" font-style="italic" font-family="Times New Roman, Times, serif" font-size="18" text-anchor="middle">E</text><text x="252" y="24" font-style="italic" font-family="Times New Roman, Times, serif" font-size="18" text-anchor="middle">D</text></svg>
   <p style="margin:4px 0 0;text-align:center">△<i class="m">ABC</i> ≡ △<i class="m">EFD</i> (a reflection)</p></div>
   <div><p>The <b>order of the letters</b> matters. △<i class="m">ABC</i> ≡ △<i class="m">EFD</i> means:</p>
   <p class="math"><i class="m">A</i> ↔ <i class="m">E</i>, <i class="m">B</i> ↔ <i class="m">F</i>, <i class="m">C</i> ↔ <i class="m">D</i><br><span class="mx"><i class="m">AB</i> = <i class="m">EF</i></span>, <span class="mx"><i class="m">BC</i> = <i class="m">FD</i></span>, <span class="mx"><i class="m">AC</i> = <i class="m">ED</i></span><br>∠<i class="m">A</i> = ∠<i class="m">E</i>, ∠<i class="m">B</i> = ∠<i class="m">F</i>, ∠<i class="m">C</i> = ∠<i class="m">D</i></p></div></div>
-  <div class="tip">💡 Congruent figures: corresponding sides <b>and</b> corresponding angles are equal.</div>
+  <div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> Congruent figures: corresponding sides <b>and</b> corresponding angles are equal.</div>
+<h2><span class="n">1</span> Finding unknowns</h2>
+  <div class="two">
+    <div class="card we"><svg viewBox="0 0 440 176" class="fig" style="max-width:440px">
+ <polygon points="20,150 170,150 60,30" fill="#e6edeb" stroke="#1c2140" stroke-width="2.5" stroke-linejoin="round"/>
+ <polygon points="420,150 270,150 380,30" fill="#fde8d7" stroke="#1c2140" stroke-width="2.5" stroke-linejoin="round"/>
+ <text x="6" y="166" font-family="Times New Roman, Times, serif" font-style="italic" font-size="22" fill="#1c2140">A</text><text x="172" y="166" font-family="Times New Roman, Times, serif" font-style="italic" font-size="22" fill="#1c2140">B</text><text x="52" y="24" font-family="Times New Roman, Times, serif" font-style="italic" font-size="22" fill="#1c2140">C</text>
+ <text x="422" y="166" font-family="Times New Roman, Times, serif" font-style="italic" font-size="22" fill="#1c2140">P</text><text x="256" y="166" font-family="Times New Roman, Times, serif" font-style="italic" font-size="22" fill="#1c2140">Q</text><text x="376" y="24" font-family="Times New Roman, Times, serif" font-style="italic" font-size="22" fill="#1c2140">R</text>
+ <text x="78" y="170" font-size="20" fill="#5d6585" font-family="system-ui, sans-serif">12 cm</text><text x="34" y="138" font-size="20" fill="#5d6585" font-family="system-ui, sans-serif">65°</text><text x="108" y="140" font-size="20" fill="#5d6585" font-family="system-ui, sans-serif">48°</text>
+ <text x="318" y="170" font-size="20" fill="#5d6585" font-family="system-ui, sans-serif"><tspan font-family="Times New Roman, Times, serif" font-style="italic">z</tspan> cm</text><text x="298" y="146" font-size="20" fill="#5d6585" font-family="system-ui, sans-serif"><tspan font-family="Times New Roman, Times, serif" font-style="italic">y</tspan>°</text><text x="364" y="74" font-size="20" fill="#5d6585" font-family="system-ui, sans-serif"><tspan font-family="Times New Roman, Times, serif" font-style="italic">x</tspan>°</text>
+</svg><p class="q">△<i class="m">ABC</i> ≡ △<i class="m">PQR</i>. Find <i class="m">x</i>, <i class="m">y</i> and <i class="m">z</i>.</p>
+      <div class="math">∠<i>C</i> = 180° − 65° − 48° = 67° <span class="rs">(angle sum of a triangle)</span><br><i>x</i>° = ∠<i>R</i> = ∠<i>C</i> = 67°<br><i>y</i>° = ∠<i>Q</i> = ∠<i>B</i> = 48°<br><i>z</i> cm = <i>PQ</i> = <i>AB</i> = 12 cm</div>
+      <p class="cap">Match the letters in order: <i class="m">A</i> ↔ <i class="m">P</i>, <i class="m">B</i> ↔ <i class="m">Q</i>, <i class="m">C</i> ↔ <i class="m">R</i>.</p></div>
+    <div class="card we"><svg viewBox="0 0 300 190" class="fig" style="max-width:300px">
+ <polygon points="20,170 280,170 150,30" fill="#e6edeb" stroke="#1c2140" stroke-width="2.5" stroke-linejoin="round"/>
+ <line x1="150" y1="30" x2="150" y2="170" stroke="#1c2140" stroke-width="2.5"/>
+ <path d="M150 156 h14 v14" fill="none" stroke="#1c2140" stroke-width="2"/>
+ <text x="142" y="22" font-family="Times New Roman, Times, serif" font-style="italic" font-size="22" fill="#1c2140">B</text><text x="4" y="182" font-family="Times New Roman, Times, serif" font-style="italic" font-size="22" fill="#1c2140">A</text><text x="144" y="188" font-family="Times New Roman, Times, serif" font-style="italic" font-size="22" fill="#1c2140">D</text><text x="282" y="182" font-family="Times New Roman, Times, serif" font-style="italic" font-size="22" fill="#1c2140">C</text>
+ <text x="52" y="162" font-size="20" fill="#5d6585" font-family="system-ui, sans-serif">34°</text><path d="M132.3 49.1 A26 26 0 0 0 167.7 49.1" fill="none" stroke="#e8590c" stroke-width="2.2"/><text x="150" y="86" text-anchor="middle" paint-order="stroke" stroke="#e6edeb" stroke-width="8" font-size="20" fill="#5d6585" font-family="system-ui, sans-serif"><tspan font-family="Times New Roman, Times, serif" font-style="italic" fill="#e8590c">x</tspan><tspan fill="#e8590c">°</tspan></text>
+</svg><p class="q">△<i class="m">ABD</i> ≡ △<i class="m">CBD</i>. ∠<i class="m">BAD</i> = 34°. Find <i class="m">x</i>, where <i class="m">x</i>° = ∠<i class="m">ABC</i>.</p>
+      <div class="math">∠<i>BCD</i> = ∠<i>BAD</i> = 34° <span class="rs">(congruent triangles)</span><br><i>x</i>° = 180° − 34° − 34° <span class="rs">(angle sum of a triangle)</span><br><i>x</i> = 112</div></div>
+  </div>
+  <div class="card we" style="margin-top:12px"><span class="lbl">Congruent quadrilaterals</span><p class="q">Quadrilateral <i class="m">ABCD</i> ≡ quadrilateral <i class="m">PQRS</i>. <i class="m">BC</i> = 7 cm, ∠<i class="m">D</i> = 75° and ∠<i class="m">B</i> = 110°. Find <i class="m">QR</i>, ∠<i class="m">S</i> and ∠<i class="m">Q</i>.</p>
+    <div class="math"><i>QR</i> = <i>BC</i> = 7 cm &nbsp; ∠<i>S</i> = ∠<i>D</i> = 75° &nbsp; ∠<i>Q</i> = ∠<i>B</i> = 110°</div></div>
+  <div class="warn"><svg class='ic' aria-hidden='true'><use href='#ic-warn'/></svg> Use the <b>order of the letters</b>, not the position on the page. A flipped triangle still matches letter by letter.</div>
+  <h2><span class="n">2</span> Sum it up</h2>
+  <div class="sumup">
+    <div><b class="h">Congruent</b>Same shape and same size. One fits exactly on the other after a slide, turn or flip.</div>
+    <div><b class="h">Corresponding parts</b>All corresponding angles are equal and all corresponding sides are equal.</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><span></span><a class="btn ghost" href="notes-8-2.html">8.2 Similar figures →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -47,6 +86,11 @@ QZ.mount(document.getElementById("check"), [
   const [q, ans] = pick(S);
   return { q, a: { mcq: [ans, ...["Translation", "Reflection", "Rotation", "Enlargement"].filter((o) => o !== ans)] },
     w: ans === "Enlargement" ? "An enlargement changes the size. Translations, reflections and rotations keep the shape and size, so they give congruent figures." : `<b>${ans}</b>. The image is congruent to the original.` }; },
+() => { const V1 = pick([["A", "B", "C"], ["D", "E", "F"], ["K", "L", "M"]]), V2 = shuffle(["P", "Q", "R"]), a = R(35, 80), b = R(35, 80), c = 180 - a - b, s = R(5, 15);
+  const ask = R(0, 2);
+  return { q: `△{${V1.join("")}} ≡ △{${V2.join("")}}. ∠{${V1[0]}} = ${a}°, ∠{${V1[1]}} = ${b}° and {${V1[0]}${V1[1]}} = ${s} cm. ` + (ask === 0 ? `Find ∠{${V2[2]}}.` : ask === 1 ? `Find ∠{${V2[1]}}.` : `Find {${V2[0]}${V2[1]}}.`),
+    a: ask === 2 ? { num: s, unit: "cm" } : { num: ask === 0 ? c : b, unit: "°" },
+    w: `Corresponding vertices: {${V1[0]}} ↔ {${V2[0]}}, {${V1[1]}} ↔ {${V2[1]}}, {${V1[2]}} ↔ {${V2[2]}}.<br>` + (ask === 0 ? `∠{${V2[2]}} = ∠{${V1[2]}} = 180° − ${a}° − ${b}° = ${c}°` : ask === 1 ? `∠{${V2[1]}} = ∠{${V1[1]}} = ${b}°` : `{${V2[0]}${V2[1]}} = {${V1[0]}${V1[1]}} = ${s} cm`) }; },
 ]);
 })();
 </script>

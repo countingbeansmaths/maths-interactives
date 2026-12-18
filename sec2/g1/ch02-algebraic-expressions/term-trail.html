@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Term Trail</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/game.css?v=22">
 <style>
   .trail { position: relative; border-radius: 22px; overflow: hidden; box-shadow: var(--shadow); background: #8fd3ff; max-width: 1100px; margin: 0 auto; user-select: none; -webkit-user-select: none; touch-action: none; }
@@ -136,8 +136,8 @@
 
   <section class="screen" id="scrStart">
     <div class="start-hero">
-      <h1>🦊 Term Trail</h1>
-      <p>Run the trail with Kit the fox! Each gate asks an algebra question, and each of the <b>3 lanes</b> has an answer on it. <b>Steer into the lane with the right answer.</b> Jump the logs, dodge the rocks and collect gems. Every 4th gate is a <b>⭐ Boss gate</b>, where you type the full answer. Run through a wrong gate and you'll see exactly what went wrong, then try a similar question.</p>
+      <h1>Term Trail</h1>
+      <p>Run the trail with Kit the fox! Each gate asks an algebra question, and each of the <b>3 lanes</b> has an answer on it. <b>Steer into the lane with the right answer.</b> Jump the logs, dodge the rocks and collect gems. Every 4th gate is a <b>★ Boss gate</b>, where you type the full answer. Run through a wrong gate and you'll see exactly what went wrong, then try a similar question.</p>
       <a class="sq-link" id="sqLink" href="../../../squishies.html"></a>
     </div>
     <div class="pick-title">1. Choose your pace</div>
@@ -152,7 +152,7 @@
       <canvas id="cv"></canvas>
       <div class="hudT">
         <div class="tl"><div class="hb"><small>Gate</small><span id="hGate">1 / 12</span><div class="dots" id="hDots"></div></div></div>
-        <div class="tr"><div class="row"><div class="hb"><small>Gems</small>💎 <span id="hGems">0</span></div><div class="hb"><small>Streak</small>🔥 <span id="hStreak">0</span></div><button class="pbtn" id="pauseBtn" title="Pause (P)">⏸</button></div><div class="fxs" id="hFx"></div></div>
+        <div class="tr"><div class="row"><div class="hb"><small>Gems</small><svg class='ic' aria-hidden='true'><use href='#ic-gem'/></svg> <span id="hGems">0</span></div><div class="hb"><small>Streak</small><svg class='ic' aria-hidden='true'><use href='#ic-flame'/></svg> <span id="hStreak">0</span></div><button class="pbtn" id="pauseBtn" title="Pause (P)"><svg class='ic' aria-hidden='true'><use href='#ic-pause'/></svg></button></div><div class="fxs" id="hFx"></div></div>
         <div class="qban" id="qban"><div class="meta" id="qMeta"></div><div class="qq" id="qText"></div></div>
         <div class="chips" id="chips"></div>
         <div class="tipT off" id="tip"></div>
@@ -172,10 +172,11 @@
   </section>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
-<script src="../../../assets/js/squishies.js?v=22"></script>
-<script src="../../../assets/js/gamekit.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/pieces.js?v=2"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
+<script src="../../../assets/js/squishies.js?v=26"></script>
+<script src="../../../assets/js/gamekit.js?v=26"></script>
 <script>
 (function () {
 const R = MI.rand, pick = MI.pick, shuffle = MI.shuffle;
@@ -444,9 +445,9 @@ const GATES = 12, BOSS = [3, 7, 11], D = 60;        // world units between gates
 const LW = 1.25, CAMH = 2.2, ZN = 2.0, ZP = 3.4, ZFAR = 74;
 const LANE_COL = ["#12b886", "#7950f2", "#f76707"], LANE_SOFT = ["#e6fcf5", "#f3f0ff", "#fff4e6"];
 const PU = {
-  magnet: { ico: "🧲", name: "Magnet", desc: "Pulls in every gem for 12 s" },
-  shield: { ico: "🛡️", name: "Shield", desc: "Bounce off the next log or rock" },
-  slow: { ico: "🐢", name: "Slow-mo", desc: "Extra thinking time at the next gate" }
+  magnet: { ico: "<svg class='ic' aria-hidden='true'><use href='#ic-magnet'/></svg>", name: "Magnet", desc: "Pulls in every gem for 12 s" },
+  shield: { ico: "<svg class='ic' aria-hidden='true'><use href='#ic-shield'/></svg>", name: "Shield", desc: "Bounce off the next log or rock" },
+  slow: { ico: "<svg class='ic' aria-hidden='true'><use href='#ic-hourglass'/></svg>", name: "Slow-mo", desc: "Extra thinking time at the next gate" }
 };
 const cv = $("cv"), ctx = cv.getContext("2d");
 let st = null, raf = 0, last = 0, W = 960, H = 600, HY = 200, CX = 480, F = 400, FX = 400, DPR = 1, hills = [];
@@ -522,14 +523,14 @@ function paintHud() {
   $("hGate").textContent = `${n} / ${GATES}`;
   $("hDots").innerHTML = st.gates.map((x) => `<i class="${x.boss ? "b " : ""}${x.res === "ok" ? "ok" : x.res === "no" ? "no" : x === g ? "now" : ""}"></i>`).join("");
   $("hGems").textContent = st.gems; $("hStreak").textContent = st.streak;
-  const fx = []; if (st.magnet > 0) fx.push(`🧲 ${Math.ceil(st.magnet)} s`); if (st.shield) fx.push("🛡️ Shield on"); if (st.slowGate) fx.push("🐢 Slow-mo");
+  const fx = []; if (st.magnet > 0) fx.push(`<svg class='ic' aria-hidden='true'><use href='#ic-magnet'/></svg> ${Math.ceil(st.magnet)} s`); if (st.shield) fx.push("<svg class='ic' aria-hidden='true'><use href='#ic-shield'/></svg> Shield on"); if (st.slowGate) fx.push("<svg class='ic' aria-hidden='true'><use href='#ic-hourglass'/></svg> Slow-mo");
   $("hFx").innerHTML = fx.map((f) => `<span>${f}</span>`).join("");
 }
 function paintQ() {
   const g = nextGate(), ban = $("qban"), chips = $("chips");
   if (!g) { ban.hidden = true; chips.hidden = true; return; }
   ban.hidden = false; ban.classList.toggle("boss", g.boss);
-  $("qMeta").textContent = g.boss ? `⭐ Boss gate ${BOSS.indexOf(g.i) + 1} of ${BOSS.length} · get ready to type` : `Gate ${g.i + 1} of ${GATES} · ${g.q.kind}`;
+  $("qMeta").textContent = g.boss ? `★ Boss gate ${BOSS.indexOf(g.i) + 1} of ${BOSS.length} · get ready to type` : `Gate ${g.i + 1} of ${GATES} · ${g.q.kind}`;
   $("qText").innerHTML = g.q.q;
   chips.hidden = g.boss;
   if (!g.boss) chips.innerHTML = g.opts.map((o, l) => `<button class="chip" data-l="${l}" style="border-color:${LANE_COL[l]};background:${LANE_SOFT[l]}"><small style="color:${LANE_COL[l]}">${["Left", "Middle", "Right"][l]} lane</small>${M(ex(o.ts))}</button>`).join("");
@@ -595,9 +596,9 @@ function update(dt) {
     const hit = it.type === "log" ? st.jy < .42 : it.lane === L && st.jy < .55;
     if (!hit) return;
     it.taken = true;
-    if (st.shield) { st.shield = false; paintHud(); MI.sound("pop"); popAt("🛡️ Blocked!", "#4c6ef5"); return; }
+    if (st.shield) { st.shield = false; paintHud(); MI.sound("pop"); popAt("Blocked!", "#4c6ef5"); return; }
     st.stumble = .7; st.wob = .7; st.hits++; const lost = Math.min(st.gems, 3); st.gems -= lost; $("hGems").textContent = st.gems;
-    MI.sound("bad"); popAt(lost ? `Oof! −${lost} 💎` : "Oof!", "#e03131");
+    MI.sound("bad"); popAt(lost ? `Oof! −${lost} gems` : "Oof!", "#e03131");
     if (it.type === "log" && !st.tips.jump) { st.tips.jump = true; tip("Jump over logs: ↑, Space or swipe up"); }
     if (it.type === "rock" && !st.tips.lane) { st.tips.lane = true; tip("Dodge rocks by changing lane ← →"); }
   });
@@ -625,8 +626,8 @@ function passGate(g) {
     st.log.push({ q: g.q, ok: true, first: true });
     MI.sound("good"); burst(["#51cf66", "#ffd43b", "#fff", "#66d9e8"]);
     st.flash = { col: "rgba(81,207,102,", t: .35 };
-    popAt(`✓ +10 💎`, "#2b8a3e");
-    if (st.streak % 3 === 0) { st.gems += 15; setTimeout(() => say(`🔥 ${st.streak} in a row!<small>+15 bonus gems</small>`, 1300), 250); }
+    popAt(`✓ +10 gems`, "#2b8a3e");
+    if (st.streak % 3 === 0) { st.gems += 15; setTimeout(() => say(`<svg class='ic' aria-hidden='true'><use href='#ic-flame'/></svg> ${st.streak} in a row!<small>+15 bonus gems</small>`, 1300), 250); }
     paintHud(); paintQ();
     return;
   }
@@ -637,7 +638,7 @@ function passGate(g) {
 }
 const head = (badge, cls, title, sub) => `<div class="cp-head"><span class="badge ${cls}">${badge}</span><div><h2>${title}</h2><small>${sub}</small></div></div>`;
 const listHTML = (lines) => `<ul class="diag">${lines.map((l) => `<li class="${l.ok ? "ok" : "no"}"><span>${l.ok ? "✓" : "✗"}</span><div>${l.msg}</div></li>`).join("")}</ul>`;
-const stepsHTML = (q) => `<button class="btn ghost steps-btn" id="cpStepsBtn" type="button">📖 Show me the steps</button>
+const stepsHTML = (q) => `<button class="btn ghost steps-btn" id="cpStepsBtn" type="button"><svg class='ic' aria-hidden='true'><use href='#ic-book'/></svg> Show me the steps</button>
   <div class="how" id="cpHow" hidden><div class="hint" style="margin:0"><b class="t">Key idea</b><div>${q.hint}</div></div><b class="t">Steps</b>${q.work}<div class="ansline">Correct answer: <b class="mx">${q.full}</b></div></div>`;
 function wireSteps() { const b = $("cpStepsBtn"); if (b) b.onclick = () => { $("cpHow").hidden = false; b.remove(); }; }
 function panel(html) { const p = $("pit"); p.hidden = false; p.innerHTML = `<div class="card">${html}</div>`; p.scrollTop = 0; }
@@ -664,7 +665,7 @@ function ask(ctx) {
   if (q.choice) askChoice(q, ctx); else askTyped(q, ctx);
 }
 function title(ctx) {
-  if (ctx.boss && ctx.round === 1) return head("⭐", "", `Boss gate ${BOSS.indexOf(ctx.gate.i) + 1}: type the answer`, `${ctx.gate.q.kind} · Type the full answer. Right first time wins a power-up!`);
+  if (ctx.boss && ctx.round === 1) return head("★", "", `Boss gate ${BOSS.indexOf(ctx.gate.i) + 1}: type the answer`, `${ctx.gate.q.kind} · Type the full answer. Right first time wins a power-up!`);
   return head("↻", "re", `Your turn${ctx.round > 2 ? " again" : ""}: a similar question`, `New numbers, same idea. Use what you just read. (Try ${ctx.round - 1} of 3)`);
 }
 function askTyped(q, ctx) {
@@ -706,7 +707,7 @@ function right(q, ctx) {
   if (first) { st.firstTry++; st.streak++; st.best = Math.max(st.best, st.streak); st.gems += 20; g.res = "ok"; }
   else if (ctx.boss) g.res = "no";
   $("cpTries").textContent = "";
-  const headTxt = first ? "⭐ Right first time! +20 💎" : "✓ Got it!";
+  const headTxt = first ? "★ Right first time! +20 gems" : "✓ Got it!";
   if (first && !lastGate) return choosePower(q, headTxt, g);
   $("cpFb").innerHTML = `<div class="feedback-box good"><div class="head">${headTxt}</div>${q.work}</div>
     <div class="cp-next"><button class="btn big game" id="cpOn">${lastGate ? "Run to the finish ▶" : "Back to the trail ▶"}</button></div>`;
@@ -719,7 +720,7 @@ function wrong(q, ctx, headHTML, miss) {
   if (ctx.boss && ctx.round === 1) { st.streak = 0; g.res = "no"; paintHud(); }
   $("cpTries").textContent = "";
   $("cpFb").innerHTML = `<div class="feedback-box bad explain">${headHTML}${stepsHTML(q)}
-      ${more ? "" : `<div class="teacher">🙋 Put your hand up and ask your teacher about this one. You can carry on running.</div>`}</div>
+      ${more ? "" : `<div class="teacher"><svg class='ic' aria-hidden='true'><use href='#ic-hand'/></svg> Put your hand up and ask your teacher about this one. You can carry on running.</div>`}</div>
     <div class="cp-next">${more ? `<span class="tries">Read the feedback, then try one like it with new numbers.</span><button class="btn big game" id="cpNew">Try a similar one ▶</button>` : `<button class="btn big game" id="cpOn">Back to the trail ▶</button>`}</div>`;
   wireSteps();
   if (more) $("cpNew").onclick = () => { st.log.push({ q, ok: false, miss }); ask({ ...ctx, old: q, round: ctx.round + 1, q: null }); };
@@ -955,7 +956,7 @@ function drawRunner() {
   ctx.fillStyle = "#e07b2c"; ctx.beginPath(); ctx.ellipse(0, -.84 * s, .16 * s, .07 * s, 0, 0, 7); ctx.fill();
   ctx.restore();
   if (st.shield) { ctx.strokeStyle = `rgba(116,143,252,${.6 + .2 * Math.sin(st.t * 6)})`; ctx.lineWidth = 3; ctx.fillStyle = "rgba(116,143,252,.12)"; ctx.beginPath(); ctx.ellipse(x, y - .7 * s, .6 * s, .85 * s, 0, 0, 7); ctx.fill(); ctx.stroke(); }
-  if (st.magnet > 0) { ctx.font = `${Math.round(.3 * s)}px system-ui`; ctx.textAlign = "center"; ctx.fillText("🧲", x, y - 1.6 * s); }
+  if (st.magnet > 0) { const mg = PIECE.img("magnet"); if (mg.complete) ctx.drawImage(mg, x - .16 * s, y - 1.86 * s, .32 * s, .32 * s); }
 }
 
 /* ---------- report: strengths and areas for improvement, by question type ---------- */
@@ -969,35 +970,35 @@ function report() {
   st.log.filter((l) => !l.ok && l.gaveUp).forEach((l) => types.get(l.q.kind).n++);
   const all = [...types.values()], strengths = all.filter((t) => t.first && t.first / t.n >= .6), afi = all.filter((t) => t.misses.length).sort((a, b) => b.misses.length - a.misses.length);
   const strHTML = strengths.length
-    ? `<div class="chips2">${strengths.map((t) => `<span class="chip2">✅ <b>${t.kind}</b> · ${t.first} of ${t.n} right first time</span>`).join("")}</div>`
+    ? `<div class="chips2">${strengths.map((t) => `<span class="chip2"><svg class='ic' aria-hidden='true'><use href='#ic-check'/></svg> <b>${t.kind}</b> · ${t.first} of ${t.n} right first time</span>`).join("")}</div>`
     : `<p class="muted">No question type was mostly right first time on this run yet. Keep going: read the feedback and run again!</p>`;
   const afiHTML = afi.length ? afi.map((t) => {
     const m = t.misses[0], mi = m.miss || {}, q = m.q;
-    const open = t.misses.filter((l) => l.gaveUp).length, fixed = t.later ? `You got ${t.later === 1 ? "a similar one" : `${t.later} similar ones`} right afterwards 👍` : "";
+    const open = t.misses.filter((l) => l.gaveUp).length, fixed = t.later ? `You got ${t.later === 1 ? "a similar one" : `${t.later} similar ones`} right afterwards` : "";
     const status = [fixed, open ? `${open === 1 ? "One question" : `${open} questions`} still not right: ask your teacher about ${open === 1 ? "it" : "them"}.` : ""].filter(Boolean).join(" ");
     const why = [...new Set(t.misses.flatMap((l) => (l.miss && l.miss.why) || []))].slice(0, 3);
     return `<div class="afi-card">
-      <div class="afi-head"><b>🎯 ${t.kind}</b><span>${t.misses.length} wrong ${t.misses.length === 1 ? "try" : "tries"} · ${t.first} right first time</span></div>
+      <div class="afi-head"><b><svg class='ic' aria-hidden='true'><use href='#ic-target'/></svg> ${t.kind}</b><span>${t.misses.length} wrong ${t.misses.length === 1 ? "try" : "tries"} · ${t.first} right first time</span></div>
       <div class="afi-status">${status}</div>
       ${why.length ? `<div class="afi-row"><b>Your mistake${why.length > 1 ? "s" : ""}</b><ul>${why.map((w) => `<li>${w}</li>`).join("")}</ul></div>` : ""}
       <div class="afi-row"><b>Remember</b><div>${q.hint}</div></div>
       <details><summary>See the worked example</summary>
         <div class="afi-ex"><div>${q.q}</div>${mi.said ? `<div class="muted">You answered: ${mi.said}</div>` : ""}${q.work}<div>Correct answer: <b class="mx">${q.full}</b></div></div>
       </details></div>`;
-  }).join("") : `<p class="muted">Nothing to fix on this run 🎉. Every gate was right first time. Try a harder trail next!</p>`;
+  }).join("") : `<p class="muted">Nothing to fix on this run. Every gate was right first time. Try a harder trail next!</p>`;
   const used = Object.entries(st.used).filter(([, n]) => n).map(([k, n]) => `${PU[k].ico} ${PU[k].name} × ${n}`).join(", ") || "none";
   return `<h2 style="margin-top:30px">Trail report</h2><div class="rep">
-    <div class="rep-top"><b>🦊 Your run</b> · Right first time at <b>${st.firstTry} of ${GATES}</b> gates · Best streak ${st.best} · 💎 ${st.gems} gems<div class="muted">Power-ups used: ${used}</div></div>
-    <div class="rep-sec good"><h3>💪 Strengths</h3>${strHTML}</div>
-    <div class="rep-sec afi"><h3>🎯 Areas for improvement</h3>${afiHTML}</div></div>`;
+    <div class="rep-top"><b>Your run</b> · Right first time at <b>${st.firstTry} of ${GATES}</b> gates · Best streak ${st.best} · ${st.gems} gems<div class="muted">Power-ups used: ${used}</div></div>
+    <div class="rep-sec good"><h3><svg class='ic' aria-hidden='true'><use href='#ic-check'/></svg> Strengths</h3>${strHTML}</div>
+    <div class="rep-sec afi"><h3><svg class='ic' aria-hidden='true'><use href='#ic-target'/></svg> Areas for improvement</h3>${afiHTML}</div></div>`;
 }
 function endRun(quit) {
   if (!st || st.over) return; st.over = true; cancelAnimationFrame(raf); $("pit").hidden = true; say("");
   const done = st.gates.filter((g) => g.done).length, frac = st.firstTry / GATES;
   const stars = frac >= .85 ? 3 : frac >= .65 ? 2 : frac >= .4 ? 1 : 0;
-  GK.finish({ game: "term-trail", level: st.level.id, stars, title: quit && done < GATES ? "Run ended" : "🏁 Trail complete!",
-    starNote: "Stars come from gates right first time: ⭐ 40% · ⭐⭐ 65% · ⭐⭐⭐ 85%.",
-    statsHTML: `<div class="pill"><small>Right first time</small>${st.firstTry} / ${GATES}</div><div class="pill"><small>Gems</small>💎 ${st.gems}</div><div class="pill"><small>Best streak</small>🔥 ${st.best}</div>`,
+  GK.finish({ game: "term-trail", level: st.level.id, stars, title: quit && done < GATES ? "Run ended" : "Trail complete!",
+    starNote: "Stars come from gates right first time: ★ 40% · ★★ 65% · ★★★ 85%.",
+    statsHTML: `<div class="pill"><small>Right first time</small>${st.firstTry} / ${GATES}</div><div class="pill"><small>Gems</small><svg class='ic' aria-hidden='true'><use href='#ic-gem'/></svg> ${st.gems}</div><div class="pill"><small>Best streak</small><svg class='ic' aria-hidden='true'><use href='#ic-flame'/></svg> ${st.best}</div>`,
     reviewHTML: report() });
 }
 
@@ -1007,7 +1008,7 @@ function jump() { if (!st || st.phase !== "run" || st.jy > 0) return; st.jv = 7.
 function togglePause() {
   if (!st || st.over) return;
   if (st.phase === "run" || st.phase === "ready") { st.paused = st.phase; st.phase = "paused"; say("Paused<small>Press P or tap ▶ to carry on</small>"); $("pauseBtn").textContent = "▶"; }
-  else if (st.phase === "paused") { st.phase = "ready"; st.readyT = 1.1; st.noCount = true; say("Ready…", 900); $("pauseBtn").textContent = "⏸"; }
+  else if (st.phase === "paused") { st.phase = "ready"; st.readyT = 1.1; st.noCount = true; say("Ready…", 900); $("pauseBtn").innerHTML = MI.ic("pause"); }
 }
 document.addEventListener("keydown", (e) => {
   if (!st || st.over || $("scrPlay").hidden || !$("pit").hidden) return;
@@ -1033,7 +1034,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && st 
 
 GK.setup({
   game: "term-trail",
-  modes: [{ id: "normal", label: "🏃 Normal pace", desc: "About 11 seconds to reach each gate." }, { id: "calm", label: "🐢 Calm pace", desc: "About 15 seconds per gate, with fewer obstacles. More time to think." }],
+  modes: [{ id: "normal", label: "Normal pace", desc: "About 11 seconds to reach each gate." }, { id: "calm", label: "Calm pace", desc: "About 15 seconds per gate, with fewer obstacles. More time to think." }],
   levels: LEVELS,
   onStart: start
 });

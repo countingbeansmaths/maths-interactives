@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Firefly Lines</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/game.css?v=22">
 <style>
   .ff { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: center; }
@@ -24,11 +24,11 @@
 <body data-item="s3g1-firefly-lines" data-root="../../../">
 <div class="gwrap" id="rk"></div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
-<script src="../../../assets/js/squishies.js?v=22"></script>
-<script src="../../../assets/js/gamekit.js?v=22"></script>
-<script src="../../../assets/js/roundkit.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
+<script src="../../../assets/js/squishies.js?v=26"></script>
+<script src="../../../assets/js/gamekit.js?v=26"></script>
+<script src="../../../assets/js/roundkit.js?v=26"></script>
 <script>
 (function () {
   const R = MI.rand, pick = MI.pick, { num, MINUS } = RK;
@@ -181,7 +181,7 @@
   }
 
   RK.start({
-    game: "firefly-lines", icon: "✨", name: "Firefly Lines",
+    game: "firefly-lines", icon: "", name: "Firefly Lines",
     pitch: "At night, fireflies gather along straight lines. Draw each line from its equation, name the glowing lines, and find missing fireflies. Every point on a line makes its equation true!",
     levels: LEVELS, time: 60, teamTime: 60,
     help: `<b>Tip:</b> to draw <i class="m">Ax</i> + <i class="m">By</i> = <i class="m">C</i>, put <i class="m">x</i> = 0 and then <i class="m">y</i> = 0 to find two easy points.`,

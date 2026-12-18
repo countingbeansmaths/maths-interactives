@@ -4,29 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 4.4: Graphs in practical situations</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+  .gr-wrap svg { width: 100%; height: auto; display: block; margin: 4px auto; }
+</style>
 </head>
 <body data-item="s2g1-notes-4-4" data-root="../../../">
 <div class="sheet">
   <h1>4.4 Graphs in practical situations</h1>
   <p class="sub">Sec 2 G1 · Chapter 4 Functions and Graphs</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button></div>
-
-  <div class="key"><div class="big">Read across, read down</div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>read values from a straight-line graph in a real-life situation, using the scales on both axes</li><li>explain what the gradient and the <i class="m">y</i>-intercept mean in the situation</li><li>write a formula such as <i class="m">C</i> = 5<i class="m">n</i> + 20 for a charge with a fixed part and a rate</li></ul></div>
+<div class="key"><div class="big">Read across, read down</div>
   <p>For a graph like cost against number of items: find the value on one axis, go to the line, then across to the other axis. Always check the <b>scale</b> and the <b>units</b>.</p></div>
   <p>Example: a bowl of noodles costs $5, so <span class="mx"><i class="m">c</i> = 5<i class="m">n</i></span>. When <span class="mx"><i class="m">n</i> = 4</span>, <span class="mx"><i class="m">c</i> = 20</span>. The gradient 5 is the cost per bowl.</p>
+<h2><span class="n">1</span> Worked example</h2>
+  <div class="two">
+    <div class="card we"><span class="lbl">Example</span><p class="q">A mobile plan costs $20 a month plus $5 for each GB of data. The graph shows the monthly charge $<i class="m">y</i> for <i class="m">x</i> GB of data. Find (a) the charge for 4.5 GB, (b) the data used if the charge is $60.</p>
+      <div class="math">(a) When <i>x</i> = 4.5, <i>y</i> = 42.5. The charge is $42.50.<br>(b) When <i>y</i> = 60, <i>x</i> = 8. 8 GB of data was used.</div>
+      <p class="cap">The <b><i class="m">y</i>-intercept</b> (20) is the fixed monthly charge. The <b>gradient</b> (5) is the cost of each GB. So <i class="m">y</i> = 5<i class="m">x</i> + 20.</p></div>
+    <div class="card we"><div class="gr-wrap" data-gr='{"x": [0, 10], "y": [0, 80], "ux": 30, "uy": 3, "xs": 1, "ys": 10, "corner": true, "xl": "Data used (GB)", "yl": "Charge ($)", "seg": [[[0, 20], [10, 70]]], "guide": [[4.5, 42.5], [8, 60]]}'></div></div>
+  </div>
+  <div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> Look at the scale first. Here one small square across is 1 GB, but one square up is $10.</div>
+  <h2><span class="n">2</span> Sum it up</h2>
+  <div class="sumup">
+    <div><b class="h">Reading a graph</b>Start on the axis you know, go to the line, then read the other axis.</div>
+    <div><b class="h">Units</b>Give the answer with the units on the axis label: $, kg, km, GB…</div>
+    <div><b class="h">Starting value</b>The <i class="m">y</i>-intercept is the value when <i class="m">x</i> = 0, e.g. a fixed charge.</div>
+    <div><b class="h">Rate</b>The gradient is how much <i class="m">y</i> goes up for each 1 unit of <i class="m">x</i>.</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-4-3.html">← 4.3 Gradient and y-intercept</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/grid.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -40,6 +67,13 @@ QZ.mount(document.getElementById("check"), [
 () => { const p = pick([1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]), k = R(2, 8);
   return { q: `A straight-line graph of cost against number of cups passes through (0, 0) and (${k}, ${n(p * k)}). What does 1 cup cost?`, a: { num: p, pre: "$", tol: 0.001 },
     w: `Gradient = [[${n(p * k)}|${k}]] = ${n(p)}<br>1 cup costs ${money(p)}.` }; },
+() => { const r = pick([0.5, 1, 1.5, 2]), item = pick([["Mass of rice (kg)", "kg of rice"], ["Mass of flour (kg)", "kg of flour"], ["Mass of sugar (kg)", "kg of sugar"]]), ask = Math.random() < .5;
+  const x = ask ? pick([1.5, 2.5, 3, 3.5, 4.5, 5]) : null, yv = ask ? null : pick([2, 3, 4, 5, 6, 7, 8].filter((v) => (v / r) <= 8 && Number.isInteger(v / r * 2)));
+  const top = Math.ceil(8 * r);
+  return { q: (ask ? `The graph shows the cost of ${item[1]}. Find the cost of ${n(x, 1)} ${item[1]}.` : `The graph shows the cost of ${item[1]}. How many kg can be bought with $${yv}?`) +
+      GR({ x: [0, 8], y: [0, top], ux: 32, uy: 200 / top, xs: 1, ys: top > 10 ? 2 : 1, corner: true, xl: item[0], yl: "Cost ($)", seg: [[[0, 0], [8, 8 * r]]] }),
+    a: ask ? { num: r * x, pre: "$", tol: 0.05 } : { num: yv / r, unit: "kg", tol: 0.05 },
+    w: ask ? `Go up from ${n(x, 1)} kg to the line, then across: $${n(r * x, 2)}.` : `Go across from $${yv} to the line, then down: ${n(yv / r, 1)} kg.` }; },
 ]);
 })();
 </script>

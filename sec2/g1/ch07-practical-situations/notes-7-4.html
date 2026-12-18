@@ -4,17 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 7.4: Taxation</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-7-4" data-root="../../../">
 <div class="sheet">
   <h1>7.4 Taxation</h1>
   <p class="sub">Sec 2 G1 · Chapter 7 Maths in Practical Situations</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button></div>
-
-  <div class="two">
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>calculate the price of an item after GST</li><li>calculate a restaurant bill with a service charge and GST</li><li>find chargeable income by subtracting reliefs from income</li><li>use a tax table to calculate income tax payable</li></ul></div>
+<div class="two">
   <div class="card we"><span class="lbl">GST and service charge</span>
    <p>GST in Singapore is <b>9%</b>. Always use the rate given in the question.</p>
    <p>Restaurants: add the 10% service charge <b>first</b>, then GST on top.</p>
@@ -23,16 +33,27 @@
    <p>Tax is charged in bands on <b>chargeable income</b> = total income − reliefs.</p>
    <table class="tbl"><tr><th>Chargeable income</th><th>Rate</th></tr><tr><td>First $20 000</td><td>0%</td></tr><tr><td>Next $10 000</td><td>2%</td></tr><tr><td>Next $10 000</td><td>3.5%</td></tr><tr><td>Next $40 000</td><td>7%</td></tr></table>
    <div class="math">Income $34 000: <span class="mx">0 + 2</span>% × $<span class="mx">10 000 + 3.5</span>% × $4000<br>= $200 + $140 = $340</div></div></div>
+<h2><span class="n">1</span> Reliefs, then tax</h2>
+  <div class="card we"><span class="lbl">Example</span><p class="q">Ms Lee earns $46 500 a year. Her tax reliefs total $5500. Use the tax table above to find her income tax.</p>
+    <div class="math">Chargeable income = $46 500 − $5500 = $41 000<br>First $20 000: $0<br>Next $10 000: 2% × $10 000 = $200<br>Next $10 000: 3.5% × $10 000 = $350<br>Remaining $1000: 7% × $1000 = $70<br>Tax = $200 + $350 + $70 = $620</div></div>
+  <div class="warn"><svg class='ic' aria-hidden='true'><use href='#ic-warn'/></svg> Each rate applies only to its own band. Do not charge 7% on the whole $41 000.</div>
+  <h2><span class="n">2</span> Sum it up</h2>
+  <div class="sumup">
+    <div><b class="h">GST</b>Price with GST = 109% of the price (at 9%).</div>
+    <div><b class="h">Restaurant bill</b>Menu price → +10% service charge → +9% GST on that total.</div>
+    <div><b class="h">Chargeable income</b>Annual income − tax reliefs.</div>
+    <div><b class="h">Income tax</b>Work band by band down the table, then add.</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-7-3.html">← 7.3 Instalments</a><a class="btn ghost" href="notes-7-5.html">7.5 Utilities bills →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -47,6 +68,11 @@ QZ.mount(document.getElementById("check"), [
   const tax = b1 * 0.02 + b2 * 0.035 + b3 * 0.07;
   return { q: `Use the tax table above to find the income tax on a chargeable income of $${n(I)}.`, a: { num: tax, pre: "$", tol: 0.006 },
     w: `First $20 000: $0` + (b1 ? `<br>Next $${n(b1)}: 2% × $${n(b1)} = ${money(b1 * 0.02)}` : "") + (b2 ? `<br>Next $${n(b2)}: 3.5% × $${n(b2)} = ${money(b2 * 0.035)}` : "") + (b3 ? `<br>Next $${n(b3)}: 7% × $${n(b3)} = ${money(b3 * 0.07)}` : "") + `<br>Tax = ${money(tax)}` }; },
+() => { const inc = R(30, 70) * 1000 + pick([0, 500]), rel = R(2, 9) * 500, ch = inc - rel;
+  const bands = [[20000, 0], [10000, 2], [10000, 3.5], [40000, 7]]; let left = ch, tax = 0, lines = [];
+  for (const [w, r] of bands) { const part = Math.min(left, w); if (part <= 0) break; tax += part * r / 100; lines.push(`${n(part)} × ${r}% = ${money(part * r / 100)}`); left -= part; }
+  return { q: `Mr Goh earns $${n(inc)} a year and has $${n(rel)} of tax reliefs. Use the tax table (first $20 000: 0%, next $10 000: 2%, next $10 000: 3.5%, next $40 000: 7%) to find his income tax.`, a: { num: tax, pre: "$", tol: 0.006 },
+    w: `Chargeable income = $${n(inc)} − $${n(rel)} = $${n(ch)}<br>${lines.join("<br>")}<br>Tax = ${money(tax)}` }; },
 ]);
 })();
 </script>

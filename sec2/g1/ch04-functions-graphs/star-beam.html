@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Star Beam</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/game.css?v=22">
 <style>
   .sb { display: grid; grid-template-columns: minmax(0, 560px) 1fr; gap: 18px; align-items: start; }
@@ -59,7 +59,7 @@
 
   <section class="screen" id="scrStart">
     <div class="start-hero">
-      <h1>🚀 Star Beam</h1>
+      <h1>Star Beam</h1>
       <p>Pilot Ray, the friendly star ship, across the star map. Read coordinates, test which stars sit on a line, and aim a beam of light so it lights up a whole row of stars at once.</p>
       <a class="sq-link" id="sqLink" href="../../../squishies.html"></a>
     </div>
@@ -102,10 +102,10 @@
   </section>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
-<script src="../../../assets/js/squishies.js?v=22"></script>
-<script src="../../../assets/js/gamekit.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
+<script src="../../../assets/js/squishies.js?v=26"></script>
+<script src="../../../assets/js/gamekit.js?v=26"></script>
 <script>
 (function () {
   const R = MI.rand, pick = MI.pick, shuffle = MI.shuffle;
@@ -300,13 +300,13 @@
     let h = "";
     if (q.type === "name") h = `<div class="choices">${q.opts.map((o, i) => `<button class="choice" data-o="${i}" ${done ? "disabled" : ""}><span class="k">${i + 1}</span>${pt(o[0], o[1])}</button>`).join("")}</div>`;
     if (q.type === "eqn") h = `<div class="choices">${q.opts.map((o, i) => `<button class="choice" data-o="${i}" ${done ? "disabled" : ""}><span class="k">${i + 1}</span>${eqHTML(o[0], o[1])}</button>`).join("")}</div>`;
-    if (q.type === "online") { const n = q.stars.filter((s) => s.sel).length; h = `<div class="actions"><button class="btn big game" id="beamBtn" ${done ? "disabled" : ""}>✨ Beam</button><span>${n} star${n === 1 ? "" : "s"} picked</span></div>`; }
+    if (q.type === "online") { const n = q.stars.filter((s) => s.sel).length; h = `<div class="actions"><button class="btn big game" id="beamBtn" ${done ? "disabled" : ""}><svg class='ic' aria-hidden='true'><use href='#ic-sparkle'/></svg> Beam</button><span>${n} star${n === 1 ? "" : "s"} picked</span></div>`; }
     if (q.type === "aim") {
       const m = q.ms[st.mi];
       h = `<div class="aim"><div class="eqbig">${eqHTML(m, st.cv)}</div>
         <div class="steps"><div class="stepper"><small>Gradient ${V("m")}</small><div class="row"><button data-s="m-" ${done ? "disabled" : ""}>−</button><span class="v">${mStr(m)}</span><button data-s="m+" ${done ? "disabled" : ""}>+</button></div></div>
         <div class="stepper"><small>${V("y")}-intercept ${V("c")}</small><div class="row"><button data-s="c-" ${done ? "disabled" : ""}>−</button><span class="v">${N(st.cv)}</span><button data-s="c+" ${done ? "disabled" : ""}>+</button></div></div></div>
-        <div class="actions"><button class="btn big game" id="beamBtn" ${done ? "disabled" : ""}>✨ Beam</button><span class="energy" title="Beams left">${[0, 1, 2].map((i) => `<span class="${i < st.attempts - st.shots && !done ? "" : "used"}">🔋</span>`).join("")}</span></div></div>`;
+        <div class="actions"><button class="btn big game" id="beamBtn" ${done ? "disabled" : ""}><svg class='ic' aria-hidden='true'><use href='#ic-sparkle'/></svg> Beam</button><span class="energy" title="Beams left">${[0, 1, 2].map((i) => `<span class="${i < st.attempts - st.shots && !done ? "" : "used"}"><svg class='ic' aria-hidden='true'><use href='#ic-battery'/></svg></span>`).join("")}</span></div></div>`;
     }
     if (q.type === "warp") h = `<p style="color:var(--muted)">Tap where the grid lines cross. Remember: ${V("x")} first (across), then ${V("y")} (up or down).</p>`;
     $("ctrl").innerHTML = h;
@@ -386,7 +386,7 @@
       MI.sound(lit.length ? "pop" : "whoosh");
       if (lit.length >= 3) return resolve(true, [10, 7, 4][Math.min(2, st.shots - 1)]);
       const left = st.attempts - st.shots;
-      const msg = (seg && seg.blocked ? "🪐 The planet blocked your beam! " : "") + `Your beam lit ${lit.length} star${lit.length === 1 ? "" : "s"}.`;
+      const msg = (seg && seg.blocked ? "The planet blocked your beam! " : "") + `Your beam lit ${lit.length} star${lit.length === 1 ? "" : "s"}.`;
       if (left > 0) { $("fb").innerHTML = `<div class="feedback-box bad"><div class="head">${msg} ${left} beam${left > 1 ? "s" : ""} left.</div><div class="reason">Pick two of the three stars in a row and work out rise ÷ run.</div></div>`; MI.sound("bad"); paintCtrl(); }
       else resolve(false, 0, msg);
     }
@@ -440,7 +440,7 @@
     }
     if (q.type === "aim" && ok) q.stars.forEach((s) => s.lit && GK.burst(document.querySelector(`[data-i="${q.stars.indexOf(s)}"]`) || $("board"), 6));
     paintCtrl();
-    const head = ok ? pick(["⭐ Stars lit up!", "Brilliant flying!", "Spot on!", "Stellar work!"]) + ` +${pts}` : (extra ? extra + " " : "") + (st.phase === "done" && st.tLeft <= 0 ? "Time's up!" : "Not this time.");
+    const head = ok ? pick(["Stars lit up!", "Brilliant flying!", "Spot on!", "Stellar work!"]) + ` +${pts}` : (extra ? extra + " " : "") + (st.phase === "done" && st.tLeft <= 0 ? "Time's up!" : "Not this time.");
     $("fb").innerHTML = `<div class="feedback-box ${ok ? "good" : "bad"}"><div class="head">${head}</div><div>${working()}</div></div>
       <div class="actions"><button class="btn big game" id="nextBtn">${st.round >= ROUNDS ? "See results ▶" : "Next mission ▶"}</button></div>`;
     $("nextBtn").onclick = nextRound;
@@ -460,21 +460,21 @@
       const q = st.q;
       if (q.type === "online") q.stars.forEach((s) => { s.lit = onLine(s, q.m, q.c); s.missed = s.lit && !s.sel; }), drawBoard();
       if (q.type === "warp" || q.type === "name") $("marks").innerHTML = `<circle cx="${X(q.ans[0])}" cy="${Y(q.ans[1])}" r="14" fill="none" stroke="#69db7c" stroke-width="3" stroke-dasharray="5 4"/>`;
-      resolve(false, 0, "⏰");
+      resolve(false, 0, "");
     }
   }
 
   function end() {
     if (st.over) return;
     st.over = true; clearInterval(timerId);
-    const review = `<h2 style="margin-top:30px">Mission log</h2><div class="review">${st.log.map((l, i) => `<div class="card"><b>${l.ok ? "✅" : "❌"} Mission ${i + 1}</b><div style="margin:4px 0">${l.html}</div></div>`).join("")}</div>`;
+    const review = `<h2 style="margin-top:30px">Mission log</h2><div class="review">${st.log.map((l, i) => `<div class="card"><b>${l.ok ? "✓" : "✗"} Mission ${i + 1}</b><div style="margin:4px 0">${l.html}</div></div>`).join("")}</div>`;
     if (st.mode === "team") {
-      const w = st.red === st.blue ? "🤝 It's a draw!" : st.red > st.blue ? "🏆 Red team wins!" : "🏆 Blue team wins!";
+      const w = st.red === st.blue ? "It's a draw!" : st.red > st.blue ? "<i class='tdot red'></i> Red team wins!" : "<i class='tdot blue'></i> Blue team wins!";
       GK.finish({ title: w, statsHTML: `<div class="pill"><small>Red</small>${st.red}</div><div class="pill"><small>Blue</small>${st.blue}</div>`, reviewHTML: review });
     } else {
       const c = st.correct, stars = c >= 9 ? 3 : c >= 7 ? 2 : c >= 5 ? 1 : 0;
-      GK.finish({ game: "star-beam", level: st.level.id, stars, title: stars ? "🚀 Mission complete!" : "Keep practising, pilot!",
-        starNote: "⭐ 5 missions · ⭐⭐ 7 missions · ⭐⭐⭐ 9 missions.",
+      GK.finish({ game: "star-beam", level: st.level.id, stars, title: stars ? "Mission complete!" : "Keep practising, pilot!",
+        starNote: "★ 5 missions · ★★ 7 missions · ★★★ 9 missions.",
         statsHTML: `<div class="pill"><small>Score</small>${st.score}</div><div class="pill"><small>Missions</small>${c} / ${ROUNDS}</div>`, reviewHTML: review });
     }
   }
@@ -483,8 +483,8 @@
   GK.setup({
     game: "star-beam",
     modes: [
-      { id: "solo", label: "🧑‍🚀 Solo pilot", desc: "10 missions against the clock. Earn ⭐ and squishies." },
-      { id: "team", label: "🔴🔵 Red vs Blue", desc: "Teams take turns on the projector. Miss, and the other team can steal." }
+      { id: "solo", label: "Solo pilot", desc: "10 missions against the clock. Earn ★ and squishies." },
+      { id: "team", label: "<i class='tdot red'></i> Red vs <i class='tdot blue'></i> Blue", desc: "Teams take turns on the projector. Miss, and the other team can steal." }
     ],
     levels: LEVELS, onStart: start
   });

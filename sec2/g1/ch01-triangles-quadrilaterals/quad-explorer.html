@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quadrilateral Explorer</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/manip.css?v=22">
 <style>
 
@@ -25,7 +25,7 @@
       <g id="gShape"></g><g id="gHandles"></g><g id="gText"></g>
     </svg>
     <div class="ctl-bar no-print">
-      <span class="lbl">✂️ Cut along a diagonal</span>
+      <span class="lbl"><svg class='ic' aria-hidden='true'><use href='#ic-scissors'/></svg> Cut along a diagonal</span>
       <span class="ends">Quadrilateral</span>
       <input type="range" id="cut" min="0" max="100" value="0" aria-label="Cut along a diagonal">
       <span class="ends">2 triangles</span>
@@ -55,12 +55,12 @@
       <label><input type="checkbox" id="optSides"> Show side lengths</label>
       <label><input type="checkbox" id="optMarks" checked> Show equal sides and right angles</label>
     </div>
-    <div class="prompt"><b>🤔 Let's Think:</b> Drag the corners to make different quadrilaterals. Add up <i class="m">a</i>, <i class="m">b</i>, <i class="m">c</i> and <i class="m">d</i> each time. Then cut along a diagonal. Why do you get that total?</div>
+    <div class="prompt"><b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> Drag the corners to make different quadrilaterals. Add up <i class="m">a</i>, <i class="m">b</i>, <i class="m">c</i> and <i class="m">d</i> each time. Then cut along a diagonal. Why do you get that total?</div>
   </aside>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/geo.js?v=22"></script>
 <script>
 (function () {
@@ -233,7 +233,7 @@ $("revealBtn").addEventListener("click", () => { revealed = !revealed; if (revea
 
 /* presets */
 function markPreset(name) { document.querySelectorAll("#presets .btn").forEach((b) => b.classList.toggle("on", b.dataset.n === name)); }
-$("presets").innerHTML = Object.keys(PRESETS).map((n) => `<button class="btn ghost" data-n="${n}">${n}</button>`).join("") + `<button class="btn ghost" data-n="Random">🎲 Random</button>`;
+$("presets").innerHTML = Object.keys(PRESETS).map((n) => `<button class="btn ghost" data-n="${n}">${n}</button>`).join("") + `<button class="btn ghost" data-n="Random"><svg class='ic' aria-hidden='true'><use href='#ic-shuffle'/></svg> Random</button>`;
 $("presets").addEventListener("click", (e) => {
   const b = e.target.closest(".btn"); if (!b) return;
   stop(); setCut(0);

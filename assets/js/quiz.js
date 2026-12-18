@@ -157,7 +157,7 @@
       el.classList.add(ok ? "right" : "wrong");
       el.querySelectorAll(".qz-in, .qz-opt").forEach((x) => (x.disabled = true));
       if (a.mcq) el.querySelectorAll(".qz-opt").forEach((b) => { if (+b.dataset.k === (a.ans || 0)) b.classList.add("ok"); else if (+b.dataset.k === chosen) b.classList.add("no"); });
-      el.querySelector(".qz-row").innerHTML = `<button type="button" class="btn ${ok ? "ghost" : ""} qz-again">${ok ? "🔁 Try another" : "🔁 Try again"}</button>`;
+      el.querySelector(".qz-row").innerHTML = `<button type="button" class="btn ${ok ? "ghost" : ""} qz-again">${ok ? "<svg class='ic' aria-hidden='true'><use href='#ic-retry'/></svg> Try another" : "<svg class='ic' aria-hidden='true'><use href='#ic-retry'/></svg> Try again"}</button>`;
       el.querySelector(".qz-fb").innerHTML = `<div class="qz-verdict">${ok ? "✓ Correct!" : formMsg ? "✗ That is equal, but not in its simplest form yet. Always simplify your answer fully." : "✗ Not quite. Study the working, then try one with new numbers."}</div><div class="qz-w math">${fmt(Q.w)}</div>`;
       if (el.parentNode && el.parentNode._like) likeCard(el, ".qz-w");
       window.MI && MI.sound && MI.sound(ok ? "good" : "bad");

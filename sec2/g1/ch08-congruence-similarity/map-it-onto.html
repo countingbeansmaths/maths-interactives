@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Map It Onto</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/manip.css?v=22">
 <style>
 
@@ -28,7 +28,7 @@
       <button class="btn ghost" id="notBtn">✗ Not congruent</button><button class="btn ghost" id="resetBtn">↺ Reset</button><button class="btn manipulative" id="nextBtn">Next ▶</button></div>
   </div>
   <aside class="panel">
-    <div class="card"><div class="score"><span>Round <span id="rn">1</span></span><span>⭐ <span id="sc">0</span></span><span>Moves: <span id="mv">0</span></span></div></div>
+    <div class="card"><div class="score"><span>Round <span id="rn">1</span></span><span>★ <span id="sc">0</span></span><span>Moves: <span id="mv">0</span></span></div></div>
     <div class="card"><h3>Slide (translate)</h3>
       <div class="pad"><span></span><button class="btn ghost" data-t="0,-1" aria-label="up">↑</button><span></span><button class="btn ghost" data-t="-1,0" aria-label="left">←</button><span></span><button class="btn ghost" data-t="1,0" aria-label="right">→</button><span></span><button class="btn ghost" data-t="0,1" aria-label="down">↓</button><span></span></div>
       <p style="font-size:13px;color:var(--muted);margin:6px 0 0;text-align:center">or drag the shape</p></div>
@@ -36,12 +36,12 @@
       <div class="tools"><button class="btn ghost" id="rotL">⟲ Turn 90°</button><button class="btn ghost" id="rotR">⟳ Turn 90°</button><button class="btn ghost" id="flipH">⇋ Flip left–right</button><button class="btn ghost" id="flipV">⇅ Flip up–down</button></div>
       <p style="font-size:13px;color:var(--muted);margin:6px 0 0">Turns and flips happen about the <b style="color:#e8590c">orange corner</b>. Tap another corner to change it.</p></div>
     <div class="card lvl"><h3>Level</h3><div class="presets" id="lvls"></div></div>
-    <div class="prompt"><b>🤔 Let's Think:</b> Once the shapes match, which corner landed on which? Write the congruence statement in the right order.</div>
+    <div class="prompt"><b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> Once the shapes match, which corner landed on which? Write the congruence statement in the right order.</div>
   </aside>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/geo.js?v=22"></script>
 <script>
 (function () {
@@ -107,7 +107,7 @@ function check() {
   done = true; score += moves <= 4 ? 3 : moves <= 7 ? 2 : 1; $("sc").textContent = score;
   let stmt = "";
   if (cur.length <= 4) { const img = cur.map((p) => TLET[target.findIndex((q) => q[0] === p[0] && q[1] === p[1])]).join(""); const sh = cur.length === 3 ? "△" : ""; stmt = ` ${sh}<i class="m">${LET.slice(0, cur.length)}</i> ≡ ${sh}<i class="m">${img}</i>`; }
-  msg(`🎉 Congruent!${stmt} (${moves} moves)`, "good"); MI.sound("win"); MI.confetti && MI.confetti();
+  msg(`Congruent!${stmt} (${moves} moves)`, "good"); MI.sound("win"); MI.confetti && MI.confetti();
   svg.querySelector("#mover polygon").setAttribute("fill", "#1a9e55");
 }
 function apply(next, css) {

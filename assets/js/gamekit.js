@@ -17,7 +17,7 @@
           <b>${l.name}</b><span>${l.desc}</span></button>`;
       }).join("");
       const n = SQUISH.unlocked().length;
-      $("sqLink") && ($("sqLink").innerHTML = `🫧 My squishies: ${n} / ${SQUISH.LIST.length} · ⭐ ${SQUISH.total()}`);
+      $("sqLink") && ($("sqLink").innerHTML = `My squishies: ${n} / ${SQUISH.LIST.length} · ★ ${SQUISH.total()}`);
       $("sqLink") && ($("sqLink").href = $("sqLink").getAttribute("href").split("?")[0] + "?set=" + SQUISH.SET);
       if ($("sqLink") && SQUISH.iosTip && !document.querySelector(".ios-tip")) $("sqLink").insertAdjacentHTML("afterend", SQUISH.iosTip());
     }
@@ -41,11 +41,11 @@
     if (o.stars != null) {
       const r = SQUISH.award(o.game, o.level, o.stars);
       h += `<div class="stars">${[0, 1, 2].map((i) => `<span class="${i < o.stars ? "on" : ""}" style="animation-delay:${.15 + i * .25}s">★</span>`).join("")}</div>`;
-      h += `<div class="star-note">${o.starNote || ""}${r.gained ? ` <b>+${r.gained} new ⭐</b>` : o.stars ? " (beat your best to earn more ⭐)" : ""} · Total ⭐ ${r.total}</div>`;
+      h += `<div class="star-note">${o.starNote || ""}${r.gained ? ` <b>+${r.gained} new ★</b>` : o.stars ? " (beat your best to earn more ★)" : ""} · Total ★ ${r.total}</div>`;
       h += r.saved ? `<div class="saved-note ok">✓ Your stars are saved on this device.</div>`
-        : `<div class="saved-note bad">⚠️ This browser is not saving your stars (private browsing?). Please tell your teacher.</div>`;
+        : `<div class="saved-note bad"><svg class='ic' aria-hidden='true'><use href='#ic-warn'/></svg> This browser is not saving your stars (private browsing?). Please tell your teacher.</div>`;
       r.newOnes.forEach((q) => { h += `<div><div class="unlock">${SQUISH.svg(q)}<div><b>New squishy: ${q.name}!</b><span>It's in your collection now.</span></div></div></div>`; });
-      if (!r.newOnes.length && r.next) h += `<div><div class="unlock next">${SQUISH.svg(r.next, true)}<div><b>${r.next.at - r.total} more ⭐ to unlock</b><span>a new squishy</span></div></div></div>`;
+      if (!r.newOnes.length && r.next) h += `<div><div class="unlock next">${SQUISH.svg(r.next, true)}<div><b>${r.next.at - r.total} more ★ to unlock</b><span>a new squishy</span></div></div></div>`;
       if (o.stars) setTimeout(() => MI.sound("win"), 300);
       if (r.newOnes.length || o.stars === 3) MI.confetti(100);
     } else { MI.sound("win"); MI.confetti(120); }

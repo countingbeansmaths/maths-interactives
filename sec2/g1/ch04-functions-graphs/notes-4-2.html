@@ -4,30 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 4.2: Graphs of linear functions</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+  .gr-wrap svg { width: 100%; height: auto; display: block; margin: 4px auto; }
+</style>
 </head>
 <body data-item="s2g1-notes-4-2" data-root="../../../">
 <div class="sheet">
   <h1>4.2 Graphs of linear functions</h1>
   <p class="sub">Sec 2 G1 · Chapter 4 Functions and Graphs</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="line-explorer.html">✋ Try the Line Explorer</a></div>
-
-  <div class="key"><div class="big"><i>y</i> = <i>ax</i> + <i>b</i> gives a straight line</div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button><a class="btn ghost" href="line-explorer.html"><svg class='ic' aria-hidden='true'><use href='#ic-manip'/></svg> Try the Line Explorer</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>complete a table of values for a linear function such as <i class="m">y</i> = 2<i class="m">x</i> − 1</li><li>draw the graph of a linear function on graph paper, using a given scale</li><li>read the value of <i class="m">y</i> for a given <i class="m">x</i>, and of <i class="m">x</i> for a given <i class="m">y</i>, from a graph</li><li>tell whether a point lies on a line</li></ul></div>
+<div class="key"><div class="big"><i>y</i> = <i>ax</i> + <i>b</i> gives a straight line</div>
   <p>To draw it: make a <b>table of values</b>, plot the points, join them with a ruler.</p></div>
   <table class="tbl c" style="max-width:520px"><tr><th><i class="m">x</i></th><td>−2</td><td>−1</td><td>0</td><td>1</td><td>2</td></tr><tr><th><i class="m">y</i> = 2<i class="m">x</i> − 1</th><td>−5</td><td>−3</td><td>−1</td><td>1</td><td>3</td></tr></table>
   <p>A point lies on the line if its coordinates fit the equation. Is (3, 5) on <span class="mx"><i class="m">y</i> = 2<i class="m">x</i> − 1</span>? <span class="mx">2(3) − 1 = 5</span> ✓ Yes.</p>
+<h2><span class="n">1</span> Worked example</h2>
+  <div class="two">
+    <div class="card we"><span class="lbl">Example</span><p class="q">(a) Complete the table for <i class="m">y</i> = 3<i class="m">x</i> − 2. (b) Draw the graph. (c) Find <i class="m">y</i> when <i class="m">x</i> = 1.5. (d) Find <i class="m">x</i> when <i class="m">y</i> = 4.</p>
+      <table class="tbl c"><tr><th><i class="m">x</i></th><td>−1</td><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th><i class="m">y</i></th><td>−5</td><td>−2</td><td>1</td><td>4</td><td>7</td></tr></table>
+      <div class="math">When <i>x</i> = −1: <i>y</i> = 3(−1) − 2 = −5<br>(c) From the graph, <i>y</i> = 2.5<br>(d) From the graph, <i>x</i> = 2</div></div>
+    <div class="card we"><div class="gr-wrap" data-gr='{"x": [-2, 4], "y": [-6, 8], "ux": 40, "uy": 20, "ys": 2, "yg": 1, "lines": [{"m": 3, "c": -2, "lab": "y = 3x − 2"}], "guide": [[1.5, 2.5], [2, 4]], "pts": [[-1, -5, ""], [0, -2, ""], [1, 1, ""], [3, 7, ""]]}'></div><p class="cap">Plot the points from the table, then join them with a ruler. The dashed lines show the readings for (c) and (d).</p></div>
+  </div>
+  <div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> You only need 3 points to draw a line: 2 to draw it and 1 to check. Choose <i class="m">x</i>-values that are spread out, such as 0, 1 and 2.</div>
+  <h2><span class="n">2</span> Sum it up</h2>
+  <div class="sumup">
+    <div><b class="h">Three forms</b>A linear function can be shown as an equation, a table of values, or a straight-line graph.</div>
+    <div><b class="h">Scale</b>Use the scale given, e.g. 1 cm for 1 unit on both axes. Label the axes and the line.</div>
+    <div><b class="h">Reading</b>Go from the given value to the line, then across (or down) to the other axis.</div>
+    <div><b class="h">On the line?</b>Substitute <i class="m">x</i>: if it gives the <i class="m">y</i>-coordinate, the point is on the line.</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-4-1.html">← 4.1 Cartesian coordinates</a><a class="btn ghost" href="notes-4-3.html">4.3 Gradient and y-intercept →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/grid.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -41,6 +68,11 @@ QZ.mount(document.getElementById("check"), [
 () => { const k = R(-4, 6), m = R(2, 5), c = R(-6, 6), y = m * k + c;
   return { q: `The point ({k}, ${n(y)}) lies on the line {y} = ${lin([[m, "x"], [c, ""]])}. Find {k}.`, a: { label: "{k} =", num: k },
     w: `${n(y)} = ${m}{k}${c ? (c < 0 ? " − " : " + ") + Math.abs(c) : ""}<br>${m}{k} = ${n(y - c)}<br>{k} = ${n(k)}` }; },
+() => { const m = pick([1, 2, -1, -2, 3]), c = R(-3, 3), x = R(-2, 2) + 0.5, y = m * x + c, yr = [Math.min(m * -3 + c, m * 3 + c), Math.max(m * -3 + c, m * 3 + c)];
+  const y0 = Math.floor(Math.min(-2, yr[0])), y1 = Math.ceil(Math.max(2, yr[1]));
+  return { q: `The graph of {y} = ${lin([[m, "x"], [c, ""]])} is drawn below. Use the graph to find {y} when {x} = ${n(x, 1)}.` + GR({ x: [-3, 3], y: [y0, y1], ux: 40, uy: 240 / (y1 - y0) > 26 ? 26 : 240 / (y1 - y0), ys: y1 - y0 > 12 ? 2 : 1, yg: 1, lines: [{ m, c }] }),
+    a: { label: "{y} =", num: y, tol: 0.1 },
+    w: `Go up (or down) from {x} = ${n(x, 1)} to the line, then across to the {y}-axis.<br>{y} = ${n(y, 1)}<br>Check: ${m === 1 ? "" : m === -1 ? "−" : m}(${n(x, 1)})${c ? (c < 0 ? " − " : " + ") + Math.abs(c) : ""} = ${n(y, 1)} ✓` }; },
 ]);
 })();
 </script>

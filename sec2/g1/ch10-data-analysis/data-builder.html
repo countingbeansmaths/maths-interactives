@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Class Data Builder</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/manip.css?v=22">
 <style>
 
@@ -41,7 +41,7 @@
     <div class="card"><h3>Question</h3><div class="presets" id="qs"></div></div>
     <div class="card"><h3>Add data</h3>
       <div class="add-row"><input id="valIn" class="num-in" inputmode="decimal" placeholder="Type a value, press Enter" aria-label="Value"><button class="btn manipulative" id="addBtn">Add</button></div>
-      <div style="display:flex;gap:6px;margin-top:8px"><button class="btn ghost" id="sampleBtn" style="flex:1">📋 Sample class data</button><button class="btn ghost" id="clearBtn">🗑 Clear</button></div>
+      <div style="display:flex;gap:6px;margin-top:8px"><button class="btn ghost" id="sampleBtn" style="flex:1"><svg class='ic' aria-hidden='true'><use href='#ic-clipboard'/></svg> Sample class data</button><button class="btn ghost" id="clearBtn"><svg class='ic' aria-hidden='true'><use href='#ic-trash'/></svg> Clear</button></div>
       <div style="margin-top:8px;font-size:14px;color:var(--muted)"><b id="nVal">0</b> values: <span class="sorted" id="sorted"></span></div></div>
     <div class="card" id="ftCard" hidden><h3>Frequency table</h3><table class="ft" id="ft"></table></div>
     <div class="card avg"><h3>Averages</h3>
@@ -49,12 +49,12 @@
       <div class="row"><span>Median</span><span><span class="val" id="median" hidden></span> <button class="reveal" data-k="median">Reveal</button></span></div>
       <div class="row"><span>Mean</span><span><span class="val" id="mean" hidden></span> <button class="reveal" data-k="mean">Reveal</button></span></div>
     </div>
-    <div class="prompt"><b>🤔 Let's Think:</b> Add one very big value (an outlier). Which average changes the most: mode, median or mean?</div>
+    <div class="prompt"><b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> Add one very big value (an outlier). Which average changes the most: mode, median or mean?</div>
   </aside>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/geo.js?v=22"></script>
 <script>
 (function () {
@@ -133,7 +133,7 @@ document.querySelectorAll(".avg .reveal").forEach((b) => b.addEventListener("cli
 function setView(v) { view = v; $("vDot").classList.toggle("on", v === "dot"); $("vHist").classList.toggle("on", v === "hist"); $("cwLbl").hidden = v !== "hist"; $("ftCard").hidden = v !== "hist"; $("hint").textContent = v === "dot" ? "Tap the number line to add a dot. Tap a dot to remove it." : "Bars touch because the data is continuous."; draw(); }
 $("vDot").addEventListener("click", () => setView("dot")); $("vHist").addEventListener("click", () => setView("hist"));
 $("cw").addEventListener("change", draw);
-$("qs").innerHTML = QS.map((q, i) => `<button class="btn ghost" data-i="${i}">${["🐱 Pets", "📚 Books", "🚌 Travel time", "🎒 Bag mass"][i]}</button>`).join("");
+$("qs").innerHTML = QS.map((q, i) => `<button class="btn ghost" data-i="${i}">${["Pets", "Books", "Travel time", "Bag mass"][i]}</button>`).join("");
 $("qs").addEventListener("click", (e) => {
   const b = e.target.closest(".btn"); if (!b) return; Q = QS[+b.dataset.i]; data = []; shown = {};
   document.querySelectorAll("#qs .btn").forEach((x) => x.classList.toggle("on", x === b));

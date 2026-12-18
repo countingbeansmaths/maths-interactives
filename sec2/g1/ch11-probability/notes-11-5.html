@@ -4,29 +4,53 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 11.5: Probability from data</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-11-5" data-root="../../../">
 <div class="sheet">
   <h1>11.5 Probability from data</h1>
   <p class="sub">Sec 2 G1 · Chapter 11 Probability</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="coin-lab.html">✋ Try the Coin Toss Lab</a></div>
-
-  <div class="key"><div class="big">Experimental probability = <span class="frac"><span>number of times it happened</span><span>number of trials</span></span></div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button><a class="btn ghost" href="coin-lab.html"><svg class='ic' aria-hidden='true'><use href='#ic-manip'/></svg> Try the Coin Toss Lab</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>estimate a probability from the results of an experiment</li><li>find a probability from data in a table or a pie chart</li><li>find the probability that a randomly chosen person is <b>not</b> in a group</li><li>use a probability to estimate how many times an event happens</li></ul></div>
+<div class="key"><div class="big">Experimental probability = <span class="frac"><span>number of times it happened</span><span>number of trials</span></span></div>
   <p>Toss a coin 100 times and you may get 53 heads, not exactly 50. The more times you repeat the experiment, the closer the result gets to <span class="frac"><span>1</span><span>2</span></span>.</p></div>
   <div class="card we"><span class="lbl">Worked example</span><p class="q">In 120 games, Jun Hao won 84 times. Estimate the probability that he wins his next game.</p><div class="math"><i>P</i>(win) ≈ <span class="frac"><span>84</span><span>120</span></span> = 0.7</div></div>
+<h2><span class="n">1</span> Probability from a pie chart</h2>
+  <div class="two">
+    <div class="card we"><svg viewBox="0 0 400 200" class="fig" style="max-width:400px" font-family="system-ui,sans-serif"><path d="M100 100 L100.0 10.0 A90 90 0 0 1 177.9 145.0 Z" fill="#0a6b55" stroke="#fff" stroke-width="2"/><text x="151.4" y="76.3" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">120°</text><rect x="216" y="24" width="18" height="18" rx="3" fill="#0a6b55"/><text x="242" y="38" font-size="16" fill="#1c2140">Chocolate</text><path d="M100 100 L177.9 145.0 A90 90 0 0 1 55.0 177.9 Z" fill="#e8590c" stroke="#fff" stroke-width="2"/><text x="115.4" y="163.4" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">90°</text><rect x="216" y="54" width="18" height="18" rx="3" fill="#e8590c"/><text x="242" y="68" font-size="16" fill="#1c2140">Vanilla</text><path d="M100 100 L55.0 177.9 A90 90 0 0 1 10.0 100.0 Z" fill="#5b7bd5" stroke="#fff" stroke-width="2"/><text x="48.6" y="135.7" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">60°</text><rect x="216" y="84" width="18" height="18" rx="3" fill="#5b7bd5"/><text x="242" y="98" font-size="16" fill="#1c2140">Strawberry</text><path d="M100 100 L10.0 100.0 A90 90 0 0 1 55.0 22.1 Z" fill="#b5478f" stroke="#fff" stroke-width="2"/><text x="48.6" y="76.3" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">60°</text><rect x="216" y="114" width="18" height="18" rx="3" fill="#b5478f"/><text x="242" y="128" font-size="16" fill="#1c2140">Mango</text><path d="M100 100 L55.0 22.1 A90 90 0 0 1 100.0 10.0 Z" fill="#d9a400" stroke="#fff" stroke-width="2"/><text x="84.6" y="48.6" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">30°</text><rect x="216" y="144" width="18" height="18" rx="3" fill="#d9a400"/><text x="242" y="158" font-size="16" fill="#1c2140">Durian</text></svg><p class="cap">Favourite ice-cream flavours of 48 students</p></div>
+    <div class="card we"><span class="lbl">Example</span><p class="q">A student is chosen at random. Find the probability that the student's favourite flavour is (a) vanilla, (b) not durian. (c) How many students chose strawberry?</p>
+      <div class="math">(a) <i class="m">P</i>(vanilla) = <span class="frac"><span>90°</span><span>360°</span></span> = <span class="frac"><span>1</span><span>4</span></span><br>(b) <i class="m">P</i>(not durian) = 1 − <span class="frac"><span>30°</span><span>360°</span></span> = <span class="frac"><span>11</span><span>12</span></span><br>(c) <span class="frac"><span>60°</span><span>360°</span></span> × 48 = 8 students</div></div>
+  </div>
+  <div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> In a pie chart, the whole circle (360°) is all the data. Probability = <span class="frac"><span>angle of the sector</span><span>360°</span></span>.</div>
+  <h2><span class="n">2</span> Sum it up</h2>
+  <div class="sumup">
+    <div><b class="h">From an experiment</b><i class="m">P</i> ≈ <span class="frac"><span>number of times it happened</span><span>number of trials</span></span></div>
+    <div><b class="h">From data</b><i class="m">P</i> = <span class="frac"><span>number in the group</span><span>total number</span></span>, or sector angle ÷ 360°.</div>
+    <div><b class="h">More trials</b>The more trials, the better the estimate.</div>
+    <div><b class="h">Expected number</b>Probability × number of trials.</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-11-4.html">← 11.4 Probability of an event not happening</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -40,6 +64,12 @@ QZ.mount(document.getElementById("check"), [
 () => { const fair = Math.random() < .5, h = fair ? R(470, 530) : pick([R(620, 750), R(250, 380)]);
   return { q: `A coin is tossed 1000 times and lands heads ${h} times. What can you say about the coin?`, a: { mcq: ["It is probably fair", "It is probably biased"], ans: fair ? 0 : 1, keep: true },
     w: `[[${h}|1000]] = ${n(h / 1000, 3)}. ${fair ? "This is close to 0.5, so the coin is probably fair." : "This is far from 0.5 after many tosses, so the coin is probably biased."}` }; },
+() => { let ang; do { ang = [R(2, 8) * 15, R(2, 8) * 15, R(2, 8) * 15, R(1, 6) * 15]; } while (ang.reduce((a, b) => a + b) >= 345);
+  ang.push(360 - ang.reduce((a, b) => a + b)); const sp = ["Football", "Badminton", "Swimming", "Basketball", "Netball"], i = R(0, 4), not = Math.random() < .5;
+  const top = not ? 360 - ang[i] : ang[i];
+  return { q: `In a pie chart of the favourite sports of some students, the sector angles are: ` + sp.map((s, k) => `${s} ${ang[k]}°`).join(", ") + `. A student is chosen at random. Find the probability that the student's favourite sport is ${not ? "<b>not</b> " : ""}${sp[i].toLowerCase()}. Give your answer as a fraction.`,
+    a: { num: top / 360, rel: 0.005 },
+    w: (not ? `{P}(not ${sp[i].toLowerCase()}) = 1 − [[${ang[i]}°|360°]]` : `{P}(${sp[i].toLowerCase()}) = [[${ang[i]}°|360°]]`) + ` = ${frac(top, 360)}` }; },
 ]);
 })();
 </script>

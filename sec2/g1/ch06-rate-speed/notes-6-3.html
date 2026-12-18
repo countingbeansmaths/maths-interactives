@@ -4,32 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 6.3: Converting rates</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-6-3" data-root="../../../">
 <div class="sheet">
   <h1>6.3 Converting rates</h1>
   <p class="sub">Sec 2 G1 · Chapter 6 Rate and Speed</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button></div>
-
-  <div class="key"><div class="big">Change units before you compare</div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>convert a rate such as ¢/g to $/kg, or $/h to ¢/min</li><li>convert a flow rate such as cm³/s to litres per hour</li><li>convert speeds between km/h and m/s</li><li>convert two rates to the same unit to compare them</li></ul></div>
+<div class="key"><div class="big">Change units before you compare</div>
   <p>Nadia runs at 6 m/s. Hafiz runs at 20 km/h. Who is faster? Convert to the same unit first.</p></div>
   <div class="two">
   <div class="card we"><span class="lbl">km/h → m/s</span><div class="math">20 km/h = <span class="frac"><span><span class="mx">20 × 1000</span> m</span><span>3600 s</span></span><br>≈ 5.56 m/s</div><p>Nadia (6 m/s) is faster!</p></div>
   <div class="card we"><span class="lbl">m/s → km/h</span><div class="math">6 m/s = <span class="frac"><span><span class="mx">6 ÷ 1000</span> km</span><span><span class="mx">1 ÷ 3600</span> h</span></span><br>= 21.6 km/h</div></div></div>
-  <div class="tip">💡 1 km = 1000 m, 1 h = 60 min = 3600 s. Shortcut: km/h ÷ 3.6 = m/s and m/s × 3.6 = km/h.</div>
+  <div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> 1 km = 1000 m, 1 h = 60 min = 3600 s. Shortcut: km/h ÷ 3.6 = m/s and m/s × 3.6 = km/h.</div>
+<h2><span class="n">1</span> Converting other rates</h2>
+  <div class="two">
+    <div class="card we"><span class="lbl">¢/g → $/kg</span><p class="q">Saffron costs 40 ¢/g. Convert this to $/kg.</p>
+      <div class="math">1 g → 40 ¢<br>1 kg = 1000 g → 40 × 1000 = 40 000 ¢<br>= $400 <span class="rs">(÷ 100)</span><br>40 ¢/g = $400/kg</div></div>
+    <div class="card we"><span class="lbl">$/h → ¢/min</span><p class="q">Parking costs $1.80/h. Convert this to ¢/min.</p>
+      <div class="math">$1.80 = 180 ¢<br>60 min → 180 ¢<br>1 min → 180 ÷ 60 = 3 ¢<br>$1.80/h = 3 ¢/min</div></div>
+    <div class="card we"><span class="lbl">cm³/s → l/h</span><p class="q">Water drips from a tap at 5 cm³/s. Convert this to litres per hour.</p>
+      <div class="math">1 h = 3600 s → 5 × 3600 = 18 000 cm³<br>1 litre = 1000 cm³ → 18 000 ÷ 1000 = 18 litres<br>5 cm³/s = 18 l/h</div></div>
+    <div class="card we"><span class="lbl">Compare</span><p class="q">A cheetah runs at 30 m/s. A horse runs at 88 km/h. Which is faster?</p>
+      <div class="math">30 m/s = 30 × 3.6 = 108 km/h<br>108 km/h &gt; 88 km/h, so the cheetah is faster.</div></div>
+  </div>
+  <div class="sumup" style="margin-top:12px">
+    <div><b class="h">Useful facts</b>$1 = 100 ¢ · 1 kg = 1000 g · 1 km = 1000 m · 1 h = 60 min = 3600 s · 1 litre = 1000 cm³</div>
+    <div><b class="h">Method</b>Write what 1 unit costs (or covers), then change each unit one at a time.</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-6-2.html">← 6.2 Speed and average speed</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -43,6 +68,16 @@ QZ.mount(document.getElementById("check"), [
 () => { const r = R(2, 9), k = Math.random() < .5;
   return k ? { q: `Water flows from a pipe at ${r} litres per second. Convert this to litres per minute.`, a: { num: r * 60, unit: "litres/min" }, w: `1 min = 60 s<br>${r} × 60 = ${r * 60} litres/min` }
     : { q: `A printer prints ${r * 3} pages per minute. How many pages is that per hour?`, a: { num: r * 180, unit: "pages/h" }, w: `1 h = 60 min<br>${r * 3} × 60 = ${r * 180} pages/h` }; },
+() => { if (Math.random() < .5) { const c = R(2, 90);
+    return { q: `A spice costs ${c} ¢/g. Convert this to $/kg.`, a: { num: c * 10, pre: "$", unit: "/kg" },
+      w: `1 kg = 1000 g → ${c} × 1000 = ${c * 1000} ¢<br>= $${c * 10}<br>${c} ¢/g = $${c * 10}/kg` }; }
+  const c = R(2, 9) * 0.6, d = Math.round(c * 100) / 60;
+  return { q: `Parking costs ${money(c)} per hour. Convert this to cents per minute.`, a: { num: d, unit: "¢/min", tol: 0.001 },
+    w: `${money(c)} = ${Math.round(c * 100)} ¢<br>1 min → ${Math.round(c * 100)} ÷ 60 = ${n(d, 2)} ¢<br>${money(c)}/h = ${n(d, 2)} ¢/min` }; },
+() => { const a = R(15, 35), b = R(50, 125), fa = a * 3.6, names = pick([["a deer", "a car"], ["a cyclist", "a scooter"], ["a racehorse", "a bus"]]);
+  if (Math.abs(fa - b) < 1) return { q: "Convert 1 m/s to km/h.", a: { num: 3.6, unit: "km/h" }, w: "1 m/s = 1 × 3.6 = 3.6 km/h" };
+  return { q: `${names[0][0].toUpperCase() + names[0].slice(1)} moves at ${a} m/s. ${names[1][0].toUpperCase() + names[1].slice(1)} moves at ${b} km/h. Which is faster?`, a: { mcq: [names[0][0].toUpperCase() + names[0].slice(1), names[1][0].toUpperCase() + names[1].slice(1)], ans: fa > b ? 0 : 1, keep: true },
+    w: `${a} m/s = ${a} × 3.6 = ${n(fa, 1)} km/h<br>${n(fa, 1)} km/h ${fa > b ? "&gt;" : "&lt;"} ${b} km/h, so <b>${fa > b ? names[0] : names[1]}</b> is faster.` }; },
 ]);
 })();
 </script>

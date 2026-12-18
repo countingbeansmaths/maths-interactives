@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Map Scale Explorer</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/manip.css?v=22">
 <style>
   .place { cursor: pointer; }
@@ -31,12 +31,12 @@
     <div class="ctl-bar no-print" id="barD">
       <span class="ends" id="msgD" style="flex:1;white-space:normal">Tap two places to measure the distance. Keep tapping to build a route.</span>
       <button class="btn ghost" id="undoBtn">↶ Undo</button>
-      <button class="btn ghost" id="clrBtn">🗑 Clear route</button>
+      <button class="btn ghost" id="clrBtn"><svg class='ic' aria-hidden='true'><use href='#ic-trash'/></svg> Clear route</button>
     </div>
     <div class="ctl-bar no-print" id="barA" hidden>
       <span class="ends" id="msgA" style="flex:1;white-space:normal">Tap the squares you want to count.</span>
       <label class="ends">Grid <select id="gridSel"><option value="2">2 cm</option><option value="1">1 cm</option></select></label>
-      <button class="btn ghost" id="clrCells">🗑 Clear</button>
+      <button class="btn ghost" id="clrCells"><svg class='ic' aria-hidden='true'><use href='#ic-trash'/></svg> Clear</button>
       <button class="btn manipulative" id="autoBtn">Show the count</button>
     </div>
   </div>
@@ -60,8 +60,9 @@
   </aside>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/pieces.js?v=2"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script>
 (function () {
 
@@ -84,8 +85,8 @@ function smooth(pts) { /* closed Catmull-Rom → Bézier */
   return d + " Z";
 }
 const PLACES = [
-  { n: "Jetty", c: [3, 10], i: "⚓" }, { n: "Lighthouse", c: [3, 4], i: "🗼" }, { n: "Hilltop", c: [11, 4], i: "⛰️" },
-  { n: "Waterfall", c: [8, 8], i: "💧" }, { n: "Village", c: [15, 10], i: "🏘️" }, { n: "Campsite", c: [18, 4], i: "⛺" },
+  { n: "Jetty", c: [3, 10], i: "anchor" }, { n: "Lighthouse", c: [3, 4], i: "lighthouse" }, { n: "Hilltop", c: [11, 4], i: "mountain" },
+  { n: "Waterfall", c: [8, 8], i: "waterfall" }, { n: "Village", c: [15, 10], i: "village" }, { n: "Campsite", c: [18, 4], i: "tent" },
 ];
 const ISLAND = smooth(SHORE);
 
@@ -124,7 +125,7 @@ function drawTop() {
   PLACES.forEach((p, i) => {
     const on = route.includes(i);
     h += `<g class="place" data-i="${i}" style="${mode === "A" ? "pointer-events:none;opacity:.55" : ""}"><circle class="pin" cx="${X(p.c[0])}" cy="${Y(p.c[1])}" r="10" fill="${on ? "#e5484d" : "#fff"}" stroke="#1c2140" stroke-width="3"/>
-      <text x="${X(p.c[0])}" y="${Y(p.c[1]) + 28}" text-anchor="middle" font-size="16" font-weight="800" fill="#1c2140" paint-order="stroke" stroke="#fff" stroke-width="4">${p.i} ${p.n}</text></g>`;
+      <circle cx="${X(p.c[0]) - p.n.length * 4.6 - 14}" cy="${Y(p.c[1]) + 22}" r="12" fill="#fff"/>${PIECE.inner(p.i, X(p.c[0]) - p.n.length * 4.6 - 14, Y(p.c[1]) + 22, 20)}<text x="${X(p.c[0])}" y="${Y(p.c[1]) + 28}" text-anchor="middle" font-size="16" font-weight="800" fill="#1c2140" paint-order="stroke" stroke="#fff" stroke-width="4">${p.n}</text></g>`;
   });
   $("gTop").innerHTML = h;
   $("gTop").querySelectorAll(".place").forEach((g) => g.addEventListener("click", () => tapPlace(+g.dataset.i)));
@@ -216,8 +217,8 @@ $("scales").addEventListener("click", (e) => {
   drawMap(); mode === "D" ? paintD() : paintA();
 });
 const PROMPT = {
-  D: "<b>🤔 Let's Think:</b> Change the scale from 1 : 50 000 to 1 : 100 000. The map distance stays the same. What happens to the actual distance? Why?",
-  A: "<b>🤔 Let's Think:</b> Why do we <b>square</b> the scale for area? Switch to the 1 cm grid. Is your estimate better? Why?",
+  D: "<b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> Change the scale from 1 : 50 000 to 1 : 100 000. The map distance stays the same. What happens to the actual distance? Why?",
+  A: "<b><svg class='ic' aria-hidden='true'><use href='#ic-think'/></svg> Let's Think:</b> Why do we <b>square</b> the scale for area? Switch to the 1 cm grid. Is your estimate better? Why?",
 };
 function setMode(m) {
   mode = m;

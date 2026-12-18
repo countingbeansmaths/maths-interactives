@@ -4,30 +4,61 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 12.4: Composite solids</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-12-4" data-root="../../../">
 <div class="sheet">
   <h1>12.4 Composite solids</h1>
   <p class="sub">Sec 2 G1 · Chapter 12 Prisms and Cylinders</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button></div>
-
-  <div class="key"><div class="big">Split into simple solids</div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>split a composite solid into prisms, cylinders or half cylinders</li><li>find the volume of a composite solid</li><li>find the total surface area of a composite solid, leaving out the faces that are joined</li><li>use the volume to find a mass</li></ul></div>
+<div class="key"><div class="big">Split into simple solids</div>
   <p><b>Volume:</b> add (or subtract) the volumes of the parts.<br><b>Surface area:</b> add only the faces you can <b>see</b> on the outside. Faces that are joined together are hidden.</p></div>
   <div class="card we"><span class="lbl">Worked example</span><p class="q">A cylinder (radius 3 cm, height 4 cm) sits on top of a cube of side 8 cm. Find the total volume. (Use π = 3.142.)</p>
    <div class="math">Cube: 8³ = 512 cm³<br>Cylinder: <span class="mx">3.142 × 3² × 4 = 113.112</span> cm³<br>Total = 625.112 cm³ ≈ 625 cm³</div></div>
+<h2><span class="n">1</span> Surface area: hidden faces</h2>
+  <div class="card we"><span class="lbl">Example</span><p class="q">A cylinder of radius 3 cm and height 5 cm stands on top of a cube of side 10 cm. Find the total surface area. (Use π = 3.142.)</p>
+    <div class="math">Cube: 6 × 10² = 600 cm²<br>The cylinder covers a circle on top of the cube, but its own top is the same circle, so these cancel.<br>Add only the curved surface: 2 × 3.142 × 3 × 5 = 94.26 cm²<br>Total = 600 + 94.26 = 694.26 cm² ≈ 694 cm²</div></div>
+  <h2><span class="n">2</span> Volume and mass</h2>
+  <div class="two">
+    <div class="card we"><svg viewBox="-34 0 260 210" class="fig" style="max-width:300px">
+ <polygon points="120,190 190,148 190,70 120,112" fill="#eef1ee" stroke="#1c2140" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M44.3 69.1 L114.3 27.1 A50 50 0 0 1 190 70 L120 112 A50 50 0 0 0 44.3 69.1 Z" fill="#f5f6f2" stroke="#1c2140" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M20 190 L20 112 A50 50 0 0 1 120 112 L120 190 Z" fill="#fde8d7" stroke="#e8590c" stroke-width="2.5" stroke-linejoin="round"/>
+ <text x="48" y="207" font-size="17" fill="#5d6585" font-family="system-ui, sans-serif">10 cm</text><text x="14" y="156" text-anchor="end" font-size="17" fill="#5d6585" font-family="system-ui, sans-serif">6 cm</text><text x="160" y="190" font-size="17" fill="#5d6585" font-family="system-ui, sans-serif">20 cm</text>
+</svg></div>
+    <div class="card we"><span class="lbl">Example</span><p class="q">A concrete block is made of a cuboid 10 cm wide, 6 cm high and 20 cm long, with half a cylinder of diameter 10 cm on top. (a) Find its volume. (b) Concrete has a mass of 2.4 g per cm³. Find the mass of the block, to the nearest kg. (Use π = 3.142.)</p>
+      <div class="math">(a) Cuboid: 10 × 6 × 20 = 1200 cm³<br>Half cylinder: <span class="frac"><span>1</span><span>2</span></span> × 3.142 × 5² × 20 = 785.5 cm³<br>Total = 1985.5 cm³<br>(b) Mass = 1985.5 × 2.4 = 4765.2 g ≈ 5 kg</div></div>
+  </div>
+  <h2><span class="n">3</span> Sum it up</h2>
+  <div class="sumup">
+    <div><b class="h">Volume</b>Add the volumes of the parts (subtract any part cut out).</div>
+    <div><b class="h">Surface area</b>Add only the outside faces. Faces that are glued together are not part of the surface.</div>
+    <div><b class="h">Half cylinder</b>Volume = <span class="frac"><span>1</span><span>2</span></span>π<i class="m">r</i>²<i class="m">h</i></div>
+    <div><b class="h">Mass</b>Mass = volume × mass per cm³</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-12-3.html">← 12.3 Volume</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -41,6 +72,14 @@ QZ.mount(document.getElementById("check"), [
 () => { const r = R(1, 4), h = R(3, 10), a = R(2 * r + 1, 12), c = R(2, 5), V1 = a * a * c, V2 = 3.142 * r * r * h, V = V1 + V2;
   return { q: `A cylinder (radius ${r} cm, height ${h} cm) stands on a cuboid that is ${a} cm by ${a} cm by ${c} cm. Find the total volume. (Use π = 3.142 and give your answer to 3 significant figures.)`, a: { num: V, unit: "cm³", rel: 0.005 },
     w: `Cuboid: ${a} × ${a} × ${c} = ${V1} cm³<br>Cylinder: 3.142 × ${r}² × ${h} = ${n(V2, 3)} cm³<br>Total = ${n(V, 3)} cm³ ≈ ${Number(V.toPrecision(3))} cm³` }; },
+() => { const w = R(4, 8) * 2, ht = R(3, 10), L = R(10, 30), r = w / 2, V = w * ht * L + 0.5 * 3.142 * r * r * L;
+  return { q: `A block is made of a cuboid ${w} cm wide, ${ht} cm high and ${L} cm long, with half a cylinder of diameter ${w} cm on top along its length. Find the volume of the block, correct to 2 decimal places. (Use π = 3.142.)`,
+    a: { num: Math.round(V * 100) / 100, unit: "cm³", tol: 0.006 },
+    w: `Cuboid: ${w} × ${ht} × ${L} = ${w * ht * L} cm³<br>Half cylinder: [[1|2]] × 3.142 × ${r}² × ${L} = ${n(0.5 * 3.142 * r * r * L, 3)} cm³<br>Total = ${V.toFixed(2)} cm³` }; },
+() => { const V = R(800, 6000), d = pick([1.2, 2.4, 2.5, 7.8, 0.8]), m = V * d / 1000, mat = { 1.2: "plastic", 2.4: "concrete", 2.5: "glass", 7.8: "steel", 0.8: "wood" }[d];
+  return { q: `A ${mat} ornament has a volume of ${V} cm³. ${mat[0].toUpperCase() + mat.slice(1)} has a mass of ${d} g per cm³. Find the mass of the ornament in kg, correct to 1 decimal place.`,
+    a: { num: Math.round(m * 10) / 10, unit: "kg", tol: 0.051 },
+    w: `Mass = ${V} × ${d} = ${n(V * d, 1)} g<br>= ${n(V * d, 1)} ÷ 1000 = ${n(m, 4)} kg ≈ ${m.toFixed(1)} kg` }; },
 ]);
 })();
 </script>

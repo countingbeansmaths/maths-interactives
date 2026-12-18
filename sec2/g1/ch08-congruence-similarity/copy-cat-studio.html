@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Copy Cat Studio</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/game.css?v=22">
 <style>
   .studio-top { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
@@ -58,7 +58,7 @@
 
   <section class="screen" id="scrStart">
     <div class="start-hero">
-      <h1>🐱 Copy Cat Studio</h1>
+      <h1>Copy Cat Studio</h1>
       <p>Copy Cat makes perfect copies, and sometimes bigger or smaller ones. Turn and flip pieces to fit their frames, match up corresponding corners, and use scale factors to find the missing lengths. Watch out for pieces that are the same shape but a different size!</p>
       <a class="sq-link" id="sqLink" href="../../../squishies.html"></a>
     </div>
@@ -70,7 +70,7 @@
   </section>
 
   <section class="screen" id="scrPlay" hidden>
-    <div class="studio-top"><span class="cat">🐱</span><div class="ttl"><b id="tTitle"></b><small id="tSub"></small></div><div class="dots" id="dots"></div></div>
+    <div class="studio-top"><span class="cat" data-piece="cat"></span><div class="ttl"><b id="tTitle"></b><small id="tSub"></small></div><div class="dots" id="dots"></div></div>
     <div class="board" id="board"></div>
   </section>
 
@@ -82,10 +82,11 @@
   </section>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
-<script src="../../../assets/js/squishies.js?v=22"></script>
-<script src="../../../assets/js/gamekit.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/pieces.js?v=2"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
+<script src="../../../assets/js/squishies.js?v=26"></script>
+<script src="../../../assets/js/gamekit.js?v=26"></script>
 <script>
 (function () {
   const R = MI.rand, pick = MI.pick, shuffle = MI.shuffle;
@@ -348,7 +349,7 @@
     g += `<line x1="${px}" y1="${gy}" x2="${px}" y2="${gy - ph}" stroke="${INK}" stroke-width="5"/>`;
     g += `<rect x="${tx - 6}" y="${gy - th * .55}" width="12" height="${th * .55}" fill="#8d5a3b"/><circle cx="${tx}" cy="${gy - th + 34}" r="40" fill="#51cf66" stroke="#2b8a3e" stroke-width="2"/><circle cx="${tx - 26}" cy="${gy - th + 62}" r="26" fill="#51cf66" stroke="#2b8a3e" stroke-width="2"/><circle cx="${tx + 26}" cy="${gy - th + 62}" r="26" fill="#51cf66" stroke="#2b8a3e" stroke-width="2"/><line x1="${tx}" y1="${gy}" x2="${tx}" y2="${gy - th}" stroke="${INK}" stroke-width="2" stroke-dasharray="3 4"/>`;
     g += arrowV(px - 22, gy - ph, gy, pole + " m", false, -30) + arrowV(tx - 72, gy - th, gy, "h m", true, -28);
-    g += valLab(sh + " m", px + ps / 2, gy + 20) + valLab(num(tsh) + " m", tx + ts / 2, gy + 20) + `<text x="690" y="58" font-size="40">☀️</text>`;
+    g += valLab(sh + " m", px + ps / 2, gy + 20) + valLab(num(tsh) + " m", tx + ts / 2, gy + 20) + PIECE.inner("sun", 705, 44, 46);
     return { type: "input", title: "Shadow copy", sub: "8.2 Similar figures", fig: svgWrap(g), nts: true,
       q: `At the same time of day, a ${pole} m pole casts a ${sh} m shadow and a tree casts a ${num(tsh)} m shadow. The pole and tree make similar triangles with their shadows. How tall is the tree?`, points: 1,
       fields: [{ v: "h", unit: "m", ans: tree }],
@@ -410,7 +411,7 @@
     st.log.push({ t, got, picked });
     const last = st.i === st.tasks.length - 1;
     const head = full ? (t.points > 1 ? "✓ All correct! Perfect copy." : "✓ Correct!") : got ? `Partly right: ${got} out of ${t.points}.` : "✗ Not quite.";
-    $("fb").innerHTML = `<div class="feedback-box ${full ? "good" : "bad"}"><div class="head">${head}</div>${t.work}</div><div class="next-row"><button class="btn big game" id="nextBtn">${last ? "See my studio report 🏁" : "Next job ▶"}</button></div>`;
+    $("fb").innerHTML = `<div class="feedback-box ${full ? "good" : "bad"}"><div class="head">${head}</div>${t.work}</div><div class="next-row"><button class="btn big game" id="nextBtn">${last ? "See my studio report ▶" : "Next job ▶"}</button></div>`;
     $("nextBtn").onclick = () => { st.i++; if (st.i >= st.tasks.length) finish(); else { show(); window.scrollTo({ top: 0, behavior: "smooth" }); } };
     $("nextBtn").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
@@ -459,17 +460,17 @@
 
   function finish() {
     const f = st.got / st.total, stars = f >= .9 ? 3 : f >= .72 ? 2 : f >= .5 ? 1 : 0;
-    const review = `<h2 style="margin-top:30px">Studio report</h2><div class="review">${st.log.map((l, i) => `<div class="card"><b>${l.got === l.t.points ? "✅" : l.got ? "🟠" : "❌"} Job ${i + 1} · ${l.t.title}</b><div style="margin:4px 0">${l.t.q}</div><div class="reason">Points: ${l.got} / ${l.t.points}</div>${l.t.work}</div>`).join("")}</div>`;
-    GK.finish({ game: "copy-cat-studio", level: st.level.id, stars, title: stars === 3 ? "🐱 Purr-fect copies!" : stars ? "🐱 Studio jobs done!" : "Studio jobs done",
-      starNote: "⭐ 50% · ⭐⭐ 72% · ⭐⭐⭐ 90% of the points.",
+    const review = `<h2 style="margin-top:30px">Studio report</h2><div class="review">${st.log.map((l, i) => `<div class="card"><b>${l.got === l.t.points ? "✓" : l.got ? "◐" : "✗"} Job ${i + 1} · ${l.t.title}</b><div style="margin:4px 0">${l.t.q}</div><div class="reason">Points: ${l.got} / ${l.t.points}</div>${l.t.work}</div>`).join("")}</div>`;
+    GK.finish({ game: "copy-cat-studio", level: st.level.id, stars, title: stars === 3 ? "Purr-fect copies!" : stars ? "Studio jobs done!" : "Studio jobs done",
+      starNote: "★ 50% · ★★ 72% · ★★★ 90% of the points.",
       statsHTML: `<div class="pill"><small>Points</small>${st.got} / ${st.total}</div><div class="pill"><small>Perfect jobs</small>${st.log.filter((l) => l.got === l.t.points).length} / ${st.tasks.length}</div>`, reviewHTML: review });
   }
 
   GK.setup({
     game: "copy-cat-studio",
     modes: [
-      { id: "calc", label: "✏️ Paper and calculator", desc: "Work out the lengths on paper; a calculator is fine." },
-      { id: "head", label: "🧠 In my head", desc: "Same jobs. Try the scale factors mentally!" }
+      { id: "calc", label: "Paper and calculator", desc: "Work out the lengths on paper; a calculator is fine." },
+      { id: "head", label: "In my head", desc: "Same jobs. Try the scale factors mentally!" }
     ],
     levels: LEVELS, onStart: start
   });

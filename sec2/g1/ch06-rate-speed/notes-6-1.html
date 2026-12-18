@@ -4,17 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 6.1: Rate and average rate</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-6-1" data-root="../../../">
 <div class="sheet">
   <h1>6.1 Rate and average rate</h1>
   <p class="sub">Sec 2 G1 · Chapter 6 Rate and Speed</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button><a class="btn ghost" href="typing-rate.html">✋ Try the Typing Rate Challenge</a></div>
-
-  <div class="key"><div class="big">Rate compares two quantities with different units</div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button><a class="btn ghost" href="typing-rate.html"><svg class='ic' aria-hidden='true'><use href='#ic-manip'/></svg> Try the Typing Rate Challenge</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>calculate a rate such as $ per hour, pages per minute or km per litre</li><li>use a rate to find a total, and work backwards to find the quantity or the time</li><li>change the units of time (e.g. hours to minutes) before using a rate</li><li>calculate an average rate, including any rest time in the total time</li></ul></div>
+<div class="key"><div class="big">Rate compares two quantities with different units</div>
   <p>$4 per kg, 6 characters per second, 15 km per litre. Rate = amount ÷ time (or per 1 unit of something).</p>
   <p class="math" style="margin:0">Average rate = <span class="frac"><span>Total amount</span><span>Total time</span></span></p></div>
   <div class="two">
@@ -22,17 +32,35 @@
    <div class="math">Total cars = <span class="mx">1850 + 3070 = 4920</span><br>Total time = 2.5 h<br>Average rate = <span class="mx">4920 ÷ 2.5 = 1968</span> cars/h</div></div>
   <div class="card we"><span class="lbl">Worked example</span><p class="q">A printer prints 48 pages in 40 s. How many pages in 5 min?</p>
    <div class="math">Rate = <span class="mx">48 ÷ 40 = 1.2</span> pages/s<br>5 min = 300 s<br><span class="mx">1.2 × 300 = 360</span> pages</div></div></div>
-  <div class="warn">⚠️ Average rate is <b>not</b> the average of the two rates. Always use total ÷ total.</div>
+  <div class="warn"><svg class='ic' aria-hidden='true'><use href='#ic-warn'/></svg> Average rate is <b>not</b> the average of the two rates. Always use total ÷ total.</div>
+<h2><span class="n">1</span> Using a rate both ways</h2>
+  <div class="two">
+    <div class="card we"><span class="lbl">Example</span><p class="q">Overseas calls cost $0.15 per minute. (a) Find the cost of a 12-minute call. (b) A call cost $2.70. How long was it?</p>
+      <div class="math">(a) 12 × $0.15 = $1.80<br>(b) $2.70 ÷ $0.15 = 18 minutes</div></div>
+    <div class="card we"><span class="lbl">Same units first</span><p class="q">A baker takes 20 minutes to decorate 4 cakes. How many cakes can she decorate in 1½ hours?</p>
+      <div class="math">1½ h = 90 min<br>20 min → 4 cakes<br>1 min → <span class="frac"><span>4</span><span>20</span></span> cake<br>90 min → <span class="frac"><span>4</span><span>20</span></span> × 90 = 18 cakes</div></div>
+  </div>
+  <h2><span class="n">2</span> Average rate</h2>
+  <div class="two">
+    <div class="card we"><span class="lbl">Rest time counts</span><p class="q">Nora typed 150 words in 3 minutes, rested for 30 seconds, then typed 200 words in 4 minutes. Find her average typing rate.</p>
+      <div class="math">Total words = 150 + 200 = 350<br>Total time = 3 + 0.5 + 4 = 7.5 min<br>Average rate = 350 ÷ 7.5 ≈ 46.7 words/min</div></div>
+    <div class="card we"><span class="lbl">Average daily wage</span><p class="q">Mr Tan earns $150 on each weekday and $180 on each day of the weekend. Find his average wage per day for a week.</p>
+      <div class="math">Total = 150 × 5 + 180 × 2 = $1110<br>Average = $1110 ÷ 7 ≈ $158.57 per day</div></div>
+  </div>
+  <div class="sumup" style="margin-top:12px">
+    <div><b class="h">Rate</b>How much of one quantity per 1 unit of another, e.g. $/kg, km/h, words/min.</div>
+    <div><b class="h">Average rate</b>Total amount ÷ total time (or total units). Rest time is part of the total time.</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><span></span><a class="btn ghost" href="notes-6-2.html">6.2 Speed and average speed →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -47,6 +75,13 @@ QZ.mount(document.getElementById("check"), [
 () => { const r = R(5, 20), h = pick([0.5, 1.5, 2, 2.5]), N = r * h * 60;
   return { q: `A machine fills ${N} bottles in ${n(h, 1)} hours. Find its rate in bottles per minute.`, a: { num: r, unit: "bottles/min" },
     w: `${n(h, 1)} h = ${h * 60} min<br>Rate = ${N} ÷ ${h * 60} = ${r} bottles/min` }; },
+() => { const r = pick([0.08, 0.12, 0.15, 0.18, 0.2, 0.25]), t = R(8, 30), cost = r * t;
+  return { q: `Phone calls cost ${money(r)} per minute. A call cost ${money(cost)}. How long was the call?`, a: { num: t, unit: "min", tol: 0.001 },
+    w: `Time = ${money(cost)} ÷ ${money(r)}<br>= ${t} min` }; },
+() => { const w1 = R(10, 25) * 10, t1 = R(2, 5), rest = pick([0.5, 1, 1.5, 2]), w2 = R(10, 25) * 10, t2 = R(2, 5), W = w1 + w2, T = t1 + rest + t2;
+  return { q: `Kiran typed ${w1} words in ${t1} min, rested for ${rest * 60} s, then typed ${w2} words in ${t2} min. Find the average number of words typed per minute. Give your answer to 1 decimal place.`,
+    a: { num: Math.round(W / T * 10) / 10, unit: "words/min", tol: 0.051 },
+    w: `Total words = ${w1} + ${w2} = ${W}<br>Total time = ${t1} + ${n(rest, 1)} + ${t2} = ${n(T, 1)} min <span class="rs">(include the rest)</span><br>Average = ${W} ÷ ${n(T, 1)} ≈ ${n(W / T, 1)} words/min` }; },
 ]);
 })();
 </script>

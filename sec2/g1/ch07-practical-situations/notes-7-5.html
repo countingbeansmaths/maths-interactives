@@ -4,30 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 7.5: Utilities bills</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-7-5" data-root="../../../">
 <div class="sheet">
   <h1>7.5 Utilities bills</h1>
   <p class="sub">Sec 2 G1 · Chapter 7 Maths in Practical Situations</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button></div>
-
-  <div class="key"><div class="big">Charge each part at its own rate, then add GST</div></div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>read the rates on a utilities bill (water per m³, electricity and gas per kWh)</li><li>calculate a bill with tiered rates and GST</li><li>compare two electricity plans to find the cheaper one over a period</li></ul></div>
+<div class="key"><div class="big">Charge each part at its own rate, then add GST</div></div>
   <div class="card we"><span class="lbl">Worked example</span><p class="q">Water costs $2.80 per m³ for the first 40 m³ and $3.50 per m³ after that (before GST). Find the bill for 48 m³ with 9% GST.</p>
    <div class="math">First 40 m³: $<span class="mx">2.80 × 40</span> = $112.00<br>Next 8 m³: $<span class="mx">3.50 × 8</span> = $28.00<br>Before GST: $140.00<br>With GST: 109% × $140.00 = $152.60</div></div>
-  <div class="tip">💡 Electricity is charged per kWh, gas per kWh or unit, water per m³. Read the units on the bill.</div>
+  <div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> Electricity is charged per kWh, gas per kWh or unit, water per m³. Read the units on the bill.</div>
+<h2><span class="n">1</span> Comparing plans</h2>
+  <div class="card we"><span class="lbl">Example</span><p class="q">Plan A charges 30 ¢/kWh with 20% off and a one-off $40 sign-up fee. Plan B charges a flat 25 ¢/kWh. A family uses 500 kWh a month. Which plan is cheaper over 1 year, and by how much? (Ignore GST.)</p>
+    <div class="math">Plan A rate = 80% × 30 ¢ = 24 ¢/kWh<br>Plan A: 500 × 12 × $0.24 + $40 = $1480<br>Plan B: 500 × 12 × $0.25 = $1500<br>Plan A is cheaper by $20.</div></div>
+  <div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> Change cents to dollars before you add a fee in dollars: 24 ¢ = $0.24.</div>
+  <h2><span class="n">2</span> Sum it up</h2>
+  <div class="sumup">
+    <div><b class="h">Units</b>Water: m³. Electricity and gas: kWh.</div>
+    <div><b class="h">Tiers</b>Charge each part of the usage at its own rate, then add.</div>
+    <div><b class="h">GST</b>Add GST to the total at the end, if the rates exclude it.</div>
+    <div><b class="h">Compare plans</b>Work out the total over the same period, including one-off fees.</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-7-4.html">← 7.4 Taxation</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -41,6 +62,12 @@ QZ.mount(document.getElementById("check"), [
 () => { const r1 = pick([2.6, 2.8, 3]), r2 = r1 + pick([0.5, 0.7, 0.9]), U = R(42, 60), B = r1 * 40 + r2 * (U - 40);
   return { q: `Water costs ${money(r1)} per m³ for the first 40 m³ and ${money(r2)} per m³ after that. A home uses ${U} m³. Find the bill before GST.`, a: { num: B, pre: "$", tol: 0.006 },
     w: `First 40 m³: ${money(r1)} × 40 = ${money(r1 * 40)}<br>Next ${U - 40} m³: ${money(r2)} × ${U - 40} = ${money(r2 * (U - 40))}<br>Total = ${money(B)}` }; },
+() => { const ra = pick([28, 30, 32, 34]), off = pick([10, 15, 20, 25]), fee = pick([20, 30, 40, 50]), rb = pick([24, 25, 26, 27, 28]), u = R(3, 9) * 100;
+  const a = u * 12 * ra * (100 - off) / 10000 + fee, b = u * 12 * rb / 100;
+  if (Math.abs(a - b) < 0.005) return { q: `Electricity costs ${rb} ¢/kWh. Find the cost of ${u} kWh.`, a: { num: u * rb / 100, pre: "$" }, w: `${u} × $${n(rb / 100, 2)} = ${money(u * rb / 100)}` };
+  return { q: `Plan A charges ${ra} ¢/kWh with ${off}% off and a one-off fee of $${fee}. Plan B charges ${rb} ¢/kWh. A home uses ${u} kWh a month. Over 1 year, how much cheaper is the cheaper plan? (Ignore GST.)`,
+    a: { num: Math.abs(a - b), pre: "$", tol: 0.006 },
+    w: `Plan A rate = ${100 - off}% × ${ra} ¢ = ${n(ra * (100 - off) / 100, 2)} ¢/kWh<br>Plan A: ${u} × 12 × $${n(ra * (100 - off) / 10000, 4)} + $${fee} = ${money(a)}<br>Plan B: ${u} × 12 × $${n(rb / 100, 2)} = ${money(b)}<br>Plan ${a < b ? "A" : "B"} is cheaper by ${money(Math.abs(a - b))}.` }; },
 ]);
 })();
 </script>

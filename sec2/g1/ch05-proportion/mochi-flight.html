@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mochi Flight</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/game.css?v=22">
 <style>
   .fly-top { display: flex; gap: 12px; align-items: stretch; margin-bottom: 10px; }
@@ -42,7 +42,7 @@
 
   <section class="screen" id="scrStart">
     <div class="start-hero">
-      <h1>🍡 Mochi Flight</h1>
+      <h1>Mochi Flight</h1>
       <p>Mochi is flying the proportion post across the city! Each cloud gate has openings with answers on them. Work out the answer, then flap through the right opening. Wrong openings cost a heart, and 3 right in a row wins one back.</p>
       <a class="sq-link" id="sqLink" href="../../../squishies.html"></a>
     </div>
@@ -59,7 +59,7 @@
     </div>
     <div class="stage" id="stage">
       <canvas id="cv"></canvas>
-      <div class="ctl"><button id="pauseBtn" title="Pause (P)">⏸</button><button id="quitBtn" title="End flight">✕</button></div>
+      <div class="ctl"><button id="pauseBtn" title="Pause (P)"><svg class='ic' aria-hidden='true'><use href='#ic-pause'/></svg></button><button id="quitBtn" title="End flight">✕</button></div>
       <div class="overlay" id="overlay"></div>
     </div>
     <div class="work-strip" id="work"></div>
@@ -74,10 +74,10 @@
   </section>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
-<script src="../../../assets/js/squishies.js?v=22"></script>
-<script src="../../../assets/js/gamekit.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
+<script src="../../../assets/js/squishies.js?v=26"></script>
+<script src="../../../assets/js/gamekit.js?v=26"></script>
 <script>
 (function () {
   const R = MI.rand, pick = MI.pick, shuffle = MI.shuffle;
@@ -294,7 +294,7 @@
   function overlay(a, b) { const o = $("overlay"); o.hidden = !a; o.innerHTML = a ? `<div>${a}${b ? `<small>${b}</small>` : ""}</div>` : ""; }
   function showQ() {
     const g = st.gates[st.i];
-    if (!g) { $("qText").innerHTML = "🏁 All gates done. Fly to the finish!"; $("chips").innerHTML = ""; $("gateNo").textContent = "✓"; return; }
+    if (!g) { $("qText").innerHTML = "<svg class='ic' aria-hidden='true'><use href='#ic-flag'/></svg> All gates done. Fly to the finish!"; $("chips").innerHTML = ""; $("gateNo").textContent = "✓"; return; }
     $("gateNo").textContent = `${st.i + 1}/${GATES}`;
     $("qText").innerHTML = `<div style="font-size:12px;opacity:.7;font-weight:800;text-transform:uppercase;letter-spacing:.06em">${g.q.kind}</div>${g.q.q}`;
     $("chips").innerHTML = g.q.opts.map((o, k) => `<div class="chip"><small>${POS[g.q.opts.length][k]}</small>${o.replace(/^([a-z]) = /, '<i class="m">$1</i> = ')}</div>`).join("");
@@ -307,7 +307,7 @@
   }
   function togglePause() {
     if (!st || st.over || !st.started) return;
-    st.paused = !st.paused; overlay(st.paused ? "Paused" : "", st.paused ? "Press P or tap to carry on" : ""); $("pauseBtn").textContent = st.paused ? "▶" : "⏸";
+    st.paused = !st.paused; overlay(st.paused ? "Paused" : "", st.paused ? "Press P or tap to carry on" : ""); $("pauseBtn").innerHTML = st.paused ? "▶" : MI.ic("pause");
   }
 
   /* ---------- update ---------- */
@@ -345,7 +345,7 @@
     if (g.ok) {
       st.correct++; st.streak++; const pts = 100 + 20 * (st.streak - 1); st.score += pts;
       MI.sound("good"); burst(PX, st.y); st.pops.push({ x: PX + 30, y: st.y - 30, txt: "+" + pts, col: "#2b9348", life: 1.2 });
-      if (st.streak % 3 === 0 && st.hearts < st.max) { st.hearts++; st.pops.push({ x: PX - 10, y: st.y - 60, txt: "+❤", col: "#e5484d", life: 1.4 }); }
+      if (st.streak % 3 === 0 && st.hearts < st.max) { st.hearts++; st.pops.push({ x: PX - 10, y: st.y - 60, txt: "+♥", col: "#e5484d", life: 1.4 }); }
     } else {
       st.streak = 0;
       if (!g.bumped) { loseHeart(); MI.sound("bad"); puff(PX, st.y, "#ffb3c1", 12); }
@@ -476,7 +476,7 @@
   }
   function drawHUD() {
     // hearts
-    for (let k = 0; k < st.max; k++) { ctx.font = "26px system-ui"; ctx.globalAlpha = k < st.hearts ? 1 : .25; ctx.fillText("❤️", 18 + k * 32, 40); }
+    for (let k = 0; k < st.max; k++) { ctx.font = "26px system-ui"; ctx.globalAlpha = k < st.hearts ? 1 : .25; ctx.fillStyle = "#e5484d"; ctx.fillText("♥", 18 + k * 32, 40); }
     ctx.globalAlpha = 1;
     // progress dots
     const x0 = W / 2 - GATES * 13;
@@ -497,9 +497,9 @@
   function finish(made) {
     if (st.over) return; st.over = true; cancelAnimationFrame(raf); draw();
     const c = st.correct, stars = c >= 11 ? 3 : c >= 9 ? 2 : c >= 6 ? 1 : 0;
-    const review = `<h2 style="margin-top:30px">Every gate and its working</h2><div class="review">${st.log.map((l, i) => `<div class="card"><b>${l.ok ? "✅" : "❌"} Gate ${i + 1} · ${l.q.kind}</b><div style="margin:4px 0">${l.q.q}</div><div class="reason">You chose: ${l.picked} · Answer: ${l.q.opts[l.q.ans]}</div>${l.q.work}</div>`).join("")}</div>`;
-    GK.finish({ game: "mochi-flight", level: st.level.id, stars, title: made ? (stars ? "📮 Delivered!" : "You made it to the finish!") : "Mochi needs a rest!",
-      starNote: "⭐ 6 gates · ⭐⭐ 9 gates · ⭐⭐⭐ 11 gates right.",
+    const review = `<h2 style="margin-top:30px">Every gate and its working</h2><div class="review">${st.log.map((l, i) => `<div class="card"><b>${l.ok ? "✓" : "✗"} Gate ${i + 1} · ${l.q.kind}</b><div style="margin:4px 0">${l.q.q}</div><div class="reason">You chose: ${l.picked} · Answer: ${l.q.opts[l.q.ans]}</div>${l.q.work}</div>`).join("")}</div>`;
+    GK.finish({ game: "mochi-flight", level: st.level.id, stars, title: made ? (stars ? "Delivered!" : "You made it to the finish!") : "Mochi needs a rest!",
+      starNote: "★ 6 gates · ★★ 9 gates · ★★★ 11 gates right.",
       statsHTML: `<div class="pill"><small>Gates right</small>${c} / ${GATES}</div><div class="pill"><small>Score</small>${st.score}</div><div class="pill"><small>Hearts left</small>${st.hearts}</div>`, reviewHTML: review });
   }
 
@@ -517,8 +517,8 @@
   GK.setup({
     game: "mochi-flight",
     modes: [
-      { id: "normal", label: "🍡 Normal speed", desc: "About 9 seconds to work out each gate. Earn ⭐ and squishies." },
-      { id: "slow", label: "🐢 Slow and steady", desc: "More thinking time for each gate. Still earns ⭐." }
+      { id: "normal", label: "Normal speed", desc: "About 9 seconds to work out each gate. Earn ★ and squishies." },
+      { id: "slow", label: "Slow and steady", desc: "More thinking time for each gate. Still earns ★." }
     ],
     levels: LEVELS, onStart: start
   });

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shape Impostor</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/game.css?v=22">
 <style>
   .rule { display: flex; align-items: center; gap: 14px; background: #1f2547; color: #fff; border-radius: 18px; padding: 14px 18px; margin-bottom: 14px; }
@@ -44,7 +44,7 @@
 
   <section class="screen" id="scrStart">
     <div class="start-hero">
-      <h1>🕵️ Shape Impostor</h1>
+      <h1>Shape Impostor</h1>
       <p>Four shapes say they follow the crew rule. One of them is lying. Use the markings, the angles and the properties to catch the impostor!</p>
       <a class="sq-link" id="sqLink" href="../../../squishies.html"></a>
     </div>
@@ -70,7 +70,7 @@
       <button class="btn ghost" id="quitBtn">End</button>
     </div>
     <div class="rule" id="ruleBox">
-      <span class="siren">🚨</span>
+      <span class="siren"><svg class='ic' aria-hidden='true'><use href='#ic-siren'/></svg></span>
       <div><small>Crew rule</small><b id="ruleText"></b></div>
       <div class="q"><span class="turn-banner" id="turnBanner" hidden></span><div id="ruleHint">Tap the impostor</div></div>
     </div>
@@ -86,11 +86,11 @@
   </section>
 </div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/geo.js?v=22"></script>
-<script src="../../../assets/js/squishies.js?v=22"></script>
-<script src="../../../assets/js/gamekit.js?v=22"></script>
+<script src="../../../assets/js/squishies.js?v=26"></script>
+<script src="../../../assets/js/gamekit.js?v=26"></script>
 <script>
 (function () {
   const G = GEO, R = MI.rand, pick = MI.pick, shuffle = MI.shuffle;
@@ -352,7 +352,7 @@
     GK.teamHUD(st);
     const b = $("turnBanner");
     b.hidden = st.mode !== "team";
-    if (st.mode === "team") { b.className = "turn-banner " + st.turn; b.textContent = (st.stealing ? "STEAL! " : "🚨 Emergency meeting: ") + GK.teamName(st.turn); }
+    if (st.mode === "team") { b.className = "turn-banner " + st.turn; b.textContent = (st.stealing ? "STEAL! " : "Emergency meeting: ") + GK.teamName(st.turn); }
     $("ruleHint").textContent = st.mode === "team" ? "Discuss, then tap" : "Tap the impostor";
     $("timerLabel").textContent = st.mode === "team" ? (st.stealing ? "Steal time" : "Meeting time") : "Time";
     paintTimer();
@@ -377,8 +377,8 @@
       const c = st.p.cards[i];
       el.disabled = true;
       el.querySelector(".why").innerHTML = c.why;
-      if (!c.ok) { el.classList.add("caught"); el.insertAdjacentHTML("beforeend", `<div class="stamp">🎭 IMPOSTOR</div>`); }
-      else { el.classList.add(i === chosen ? "wrongpick" : "ok"); el.insertAdjacentHTML("beforeend", `<span class="tick">${i === chosen ? "🙋" : "✅"}</span>`); }
+      if (!c.ok) { el.classList.add("caught"); el.insertAdjacentHTML("beforeend", `<div class="stamp">IMPOSTOR</div>`); }
+      else { el.classList.add(i === chosen ? "wrongpick" : "ok"); el.insertAdjacentHTML("beforeend", `<span class="tick">${i === chosen ? "<svg class='ic' aria-hidden='true'><use href='#ic-hand'/></svg>" : "<svg class='ic' aria-hidden='true'><use href='#ic-check'/></svg>"}</span>`); }
     });
     const imp = cards[st.p.cards.findIndex((c) => !c.ok)];
     if (good) GK.burst(imp, 18);
@@ -392,12 +392,12 @@
       if (good) { const pts = 10 + Math.ceil(st.time / 6); st.score += pts; st.correct++; MI.sound("good"); GK.popText($("ruleBox"), "+" + pts); }
       else { MI.sound("bad"); st.missed.push({ p: st.p, chosen: i }); }
       reveal(i, good); paintHud();
-      afterRound(good ? "✅ Caught the impostor!" : i < 0 ? "⏰ Time's up! Here's the impostor." : "❌ That one follows the rule. Here's the real impostor.");
+      afterRound(good ? "✓ Caught the impostor!" : i < 0 ? "Time's up! Here's the impostor." : "✗ That one follows the rule. Here's the real impostor.");
     } else {
       if (good) {
         const pts = st.stealing ? 5 : 10; st[st.turn] += pts; st.locked = true;
         MI.sound("good"); reveal(i, true); paintHud();
-        afterRound(`✅ ${GK.teamName(st.turn)} ${st.stealing ? "steals" : "scores"} ${pts} points!`);
+        afterRound(`✓ ${GK.teamName(st.turn)} ${st.stealing ? "steals" : "scores"} ${pts} points!`);
       } else if (!st.stealing) {
         MI.sound("bad");
         if (i >= 0) { const el = document.querySelectorAll(".mate")[i]; el.classList.add("wrongpick"); el.disabled = true; el.querySelector(".why").innerHTML = st.p.cards[i].why; }
@@ -430,11 +430,11 @@
     }).join("")}</div>` : "";
     if (st.mode === "solo") {
       const stars = st.correct >= 9 ? 3 : st.correct >= 7 ? 2 : st.correct >= 5 ? 1 : 0;
-      GK.finish({ game: "shape-impostor", level: st.level.id, stars, title: stars === 3 ? "🕵️ Master detective!" : "Case closed!",
-        starNote: "⭐ 5 caught · ⭐⭐ 7 caught · ⭐⭐⭐ 9 caught.",
+      GK.finish({ game: "shape-impostor", level: st.level.id, stars, title: stars === 3 ? "Master detective!" : "Case closed!",
+        starNote: "★ 5 caught · ★★ 7 caught · ★★★ 9 caught.",
         statsHTML: `<div class="pill"><small>Caught</small>${st.correct} / ${st.rounds}</div><div class="pill"><small>Score</small>${st.score}</div>`, reviewHTML: review });
     } else {
-      GK.finish({ title: st.red === st.blue ? "It's a draw! 🤝" : st.red > st.blue ? "🔴 Red team wins!" : "🔵 Blue team wins!",
+      GK.finish({ title: st.red === st.blue ? "It's a draw!" : st.red > st.blue ? "<i class='tdot red'></i> Red team wins!" : "<i class='tdot blue'></i> Blue team wins!",
         statsHTML: `<div class="team red turn"><small>RED</small>${st.red}</div><div class="team blue turn"><small>BLUE</small>${st.blue}</div>`, reviewHTML: review });
     }
   }
@@ -443,8 +443,8 @@
   GK.setup({
     game: "shape-impostor",
     modes: [
-      { id: "solo", label: "🕵️ Solo detective", desc: "10 rounds, 30 seconds each. Faster catches score more. Earn ⭐ and squishies." },
-      { id: "team", label: "🔴 Red vs 🔵 Blue", desc: "8 rounds. Hold an emergency meeting, then tap. Wrong? The other team can steal." }
+      { id: "solo", label: "Solo detective", desc: "10 rounds, 30 seconds each. Faster catches score more. Earn ★ and squishies." },
+      { id: "team", label: "<i class='tdot red'></i> Red vs <i class='tdot blue'></i> Blue", desc: "8 rounds. Hold an emergency meeting, then tap. Wrong? The other team can steal." }
     ],
     levels: LEVELS, onStart: start
   });

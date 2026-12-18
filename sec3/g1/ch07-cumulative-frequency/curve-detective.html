@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Curve Detective</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/game.css?v=22">
 <style>
   .cd { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: center; }
@@ -22,11 +22,11 @@
 <body data-item="s3g1-curve-detective" data-root="../../../">
 <div class="gwrap" id="rk"></div>
 
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
-<script src="../../../assets/js/squishies.js?v=22"></script>
-<script src="../../../assets/js/gamekit.js?v=22"></script>
-<script src="../../../assets/js/roundkit.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
+<script src="../../../assets/js/squishies.js?v=26"></script>
+<script src="../../../assets/js/gamekit.js?v=26"></script>
+<script src="../../../assets/js/roundkit.js?v=26"></script>
 <script>
 (function () {
   const R = MI.rand, pick = MI.pick, { num } = RK;
@@ -167,7 +167,7 @@
       mount(host) {
         el = host;
         G = graph(c, N, sets, yStep);
-        host.innerHTML = `<div class="cd"><div class="cd-graph"><svg viewBox="0 0 ${VW} ${VH}">${G.svg}</svg></div><div class="cd-side" id="cdSide"><div class="cd-case"><b>🔎 Case file</b>${c.what}<br>${N} ${c.who}${L.id === 4 ? " in each group" : ""}</div></div></div>`;
+        host.innerHTML = `<div class="cd"><div class="cd-graph"><svg viewBox="0 0 ${VW} ${VH}">${G.svg}</svg></div><div class="cd-side" id="cdSide"><div class="cd-case"><b><svg class='ic' aria-hidden='true'><use href='#ic-search'/></svg> Case file</b>${c.what}<br>${N} ${c.who}${L.id === 4 ? " in each group" : ""}</div></div></div>`;
         const side = host.querySelector("#cdSide");
         if (kind === "num") { inp = RK.input(side, { unit }); side.insertAdjacentHTML("beforeend", `<div class="cd-note">Move over the graph to draw guide lines. Answer to the nearest whole number.</div>`); }
         else { ch = RK.choices(side, opts.map((o) => o.t)); side.insertAdjacentHTML("beforeend", `<div class="cd-note">Move over the graph to draw guide lines.</div>`); }
@@ -191,7 +191,7 @@
   }
 
   RK.start({
-    game: "curve-detective", icon: "🔎", name: "Curve Detective",
+    game: "curve-detective", icon: "", name: "Curve Detective",
     pitch: "Every cumulative frequency curve hides clues. Read across and down to crack each case: medians, quartiles, counts, and which group is more consistent.",
     levels: LEVELS, time: 75, teamTime: 75,
     help: "<b>Tip:</b> for the median, read across from half the total. For quartiles, use ¼ and ¾ of the total. Readings within a small square are accepted.",

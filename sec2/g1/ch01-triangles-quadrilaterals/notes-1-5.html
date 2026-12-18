@@ -4,33 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 1.5: Constructing quadrilaterals</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-1-5" data-root="../../../">
 <div class="sheet">
   <h1>1.5 Constructing quadrilaterals</h1>
   <p class="sub">Sec 2 G1 · Chapter 1 Triangles and Quadrilaterals</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button></div>
-
-  <table class="tbl">
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>construct a square or a rectangle from given lengths</li><li>construct a parallelogram or a rhombus from given lengths and an angle</li><li>construct a trapezium from given lengths and angles</li><li>use the properties of the shape to decide what to draw next</li></ul></div>
+<table class="tbl">
     <tr><th>Shape</th><th>Steps</th></tr>
     <tr><td><b>Rectangle <i class="m">ABCD</i></b><br><small><span class="mx"><i class="m">AB</i> = 8</span> cm, <span class="mx"><i class="m">BC</i> = 5</span> cm</small></td><td>Draw <span class="mx"><i class="m">AB</i> = 8</span> cm. Draw 90° at <i class="m">A</i> and at <i class="m">B</i>. Mark 5 cm up each line to get <i class="m">D</i> and <i class="m">C</i>. Join <i class="m">DC</i>.</td></tr>
     <tr><td><b>Parallelogram <i class="m">ABCD</i></b><br><small><span class="mx"><i class="m">AB</i> = 10</span> cm, <span class="mx"><i class="m">BC</i> = 6</span> cm, ∠<span class="mx"><i class="m">BAD</i> = 55°</span></small></td><td>Draw <span class="mx"><i class="m">AB</i> = 10</span> cm. Draw 55° at <i class="m">A</i>, mark <span class="mx"><i class="m">AD</i> = 6</span> cm. Arc 10 cm from <i class="m">D</i> and arc 6 cm from <i class="m">B</i>: they meet at <i class="m">C</i>.</td></tr>
     <tr><td><b>Trapezium <i class="m">ABCD</i></b><br><small><span class="mx"><i class="m">AB</i> = 8</span> cm, <span class="mx"><i class="m">BC</i> = 5</span> cm, ∠<span class="mx"><i class="m">BAD</i> = 75°</span>, ∠<span class="mx"><i class="m">ABC</i> = 55°</span>, <i class="m">DC</i> ∥ <i class="m">AB</i></small></td><td>Draw <span class="mx"><i class="m">AB</i> = 8</span> cm. Draw 75° at <i class="m">A</i> and 55° at <i class="m">B</i>. Mark <span class="mx"><i class="m">BC</i> = 5</span> cm. Draw a line through <i class="m">C</i> parallel to <i class="m">AB</i> to meet the line from <i class="m">A</i> at <i class="m">D</i>.</td></tr>
   </table>
-  <div class="tip">💡 Sketch first, then build the shape one side or angle at a time from the base <i class="m">AB</i>.</div>
+  <div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> Sketch first, then build the shape one side or angle at a time from the base <i class="m">AB</i>.</div>
+<div class="key"><div class="big">Use the shape's properties to finish the drawing</div>
+  <p>Rectangles and squares have 90° corners. Parallelograms and rhombuses have <b>equal opposite sides</b>, so two arcs find the last corner. A trapezium needs a line <b>parallel</b> to the base.</p></div>
+  <h2><span class="n">1</span> Worked example: parallelogram</h2>
+  <div class="card we"><span class="lbl">Example</span><p class="q">Construct a parallelogram <i class="m">ABCD</i> with <i class="m">AB</i> = 8 cm, <i class="m">BC</i> = 5 cm and ∠<i class="m">ABC</i> = 120°.</p>
+    <ol class="steps"><li>Sketch the parallelogram and label the measurements.</li><li>Draw <i class="m">AB</i> = 8 cm.</li><li>At <i class="m">B</i>, draw an angle of 120°. Measure 5 cm along it to get <i class="m">C</i>.</li><li>Centre <i class="m">C</i>, radius 8 cm: draw an arc. Centre <i class="m">A</i>, radius 5 cm: draw an arc. They cross at <i class="m">D</i>.</li><li>Join <i class="m">CD</i> and <i class="m">AD</i>.</li></ol>
+    <p class="cap">For a rhombus, every arc has the same radius because all four sides are equal.</p></div>
+  <div class="warn"><svg class='ic' aria-hidden='true'><use href='#ic-warn'/></svg> In <i class="m">ABCD</i>, the corners go round in order. <i class="m">AB</i> is opposite <i class="m">DC</i> and <i class="m">BC</i> is opposite <i class="m">AD</i>.</div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-1-4.html">← 1.4 Perpendicular bisectors and angle bisectors</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -46,6 +63,9 @@ QZ.mount(document.getElementById("check"), [
 () => { const s = R(4, 9);
   return { q: `You construct a rhombus with sides of ${s} cm using compasses. What radius do you use for every arc?`, a: { num: s, unit: "cm" },
     w: `${s} cm, because all four sides of a rhombus are equal.` }; },
+() => { const a = R(14, 22) * 5;
+  return { q: `In trapezium {ABCD}, {AB} ∥ {DC} and ∠{BAD} = ${a}°. Find ∠{ADC}.`, a: { num: 180 - a, unit: "°" },
+    w: `∠{ADC} = 180° − ${a}° <span class="rs">(interior angles add up to 180°)</span><br>= ${180 - a}°` }; },
 ]);
 })();
 </script>

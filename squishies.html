@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Squishies</title>
-<link rel="stylesheet" href="assets/css/site.css?v=22">
+<link rel="stylesheet" href="assets/css/site.css?v=29">
 <link rel="stylesheet" href="assets/css/game.css?v=22">
 <style>
   .sq-top { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 6px 0 22px; }
@@ -27,8 +27,8 @@
 <body data-item="" data-back="game" data-root="./">
 <div class="gwrap">
   <div class="start-hero">
-    <h1>🫧 My Squishies</h1>
-    <p>Earn ⭐ in the solo games to unlock new squishies. Your best stars on each level count. Tap a squishy to give it a squish!</p>
+    <h1>My Squishies</h1>
+    <p>Earn ★ in the solo games to unlock new squishies. Your best stars on each level count. Tap a squishy to give it a squish!</p>
   </div>
   <div class="sq-sets" id="sets"></div>
   <div class="sq-top">
@@ -47,24 +47,25 @@
   <div id="tip"></div>
 </div>
 
-<script src="assets/js/catalog.js?v=22"></script>
-<script src="assets/js/common.js?v=22"></script>
-<script src="assets/js/squishies.js?v=22"></script>
-<script src="assets/js/gamekit.js?v=22"></script>
-<script src="assets/js/squish-play.js?v=22"></script>
+<script src="assets/js/catalog.js?v=27"></script>
+<script src="assets/js/pieces.js?v=2"></script>
+<script src="assets/js/common.js?v=26"></script>
+<script src="assets/js/squishies.js?v=26"></script>
+<script src="assets/js/gamekit.js?v=26"></script>
+<script src="assets/js/squish-play.js?v=28"></script>
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
   $("tip").innerHTML = SQUISH.iosTip();
   // ?preview shows every squishy for this visit only; nothing is saved and real stars are unchanged
   const preview = new URLSearchParams(location.search).has("preview");
-  if (preview) document.querySelector(".sq-top").insertAdjacentHTML("beforebegin", `<div class="card" style="margin-bottom:16px;background:#fff8e6;border-color:#ffd66b;text-align:center;font-weight:700">👀 Preview: every squishy is shown for this visit only. No stars are saved or changed.</div>`);
+  if (preview) document.querySelector(".sq-top").insertAdjacentHTML("beforebegin", `<div class="card" style="margin-bottom:16px;background:#fff8e6;border-color:#ffd66b;text-align:center;font-weight:700">Preview: every squishy is shown for this visit only. No stars are saved or changed.</div>`);
   $("sets").innerHTML = Object.values(SQUISH.SETS).map((x) => `<a class="${x.id === SQUISH.SET ? "on" : ""}" href="?set=${x.id}${preview ? "&preview" : ""}">${x.label}</a>`).join("");
   const t = SQUISH.total(), L = SQUISH.LIST, got = SQUISH.unlocked(t), nx = SQUISH.next(t);
-  $("tot").innerHTML = `⭐ ${t} <small>stars · ${got.length} of ${L.length} squishies</small>`;
+  $("tot").innerHTML = `★ ${t} <small>stars · ${got.length} of ${L.length} squishies</small>`;
   const prev = got.length ? got[got.length - 1].at : 0;
   $("bar").style.width = nx ? (100 * (t - prev) / (nx.at - prev)) + "%" : "100%";
-  $("nextTxt").textContent = nx ? `${nx.at - t} more ⭐ until your next squishy.` : "You have collected every squishy. Amazing!";
+  $("nextTxt").textContent = nx ? `${nx.at - t} more ★ until your next squishy.` : "You have collected every squishy. Amazing!";
 
   // stars per game, from the catalogue's games for this collection's level (ids are "s2g1-" + game id)
   const lvl = "sec" + SQUISH.SET.slice(1);
@@ -72,12 +73,12 @@
     const id = g.id.replace(/^s\dg\d-/, ""), lv = [0, 1, 2, 3, 4, 5].map((l) => SQUISH.best(id, l)).reduce((a, b) => a + b, 0);
     return { g, lv };
   });
-  $("from").innerHTML = rows.map((r) => `<tr><td>Ch ${r.g.chapter} · <a href="${r.g.path}">${r.g.title}</a></td><td>⭐ ${r.lv}</td></tr>`).join("");
+  $("from").innerHTML = rows.map((r) => `<tr><td>Ch ${r.g.chapter} · <a href="${r.g.path}">${r.g.title}</a></td><td>★ ${r.lv}</td></tr>`).join("");
 
   $("grid").innerHTML = L.map((q, i) => {
     const has = preview || t >= q.at;
     return `<div class="sq-card ${has ? "" : "locked"}" data-i="${i}">${SQUISH.svg(q, !has)}
-      ${has ? `<b>${q.name}</b><span>Unlocked at ⭐ ${q.at}</span>` : `<b class="lock">🔒 ???</b><span>Unlocks at ⭐ ${q.at}</span>`}</div>`;
+      ${has ? `<b>${q.name}</b><span>Unlocked at ★ ${q.at}</span>` : `<b class="lock"><svg class='ic' aria-hidden='true'><use href='#ic-lock'/></svg> ???</b><span>Unlocks at ★ ${q.at}</span>`}</div>`;
   }).join("");
   $("grid").addEventListener("click", (e) => {
     const c = e.target.closest(".sq-card"); if (!c || c.classList.contains("locked")) return;

@@ -4,28 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 11.4: Probability of an event not happening</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-11-4" data-root="../../../">
 <div class="sheet">
   <h1>11.4 Probability of an event not happening</h1>
   <p class="sub">Sec 2 G1 · Chapter 11 Probability</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button></div>
-
-  <div class="key"><div class="big"><i>P</i>(not <i>E</i>) = 1 − <i>P</i>(<i>E</i>)</div></div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button><a class="btn ghost" href="chance-builder.html"><svg class='ic' aria-hidden='true'><use href='#ic-manip'/></svg> Try the Chance Builder</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>find the probability that an event does not happen, using <i class="m">P</i>(not E) = 1 − <i class="m">P</i>(E)</li><li>check the answer by counting the outcomes that are not in the event</li><li>find a missing probability when all the probabilities in a situation add up to 1</li></ul></div>
+<div class="key"><div class="big"><i>P</i>(not <i>E</i>) = 1 − <i>P</i>(<i>E</i>)</div></div>
   <div class="card we"><span class="lbl">Worked example</span><p class="q">The probability that it rains tomorrow is 0.28. Find the probability that it does not rain.</p><div class="math"><i>P</i>(no rain) = 1 − 0.28 = 0.72</div></div>
+<h2><span class="n">1</span> Two methods</h2>
+  <div class="two">
+    <div class="card we"><svg viewBox="0 0 172 172" class="fig" style="max-width:172px" font-family="system-ui,sans-serif"><path d="M86 86 L86.0 6.0 A80 80 0 0 1 133.0 21.3 Z" fill="#e6edeb" stroke="#1c2140" stroke-width="2"/><text x="101.3" y="45.8" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">1</text><path d="M86 86 L133.0 21.3 A80 80 0 0 1 162.1 61.3 Z" fill="#fde8d7" stroke="#1c2140" stroke-width="2"/><text x="126.1" y="63.8" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">2</text><path d="M86 86 L162.1 61.3 A80 80 0 0 1 162.1 110.7 Z" fill="#e3e8f7" stroke="#1c2140" stroke-width="2"/><text x="135.6" y="93.0" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">3</text><path d="M86 86 L162.1 110.7 A80 80 0 0 1 133.0 150.7 Z" fill="#f3e6f5" stroke="#1c2140" stroke-width="2"/><text x="126.1" y="122.2" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">4</text><path d="M86 86 L133.0 150.7 A80 80 0 0 1 86.0 166.0 Z" fill="#fff1c9" stroke="#1c2140" stroke-width="2"/><text x="101.3" y="140.2" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">5</text><path d="M86 86 L86.0 166.0 A80 80 0 0 1 39.0 150.7 Z" fill="#e2f3e1" stroke="#1c2140" stroke-width="2"/><text x="70.7" y="140.2" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">6</text><path d="M86 86 L39.0 150.7 A80 80 0 0 1 9.9 110.7 Z" fill="#e6edeb" stroke="#1c2140" stroke-width="2"/><text x="45.9" y="122.2" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">7</text><path d="M86 86 L9.9 110.7 A80 80 0 0 1 9.9 61.3 Z" fill="#fde8d7" stroke="#1c2140" stroke-width="2"/><text x="36.4" y="93.0" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">8</text><path d="M86 86 L9.9 61.3 A80 80 0 0 1 39.0 21.3 Z" fill="#e3e8f7" stroke="#1c2140" stroke-width="2"/><text x="45.9" y="63.8" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">9</text><path d="M86 86 L39.0 21.3 A80 80 0 0 1 86.0 6.0 Z" fill="#f3e6f5" stroke="#1c2140" stroke-width="2"/><text x="70.7" y="45.8" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2140">10</text><circle cx="86" cy="86" r="5" fill="#1c2140"/></svg></div>
+    <div class="card we"><span class="lbl">Not getting a number</span><p class="q">Find the probability of <b>not</b> getting a multiple of 4 on this fair spinner.</p>
+      <div class="math">Method 1: multiples of 4 are 4, 8, so <i class="m">P</i>(multiple of 4) = <span class="frac"><span>2</span><span>10</span></span><br><i class="m">P</i>(not a multiple of 4) = 1 − <span class="frac"><span>2</span><span>10</span></span> = <span class="frac"><span>8</span><span>10</span></span> = <span class="frac"><span>4</span><span>5</span></span><br>Method 2: count the others: 1, 2, 3, 5, 6, 7, 9, 10 → <span class="frac"><span>8</span><span>10</span></span> = <span class="frac"><span>4</span><span>5</span></span></div></div>
+  </div>
+  <div class="card we" style="margin-top:12px"><span class="lbl">Missing probability</span><p class="q">A box has only red, blue and white counters. <i class="m">P</i>(red) = <span class="frac"><span>1</span><span>6</span></span> and <i class="m">P</i>(blue) = <span class="frac"><span>3</span><span>8</span></span>. Find (a) <i class="m">P</i>(not blue), (b) <i class="m">P</i>(white).</p>
+    <div class="math">(a) <i class="m">P</i>(not blue) = 1 − <span class="frac"><span>3</span><span>8</span></span> = <span class="frac"><span>5</span><span>8</span></span><br>(b) <i class="m">P</i>(white) = 1 − <span class="frac"><span>1</span><span>6</span></span> − <span class="frac"><span>3</span><span>8</span></span> = <span class="frac"><span>24 − 4 − 9</span><span>24</span></span> = <span class="frac"><span>11</span><span>24</span></span></div></div>
+  <h2><span class="n">2</span> Sum it up</h2>
+  <div class="sumup">
+    <div><b class="h">Complement</b><i class="m">P</i>(not E) = 1 − <i class="m">P</i>(E)</div>
+    <div><b class="h">All outcomes</b>The probabilities of all the different outcomes add up to 1.</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-11-3.html">← 11.3 Sure and impossible events</a><a class="btn ghost" href="notes-11-5.html">11.5 Probability from data →</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -39,6 +62,11 @@ QZ.mount(document.getElementById("check"), [
 () => { const N = R(10, 30), k = R(2, N - 1), [many, what] = pick([["red cards", "a red card"], ["winning tickets", "a winning ticket"], ["cards with a star", "a card with a star"]]);
   return { q: `There are ${N} cards in a box and ${k} of them are ${many}. One card is drawn. Find {P}(not ${what}). Give your answer as a fraction.`, a: { num: (N - k) / N, rel: 0.005 },
     w: `{P}(${what}) = [[${k}|${N}]]<br>{P}(not ${what}) = 1 − [[${k}|${N}]] = ${frac(N - k, N)}` }; },
+() => { let d1, d2, a, b; do { d1 = pick([4, 5, 6, 8, 10, 12]); d2 = pick([3, 4, 5, 6, 8, 9, 10]); a = R(1, d1 - 1); b = R(1, d2 - 1); } while (d1 === d2 || gcd(a, d1) > 1 || gcd(b, d2) > 1 || a / d1 + b / d2 >= 0.95);
+  const L = lcm(d1, d2), top = L - a * L / d1 - b * L / d2, [x, y, z] = shuffle(["green", "orange", "purple"]);
+  return { q: `A box contains only ${x}, ${y} and ${z} balls. One ball is picked at random. {P}(${x}) = [[${a}|${d1}]] and {P}(${y}) = [[${b}|${d2}]]. Find {P}(${z}). Give your answer as a fraction.`,
+    a: { num: top / L, rel: 0.005 },
+    w: `{P}(${z}) = 1 − [[${a}|${d1}]] − [[${b}|${d2}]]<br>= [[${L} − ${a * L / d1} − ${b * L / d2}|${L}]] = ${frac(top, L)}` }; },
 ]);
 })();
 </script>

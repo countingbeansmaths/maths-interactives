@@ -4,34 +4,76 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes 8.2: Similar figures</title>
-<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
 <link rel="stylesheet" href="../../../assets/css/notes.css?v=22">
 <link rel="stylesheet" href="../../../assets/css/quiz.css?v=22">
+<style>
+  .obj ul { margin: 4px 0 0; padding-left: 22px; } .obj li { margin: 3px 0; }
+  .obj { margin: 14px 0; }
+  .sumup { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; } @media (max-width: 760px) { .sumup { grid-template-columns: 1fr; } }
+  .sumup > div { background: #fff; border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); }
+  .sumup b.h { display: block; color: var(--notes); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .cap { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+  .fig { display: block; max-width: 440px; margin: 6px auto; }
+  .steps { margin: 4px 0 0; padding-left: 22px; } .steps li { margin: 3px 0; }
+</style>
 </head>
 <body data-item="s2g1-notes-8-2" data-root="../../../">
 <div class="sheet">
   <h1>8.2 Similar figures</h1>
   <p class="sub">Sec 2 G1 · Chapter 8 Congruence and Similarity</p>
-  <div class="actions no-print"><button class="btn notes" onclick="window.print()">🖨 Print / save as PDF</button></div>
-
-  <div class="key"><div class="big">Similar = same shape, maybe a different size</div>
+  <div class="actions no-print"><button class="btn notes" onclick="window.print()"><svg class='ic' aria-hidden='true'><use href='#ic-print'/></svg> Print / save as PDF</button><a class="btn ghost" href="similar-shape-hunt.html"><svg class='ic' aria-hidden='true'><use href='#ic-manip'/></svg> Try the Similar Shape Hunt</a></div>
+  <div class="card we obj"><span class="lbl">Learning objectives: by the end of this section, I can</span><ul><li>identify similar figures: corresponding angles equal, corresponding sides in the same ratio</li><li>find unknown angles in similar figures</li><li>find unknown lengths in similar triangles and quadrilaterals using proportional reasoning</li><li>find unknown lengths when one triangle sits inside the other</li><li>solve real-life problems with similar triangles</li></ul></div>
+<div class="key"><div class="big">Similar = same shape, maybe a different size</div>
   <p>1. Corresponding <b>angles are equal</b>.<br>2. Corresponding <b>sides are in the same ratio</b> (the scale factor).</p></div>
   <div class="two"><div class="card"><svg viewBox="0 0 320 160"><polygon points="15,140 95,140 15,87" fill="#e6edeb" stroke="#1c2140" stroke-width="2.5" stroke-linejoin="round"/><text x="8" y="156" font-style="italic" font-family="Times New Roman, Times, serif" font-size="18" text-anchor="middle">A</text><text x="102" y="156" font-style="italic" font-family="Times New Roman, Times, serif" font-size="18" text-anchor="middle">B</text><text x="8" y="81" font-style="italic" font-family="Times New Roman, Times, serif" font-size="18" text-anchor="middle">C</text><polygon points="140,140 260,140 140,60" fill="#e1f5f2" stroke="#1c2140" stroke-width="2.5" stroke-linejoin="round"/><text x="132" y="156" font-style="italic" font-family="Times New Roman, Times, serif" font-size="18" text-anchor="middle">P</text><text x="266" y="156" font-style="italic" font-family="Times New Roman, Times, serif" font-size="18" text-anchor="middle">Q</text><text x="132" y="56" font-style="italic" font-family="Times New Roman, Times, serif" font-size="18" text-anchor="middle">R</text>
    <text x="55" y="158" font-size="14" text-anchor="middle">6 cm</text><text x="200" y="158" font-size="14" text-anchor="middle">9 cm</text><text x="2" y="114" font-size="14">4</text><text x="100" y="104" font-size="14"><tspan font-style="italic" font-family="Times New Roman, Times, serif">x</tspan> cm</text></svg></div>
   <div class="card we"><span class="lbl">Worked example</span><p class="q">△<i class="m">ABC</i> is similar to △<i class="m">PQR</i>. <span class="mx"><i class="m">AB</i> = 6</span> cm, <span class="mx"><i class="m">AC</i> = 4</span> cm, <span class="mx"><i class="m">PQ</i> = 9</span> cm. Find <i class="m">PR</i>.</p>
    <div class="math">Scale factor = <span class="frac"><span><i>PQ</i></span><span><i>AB</i></span></span> = <span class="frac"><span>9</span><span>6</span></span> = 1.5<br><i>PR</i> = <span class="mx">1.5 × 4 = 6</span> cm</div></div></div>
   <table class="tbl"><tr><th></th><th>Congruent</th><th>Similar</th></tr><tr><td>Angles</td><td>equal</td><td>equal</td></tr><tr><td>Sides</td><td>equal</td><td>in the same ratio</td></tr><tr><td>Size</td><td>same</td><td>may differ</td></tr></table>
-  <div class="warn">⚠️ All squares are similar, but not all rectangles are! Check that <b>every</b> pair of sides has the same ratio.</div>
+  <div class="warn"><svg class='ic' aria-hidden='true'><use href='#ic-warn'/></svg> All squares are similar, but not all rectangles are! Check that <b>every</b> pair of sides has the same ratio.</div>
+<h2><span class="n">1</span> One triangle inside another</h2>
+  <div class="two">
+    <div class="card we"><svg viewBox="-10 0 330 220" class="fig" style="max-width:320px">
+ <polygon points="160,15 20,200 300,200" fill="#e6edeb" stroke="#1c2140" stroke-width="2.5" stroke-linejoin="round"/>
+ <line x1="104" y1="89" x2="216" y2="89" stroke="#e8590c" stroke-width="2.5"/>
+ <text x="152" y="11" font-family="Times New Roman, Times, serif" font-style="italic" font-size="22" fill="#1c2140">A</text><text x="6" y="214" font-family="Times New Roman, Times, serif" font-style="italic" font-size="22" fill="#1c2140">B</text><text x="302" y="214" font-family="Times New Roman, Times, serif" font-style="italic" font-size="22" fill="#1c2140">C</text><text x="86" y="92" font-family="Times New Roman, Times, serif" font-style="italic" font-size="22" fill="#1c2140">D</text><text x="220" y="92" font-family="Times New Roman, Times, serif" font-style="italic" font-size="22" fill="#1c2140">E</text>
+ <text x="122" y="58" text-anchor="end" font-size="20" fill="#5d6585" font-family="system-ui, sans-serif">6 cm</text><text x="52" y="152" text-anchor="end" font-size="20" fill="#5d6585" font-family="system-ui, sans-serif">9 cm</text><text x="144" y="84" font-size="20" fill="#5d6585" font-family="system-ui, sans-serif">8 cm</text><text x="150" y="216" font-size="20" fill="#5d6585" font-family="system-ui, sans-serif"><tspan font-family="Times New Roman, Times, serif" font-style="italic">x</tspan> cm</text>
+</svg></div>
+    <div class="card we"><span class="lbl">Example</span><p class="q"><i class="m">DE</i> is parallel to <i class="m">BC</i>, so △<i class="m">ADE</i> is similar to △<i class="m">ABC</i>. <i class="m">AD</i> = 6 cm, <i class="m">DB</i> = 9 cm and <i class="m">DE</i> = 8 cm. Find <i class="m">x</i>.</p>
+      <div class="math"><i>AB</i> = 6 + 9 = 15 cm<br>Scale factor = <span class="frac"><span><i class="m">AB</i></span><span><i class="m">AD</i></span></span> = <span class="frac"><span>15</span><span>6</span></span> = 2.5<br><i>x</i> = 8 × 2.5 = 20</div>
+      <p class="cap">Compare whole side with whole side: use <i class="m">AB</i> = 15 cm, not <i class="m">DB</i> = 9 cm.</p></div>
+  </div>
+  <h2><span class="n">2</span> Real-life problem</h2>
+  <div class="card we"><svg viewBox="0 0 470 200" class="fig" style="max-width:470px">
+ <line x1="20" y1="170" x2="440" y2="170" stroke="#5d6585" stroke-width="2" stroke-dasharray="6 5"/>
+ <line x1="20" y1="170" x2="440" y2="30" stroke="#e8590c" stroke-width="2.5"/>
+ <line x1="110" y1="190" x2="110" y2="140" stroke="#0a6b55" stroke-width="5" stroke-linecap="round"/>
+ <rect x="424" y="30" width="32" height="160" fill="#e6edeb" stroke="#1c2140" stroke-width="2"/>
+ <circle cx="20" cy="170" r="6" fill="#1c2140"/>
+ <text x="10" y="194" font-size="20" fill="#5d6585" font-family="system-ui, sans-serif">eye</text><text x="118" y="152" font-size="20" fill="#5d6585" font-family="system-ui, sans-serif">6 m</text><text x="370" y="110" font-size="20" fill="#5d6585" font-family="system-ui, sans-serif">? m</text>
+ <text x="46" y="188" font-size="20" fill="#5d6585" font-family="system-ui, sans-serif">40 m</text><text x="250" y="188" font-size="20" fill="#5d6585" font-family="system-ui, sans-serif">360 m</text><text x="414" y="22" font-size="20" fill="#5d6585" font-family="system-ui, sans-serif">tower</text><text x="88" y="130" font-size="20" fill="#5d6585" font-family="system-ui, sans-serif">tree</text>
+ <line x1="440" y1="34" x2="440" y2="166" stroke="#1c2140" stroke-width="1.5" stroke-dasharray="3 3"/>
+</svg><p class="cap" style="text-align:center">Not drawn to scale. The dashed line is Raj's eye level.</p><span class="lbl">Example</span><p class="q">Raj stands 40 m from a tree. The top of the tree is 6 m above his eye level. A tower stands 360 m behind the tree, and his line of sight just passes over the treetop to the top of the tower. How far is the top of the tower above his eye level?</p>
+    <div class="math">The two right-angled triangles are similar.<br>Distance to tower = 40 + 360 = 400 m<br>Scale factor = <span class="frac"><span>400</span><span>40</span></span> = 10<br>Height above eye level = 6 × 10 = 60 m</div></div>
+  <div class="tip"><svg class='ic' aria-hidden='true'><use href='#ic-bulb'/></svg> Write the pairs first: "<i class="m">AD</i> corresponds to <i class="m">AB</i>, <i class="m">DE</i> corresponds to <i class="m">BC</i>". Then use the scale factor.</div>
+  <h2><span class="n">3</span> Sum it up</h2>
+  <div class="sumup">
+    <div><b class="h">Similar</b>Same shape, maybe a different size.</div>
+    <div><b class="h">Angles</b>All corresponding angles are equal.</div>
+    <div><b class="h">Sides</b>The ratios of all corresponding sides are equal (the scale factor).</div>
+    <div><b class="h">Congruent vs similar</b>Congruent figures are similar figures with scale factor 1.</div>
+  </div>
 
   <h2><span class="n">✓</span> Quick check</h2>
 <div class="check" id="check"></div>
   <div class="no-print" style="display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn ghost" href="notes-8-1.html">← 8.1 Congruent figures</a></div>
 
 </div>
-<script src="../../../assets/js/catalog.js?v=22"></script>
-<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/catalog.js?v=27"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
 <script src="../../../assets/js/notes.js?v=22"></script>
-<script src="../../../assets/js/quiz.js?v=22"></script>
+<script src="../../../assets/js/quiz.js?v=26"></script>
 <script>
 (function () {
 const { R, nz, pick, shuffle, n, money, lin, plain, frac, gcd, lcm, tbl } = QZ;
@@ -46,6 +88,13 @@ QZ.mount(document.getElementById("check"), [
   return { q: `A triangle has sides ${t[0]} cm, ${t[1]} cm and ${t[2]} cm. A similar triangle has its shortest side ${n(k * t[0])} cm. Find its ${which === 2 ? "longest" : "middle"} side.`,
     a: { num: k * t[which], unit: "cm", tol: 0.001 },
     w: `Scale factor = [[${n(k * t[0])}|${t[0]}]] = ${n(k)}<br>${which === 2 ? "Longest" : "Middle"} side = ${n(k)} × ${t[which]} = ${n(k * t[which])} cm` }; },
+() => { let ad, db, de; do { ad = R(2, 8); db = R(2, 12); de = R(3, 10); } while ((de * (ad + db)) % ad !== 0);
+  return { q: `In △{ABC}, {D} is on {AB} and {E} is on {AC}, with {DE} parallel to {BC}. △{ADE} is similar to △{ABC}. {AD} = ${ad} cm, {DB} = ${db} cm and {DE} = ${de} cm. Find {BC}.`, a: { num: de * (ad + db) / ad, unit: "cm" },
+    w: `{AB} = ${ad} + ${db} = ${ad + db} cm<br>{DE} corresponds to {BC}, {AD} corresponds to {AB}.<br>{BC} = ${de} × [[${ad + db}|${ad}]] = ${n(de * (ad + db) / ad)} cm` }; },
+() => { const d1 = R(2, 8) * 5, k = pick([4, 5, 6, 8, 10]), h = R(3, 9), who = pick(["Mei", "Hakim", "Sara"]);
+  return { q: `${who} stands ${d1} m from a pole. The top of the pole is ${h} m above ${who}'s eye level. A building stands ${d1 * (k - 1)} m behind the pole, and ${who}'s line of sight just passes over the top of the pole to the top of the building. How far is the top of the building above ${who}'s eye level?`,
+    a: { num: h * k, unit: "m" },
+    w: `Distance to building = ${d1} + ${d1 * (k - 1)} = ${d1 * k} m<br>Scale factor = [[${d1 * k}|${d1}]] = ${k}<br>Height = ${h} × ${k} = ${h * k} m` }; },
 ]);
 })();
 </script>
