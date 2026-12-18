@@ -245,12 +245,12 @@ window.SITE = {
       path: "sec2/g1/ch02-algebraic-expressions/algebra-discs.html"
     },
     {
-      id: "s2g1-term-merge",
+      id: "s2g1-term-trail",
       level: "sec2", course: "g1", chapter: 2, section: "2.1",
       type: "game", stages: ["You do", "Reinforce"],
-      title: "Term Merge",
-      blurb: "Drop algebra tiles. Like terms merge, opposites vanish. Fill the orders before the board fills up.",
-      path: "sec2/g1/ch02-algebraic-expressions/term-merge.html",
+      title: "Term Trail",
+      blurb: "Run the trail and steer into the lane with the right answer. Like terms and brackets.",
+      path: "sec2/g1/ch02-algebraic-expressions/term-trail.html",
       minutes: 10
     },
     {

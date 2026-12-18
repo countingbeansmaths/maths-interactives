@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Term Trail</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/game.css?v=22">
+<style>
+  .trail { position: relative; border-radius: 22px; overflow: hidden; box-shadow: var(--shadow); background: #8fd3ff; max-width: 1100px; margin: 0 auto; user-select: none; -webkit-user-select: none; touch-action: none; }
+  .trail canvas { display: block; width: 100%; }
+  .hudT { position: absolute; inset: 0; pointer-events: none; }
+  .hudT .tl { position: absolute; left: 12px; top: 12px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .hudT .tr { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+  .hudT .row { display: flex; gap: 6px; align-items: center; }
+  .hb { background: rgba(20,26,58,.74); color: #fff; border-radius: 14px; padding: 6px 12px; font-weight: 900; font-size: 20px; line-height: 1.1; backdrop-filter: blur(4px); }
+  .hb small { display: block; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; opacity: .75; font-weight: 800; }
+  .dots { display: flex; gap: 4px; margin-top: 4px; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.3); display: block; }
+  .dots i.b { border-radius: 2px; transform: rotate(45deg); }
+  .dots i.ok { background: #51cf66; } .dots i.no { background: #ff8787; } .dots i.now { background: #ffd43b; box-shadow: 0 0 0 2px rgba(255,212,59,.45); }
+  .fxs { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+  .fxs span { background: rgba(255,255,255,.92); color: var(--ink); border-radius: 10px; padding: 3px 10px; font-weight: 900; font-size: 14px; }
+  .pbtn { pointer-events: auto; width: 44px; height: 44px; border-radius: 14px; border: 0; background: rgba(20,26,58,.74); color: #fff; font-size: 20px; cursor: pointer; }
+  .qban { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: min(560px, calc(100% - 340px)); min-width: 260px; background: rgba(255,255,255,.95); border-radius: 16px; padding: 7px 16px 10px; box-shadow: 0 6px 20px rgba(0,0,0,.18); text-align: center; transition: background .2s; }
+  .qban .meta { font-size: 12px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .qban .qq { font-size: 23px; font-weight: 800; margin-top: 2px; line-height: 1.3; }
+  .qban .qq .mx { font-size: 1.12em; }
+  .qban.boss { background: linear-gradient(#fffbe6, #ffe58a); }
+  .qban.boss .meta { color: #a06200; }
+  .qban[hidden] { display: none; }
+  .chips { position: absolute; left: 0; right: 0; bottom: 12px; height: 0; }
+  .chip { position: absolute; bottom: 0; transform: translateX(-50%); pointer-events: auto; min-width: 96px; max-width: 32%; padding: 6px 12px 8px; border-radius: 16px; background: rgba(255,255,255,.96); border: 4px solid #ccc; text-align: center; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,.22); transition: transform .15s, box-shadow .15s; font: inherit; color: var(--ink); }
+  .chip .mx { font-size: 26px; white-space: nowrap; }
+  .chip small { display: block; font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .chip.me { transform: translateX(-50%) translateY(-8px) scale(1.07); box-shadow: 0 0 0 5px rgba(255,255,255,.75), 0 10px 20px rgba(0,0,0,.28); }
+  .chips[hidden] { display: none; }
+  .msgT { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); font-size: 64px; font-weight: 900; color: #fff; text-shadow: 0 4px 18px rgba(0,0,0,.45); text-align: center; white-space: nowrap; pointer-events: none; }
+  .msgT small { display: block; font-size: 20px; }
+  .tipT { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); background: rgba(20,26,58,.82); color: #fff; font-weight: 800; font-size: 16px; padding: 6px 14px; border-radius: 12px; white-space: nowrap; transition: opacity .3s; pointer-events: none; }
+  .tipT.off { opacity: 0; }
+  /* question panel */
+  .pit { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(20,26,58,.6); pointer-events: auto; overflow: auto; padding: 12px; }
+  .pit[hidden] { display: none; }
+  .pit .card { width: min(680px, 100%); padding: 16px 22px; text-align: left; margin: auto; }
+  .pit .cp-head { display: flex; align-items: center; gap: 12px; }
+  .pit .cp-head .badge { width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(#ffe066, #f59f00); display: grid; place-items: center; font-size: 24px; font-weight: 900; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.2); flex: none; }
+  .pit .cp-head .badge.no { background: linear-gradient(#ff8787, #e03131); }
+  .pit .cp-head .badge.re { background: linear-gradient(#91a7ff, #4c6ef5); }
+  .pit .cp-head h2 { margin: 0; font-size: 21px; }
+  .pit .cp-head small { color: var(--muted); font-weight: 800; }
+  .pit .qtext { font-size: 21px; line-height: 1.45; margin: 12px 0 6px; }
+  .pit .qtext .mx { font-size: 1.12em; }
+  .pit .ranthru { font-size: 18px; font-weight: 800; margin: 4px 0; }
+  .pit .ranthru .mx { font-size: 1.2em; font-weight: 400; background: var(--bad-soft); border-radius: 8px; padding: 0 8px; }
+  .pit .ans { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .pit .ans .tpl { font-size: 26px; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .pit .ans input { width: 230px; font-family: "Times New Roman", Times, serif; font-style: italic; font-size: 25px; padding: 6px 10px; border: 3px solid var(--line); border-radius: 12px; text-align: center; }
+  .pit .ans input::placeholder { font-style: normal; font-family: var(--font, sans-serif); font-size: 16px; color: #adb5bd; }
+  .pit .ans input:focus { outline: none; border-color: #7c8cf8; }
+  .pit .ans input.wrong { border-color: var(--bad); background: var(--bad-soft); animation: shake .35s; }
+  .pit .ans input.right { border-color: var(--good); background: var(--good-soft); }
+  .pit .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .pit .choices button { border: 3px solid var(--line); background: #fff; border-radius: 12px; padding: 10px; font: inherit; font-size: 20px; cursor: pointer; }
+  .pit .choices button .mx { font-size: 1.2em; }
+  .pit .choices .right { border-color: var(--good); background: var(--good-soft); } .pit .choices .wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .pit .line { font-family: "Times New Roman", Times, serif; font-size: 20px; }
+  .pit .hint { margin-top: 10px; background: #fff9db; border: 2px solid #ffe066; border-radius: 12px; padding: 8px 12px; font-size: 17px; }
+  .pit .hint b.t { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #e67700; }
+  .pit .tries { font-size: 14px; font-weight: 800; color: var(--muted); margin-top: 6px; }
+  .pit .explain .how { margin-top: 8px; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+  .pit .explain .how b.t { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #5c6bc0; margin-top: 6px; }
+  .pit .explain .ansline { margin-top: 8px; font-size: 18px; font-weight: 800; }
+  .pit .explain .ansline .mx { font-weight: 400; font-size: 1.15em; }
+  .pit .cp-next { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  .pit .diag { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 6px; }
+  .pit .diag li { display: flex; gap: 10px; align-items: flex-start; background: #fff; border-radius: 12px; padding: 8px 12px; font-size: 17px; line-height: 1.45; border: 2px solid var(--line); }
+  .pit .diag li > span { font-weight: 900; font-size: 18px; flex: none; }
+  .pit .diag li.ok { border-color: #b2e5c6; } .pit .diag li.ok > span { color: var(--good); }
+  .pit .diag li.no { border-color: #f5b8c1; } .pit .diag li.no > span { color: var(--bad); }
+  .pit .diag .mx { font-size: 1.1em; }
+  .pit .steps-btn { margin-top: 10px; font-size: 15px; padding: 8px 14px; }
+  .pit .teacher { margin-top: 8px; font-weight: 800; }
+  .pups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .pups button { border: 3px solid var(--line); background: #fff; border-radius: 14px; padding: 10px 6px; font: inherit; cursor: pointer; text-align: center; transition: transform .12s, border-color .12s; }
+  .pups button:hover { transform: translateY(-3px); border-color: #ffd43b; }
+  .pups button .i { font-size: 34px; display: block; line-height: 1.1; }
+  .pups button b { display: block; font-size: 16px; }
+  .pups button small, .pups button em { display: block; font-size: 12px; color: var(--muted); font-weight: 700; line-height: 1.3; margin-top: 2px; font-style: normal; }
+  .pups button.rested { opacity: .5; filter: grayscale(1); cursor: not-allowed; background: #f1f3f5; }
+  .pups button.rested:hover { transform: none; border-color: var(--line); }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  /* below the trail */
+  .below { display: flex; gap: 12px; margin: 10px auto 0; max-width: 1100px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .keys { color: var(--muted); font-size: 15px; }
+  .touchT { display: none; gap: 10px; justify-content: center; margin: 10px auto 0; max-width: 1100px; }
+  .touchT.on { display: flex; }
+  .touchT button { width: 84px; height: 66px; border-radius: 18px; border: 0; background: #e9ecf8; box-shadow: 0 3px 0 #c4c8e4; font-size: 26px; font-weight: 900; touch-action: manipulation; }
+  /* report */
+  .rep { text-align: left; max-width: 860px; margin: 14px auto 0; display: grid; gap: 14px; }
+  .rep .muted { color: var(--muted); font-size: 15px; }
+  .rep-top { background: #fff; border-radius: 16px; padding: 12px 16px; box-shadow: var(--shadow); font-size: 17px; }
+  .rep-sec { background: #fff; border-radius: 16px; padding: 12px 16px 16px; box-shadow: var(--shadow); border-top: 6px solid var(--good); }
+  .rep-sec.afi { border-top-color: #f59f00; }
+  .rep-sec h3 { margin: 4px 0 10px; font-size: 20px; }
+  .rep .chips2 { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rep .chip2 { background: var(--good-soft); border-radius: 999px; padding: 6px 14px; font-size: 15px; }
+  .afi-card { border: 2px solid #ffe8a3; background: #fffbea; border-radius: 14px; padding: 10px 14px; margin-top: 10px; }
+  .afi-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 17px; }
+  .afi-head span { color: var(--muted); font-weight: 800; font-size: 14px; }
+  .afi-status { font-size: 14px; font-weight: 800; color: #8a6100; margin: 2px 0 6px; }
+  .afi-row { margin-top: 6px; font-size: 16px; } .afi-row > b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #e67700; }
+  .afi-row ul { margin: 2px 0 0; padding-left: 20px; }
+  .afi-card details { margin-top: 8px; } .afi-card summary { cursor: pointer; font-weight: 800; color: #5c6bc0; }
+  .afi-ex { background: #fff; border-radius: 10px; padding: 8px 12px; margin-top: 6px; display: grid; gap: 4px; }
+  .afi-ex .line { font-family: "Times New Roman", Times, serif; font-size: 18px; }
+  @media (max-width: 760px) {
+    .qban { top: 64px; width: calc(100% - 20px); min-width: 0; padding: 5px 10px 7px; }
+    .qban .qq { font-size: 18px; }
+    .hb { font-size: 15px; padding: 4px 9px; }
+    .dots { gap: 3px; } .dots i { width: 6px; height: 6px; }
+    .chip { min-width: 0; max-width: none; padding: 4px 4px 6px; border-width: 3px; }
+    .chip.me { transform: translateX(-50%) translateY(-6px); }
+    .chip .mx { font-size: 18px; } .chip small { font-size: 9px; }
+    .msgT { font-size: 40px; }
+    .pit .choices { grid-template-columns: 1fr; }
+    .pit .qtext { font-size: 18px; }
+    .pit .ans input { width: 180px; }
+    .pups { grid-template-columns: 1fr; }
+    .tipT { font-size: 13px; bottom: 96px; }
+  }
+</style>
+</head>
+<body data-item="s2g1-term-trail" data-root="../../../">
+<div class="gwrap">
+
+  <section class="screen" id="scrStart">
+    <div class="start-hero">
+      <h1>🦊 Term Trail</h1>
+      <p>Run the trail with Kit the fox! Each gate asks an algebra question, and each of the <b>3 lanes</b> has an answer on it. <b>Steer into the lane with the right answer.</b> Jump the logs, dodge the rocks and collect gems. Every 4th gate is a <b>⭐ Boss gate</b>, where you type the full answer. Run through a wrong gate and you'll see exactly what went wrong, then try a similar question.</p>
+      <a class="sq-link" id="sqLink" href="../../../squishies.html"></a>
+    </div>
+    <div class="pick-title">1. Choose your pace</div>
+    <div class="opts" id="modeOpts"></div>
+    <div class="pick-title">2. Choose a trail</div>
+    <div class="opts" id="levelOpts"></div>
+    <div class="go-row"><button class="btn big game" id="goBtn">Start running ▶</button></div>
+  </section>
+
+  <section class="screen" id="scrPlay" hidden>
+    <div class="trail" id="trail">
+      <canvas id="cv"></canvas>
+      <div class="hudT">
+        <div class="tl"><div class="hb"><small>Gate</small><span id="hGate">1 / 12</span><div class="dots" id="hDots"></div></div></div>
+        <div class="tr"><div class="row"><div class="hb"><small>Gems</small>💎 <span id="hGems">0</span></div><div class="hb"><small>Streak</small>🔥 <span id="hStreak">0</span></div><button class="pbtn" id="pauseBtn" title="Pause (P)">⏸</button></div><div class="fxs" id="hFx"></div></div>
+        <div class="qban" id="qban"><div class="meta" id="qMeta"></div><div class="qq" id="qText"></div></div>
+        <div class="chips" id="chips"></div>
+        <div class="tipT off" id="tip"></div>
+        <div class="msgT" id="msgT"></div>
+        <div class="pit" id="pit" hidden></div>
+      </div>
+    </div>
+    <div class="touchT" id="touchT"><button data-k="left" aria-label="Move left">◀</button><button data-k="jump" aria-label="Jump">⤒</button><button data-k="right" aria-label="Move right">▶</button></div>
+    <div class="below"><div class="keys">Change lane <b>← →</b> · Jump <b>↑</b> or <b>Space</b> · Pause <b>P</b> · You can also tap an answer card to run into its lane.</div><button class="btn ghost" id="quitBtn">End run</button></div>
+  </section>
+
+  <section class="screen end" id="scrEnd" hidden>
+    <h1 id="endTitle"></h1>
+    <div id="endStats"></div>
+    <div class="end-btns"><button class="btn big game" id="againBtn">Run again</button><button class="btn big ghost" id="menuBtn">Change trail</button></div>
+    <div id="reviewWrap"></div>
+  </section>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=22"></script>
+<script src="../../../assets/js/common.js?v=22"></script>
+<script src="../../../assets/js/squishies.js?v=22"></script>
+<script src="../../../assets/js/gamekit.js?v=22"></script>
+<script>
+(function () {
+const R = MI.rand, pick = MI.pick, shuffle = MI.shuffle;
+const $ = (id) => document.getElementById(id);
+
+/* =====================================================================
+   QUESTIONS: Ch 2.1 like terms, 2.2 brackets.
+   Every expression question carries `checks`: for each term of the answer,
+   the right coefficient, how to get it, and the classic slips (value + message).
+   The wrong lanes are built FROM those slips, so every wrong gate maps to a
+   real mistake, and the feedback engine can say exactly what went wrong.
+   ===================================================================== */
+const MINUS = "−";
+const V = (l) => `<i class="m">${l}</i>`;
+const M = (s) => `<span class="mx">${s}</span>`;
+const steps = (lines) => lines.map((l) => `<div class="line">${l}</div>`).join("");
+const sgnNum = (n) => (n < 0 ? MINUS + Math.abs(n) : String(n));
+const sgn = (n) => (n < 0 ? MINUS : "+");
+const nz = (a, b, bad = [0]) => { let v; do v = R(a, b); while (bad.includes(v)); return v; };
+const vars = (v) => v.split("").map(V).join("");
+function term(c, v) {
+  if (!v) return sgnNum(c);
+  return (c === 1 ? "" : c === -1 ? MINUS : sgnNum(c)) + vars(v);
+}
+function ex(ts) {
+  let s = "";
+  ts.filter(([c]) => c !== 0).forEach(([c, v], k) => {
+    const t = term(Math.abs(c), v);
+    s += k === 0 ? (c < 0 ? MINUS + t : t) : ` ${sgn(c)} ${t}`;
+  });
+  return s || "0";
+}
+const outer = (a) => (a === 1 ? "" : a === -1 ? MINUS : sgnNum(a));
+const br = (n) => (n < 0 ? `(${sgnNum(n)})` : String(n));
+const brT = (c, v) => (c < 0 ? `(${term(c, v)})` : term(c, v));
+const plusT = (c, v) => (c > 0 ? "+" : "") + term(c, v);
+const signRule = (a, c) => (a < 0 && c < 0 ? "Negative × negative = positive." : a < 0 || c < 0 ? "Negative × positive = negative." : "Positive × positive = positive.");
+const VARS = ["x", "y", "a", "p", "m", "k", "n", "t"];
+const PAIRS = [["x", "y"], ["a", "b"], ["p", "q"], ["m", "n"], ["h", "k"]];
+const want = (ts) => { const o = {}; ts.forEach(([c, v]) => (o[v] = (o[v] || 0) + c)); return o; };
+
+/* read a typed expression into { variable: coefficient, "": constant }; null if it can't be read */
+function parseLin(raw) {
+  const s = raw.replace(/[−–—]/g, "-").replace(/\s+/g, "").replace(/[*×·]/g, "").toLowerCase();
+  if (!s) return null;
+  if (/[()]/.test(s)) return { err: "Expand fully: your answer should have no brackets." };
+  const re = /([+-])?(\d+)?([a-z]?)/y, out = {}; let pos = 0, first = true, dup = false;
+  while (pos < s.length) {
+    re.lastIndex = pos; const m = re.exec(s);
+    if (!m || !m[0] || (!m[2] && !m[3]) || (!first && !m[1])) return null;
+    if (m[3] && /[a-z]/.test(s[pos + m[0].length] || "")) return null;
+    const c = (m[1] === "-" ? -1 : 1) * (m[2] ? +m[2] : 1);
+    if (m[3] in out) dup = true;
+    out[m[3]] = (out[m[3]] || 0) + c; pos += m[0].length; first = false;
+  }
+  if (dup) return { err: "Simplify: collect the like terms in your answer into one term each." };
+  return out;
+}
+const sameLin = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].every((k) => (a[k] || 0) === (b[k] || 0));
+const linStr = (w) => Object.entries(w).filter(([, c]) => c).map(([v, c]) => (c < 0 ? "-" : "+") + (Math.abs(c) === 1 && v ? "" : Math.abs(c)) + v).join("").replace(/^\+/, "");
+const fmtTyped = (raw) => raw.replace(/[<>&*×·]/g, "").replace(/\s+/g, "").replace(/[−–—]/g, "-").replace(/([+-])/g, " $1 ").trim().replace(/^- /, "-").replace(/-/g, MINUS).replace(/[a-zA-Z]/g, (l) => V(l.toLowerCase()));
+
+/* FEEDBACK ENGINE
+   Layer 1: does a wrong term match a known mistake? Say exactly what went wrong.
+   Layer 2: otherwise check term by term: what is right, what is wrong, and the correct working.
+   Layer 3: (in the panel) the key idea and full steps sit behind "Show me the steps". */
+function diagnose(got, checks) {
+  const name = (k) => (k ? `${V(k)}-term` : "number term");
+  const nzT = Object.entries(got).filter(([, c]) => c !== 0), keys = checks.map((c) => c.key);
+  const sum = checks.reduce((t, c) => t + c.right, 0);
+  if (checks.length > 1 && nzT.length === 1 && nzT[0][1] === sum && keys.includes(nzT[0][0]) && !checks.some((c) => c.key === nzT[0][0] && c.right === sum)) {
+    const parts = checks.map((c) => M(term(c.right, c.key))).join(" and ");
+    return [{ ok: false, msg: `${parts} are <u>not</u> like terms, so they can't be combined into ${M(term(sum, nzT[0][0]))}. The answer has ${checks.length} terms.` }];
+  }
+  const lines = [];
+  checks.forEach((c) => {
+    const g = got[c.key] || 0;
+    if (g === c.right) return lines.push({ ok: true, msg: `Your ${name(c.key)} ${M(term(g, c.key))} is right.` });
+    const slip = c.slips.find((x) => x.val === g && x.val !== c.right);
+    if (slip) return lines.push({ ok: false, msg: slip.msg });
+    if (!g) return lines.push({ ok: false, msg: `The answer is missing the ${name(c.key)}: ${M(c.how)}.` });
+    lines.push({ ok: false, msg: `Check the ${name(c.key)}: ${M(c.how)}, not ${M(term(g, c.key))}.` });
+  });
+  nzT.filter(([k]) => !keys.includes(k)).forEach(([k, c]) => lines.push({ ok: false, msg: k ? `There is no ${V(k)}-term in this answer. Where did ${M(term(c, k))} come from?` : `There is no number term in this answer. Where did ${M(sgnNum(c))} come from?` }));
+  return lines;
+}
+
+/* checks for "collect like terms": one per letter (in order), numbers last */
+function likeChecks(terms) {
+  const order = [], by = {};
+  terms.forEach(([c, v]) => { if (!(v in by)) { by[v] = []; order.push(v); } by[v].push(c); });
+  const keys = order.filter((k) => k).concat(order.includes("") ? [""] : []);
+  return keys.map((k) => {
+    const cs = by[k], right = cs.reduce((a, b) => a + b, 0);
+    const how = `${ex(cs.map((c) => [c, k]))} = ${term(right, k)}`, nm = k ? `${V(k)}-term` : "number";
+    const slips = [], add = (val, msg) => { if (val !== right && !slips.some((s) => s.val === val)) slips.push({ val, msg }); };
+    cs.forEach((c) => { if (c < 0 && cs.length > 1) add(right - 2 * c, `Keep the sign in front of each term: it is ${M(term(c, k))}, not ${M(plusT(-c, k))}. So ${M(how)}.`); });
+    if (k) cs.forEach((c) => { if (Math.abs(c) === 1) add(right - c, `${M(term(c, k))} is the same as ${M(sgnNum(c) + vars(k))}, so count it as ${M(sgnNum(c))}: ${M(how)}.`); });
+    if (cs.some((c) => c < 0)) add(cs.reduce((a, c) => a + Math.abs(c), 0), `Watch the minus signs. Each term keeps the sign in front of it: ${M(how)}.`);
+    if (cs.length > 1) add(cs[0], `There is more than one ${nm} to collect: ${M(how)}.`);
+    return { key: k, right, how, slips };
+  });
+}
+function likeQ(kind, terms) {
+  const lhs = ex(terms), checks = likeChecks(terms), keys = checks.map((c) => c.key);
+  const grouped = keys.flatMap((k) => terms.filter((t) => t[1] === k)), rts = checks.map((c) => [c.right, c.key]);
+  const names = keys.map((k) => (k ? `${V(k)}-terms` : "numbers"));
+  return { kind, q: `Simplify ${M(lhs)}`, tpl: `${lhs} = {box}`, checks, want: want(rts), full: ex(rts),
+    hint: `Group the like terms, keeping the sign in front of each one, then add their coefficients.${keys.length > 1 ? ` ${names.slice(0, -1).join(", ")} and ${names.at(-1)} are unlike terms, so they stay separate.` : ""}`,
+    work: steps([lhs, `= ${ex(grouped)}`, `= <b>${ex(rts)}</b>`]) };
+}
+/* expand a × (terms in order); the answer keeps the bracket's order */
+function expandQ(a, ins, neg) {
+  const inside = ex(ins), lhs = `${outer(a)}(${inside})`, out = ins.map(([c, v]) => [a * c, v]), rhs = ex(out);
+  return { kind: "Expanding brackets", q: `Expand ${M(lhs)}`, tpl: `${lhs} = {box}`, want: want(out), full: rhs,
+    hint: neg && a === -1 ? `${M(`${MINUS}(…)`)} means ${M(`${MINUS}1 ×`)} each term, so <u>every</u> sign inside changes.` : `Multiply ${M(sgnNum(a))} by <u>each</u> term in the bracket, signs included.`,
+    work: steps([`${lhs}`, `= ${ins.map(([c, v]) => `${br(a)} × ${brT(c, v)}`).join(" + ")}`, `= <b>${rhs}</b>`]),
+    checks: ins.map(([c, v]) => {
+      const how = `${br(a)} × ${brT(c, v)} = ${term(a * c, v)}`, slips = [];
+      if (a === -1) slips.push({ val: c, msg: `A minus sign in front of a bracket changes <u>every</u> sign inside it: ${M(how)}.` });
+      if (v && Math.abs(c) !== 1 && a + c !== a * c) slips.push({ val: a + c, msg: `You added ${M(sgnNum(a))} and ${M(sgnNum(c))}. Multiply instead: ${M(how)}.` });
+      slips.push({ val: c, msg: `Did you multiply ${M(term(c, v))} by ${M(sgnNum(a))}? ${M(how)}.` });
+      slips.push({ val: -a * c, msg: `Check the sign: ${M(how)}, not ${M(plusT(-a * c, v))}. ${signRule(a, c)}` });
+      return { key: v, right: a * c, how, slips };
+    }) };
+}
+const GEN = {
+  /* 2.1: one letter and numbers, e.g. 5x + 3 − 2x + 4 */
+  likeOne() {
+    const v = pick(VARS); let a, b, c, d, sx, sk;
+    do { a = R(2, 9); b = Math.random() < .25 ? pick([1, -1]) : nz(-8, 8); c = R(1, 9); d = nz(-9, 9); sx = a + b; sk = c + d; } while (sx === 0 || sk === 0);
+    const shape = R(1, 3);
+    const terms = shape === 1 ? [[a, v], [c, ""], [b, v], [d, ""]] : shape === 2 ? [[c, ""], [a, v], [d, ""], [b, v]] : [[a, v], [d, ""], [b, v], [c, ""]];
+    return likeQ("Collecting like terms", terms);
+  },
+  /* 2.1: two letters, e.g. 4a − 3b − a + 5b */
+  likeTwo() {
+    const [u, w] = pick(PAIRS); let a, b, c, d, s, t;
+    do { a = R(2, 8); b = nz(-7, 7); c = Math.random() < .25 ? pick([1, -1]) : nz(-7, 7); d = nz(-7, 7); s = a + c; t = b + d; } while (s === 0 || t === 0);
+    const terms = Math.random() < .5 ? [[a, u], [b, w], [c, u], [d, w]] : [[a, u], [b, w], [d, w], [c, u]];
+    return likeQ("Collecting like terms", terms);
+  },
+  /* 2.1: which term is a like term? (each wrong card names its own mistake) */
+  likeWhich() {
+    const [u, w] = pick(PAIRS), two = Math.random() < .4, c = R(2, 9), k = pick([-1, 2, 3, -4, 5, -6, 7].filter((n) => n !== c));
+    const tv = two ? u + w : u, target = term(c, tv), rv = two ? w + u : u;
+    const wrongs = two
+      ? [{ ts: [[c, u]], msg: `${M(term(c, u))} has only the letter ${V(u)}, but ${M(target)} has ${vars(u + w)}. Like terms must have exactly the same letters.` },
+         { ts: [[c, w]], msg: `${M(term(c, w))} has only the letter ${V(w)}, but ${M(target)} has ${vars(u + w)}. Like terms must have exactly the same letters.` },
+         { ts: [[c, ""]], msg: `${M(String(c))} is a number with no letter, so it is not a like term of ${M(target)}. The same number in front doesn't help.` }]
+      : [{ ts: [[c, w]], msg: `${M(term(c, w))} has the letter ${V(w)}, but ${M(target)} has ${V(u)}. The same number in front doesn't make them like terms: the letters must match.` },
+         { ts: [[c, u + w]], msg: `${M(term(c, u + w))} has the letters ${vars(u + w)}, but ${M(target)} has only ${V(u)}. Like terms must have exactly the same letters.` },
+         { ts: [[c, ""]], msg: `${M(String(c))} is a number with no letter, so it is not a like term of ${M(target)}.` }];
+    const choice = shuffle([{ ts: [[k, rv]], ok: true }, ...shuffle(wrongs).slice(0, 2).map((o) => ({ ...o, ok: false }))]);
+    return { kind: "Spotting like terms", q: `Which is a like term of ${M(target)}?`, choice, full: term(k, rv),
+      hint: `Like terms have exactly the same letters. The number in front doesn't matter${two ? `, and ${vars(w + u)} is the same as ${vars(u + w)}` : ""}.`,
+      work: steps([`${target} has the letters ${vars(tv)}.`, two ? `${vars(w + u)} = ${vars(u + w)}, so <b>${term(k, rv)}</b> is a like term.` : `<b>${term(k, u)}</b> also has just ${V(u)}, so they are like terms.`]) };
+  },
+  /* 2.2: a(bx + c) in its shapes: 3(2x − 5), 2(1 − 3x), 4(−2x + 7) */
+  expand() {
+    const v = pick(VARS), a = nz(-6, 9, [0, 1, -1]), b = nz(-6, 6, [0]), c = nz(-9, 9), shape = R(1, 3);
+    const ins = shape === 1 ? [[Math.abs(b), v], [c, ""]] : shape === 2 ? [[Math.abs(c), ""], [b, v]] : [[b, v], [c, ""]];
+    return expandQ(a, ins);
+  },
+  /* 2.2: a minus sign in front of the bracket */
+  negBracket() {
+    const v = pick(VARS), b = R(1, 6), c = nz(-9, 9), a = pick([-1, -1, -2, -3, -4, -5]);
+    return { ...expandQ(a, Math.random() < .5 ? [[b, v], [c, ""]] : [[Math.abs(c), ""], [-b, v]], true), kind: "Minus sign before a bracket" };
+  },
+  /* 2.2: a(bx + c) + dx  or  a(bx + c) + e */
+  expandPlus() {
+    const v = pick(VARS), a = R(2, 6), b = R(1, 4), c = nz(-9, 9), inside = ex([[b, v], [c, ""]]);
+    const ax = `${a} × ${term(b, v)} = ${term(a * b, v)}`, ac = `${a} × ${br(c)} = ${sgnNum(a * c)}`;
+    if (Math.random() < .5) {
+      let d; do d = nz(-7, 7); while (a * b + d === 0);
+      const lhs = `${a}(${inside}) ${sgn(d)} ${term(Math.abs(d), v)}`, sx = a * b + d, k = a * c, rts = [[sx, v], [k, ""]];
+      const xs = [{ val: b + d, msg: `Multiply ${M(term(b, v))} by ${a} first: ${M(ax)}. Then ${M(`${term(a * b, v)} ${sgn(d)} ${term(Math.abs(d), v)} = ${term(sx, v)}`)}.` },
+        { val: a * b - d, msg: `Keep the sign of ${M(term(d, v))}: ${M(`${term(a * b, v)} ${sgn(d)} ${term(Math.abs(d), v)} = ${term(sx, v)}`)}.` }];
+      if (b > 1) xs.push({ val: a + b + d, msg: `You added ${a} and ${b}. Multiply instead: ${M(ax)}.` });
+      return { kind: "Expand, then collect like terms", q: `Expand and simplify ${M(lhs)}`, tpl: `${lhs} = {box}`, want: want(rts), full: ex(rts),
+        hint: `Expand the bracket first: multiply ${a} by <u>each</u> term inside. Then collect the ${V(v)}-terms.`,
+        work: steps([lhs, `= ${ex([[a * b, v], [a * c, ""], [d, v]])}`, `= ${ex([[a * b, v], [d, v], [a * c, ""]])}`, `= <b>${ex(rts)}</b>`]),
+        checks: [{ key: v, right: sx, how: `${term(a * b, v)} ${sgn(d)} ${term(Math.abs(d), v)} = ${term(sx, v)}`, slips: xs },
+          { key: "", right: k, how: ac, slips: [
+            { val: c, msg: `Did you multiply ${M(sgnNum(c))} by ${a}? ${M(ac)}.` },
+            { val: a + c, msg: `You added ${a} and ${M(sgnNum(c))}. Multiply instead: ${M(ac)}.` },
+            { val: -k, msg: `Check the sign: ${M(ac)}. ${signRule(a, c)}` }] }] };
+    }
+    let e; do e = nz(-9, 9); while (a * c + e === 0);
+    const lhs = `${a}(${inside}) ${sgn(e)} ${Math.abs(e)}`, sx = a * b, k = a * c + e, rts = [[sx, v], [k, ""]];
+    const kHow = `${sgnNum(a * c)} ${sgn(e)} ${Math.abs(e)} = ${sgnNum(k)}`;
+    const xs = [{ val: b, msg: `Did you multiply ${M(term(b, v))} by ${a}? ${M(ax)}.` }];
+    if (b > 1) xs.push({ val: a + b, msg: `You added ${a} and ${b}. Multiply instead: ${M(ax)}.` });
+    return { kind: "Expand, then collect like terms", q: `Expand and simplify ${M(lhs)}`, tpl: `${lhs} = {box}`, want: want(rts), full: ex(rts),
+      hint: `Expand the bracket first: multiply ${a} by <u>each</u> term inside. Then collect the number terms.`,
+      work: steps([lhs, `= ${ex([[a * b, v], [a * c, ""], [e, ""]])}`, `= <b>${ex(rts)}</b>`]),
+      checks: [{ key: v, right: sx, how: ax, slips: xs },
+        { key: "", right: k, how: `${ac}, then ${kHow}`, slips: [
+          { val: c + e, msg: `Multiply ${M(sgnNum(c))} by ${a} first: ${M(ac)}. Then ${M(kHow)}.` },
+          { val: a + c + e, msg: `You added ${a} and ${M(sgnNum(c))}. Multiply instead: ${M(ac)}. Then ${M(kHow)}.` },
+          { val: a * c - e, msg: `Keep the sign of ${M(sgnNum(e))}: ${M(kHow)}.` }] }] };
+  },
+  /* 2.2: a(x + b) + c(x + d) */
+  expandSimplify() {
+    const v = pick(VARS); let a, b, c, d, s, k;
+    do { a = R(2, 5); b = nz(-6, 6); c = nz(-5, 5, [0]); d = nz(-6, 6); s = a + c; k = a * b + c * d; } while ([0, 1, -1].includes(s) || k === 0);
+    const second = Math.abs(c) === 1 ? "" : Math.abs(c);
+    const lhs = `${a}(${ex([[1, v], [b, ""]])}) ${sgn(c)} ${second}(${ex([[1, v], [d, ""]])})`, rts = [[s, v], [k, ""]];
+    return { kind: "Expanding two brackets", q: `Expand and simplify ${M(lhs)}`, tpl: `${lhs} = {box}`, want: want(rts), full: ex(rts),
+      hint: `Expand each bracket first (the second bracket is multiplied by ${M(sgnNum(c))}, sign included), then collect like terms.`,
+      work: steps([`${lhs}`, `= ${ex([[a, v], [a * b, ""], [c, v], [c * d, ""]])}`, `= <b>${ex(rts)}</b>`]),
+      checks: [
+        { key: v, right: s, how: `${term(a, v)} + ${brT(c, v)} = ${term(s, v)}`, slips: [
+          { val: a - c, msg: `The second bracket is multiplied by ${M(sgnNum(c))}, sign included: ${M(`${br(c)} × ${V(v)} = ${term(c, v)}`)}. So ${M(`${term(a, v)} + ${brT(c, v)} = ${term(s, v)}`)}.` },
+          { val: 2, msg: `Multiply the ${V(v)} in <u>each</u> bracket: ${M(`${a} × ${V(v)} = ${term(a, v)}`)} and ${M(`${br(c)} × ${V(v)} = ${term(c, v)}`)}.` }] },
+        { key: "", right: k, how: `${a} × ${br(b)} + ${br(c)} × ${br(d)} = ${sgnNum(k)}`, slips: [
+          { val: a * b - c * d, msg: `Check the sign of ${M(`${br(c)} × ${br(d)}`)}: it is ${M(sgnNum(c * d))}. ${signRule(c, d)} So the number term is ${M(`${sgnNum(a * b)} + ${br(c * d)} = ${sgnNum(k)}`)}.` },
+          { val: a * b + d, msg: `Did you multiply ${M(sgnNum(d))} by ${M(sgnNum(c))}? ${M(`${br(c)} × ${br(d)} = ${sgnNum(c * d)}`)}.` },
+          { val: b + c * d, msg: `Did you multiply ${M(sgnNum(b))} by ${a}? ${M(`${a} × ${br(b)} = ${sgnNum(a * b)}`)}.` },
+          { val: b + d, msg: `Multiply the numbers inside each bracket too: ${M(`${a} × ${br(b)} = ${sgnNum(a * b)}`)} and ${M(`${br(c)} × ${br(d)} = ${sgnNum(c * d)}`)}.` }] }
+      ] };
+  }
+};
+const LEVELS = [
+  { id: 1, name: "Like Terms Trail", desc: "One letter and numbers: collect the like terms (2.1).", pool: ["likeOne", "likeOne", "likeWhich"], boss: ["likeOne"] },
+  { id: 2, name: "Two-Letter Trail", desc: "Two letters: only like terms combine (2.1).", pool: ["likeTwo", "likeTwo", "likeWhich"], boss: ["likeTwo"] },
+  { id: 3, name: "Bracket Trail", desc: "Expand a bracket, minus signs included (2.2).", pool: ["expand", "expand", "negBracket"], boss: ["expand", "negBracket"] },
+  { id: 4, name: "Summit Trail", desc: "Expand, then collect like terms (2.2).", pool: ["expandPlus", "expandPlus", "expandSimplify"], boss: ["expandPlus", "expandSimplify"] },
+  { id: 5, tag: "ALL TRAILS", name: "Grand Trail", desc: "A mix of everything from 2.1 and 2.2.", pool: ["likeOne", "likeTwo", "likeWhich", "expand", "negBracket", "expandPlus"], boss: ["likeTwo", "expand", "expandPlus", "expandSimplify"] }
+];
+
+/* lane answers for an expression question: the right answer and two mistakes built from its slips */
+function lin2ts(lin, keys) { return keys.filter((k) => lin[k]).map((k) => [lin[k], k]).concat(Object.keys(lin).filter((k) => !keys.includes(k) && lin[k]).map((k) => [lin[k], k])); }
+function exprOptions(q) {
+  const keys = q.checks.map((c) => c.key), right = {}; q.checks.forEach((c) => (right[c.key] = c.right));
+  const cands = [];
+  q.checks.forEach((c) => c.slips.forEach((s) => { if (s.val !== c.right) cands.push({ lin: { ...right, [c.key]: s.val }, key: c.key }); }));
+  const vk = keys.filter((k) => k), sum = keys.reduce((t, k) => t + right[k], 0);
+  if (keys.length > 1 && vk.length && sum) cands.push({ lin: { [vk[0]]: sum }, key: "join" });
+  const weak = keys.map((k) => ({ lin: { ...right, [k]: right[k] + pick([1, -1, 2]) }, key: k, weak: true }));
+  const seen = new Set([linStr(right)]), out = [], strong = shuffle(cands);
+  const ok = (c) => { const s = linStr(c.lin); return s && !seen.has(s); };
+  for (const c of strong) {           // two mistakes, preferably about different terms
+    if (out.length >= 2) break;
+    if (!ok(c)) continue;
+    if (out.length === 1 && out[0].key === c.key && strong.some((o) => o.key !== c.key && ok(o))) continue;
+    seen.add(linStr(c.lin)); out.push(c);
+  }
+  for (const c of shuffle(weak)) { if (out.length >= 2) break; if (ok(c)) { seen.add(linStr(c.lin)); out.push(c); } }
+  const mk = (lin, good) => ({ ok: good, lin, ts: lin2ts(lin, keys) });
+  return shuffle([mk(right, true), ...out.map((c) => mk(c.lin, false))]);
+}
+/* a similar question of the same type with new numbers: the easiest of a few tries */
+const plain = (h) => String(h).replace(/<[^>]+>/g, " ");
+function qScore(q) { const t = plain(q.q); return (t.match(/\d+/g) || []).reduce((a, n) => a + Math.min(+n, 60), 0) + 6 * (t.split(MINUS).length - 1); }
+function similarQ(gk, old) {
+  let best = null;
+  for (let k = 0; k < 4; k++) { const c = GEN[gk](); if (plain(c.q) === plain(old.q)) continue; if (!best || qScore(c) < qScore(best)) best = c; }
+  return best || GEN[gk]();
+}
+
+/* =====================================================================
+   THE RUN
+   ===================================================================== */
+const GATES = 12, BOSS = [3, 7, 11], D = 60;        // world units between gates
+const LW = 1.25, CAMH = 2.2, ZN = 2.0, ZP = 3.4, ZFAR = 74;
+const LANE_COL = ["#12b886", "#7950f2", "#f76707"], LANE_SOFT = ["#e6fcf5", "#f3f0ff", "#fff4e6"];
+const PU = {
+  magnet: { ico: "🧲", name: "Magnet", desc: "Pulls in every gem for 12 s" },
+  shield: { ico: "🛡️", name: "Shield", desc: "Bounce off the next log or rock" },
+  slow: { ico: "🐢", name: "Slow-mo", desc: "Extra thinking time at the next gate" }
+};
+const cv = $("cv"), ctx = cv.getContext("2d");
+let st = null, raf = 0, last = 0, W = 960, H = 600, HY = 200, CX = 480, F = 400, FX = 400, DPR = 1, hills = [];
+
+function start(mode, level) {
+  const gates = []; let bag = [], prev = "";
+  for (let i = 0; i < GATES; i++) {
+    const boss = BOSS.includes(i);
+    let gk, q, n = 0;
+    do {
+      if (boss) gk = pick(level.boss); else { if (!bag.length) bag = shuffle(level.pool.slice()); gk = bag.pop(); }
+      q = GEN[gk]();
+    } while (plain(q.q) === prev && n++ < 5);
+    prev = plain(q.q);
+    gates.push({ i, pos: D * (i + 1), boss, gk, q, opts: boss ? null : q.choice ? q.choice : exprOptions(q), done: false, pick: -1, res: null });
+  }
+  st = { mode, level, gates, items: [], dist: 0, v: 0, base: D / (mode === "calm" ? 15 : 11), lane: 1, lx: 0, jy: 0, jv: 0,
+    gems: 0, streak: 0, best: 0, firstTry: 0, log: [], phase: "ready", readyT: 3.2, anim: 0, t: 0, stumble: 0, wob: 0,
+    magnet: 0, shield: false, slowGate: false, lastPicks: [], used: { magnet: 0, shield: 0, slow: 0 }, parts: [], pops: [], flash: null,
+    finish: D * GATES + 26, over: false, tips: { jump: false, lane: false }, hits: 0, paused: false };
+  for (let i = 0; i < GATES; i++) makeItems(i);
+  GK.show("scrPlay");
+  $("touchT").classList.toggle("on", matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0);
+  $("pit").hidden = true; $("pit").innerHTML = "";
+  resize(); paintHud(); paintQ(); say("Get ready!");
+  tip("Steer into the lane with the right answer ← →", 4200);
+  cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(frame);
+}
+/* logs, rocks and gems between gate i−1 and gate i: obstacles early, a clear run-in to the gate */
+function makeItems(i) {
+  const s0 = D * i, calm = st.mode === "calm", taken = [];
+  const nObs = i === 0 ? 1 : calm ? 1 : R(1, 2);
+  for (let k = 0; k < nObs; k++) {
+    const pos = s0 + 14 + k * 13 + R(0, 4);
+    if (Math.random() < .45) { st.items.push({ type: "log", pos, lane: -1 }); taken.push([pos, -1]); }
+    else {
+      const lanes = shuffle([0, 1, 2]).slice(0, Math.random() < .3 && !calm ? 2 : 1);
+      lanes.forEach((l) => { st.items.push({ type: "rock", pos, lane: l }); taken.push([pos, l]); });
+    }
+  }
+  for (let r = 0; r < 2; r++) {
+    const lane = R(0, 2), p0 = s0 + 8 + r * 20 + R(0, 6);
+    for (let g = 0; g < 5; g++) {
+      const pos = p0 + g * 1.6;
+      if (pos > s0 + D - 12) break;
+      if (taken.some(([p, l]) => Math.abs(p - pos) < 2.2 && (l === -1 || l === lane))) continue;
+      st.items.push({ type: "gem", pos, lane });
+    }
+  }
+}
+const nextGate = () => st.gates.find((g) => !g.done);
+const laneIdx = () => Math.max(0, Math.min(2, Math.round(st.lx / LW) + 1));
+
+/* ---------- sizing ---------- */
+function resize() {
+  const fr = $("trail"), w = fr.clientWidth || 960;
+  const ratio = w < 640 ? 1.3 : w < 900 ? .78 : .6;
+  const h = Math.round(Math.max(380, Math.min(w * ratio, innerHeight - (w < 640 ? 170 : 150))));
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); cv.style.height = h + "px";
+  W = w; H = h; HY = Math.round(h * (w < 640 ? .40 : .34)); CX = w / 2;
+  F = (H - HY) * ZN / CAMH; FX = Math.min(F, .3 * W * ZN / LW);
+  let seed = 7; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  hills = [0, 1, 2].map((layer) => { const pts = []; for (let x = -40; x <= W + 40; x += 40) pts.push([x, HY - (layer === 0 ? 70 : layer === 1 ? 42 : 18) * (H / 600) - rnd() * (layer === 0 ? 50 : 26) * (H / 600)]); return pts; });
+  placeChips();
+}
+const proj = (X, z, Y = 0) => ({ x: CX + X * FX / z, y: HY + (CAMH - Y) * F / z, s: FX / z });
+const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+/* ---------- HUD ---------- */
+function paintHud() {
+  const g = nextGate(), n = g ? g.i + 1 : GATES;
+  $("hGate").textContent = `${n} / ${GATES}`;
+  $("hDots").innerHTML = st.gates.map((x) => `<i class="${x.boss ? "b " : ""}${x.res === "ok" ? "ok" : x.res === "no" ? "no" : x === g ? "now" : ""}"></i>`).join("");
+  $("hGems").textContent = st.gems; $("hStreak").textContent = st.streak;
+  const fx = []; if (st.magnet > 0) fx.push(`🧲 ${Math.ceil(st.magnet)} s`); if (st.shield) fx.push("🛡️ Shield on"); if (st.slowGate) fx.push("🐢 Slow-mo");
+  $("hFx").innerHTML = fx.map((f) => `<span>${f}</span>`).join("");
+}
+function paintQ() {
+  const g = nextGate(), ban = $("qban"), chips = $("chips");
+  if (!g) { ban.hidden = true; chips.hidden = true; return; }
+  ban.hidden = false; ban.classList.toggle("boss", g.boss);
+  $("qMeta").textContent = g.boss ? `⭐ Boss gate ${BOSS.indexOf(g.i) + 1} of ${BOSS.length} · get ready to type` : `Gate ${g.i + 1} of ${GATES} · ${g.q.kind}`;
+  $("qText").innerHTML = g.q.q;
+  chips.hidden = g.boss;
+  if (!g.boss) chips.innerHTML = g.opts.map((o, l) => `<button class="chip" data-l="${l}" style="border-color:${LANE_COL[l]};background:${LANE_SOFT[l]}"><small style="color:${LANE_COL[l]}">${["Left", "Middle", "Right"][l]} lane</small>${M(ex(o.ts))}</button>`).join("");
+  placeChips(); markChip();
+}
+function placeChips() {
+  const z = ZN + .9;
+  const narrow = W < 640;
+  document.querySelectorAll("#chips .chip").forEach((b) => {
+    const l = +b.dataset.l;
+    b.style.left = narrow ? (17 + l * 33) + "%" : ((CX + (l - 1) * LW * FX / z) / W * 100) + "%";
+    b.style.width = narrow ? "31%" : "";
+  });
+}
+function markChip() { const l = laneIdx(); document.querySelectorAll("#chips .chip").forEach((b) => b.classList.toggle("me", +b.dataset.l === l)); }
+$("chips").onclick = (e) => { const b = e.target.closest(".chip"); if (b && st && st.phase === "run") { st.lane = +b.dataset.l; MI.sound("pop"); } };
+function tip(text, ms = 2600) { const t = $("tip"); t.textContent = text; t.classList.remove("off"); clearTimeout(tip.t); tip.t = setTimeout(() => t.classList.add("off"), ms); }
+function say(html, ms) { $("msgT").innerHTML = html; clearTimeout(say.t); if (ms) say.t = setTimeout(() => ($("msgT").innerHTML = ""), ms); }
+
+/* ---------- loop ---------- */
+function frame(now) {
+  raf = requestAnimationFrame(frame);
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (!st || st.over) return;
+  update(dt); draw();
+}
+function update(dt) {
+  st.t += dt;
+  st.parts = st.parts.filter((p) => (p.life -= dt) > 0); st.parts.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; });
+  st.pops = st.pops.filter((p) => (p.life -= dt) > 0); st.pops.forEach((p) => (p.y -= 40 * dt));
+  if (st.flash) { st.flash.t -= dt; if (st.flash.t <= 0) st.flash = null; }
+  if (st.phase === "ready") {
+    const before = Math.ceil(st.readyT); st.readyT -= dt; const n = Math.ceil(st.readyT);
+    if (st.readyT <= 0) { st.phase = "run"; st.noCount = false; say("Go!", 600); MI.sound("good"); }
+    else if (!st.noCount && n !== before && n <= 3) { say(String(n)); MI.sound("tick"); }
+    st.anim += dt * .3; return;
+  }
+  if (st.phase !== "run") { st.anim += dt * .2; return; }
+  st.anim += dt;
+  const g = nextGate();
+  let v = st.base * Math.min(1.18, 1 + .016 * st.gates.filter((x) => x.done).length);
+  if (st.slowGate && g && !g.boss) v *= .6;
+  if (st.stumble > 0) { st.stumble -= dt; v *= .45; }
+  if (g && g.boss) { const left = g.pos - 2.4 - st.dist; if (left < 7) v *= Math.max(.18, left / 7); }
+  st.v = v; st.dist += v * dt;
+  // steering and jumping
+  const tx = (st.lane - 1) * LW, oldL = laneIdx();
+  st.lx += (tx - st.lx) * (1 - Math.exp(-dt * 13));
+  if (laneIdx() !== oldL) markChip();
+  if (st.jy > 0 || st.jv > 0) { st.jy += st.jv * dt; st.jv -= 22 * dt; if (st.jy <= 0) { st.jy = 0; st.jv = 0; } }
+  if (st.magnet > 0) { st.magnet -= dt; if (st.magnet <= 0) { st.magnet = 0; paintHud(); } }
+  st.wob = Math.max(0, st.wob - dt);
+  // items
+  const L = laneIdx();
+  st.items.forEach((it) => {
+    if (it.taken) return;
+    const d = it.pos - st.dist;
+    if (it.type === "gem") {
+      if ((st.magnet > 0 && d < 5 && d > -1) || (Math.abs(d) < .55 && it.lane === L)) { it.taken = true; st.gems++; MI.sound("tick"); sparkle(it); $("hGems").textContent = st.gems; }
+      return;
+    }
+    if (Math.abs(d) > .45) return;
+    const hit = it.type === "log" ? st.jy < .42 : it.lane === L && st.jy < .55;
+    if (!hit) return;
+    it.taken = true;
+    if (st.shield) { st.shield = false; paintHud(); MI.sound("pop"); popAt("🛡️ Blocked!", "#4c6ef5"); return; }
+    st.stumble = .7; st.wob = .7; st.hits++; const lost = Math.min(st.gems, 3); st.gems -= lost; $("hGems").textContent = st.gems;
+    MI.sound("bad"); popAt(lost ? `Oof! −${lost} 💎` : "Oof!", "#e03131");
+    if (it.type === "log" && !st.tips.jump) { st.tips.jump = true; tip("Jump over logs: ↑, Space or swipe up"); }
+    if (it.type === "rock" && !st.tips.lane) { st.tips.lane = true; tip("Dodge rocks by changing lane ← →"); }
+  });
+  // gates
+  if (g && !g.boss && st.dist >= g.pos) passGate(g);
+  else if (g && g.boss && st.dist >= g.pos - 2.4) { st.dist = g.pos - 2.4; openBoss(g); }
+  if (!g && st.dist >= st.finish) endRun(false);
+}
+function sparkle(it) {
+  const p = proj((it.lane - 1) * LW, Math.max(ZN, it.pos - st.dist + ZP), .5);
+  for (let k = 0; k < 6; k++) st.parts.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 220, vy: -120 - Math.random() * 160, life: .5, col: k % 2 ? "#66d9e8" : "#fff", r: 3 });
+}
+function popAt(text, col) { const p = proj(st.lx, ZP, 1.7); st.pops.push({ text, x: p.x, y: p.y, life: 1.1, col }); }
+function burst(col, n = 22) {
+  const p = proj(st.lx, ZP, 1);
+  for (let k = 0; k < n; k++) { const a = Math.random() * Math.PI * 2, s = 120 + Math.random() * 260; st.parts.push({ x: p.x, y: p.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 200, life: .8 + Math.random() * .4, col: Array.isArray(col) ? pick(col) : col, r: 3 + Math.random() * 3 }); }
+}
+
+/* ---------- gates ---------- */
+function passGate(g) {
+  const l = laneIdx(), o = g.opts[l];
+  g.done = true; g.pick = l; st.slowGate = false;
+  if (o.ok) {
+    g.res = "ok"; st.firstTry++; st.streak++; st.best = Math.max(st.best, st.streak); st.gems += 10;
+    st.log.push({ q: g.q, ok: true, first: true });
+    MI.sound("good"); burst(["#51cf66", "#ffd43b", "#fff", "#66d9e8"]);
+    st.flash = { col: "rgba(81,207,102,", t: .35 };
+    popAt(`✓ +10 💎`, "#2b8a3e");
+    if (st.streak % 3 === 0) { st.gems += 15; setTimeout(() => say(`🔥 ${st.streak} in a row!<small>+15 bonus gems</small>`, 1300), 250); }
+    paintHud(); paintQ();
+    return;
+  }
+  g.res = "no"; st.streak = 0; st.phase = "panel";
+  MI.sound("bad"); st.flash = { col: "rgba(224,49,49,", t: .45 }; st.wob = .5;
+  paintHud();
+  setTimeout(() => openWrongGate(g, o), 450);
+}
+const head = (badge, cls, title, sub) => `<div class="cp-head"><span class="badge ${cls}">${badge}</span><div><h2>${title}</h2><small>${sub}</small></div></div>`;
+const listHTML = (lines) => `<ul class="diag">${lines.map((l) => `<li class="${l.ok ? "ok" : "no"}"><span>${l.ok ? "✓" : "✗"}</span><div>${l.msg}</div></li>`).join("")}</ul>`;
+const stepsHTML = (q) => `<button class="btn ghost steps-btn" id="cpStepsBtn" type="button">📖 Show me the steps</button>
+  <div class="how" id="cpHow" hidden><div class="hint" style="margin:0"><b class="t">Key idea</b><div>${q.hint}</div></div><b class="t">Steps</b>${q.work}<div class="ansline">Correct answer: <b class="mx">${q.full}</b></div></div>`;
+function wireSteps() { const b = $("cpStepsBtn"); if (b) b.onclick = () => { $("cpHow").hidden = false; b.remove(); }; }
+function panel(html) { const p = $("pit"); p.hidden = false; p.innerHTML = `<div class="card">${html}</div>`; p.scrollTop = 0; }
+
+/* a wrong gate: say exactly what went wrong, then a similar question to get back on the trail */
+function openWrongGate(g, o) {
+  const q = g.q, said = M(ex(o.ts)), lines = q.choice ? [{ ok: false, msg: o.msg }] : diagnose(o.lin, q.checks);
+  st.log.push({ q, ok: false, miss: { said, why: lines.filter((l) => !l.ok).map((l) => l.msg) } });
+  panel(`${head("✗", "no", `Gate ${g.i + 1}: not quite`, q.kind)}
+    <div class="qtext">${q.q}</div>
+    <div class="ranthru">You ran through ${said}</div>
+    <div class="feedback-box bad explain">${listHTML(lines)}${stepsHTML(q)}</div>
+    <div class="cp-next"><span class="tries">Read the feedback, then answer a similar question to get back on the trail.</span><button class="btn big game" id="cpNew">Try a similar one ▶</button></div>`);
+  wireSteps();
+  $("cpNew").onclick = () => ask({ gk: g.gk, old: q, round: 2, gate: g });
+}
+function openBoss(g) {
+  st.phase = "panel"; MI.sound("pop");
+  ask({ gk: g.gk, q: g.q, round: 1, gate: g, boss: true });
+}
+function ask(ctx) {
+  const q = ctx.q || similarQ(ctx.gk, ctx.old);
+  ctx.q = null; st.curQ = q;
+  if (q.choice) askChoice(q, ctx); else askTyped(q, ctx);
+}
+function title(ctx) {
+  if (ctx.boss && ctx.round === 1) return head("⭐", "", `Boss gate ${BOSS.indexOf(ctx.gate.i) + 1}: type the answer`, `${ctx.gate.q.kind} · Type the full answer. Right first time wins a power-up!`);
+  return head("↻", "re", `Your turn${ctx.round > 2 ? " again" : ""}: a similar question`, `New numbers, same idea. Use what you just read. (Try ${ctx.round - 1} of 3)`);
+}
+function askTyped(q, ctx) {
+  panel(`${title(ctx)}<div class="qtext">${q.q}</div>
+    <div class="ans"><span class="mx tpl"><span>${q.tpl.split("{box}")[0]}</span><input id="cpIn" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="your answer" aria-label="Your answer"></span><button class="btn big game" id="cpGo">Check ✓</button></div>
+    <div class="tries" id="cpTries">Type the whole answer, for example 3x − 6 (use the - key for minus).</div><div id="cpFb"></div>`);
+  const inp = $("cpIn");
+  const go = () => {
+    const raw = inp.value, got = parseLin(raw);
+    if (!got) { $("cpTries").textContent = `Type the whole answer, for example 3x ${MINUS} 6.`; inp.focus(); return; }
+    if (got.err) { $("cpTries").textContent = got.err; inp.focus(); return; }
+    inp.disabled = true; $("cpGo").disabled = true;
+    if (sameLin(got, q.want)) { inp.classList.add("right"); return right(q, ctx); }
+    inp.classList.add("wrong");
+    const lines = diagnose(got, q.checks), said = M(fmtTyped(raw));
+    wrong(q, ctx, `<div class="head">Not quite. You wrote ${said}.</div>${listHTML(lines)}`, { said, why: lines.filter((l) => !l.ok).map((l) => l.msg) });
+  };
+  $("cpGo").onclick = go;
+  inp.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") go(); });
+  if (!matchMedia("(pointer: coarse)").matches) setTimeout(() => inp.focus(), 40);
+}
+function askChoice(q, ctx) {
+  panel(`${title(ctx)}<div class="qtext">${q.q}</div>
+    <div class="choices">${q.choice.map((o, k) => `<button data-k="${k}">${M(ex(o.ts))}</button>`).join("")}</div>
+    <div class="tries" id="cpTries">One try. Think before you tap!</div><div id="cpFb"></div>`);
+  document.querySelectorAll(".pit .choices button").forEach((b) => (b.onclick = () => {
+    const o = q.choice[+b.dataset.k];
+    document.querySelectorAll(".pit .choices button").forEach((x, k) => { x.disabled = true; if (q.choice[k].ok) x.classList.add("right"); });
+    if (o.ok) return right(q, ctx);
+    b.classList.add("wrong");
+    const said = M(ex(o.ts));
+    wrong(q, ctx, `<div class="head">Not quite. You chose ${said}.</div>${listHTML([{ ok: false, msg: o.msg }])}`, { said, why: [o.msg] });
+  }));
+}
+function right(q, ctx) {
+  MI.sound("good");
+  const first = ctx.boss && ctx.round === 1, g = ctx.gate, lastGate = g.i === GATES - 1;
+  st.log.push({ q, ok: true, first });
+  if (first) { st.firstTry++; st.streak++; st.best = Math.max(st.best, st.streak); st.gems += 20; g.res = "ok"; }
+  else if (ctx.boss) g.res = "no";
+  $("cpTries").textContent = "";
+  const headTxt = first ? "⭐ Right first time! +20 💎" : "✓ Got it!";
+  if (first && !lastGate) return choosePower(q, headTxt, g);
+  $("cpFb").innerHTML = `<div class="feedback-box good"><div class="head">${headTxt}</div>${q.work}</div>
+    <div class="cp-next"><button class="btn big game" id="cpOn">${lastGate ? "Run to the finish ▶" : "Back to the trail ▶"}</button></div>`;
+  $("cpOn").onclick = () => resume(g);
+  setTimeout(() => $("cpOn") && $("cpOn").focus(), 40);
+}
+function wrong(q, ctx, headHTML, miss) {
+  MI.sound("bad");
+  const g = ctx.gate, more = ctx.round < 4;
+  if (ctx.boss && ctx.round === 1) { st.streak = 0; g.res = "no"; paintHud(); }
+  $("cpTries").textContent = "";
+  $("cpFb").innerHTML = `<div class="feedback-box bad explain">${headHTML}${stepsHTML(q)}
+      ${more ? "" : `<div class="teacher">🙋 Put your hand up and ask your teacher about this one. You can carry on running.</div>`}</div>
+    <div class="cp-next">${more ? `<span class="tries">Read the feedback, then try one like it with new numbers.</span><button class="btn big game" id="cpNew">Try a similar one ▶</button>` : `<button class="btn big game" id="cpOn">Back to the trail ▶</button>`}</div>`;
+  wireSteps();
+  if (more) $("cpNew").onclick = () => { st.log.push({ q, ok: false, miss }); ask({ ...ctx, old: q, round: ctx.round + 1, q: null }); };
+  else $("cpOn").onclick = () => { st.log.push({ q, ok: false, gaveUp: true, miss }); resume(g); };
+  setTimeout(() => { const f = $("cpFb"); f && f.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 30);
+}
+function choosePower(q, headTxt, gate) {
+  const rested = st.lastPicks;
+  $("cpFb").innerHTML = `<div class="feedback-box good"><div class="head">${headTxt}</div>${q.work}</div>
+    <div style="margin-top:10px;font-weight:900">Choose a power-up for the next stretch:</div>
+    <div class="pups">${Object.entries(PU).map(([k, p]) => rested.includes(k)
+      ? `<button data-p="${k}" class="rested" disabled title="You chose this last time. Pick a different one."><span class="i">${p.ico}</span><b>${p.name}</b><em>Chosen last time.<br>Try another!</em></button>`
+      : `<button data-p="${k}"><span class="i">${p.ico}</span><b>${p.name}</b><small>${p.desc}</small></button>`).join("")}</div>`;
+  document.querySelectorAll(".pups button:not(.rested)").forEach((b) => (b.onclick = () => {
+    const k = b.dataset.p; st.lastPicks = [k]; st.used[k]++; MI.sound("pop");
+    if (k === "magnet") st.magnet = 12; else if (k === "shield") st.shield = true; else st.slowGate = true;
+    resume(gate, `${PU[k].ico} ${PU[k].name}!`);
+  }));
+  document.querySelector(".pups").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function resume(g, msg) {
+  if (g && g.boss) { g.done = true; g.pick = 1; if (!g.res) g.res = "no"; st.dist = Math.max(st.dist, g.pos - 2.4); }
+  $("pit").hidden = true; $("pit").innerHTML = "";
+  paintHud(); paintQ();
+  st.phase = "ready"; st.readyT = 1.1; st.noCount = true; say(msg || "Ready…", 1000);
+}
+
+/* ---------- drawing ---------- */
+function draw() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  drawSky(); drawGround();
+  const list = [];
+  const base = st.dist - ZP;
+  // scenery both sides, every 4 units
+  const i0 = Math.floor((base + ZN * .7) / 4), i1 = Math.floor((base + ZFAR) / 4);
+  for (let i = i1; i >= i0; i--) for (const side of [-1, 1]) {
+    const hsh = hash(i * 2 + (side > 0 ? 1 : 0)), z = i * 4 + hsh * 2 - base;
+    if (z < ZN * .7 || z > ZFAR) continue;
+    list.push({ z, f: () => scenery(side * (LW * 1.5 + .9 + hash(i * 7 + side) * 3.2), z, hsh) });
+  }
+  st.items.forEach((it) => { const z = it.pos - base; if (!it.taken && z > ZN * .8 && z < ZFAR) list.push({ z, f: () => drawItem(it, z) }); });
+  st.gates.forEach((g) => { const z = g.pos - base; if (z > ZN * .55 && z < ZFAR) list.push({ z: z + .01, f: () => drawGate(g, z) }); });
+  const fz = st.finish - 6 - base; if (fz > ZN * .6 && fz < ZFAR) list.push({ z: fz, f: () => drawFinish(fz) });
+  list.push({ z: ZP, f: drawRunner });
+  list.sort((a, b) => b.z - a.z).forEach((o) => o.f());
+  // particles and pops
+  st.parts.forEach((p) => { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); });
+  ctx.globalAlpha = 1;
+  st.pops.forEach((p) => { ctx.globalAlpha = Math.min(1, p.life * 1.5); ctx.font = `900 ${Math.round(22 * Math.min(1.4, W / 900 + .4))}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.lineWidth = 5; ctx.strokeStyle = "#fff"; ctx.strokeText(p.text, p.x, p.y); ctx.fillStyle = p.col; ctx.fillText(p.text, p.x, p.y); });
+  ctx.globalAlpha = 1;
+  if (st.flash) { ctx.fillStyle = st.flash.col + (st.flash.t * .6) + ")"; ctx.fillRect(0, 0, W, H); }
+  // speed lines when fast
+  if (st.phase === "run" && st.v > st.base * 1.05) { ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2; for (let k = 0; k < 6; k++) { const a = hash(Math.floor(st.t * 12) + k * 3) * Math.PI * 2, r0 = W * .38, r1 = W * .5; ctx.beginPath(); ctx.moveTo(CX + Math.cos(a) * r0, HY + Math.sin(a) * r0 * .5); ctx.lineTo(CX + Math.cos(a) * r1, HY + Math.sin(a) * r1 * .5); ctx.stroke(); } }
+}
+function drawSky() {
+  const g = ctx.createLinearGradient(0, 0, 0, HY);
+  g.addColorStop(0, "#5fb8f5"); g.addColorStop(1, "#d7f0ff");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, HY + 2);
+  // sun
+  const sx = W * .78, sy = HY * .38, sr = Math.max(22, H * .055);
+  ctx.fillStyle = "rgba(255,236,153,.35)"; ctx.beginPath(); ctx.arc(sx, sy, sr * 1.8, 0, 7); ctx.fill();
+  ctx.fillStyle = "#ffe066"; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, 7); ctx.fill();
+  // clouds
+  for (let k = 0; k < 5; k++) {
+    const cx = ((hash(k) * W * 1.4 + st.t * (8 + k * 3)) % (W * 1.4)) - W * .2, cy = HY * (.18 + hash(k + 9) * .45), s = (.6 + hash(k + 4) * .7) * H / 600;
+    ctx.fillStyle = "rgba(255,255,255,.92)";
+    [[0, 0, 26], [24, -10, 22], [48, 0, 24], [22, 8, 22]].forEach(([dx, dy, r]) => { ctx.beginPath(); ctx.arc(cx + dx * s, cy + dy * s, r * s, 0, 7); ctx.fill(); });
+  }
+  // hills, far to near
+  [["#a5d8c8", 0], ["#8cc9a3", 1], ["#79bd8f", 2]].forEach(([col, li]) => {
+    const pts = hills[li]; if (!pts) return; const sh = (st.lx * (li + 1) * 6) % 40;
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-40, HY + 2);
+    pts.forEach(([x, y], k) => { const nx = x - sh; if (k === 0) ctx.lineTo(nx, y); else { const [px, py] = pts[k - 1]; ctx.quadraticCurveTo(px - sh + 20, py - 8, nx, y); } });
+    ctx.lineTo(W + 40, HY + 2); ctx.closePath(); ctx.fill();
+  });
+}
+function drawGround() {
+  ctx.fillStyle = "#71c66d"; ctx.fillRect(0, HY, W, H - HY);
+  const base = st.dist - ZP, half = 1.5 * LW, edge = .16;
+  for (let y = H; y > HY + 1; y -= 2) {
+    const z = CAMH * F / (y - HY); if (z > 140) break;
+    const pos = base + z, sx = FX / z;
+    ctx.fillStyle = Math.floor(pos / 2.5) % 2 ? "#6cc069" : "#78cc73"; ctx.fillRect(0, y - 2, W, 2.2);
+    const xl = CX - half * sx, xr = CX + half * sx;
+    ctx.fillStyle = Math.floor(pos / 2.5) % 2 ? "#e5c088" : "#eccb95"; ctx.fillRect(xl, y - 2, xr - xl, 2.2);
+    ctx.fillStyle = Math.floor(pos / 1.25) % 2 ? "#a8794a" : "#c79a63"; ctx.fillRect(xl - edge * sx, y - 2, edge * sx, 2.2); ctx.fillRect(xr, y - 2, edge * sx, 2.2);
+    if (Math.floor(pos / 1.6) % 2) { ctx.fillStyle = "rgba(255,255,255,.5)"; const lw = .05 * sx; ctx.fillRect(CX - LW * .5 * sx - lw / 2, y - 2, lw, 2.2); ctx.fillRect(CX + LW * .5 * sx - lw / 2, y - 2, lw, 2.2); }
+  }
+  // the lane you're in glows softly
+  const L = laneIdx(), z0 = ZN, z1 = ZP + 7;
+  const a = proj((L - 1.5) * LW, z0), b = proj((L - .5) * LW, z0), c = proj((L - .5) * LW, z1), d = proj((L - 1.5) * LW, z1);
+  const gr = ctx.createLinearGradient(0, a.y, 0, c.y); gr.addColorStop(0, "rgba(255,255,255,.28)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.closePath(); ctx.fill();
+  // haze at the horizon
+  const hz = ctx.createLinearGradient(0, HY, 0, HY + (H - HY) * .22); hz.addColorStop(0, "rgba(215,240,255,.85)"); hz.addColorStop(1, "rgba(215,240,255,0)");
+  ctx.fillStyle = hz; ctx.fillRect(0, HY, W, (H - HY) * .22);
+}
+function fog(z) { return Math.max(0, Math.min(1, (z - ZFAR * .55) / (ZFAR * .45))); }
+function scenery(X, z, h) {
+  const p = proj(X, z), s = p.s; if (p.x < -200 || p.x > W + 200) return;
+  ctx.globalAlpha = 1 - fog(z) * .85;
+  const type = h < .38 ? "tree" : h < .62 ? "pine" : h < .84 ? "bush" : "flowers";
+  ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.beginPath(); ctx.ellipse(p.x, p.y, .55 * s, .12 * s, 0, 0, 7); ctx.fill();
+  if (type === "tree") {
+    ctx.fillStyle = "#8d5a33"; ctx.fillRect(p.x - .1 * s, p.y - 1.3 * s, .2 * s, 1.3 * s);
+    [["#3fa34d", 0, 1.75, .62], ["#4fb55a", -.38, 1.45, .45], ["#4fb55a", .38, 1.5, .45], ["#62c46a", .05, 2.05, .42]].forEach(([c, dx, dy, r]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(p.x + dx * s, p.y - dy * s, r * s, 0, 7); ctx.fill(); });
+  } else if (type === "pine") {
+    ctx.fillStyle = "#7a4a2a"; ctx.fillRect(p.x - .08 * s, p.y - .5 * s, .16 * s, .5 * s);
+    [[.5, 1.4, "#2f8f4e"], [.85, 1.9, "#37a05a"], [1.2, 2.4, "#40b066"]].forEach(([y0, y1, c], k) => { const wdt = (.62 - k * .14) * s; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(p.x - wdt, p.y - y0 * s); ctx.lineTo(p.x + wdt, p.y - y0 * s); ctx.lineTo(p.x, p.y - y1 * s); ctx.closePath(); ctx.fill(); });
+  } else if (type === "bush") {
+    [["#45a84f", -.28, .3, .34], ["#52b85b", .22, .32, .32], ["#5fc568", 0, .45, .32]].forEach(([c, dx, dy, r]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(p.x + dx * s, p.y - dy * s, r * s, 0, 7); ctx.fill(); });
+    ctx.fillStyle = "#e64980"; [[-.2, .5], [.18, .42], [.02, .66]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.arc(p.x + dx * s, p.y - dy * s, .05 * s, 0, 7); ctx.fill(); });
+  } else {
+    const cols = ["#ff8787", "#ffd43b", "#b197fc", "#fff"];
+    for (let k = 0; k < 6; k++) { const dx = (hash(k + h * 50) - .5) * 1.1, dy = hash(k * 3 + h * 20) * .25; ctx.fillStyle = "#4caf50"; ctx.fillRect(p.x + dx * s - .01 * s, p.y - (dy + .22) * s, .02 * s + .5, .22 * s); ctx.fillStyle = cols[k % 4]; ctx.beginPath(); ctx.arc(p.x + dx * s, p.y - (dy + .24) * s, .07 * s, 0, 7); ctx.fill(); }
+  }
+  ctx.globalAlpha = 1;
+}
+function drawItem(it, z) {
+  const X = (it.lane - 1) * LW;
+  if (it.type === "gem") {
+    const bob = Math.sin(st.t * 4 + it.pos) * .08, p = proj(X, z, .45 + bob), s = p.s, r = .2 * s, sq = Math.abs(Math.cos(st.t * 3 + it.pos));
+    ctx.fillStyle = "rgba(0,0,0,.12)"; const gp = proj(X, z); ctx.beginPath(); ctx.ellipse(gp.x, gp.y, r * .8, r * .25, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#3bc9db"; ctx.beginPath(); ctx.moveTo(p.x, p.y - r * 1.2); ctx.lineTo(p.x + r * sq, p.y); ctx.lineTo(p.x, p.y + r * 1.2); ctx.lineTo(p.x - r * sq, p.y); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.beginPath(); ctx.moveTo(p.x, p.y - r * 1.2); ctx.lineTo(p.x + r * sq * .5, p.y - r * .2); ctx.lineTo(p.x, p.y); ctx.closePath(); ctx.fill();
+    return;
+  }
+  if (it.type === "log") {
+    const a = proj(-1.5 * LW, z), b = proj(1.5 * LW, z), s = a.s, hgt = .34 * s;
+    ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fillRect(a.x, a.y - hgt * .15, b.x - a.x, hgt * .35);
+    ctx.fillStyle = "#8b5a2b"; roundRect(a.x, a.y - hgt, b.x - a.x, hgt, hgt / 2); ctx.fill();
+    ctx.fillStyle = "#a9713c"; roundRect(a.x, a.y - hgt, b.x - a.x, hgt * .45, hgt / 3); ctx.fill();
+    ctx.fillStyle = "#d9a066"; [a.x, b.x].forEach((x) => { ctx.beginPath(); ctx.ellipse(x, a.y - hgt / 2, hgt * .3, hgt / 2, 0, 0, 7); ctx.fill(); });
+    ctx.strokeStyle = "#8b5a2b"; ctx.lineWidth = Math.max(1, s * .02); [a.x, b.x].forEach((x) => { ctx.beginPath(); ctx.ellipse(x, a.y - hgt / 2, hgt * .15, hgt / 4, 0, 0, 7); ctx.stroke(); });
+    return;
+  }
+  const p = proj(X, z), s = p.s;
+  ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.beginPath(); ctx.ellipse(p.x, p.y, .45 * s, .12 * s, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#868e96"; ctx.beginPath(); ctx.moveTo(p.x - .44 * s, p.y); ctx.quadraticCurveTo(p.x - .42 * s, p.y - .55 * s, p.x - .05 * s, p.y - .62 * s); ctx.quadraticCurveTo(p.x + .4 * s, p.y - .6 * s, p.x + .44 * s, p.y); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#adb5bd"; ctx.beginPath(); ctx.ellipse(p.x - .12 * s, p.y - .42 * s, .18 * s, .1 * s, -.3, 0, 7); ctx.fill();
+}
+function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+/* maths on a sign: numbers upright, letters italic, in Times */
+function tokens(ts) {
+  const out = []; let first = true;
+  ts.filter(([c]) => c !== 0).forEach(([c, v]) => {
+    const a = Math.abs(c);
+    if (first) { if (c < 0) out.push([MINUS, 0]); } else out.push([c < 0 ? ` ${MINUS} ` : " + ", 0]);
+    if (!v || a !== 1) out.push([String(a), 0]);
+    if (v) out.push([v, 1]);
+    first = false;
+  });
+  return out.length ? out : [["0", 0]];
+}
+function drawMath(tok, x, y, size, col, maxW) {
+  const font = (it, sz) => `${it ? "italic " : ""}${sz}px "Times New Roman", Times, serif`;
+  let sz = size, wsum;
+  for (let k = 0; k < 6; k++) { wsum = 0; tok.forEach(([t, it]) => { ctx.font = font(it, sz); wsum += ctx.measureText(t).width; }); if (!maxW || wsum <= maxW) break; sz *= maxW / wsum * .98; }
+  let cx = x - wsum / 2; ctx.fillStyle = col; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+  tok.forEach(([t, it]) => { ctx.font = font(it, sz); ctx.fillText(t, cx, y); cx += ctx.measureText(t).width; });
+}
+function drawGate(g, z) {
+  const s = proj(0, z).s, fade = 1 - fog(z) * .8;
+  ctx.globalAlpha = fade;
+  if (g.boss) {
+    const a = proj(-1.5 * LW - .15, z), b = proj(1.5 * LW + .15, z), top = proj(0, z, 2.5).y, post = .18 * s;
+    const col = g.done ? (g.res === "ok" ? "#51cf66" : "#adb5bd") : "#f59f00";
+    ctx.fillStyle = col; ctx.fillRect(a.x - post / 2, top, post, a.y - top); ctx.fillRect(b.x - post / 2, top, post, b.y - top);
+    ctx.fillStyle = g.done ? "#e9ecef" : "#fff3bf"; roundRect(a.x - post, top - .62 * s, b.x - a.x + post * 2, .74 * s, .12 * s); ctx.fill();
+    ctx.lineWidth = Math.max(2, .06 * s); ctx.strokeStyle = col; ctx.stroke();
+    if (s > 10) { ctx.font = `900 ${Math.round(.34 * s)}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#a06200"; ctx.fillText(g.done ? (g.res === "ok" ? "★ ✓ ★" : "★") : "★ BOSS GATE ★", (a.x + b.x) / 2, top - .25 * s); }
+    if (!g.done) { // shimmering curtain
+      ctx.fillStyle = `rgba(255,212,59,${.18 + .08 * Math.sin(st.t * 5)})`; ctx.fillRect(a.x + post / 2, top + .12 * s, b.x - a.x - post, a.y - top - .12 * s);
+    }
+    ctx.globalAlpha = 1; return;
+  }
+  for (let l = 0; l < 3; l++) {
+    const X = (l - 1) * LW, hw = LW * .46, a = proj(X - hw, z), b = proj(X + hw, z), top = proj(X, z, 2.05).y, post = .1 * s;
+    let col = LANE_COL[l], dim = 1;
+    if (g.done) { if (l === g.pick) col = g.res === "ok" ? "#2f9e44" : "#e03131"; else dim = .3; }
+    ctx.globalAlpha = fade * dim;
+    ctx.fillStyle = col; ctx.fillRect(a.x, top, post, a.y - top); ctx.fillRect(b.x - post, top, post, b.y - top);
+    const bx = a.x, bw = b.x - a.x, by = top - .05 * s, bh = .62 * s;
+    ctx.fillStyle = col; roundRect(bx - .04 * s, by - .04 * s, bw + .08 * s, bh + .08 * s, .1 * s); ctx.fill();
+    ctx.fillStyle = g.done && l === g.pick ? (g.res === "ok" ? "#d3f9d8" : "#ffe3e3") : "#fff"; roundRect(bx, by, bw, bh, .08 * s); ctx.fill();
+    if (s > 9) drawMath(tokens(g.opts[l].ts), bx + bw / 2, by + bh / 2 + .02 * s, Math.round(.4 * s), "#1c2140", bw * .9);
+    if (!g.done) { ctx.fillStyle = col; ctx.globalAlpha = fade * .13; ctx.fillRect(a.x + post, by + bh, bw - 2 * post, a.y - by - bh); }
+  }
+  ctx.globalAlpha = 1;
+}
+function drawFinish(z) {
+  const a = proj(-1.5 * LW - .2, z), b = proj(1.5 * LW + .2, z), s = a.s, top = proj(0, z, 2.6).y;
+  ctx.fillStyle = "#495057"; ctx.fillRect(a.x - .06 * s, top, .12 * s, a.y - top); ctx.fillRect(b.x - .06 * s, top, .12 * s, b.y - top);
+  const n = 12, cw = (b.x - a.x) / n, ch = .26 * s;
+  for (let r = 0; r < 2; r++) for (let k = 0; k < n; k++) { ctx.fillStyle = (k + r) % 2 ? "#212529" : "#fff"; ctx.fillRect(a.x + k * cw, top + r * ch, cw + .5, ch + .5); }
+  if (s > 8) { ctx.font = `900 ${Math.round(.36 * s)}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff"; ctx.strokeStyle = "#212529"; ctx.lineWidth = 4; ctx.strokeText("FINISH", (a.x + b.x) / 2, top - .3 * s); ctx.fillText("FINISH", (a.x + b.x) / 2, top - .3 * s); }
+}
+/* Kit the fox, seen from behind */
+function drawRunner() {
+  const g = proj(st.lx, ZP), s = g.s * .95, run = st.phase === "run" ? 1 : 0;
+  const ph = st.anim * 11, air = st.jy > .02;
+  const bob = run && !air ? Math.abs(Math.sin(ph)) * .07 * s : 0;
+  const x = g.x, y = g.y - st.jy * g.s - bob;
+  const tilt = (st.lane - 1) * LW - st.lx;
+  ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.beginPath(); ctx.ellipse(g.x, g.y, .36 * s / (1 + st.jy * .5), .08 * s / (1 + st.jy * .5), 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(tilt * .18 + (st.wob > 0 ? Math.sin(st.wob * 30) * .15 : 0));
+  // legs
+  const lp = run && !air ? Math.sin(ph) : air ? .6 : 0;
+  ctx.fillStyle = "#c2551a";
+  [[-.13, lp], [.13, -lp]].forEach(([dx, k]) => { roundRect(dx * s - .07 * s, -.3 * s - k * .06 * s, .14 * s, .3 * s + k * .03 * s, .06 * s); ctx.fill(); ctx.fillStyle = "#3b2a20"; ctx.beginPath(); ctx.ellipse(dx * s, -k * .05 * s, .08 * s, .05 * s, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#c2551a"; });
+  // tail
+  const sw = Math.sin(st.anim * 6) * .25;
+  ctx.strokeStyle = "#f08c3a"; ctx.lineWidth = .2 * s; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(0, -.38 * s); ctx.quadraticCurveTo((.35 + sw) * s, -.32 * s, (.42 + sw * 1.4) * s, -.62 * s); ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc((.42 + sw * 1.4) * s, -.66 * s, .1 * s, 0, 7); ctx.fill();
+  // body
+  ctx.fillStyle = "#f08c3a"; ctx.beginPath(); ctx.ellipse(0, -.5 * s, .3 * s, .33 * s, 0, 0, 7); ctx.fill();
+  // backpack
+  ctx.fillStyle = "#1098ad"; roundRect(-.21 * s, -.76 * s, .42 * s, .4 * s, .09 * s); ctx.fill();
+  ctx.fillStyle = "#0c8599"; roundRect(-.15 * s, -.56 * s, .3 * s, .14 * s, .05 * s); ctx.fill();
+  ctx.fillStyle = "#ffd43b"; ctx.beginPath(); ctx.arc(0, -.64 * s, .035 * s, 0, 7); ctx.fill();
+  // arms
+  const ap = run && !air ? Math.sin(ph) : -.8;
+  ctx.strokeStyle = "#e07b2c"; ctx.lineWidth = .1 * s;
+  ctx.beginPath(); ctx.moveTo(-.27 * s, -.66 * s); ctx.lineTo(-.36 * s, (-.46 + ap * .1) * s); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(.27 * s, -.66 * s); ctx.lineTo(.36 * s, (-.46 - ap * .1) * s); ctx.stroke();
+  // head and ears
+  ctx.fillStyle = "#f08c3a"; ctx.beginPath(); ctx.arc(0, -.95 * s, .25 * s, 0, 7); ctx.fill();
+  [-1, 1].forEach((d) => {
+    ctx.fillStyle = "#f08c3a"; ctx.beginPath(); ctx.moveTo(d * .08 * s, -1.12 * s); ctx.lineTo(d * .25 * s, -1.4 * s); ctx.lineTo(d * .25 * s, -1.02 * s); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#5c2e12"; ctx.beginPath(); ctx.moveTo(d * .14 * s, -1.12 * s); ctx.lineTo(d * .23 * s, -1.33 * s); ctx.lineTo(d * .23 * s, -1.09 * s); ctx.closePath(); ctx.fill();
+  });
+  ctx.fillStyle = "#e07b2c"; ctx.beginPath(); ctx.ellipse(0, -.84 * s, .16 * s, .07 * s, 0, 0, 7); ctx.fill();
+  ctx.restore();
+  if (st.shield) { ctx.strokeStyle = `rgba(116,143,252,${.6 + .2 * Math.sin(st.t * 6)})`; ctx.lineWidth = 3; ctx.fillStyle = "rgba(116,143,252,.12)"; ctx.beginPath(); ctx.ellipse(x, y - .7 * s, .6 * s, .85 * s, 0, 0, 7); ctx.fill(); ctx.stroke(); }
+  if (st.magnet > 0) { ctx.font = `${Math.round(.3 * s)}px system-ui`; ctx.textAlign = "center"; ctx.fillText("🧲", x, y - 1.6 * s); }
+}
+
+/* ---------- report: strengths and areas for improvement, by question type ---------- */
+function report() {
+  const types = new Map();
+  st.log.forEach((l) => {
+    const t = types.get(l.q.kind) || { kind: l.q.kind, first: 0, later: 0, misses: [], n: 0 };
+    if (l.ok) { t.n++; l.first ? t.first++ : t.later++; } else t.misses.push(l);
+    types.set(l.q.kind, t);
+  });
+  st.log.filter((l) => !l.ok && l.gaveUp).forEach((l) => types.get(l.q.kind).n++);
+  const all = [...types.values()], strengths = all.filter((t) => t.first && t.first / t.n >= .6), afi = all.filter((t) => t.misses.length).sort((a, b) => b.misses.length - a.misses.length);
+  const strHTML = strengths.length
+    ? `<div class="chips2">${strengths.map((t) => `<span class="chip2">✅ <b>${t.kind}</b> · ${t.first} of ${t.n} right first time</span>`).join("")}</div>`
+    : `<p class="muted">No question type was mostly right first time on this run yet. Keep going: read the feedback and run again!</p>`;
+  const afiHTML = afi.length ? afi.map((t) => {
+    const m = t.misses[0], mi = m.miss || {}, q = m.q;
+    const open = t.misses.filter((l) => l.gaveUp).length, fixed = t.later ? `You got ${t.later === 1 ? "a similar one" : `${t.later} similar ones`} right afterwards 👍` : "";
+    const status = [fixed, open ? `${open === 1 ? "One question" : `${open} questions`} still not right: ask your teacher about ${open === 1 ? "it" : "them"}.` : ""].filter(Boolean).join(" ");
+    const why = [...new Set(t.misses.flatMap((l) => (l.miss && l.miss.why) || []))].slice(0, 3);
+    return `<div class="afi-card">
+      <div class="afi-head"><b>🎯 ${t.kind}</b><span>${t.misses.length} wrong ${t.misses.length === 1 ? "try" : "tries"} · ${t.first} right first time</span></div>
+      <div class="afi-status">${status}</div>
+      ${why.length ? `<div class="afi-row"><b>Your mistake${why.length > 1 ? "s" : ""}</b><ul>${why.map((w) => `<li>${w}</li>`).join("")}</ul></div>` : ""}
+      <div class="afi-row"><b>Remember</b><div>${q.hint}</div></div>
+      <details><summary>See the worked example</summary>
+        <div class="afi-ex"><div>${q.q}</div>${mi.said ? `<div class="muted">You answered: ${mi.said}</div>` : ""}${q.work}<div>Correct answer: <b class="mx">${q.full}</b></div></div>
+      </details></div>`;
+  }).join("") : `<p class="muted">Nothing to fix on this run 🎉. Every gate was right first time. Try a harder trail next!</p>`;
+  const used = Object.entries(st.used).filter(([, n]) => n).map(([k, n]) => `${PU[k].ico} ${PU[k].name} × ${n}`).join(", ") || "none";
+  return `<h2 style="margin-top:30px">Trail report</h2><div class="rep">
+    <div class="rep-top"><b>🦊 Your run</b> · Right first time at <b>${st.firstTry} of ${GATES}</b> gates · Best streak ${st.best} · 💎 ${st.gems} gems<div class="muted">Power-ups used: ${used}</div></div>
+    <div class="rep-sec good"><h3>💪 Strengths</h3>${strHTML}</div>
+    <div class="rep-sec afi"><h3>🎯 Areas for improvement</h3>${afiHTML}</div></div>`;
+}
+function endRun(quit) {
+  if (!st || st.over) return; st.over = true; cancelAnimationFrame(raf); $("pit").hidden = true; say("");
+  const done = st.gates.filter((g) => g.done).length, frac = st.firstTry / GATES;
+  const stars = frac >= .85 ? 3 : frac >= .65 ? 2 : frac >= .4 ? 1 : 0;
+  GK.finish({ game: "term-trail", level: st.level.id, stars, title: quit && done < GATES ? "Run ended" : "🏁 Trail complete!",
+    starNote: "Stars come from gates right first time: ⭐ 40% · ⭐⭐ 65% · ⭐⭐⭐ 85%.",
+    statsHTML: `<div class="pill"><small>Right first time</small>${st.firstTry} / ${GATES}</div><div class="pill"><small>Gems</small>💎 ${st.gems}</div><div class="pill"><small>Best streak</small>🔥 ${st.best}</div>`,
+    reviewHTML: report() });
+}
+
+/* ---------- input ---------- */
+function move(d) { if (!st || st.phase !== "run") return; const n = Math.max(0, Math.min(2, st.lane + d)); if (n !== st.lane) { st.lane = n; MI.sound("whoosh"); } }
+function jump() { if (!st || st.phase !== "run" || st.jy > 0) return; st.jv = 7.6; st.jy = .001; MI.sound("pop"); }
+function togglePause() {
+  if (!st || st.over) return;
+  if (st.phase === "run" || st.phase === "ready") { st.paused = st.phase; st.phase = "paused"; say("Paused<small>Press P or tap ▶ to carry on</small>"); $("pauseBtn").textContent = "▶"; }
+  else if (st.phase === "paused") { st.phase = "ready"; st.readyT = 1.1; st.noCount = true; say("Ready…", 900); $("pauseBtn").textContent = "⏸"; }
+}
+document.addEventListener("keydown", (e) => {
+  if (!st || st.over || $("scrPlay").hidden || !$("pit").hidden) return;
+  const k = e.key;
+  if (k === "ArrowLeft" || k === "a" || k === "A") { move(-1); e.preventDefault(); }
+  else if (k === "ArrowRight" || k === "d" || k === "D") { move(1); e.preventDefault(); }
+  else if (k === "ArrowUp" || k === "w" || k === "W" || k === " ") { jump(); e.preventDefault(); }
+  else if (k === "p" || k === "P" || k === "Escape") togglePause();
+});
+let t0 = null;
+$("trail").addEventListener("touchstart", (e) => { if (e.target.closest(".pit, .chip, .pbtn")) return; const t = e.touches[0]; t0 = { x: t.clientX, y: t.clientY }; }, { passive: true });
+$("trail").addEventListener("touchend", (e) => {
+  if (!t0) return; const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y; t0 = null;
+  if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1);
+  else if (dy < -30) jump();
+  else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) { const r = $("trail").getBoundingClientRect(), fx = (t.clientX - r.left) / r.width; fx < .33 ? move(-1) : fx > .67 ? move(1) : jump(); }
+}, { passive: true });
+$("touchT").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k; k === "left" ? move(-1) : k === "right" ? move(1) : jump(); });
+$("pauseBtn").onclick = togglePause;
+$("quitBtn").onclick = () => endRun(true);
+window.addEventListener("resize", () => st && !st.over && resize());
+document.addEventListener("visibilitychange", () => { if (document.hidden && st && !st.over && st.phase === "run") togglePause(); });
+
+GK.setup({
+  game: "term-trail",
+  modes: [{ id: "normal", label: "🏃 Normal pace", desc: "About 11 seconds to reach each gate." }, { id: "calm", label: "🐢 Calm pace", desc: "About 15 seconds per gate, with fewer obstacles. More time to think." }],
+  levels: LEVELS,
+  onStart: start
+});
+window.__tt = { GEN, LEVELS, exprOptions, diagnose, parseLin, sameLin, similarQ, get st() { return st; }, passGate, endRun };
+})();
+</script>
+</body>
+</html>
