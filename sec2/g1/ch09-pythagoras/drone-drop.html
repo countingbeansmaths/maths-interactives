@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drone Drop</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
+<link rel="stylesheet" href="../../../assets/css/game.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/qkit.css?v=1">
+<style>
+  .g-stage { background: #d8d0c2; }
+  .g-stage canvas { cursor: crosshair; }
+  .wind { display: flex; align-items: center; gap: 8px; }
+  .wind svg { width: 26px; height: 26px; transition: transform .4s; }
+  .batt { width: 120px; }
+  .batt .bar { height: 12px; border-radius: 6px; background: rgba(255,255,255,.25); overflow: hidden; margin-top: 4px; }
+  .batt .bar i { display: block; height: 100%; background: linear-gradient(90deg, #7cc48f, #2f8a4e); border-radius: 6px; }
+  .batt .bar i.low { background: linear-gradient(90deg, #f3a37a, #c23b3b); }
+  .fxs { position: absolute; left: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .fxs span { background: rgba(255,253,248,.92); color: var(--ink); border-radius: 10px; padding: 3px 10px; font-weight: 900; font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
+  .fxs .ic { width: 16px; height: 16px; color: var(--game); }
+  .dropbtn { position: absolute; right: 14px; bottom: 14px; pointer-events: auto; width: 104px; height: 104px; border-radius: 50%; border: 5px solid #fff; background: radial-gradient(circle at 35% 30%, #f3b27a, #b1501e); color: #fff; font: inherit; font-weight: 900; font-size: 19px; letter-spacing: .04em; box-shadow: 0 8px 20px rgba(0,0,0,.28); cursor: pointer; display: none; }
+  .dropbtn small { display: block; font-size: 11px; opacity: .85; letter-spacing: .08em; }
+  .dropbtn.on { display: block; animation: dropPulse 1.4s ease-in-out infinite; }
+  @keyframes dropPulse { 50% { transform: scale(1.06); } }
+  .plan-tag { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: rgba(42,33,26,.78); color: #fff; padding: 6px 14px; border-radius: 12px; font-weight: 800; font-size: 15px; white-space: nowrap; }
+  .plan-tag:empty { display: none; }
+  @media (max-width: 760px) { .dropbtn { width: 74px; height: 74px; font-size: 14px; border-width: 4px; } .batt { width: 80px; } .plan-tag { font-size: 12px; } }
+</style>
+</head>
+<body data-item="s2g1-drone-drop" data-root="../../../">
+<div class="gwrap">
+
+  <section class="screen" id="scrStart">
+    <div class="start-hero">
+      <h1>Drone Drop</h1>
+      <p>You fly the city's delivery drone. Before each flight, answer a <b>Pythagoras</b> question to charge the battery. Then steer through the wind, collect the stars along the straight-line route, and <b>drop the parcel</b> right in the middle of the rooftop pad. Right answers also win a power-up for the flight.</p>
+      <a class="sq-link" id="sqLink" href="../../../squishies.html"></a>
+    </div>
+    <div class="pick-title">1. Who is flying?</div>
+    <div class="opts" id="modeOpts"></div>
+    <div class="pick-title">2. Choose a route</div>
+    <div class="opts" id="levelOpts"></div>
+    <div class="go-row"><button class="btn big game" id="goBtn">Take off</button></div>
+  </section>
+
+  <section class="screen" id="scrPlay" hidden>
+    <div class="g-play">
+      <div class="g-stage" id="stage">
+        <canvas id="cv" width="1280" height="720"></canvas>
+        <div class="g-hud">
+          <div class="tl" id="hudL"></div>
+          <div class="tr">
+            <div class="g-box wind"><div><small>Wind</small><span id="hWind">Calm</span></div><svg id="hWindArrow" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></div>
+            <div class="g-box batt"><small>Battery</small><div class="bar"><i id="hBatt" style="width:100%"></i></div></div>
+          </div>
+          <div class="fxs" id="fxs"></div>
+          <div class="plan-tag" id="planTag"></div>
+          <div class="g-msg" id="msg"></div>
+          <button class="dropbtn" id="dropBtn" type="button">DROP<small>SPACE</small></button>
+        </div>
+      </div>
+      <div class="qk-host" id="qhost" hidden></div>
+    </div>
+    <div class="g-below"><div class="work" id="work"></div><div class="g-keys"><span>Fly <b>← ↑ → ↓</b> or hold the mouse / your finger where you want to go · Drop <b>Space</b> · Pause <b>P</b></span><br><button class="btn ghost" id="quitBtn" style="margin-top:6px">End game</button></div></div>
+  </section>
+
+  <section class="screen end" id="scrEnd" hidden>
+    <h1 id="endTitle"></h1>
+    <div id="endStats"></div>
+    <div class="end-btns"><button class="btn big game" id="againBtn">Fly again</button><button class="btn big ghost" id="menuBtn">Change route</button></div>
+    <div id="reviewWrap"></div>
+  </section>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=28"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
+<script src="../../../assets/js/squishies.js?v=26"></script>
+<script src="../../../assets/js/gamekit.js?v=26"></script>
+<script src="../../../assets/js/qkit.js?v=1"></script>
+<script>
+(function () {
+const $ = (id) => document.getElementById(id);
+const R = MI.rand, pick = MI.pick, shuffle = MI.shuffle;
+const { V, M, steps, num, shown, ic } = QK;
+const sq = (s) => `${s}<sup>2</sup>`;
+
+/* =====================================================================
+   FIGURES (SVG, 300 × 220)
+   ===================================================================== */
+const ORANGE = "#c8642f", INK = "#2a211a", MUTED = "#6a5d4e";
+const T = (x, y, s, o = {}) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.size || 16}" text-anchor="${o.anchor || "middle"}" dominant-baseline="middle" fill="${o.fill || INK}"${o.it ? ` font-style="italic" font-family="Times New Roman, serif"` : ` font-family="Atkinson Hyperlegible, Arial, sans-serif"`}${o.bold ? ` font-weight="800"` : ""} paint-order="stroke" stroke="#fff" stroke-width="4">${s}</text>`;
+/* a length label: "?" is orange and bold; letters in italic */
+const LBL = (x, y, s, anchor) => s === "?" ? T(x, y, "?", { size: 20, bold: true, fill: ORANGE, anchor }) : T(x, y, s, { anchor });
+const svgWrap = (inner, w = 300, h = 220) => `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+const rightMark = (P, u, v, s = 12) => `<path d="M${P[0] + u[0] * s} ${P[1] + u[1] * s} L${P[0] + u[0] * s + v[0] * s} ${P[1] + u[1] * s + v[1] * s} L${P[0] + v[0] * s} ${P[1] + v[1] * s}" fill="none" stroke="${INK}" stroke-width="1.6"/>`;
+const unitv = (P, Q) => { const d = Math.hypot(Q[0] - P[0], Q[1] - P[1]); return [(Q[0] - P[0]) / d, (Q[1] - P[1]) / d]; };
+/* right-angled triangle: right angle at L[1]; ab = vertical side, bc = horizontal side */
+function triFig(o) {
+  const [A, B, C] = o.L, ratio = Math.min(1.7, Math.max(.5, o.ab / o.bc));
+  let bx = 170, by = bx * ratio; if (by > 150) { by = 150; bx = by / ratio; }
+  const flip = !!o.flip, x0 = flip ? 228 : 72, Bp = [x0, 186], Ap = [x0, 186 - by], Cp = [x0 + (flip ? -bx : bx), 186];
+  const s = (lab) => lab;
+  let g = `<path d="M${Ap} L${Bp} L${Cp} Z" fill="#fbe9d9" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  g += rightMark(Bp, unitv(Bp, Ap), unitv(Bp, Cp));
+  const side = flip ? 1 : -1;
+  g += LBL(Bp[0] + side * 12, (Ap[1] + Bp[1]) / 2, s(o.lab.ab), flip ? "start" : "end");
+  g += LBL((Bp[0] + Cp[0]) / 2, 204, s(o.lab.bc));
+  const mid = [(Ap[0] + Cp[0]) / 2, (Ap[1] + Cp[1]) / 2], n = unitv(Bp, mid);
+  g += LBL(mid[0] + n[0] * 18, mid[1] + n[1] * 18, s(o.lab.ac), flip ? "end" : "start");
+  g += T(Ap[0], Ap[1] - 12, A, { it: true, size: 19 }) + T(Bp[0] + side * 12, Bp[1] + 12, B, { it: true, size: 19 }) + T(Cp[0] - side * 12, Cp[1] + 12, C, { it: true, size: 19 });
+  return svgWrap(g);
+}
+/* any triangle from its three sides (longest along the bottom); no right-angle mark */
+function sidesFig(names, sides) {
+  // names: [P, Q, Rv]; sides: { PQ, QR, PR } numbers; the longest side becomes the base
+  const ent = [["PQ", names[0], names[1]], ["QR", names[1], names[2]], ["PR", names[0], names[2]]].map(([k, a, b]) => ({ k, a, b, len: sides[k] }));
+  ent.sort((x, y) => y.len - x.len);
+  const base = ent[0], other = names.find((v) => v !== base.a && v !== base.b);
+  const la = ent.find((e) => e !== base && (e.a === base.a || e.b === base.a)).len; // side from base.a to the apex
+  const lb = ent.find((e) => e !== base && (e.a === base.b || e.b === base.b)).len;
+  const L = base.len, x = (L * L + la * la - lb * lb) / (2 * L), y = Math.sqrt(Math.max(0, la * la - x * x));
+  const sc = Math.min(220 / L, 140 / Math.max(y, 1)), ox = 150 - (L * sc) / 2;
+  const P1 = [ox, 186], P2 = [ox + L * sc, 186], Ap = [ox + x * sc, 186 - y * sc];
+  let g = `<path d="M${P1} L${P2} L${Ap} Z" fill="#fbe9d9" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  const lab = (P, Q, s) => { const m = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2], c = [(P1[0] + P2[0] + Ap[0]) / 3, (P1[1] + P2[1] + Ap[1]) / 3], n = unitv(c, m); return T(m[0] + n[0] * 20, m[1] + n[1] * 16, s); };
+  g += lab(P1, P2, `${base.len} cm`) + lab(P1, Ap, `${la} cm`) + lab(P2, Ap, `${lb} cm`);
+  g += T(P1[0] - 10, P1[1] + 12, base.a, { it: true, size: 19 }) + T(P2[0] + 10, P2[1] + 12, base.b, { it: true, size: 19 }) + T(Ap[0], Ap[1] - 12, other, { it: true, size: 19 });
+  return svgWrap(g);
+}
+/* street grid: e blocks east, n blocks north */
+function routeFig(e, n, blockM) {
+  const cell = Math.min(200 / e, 150 / n, 34), gx = 150 - (e * cell) / 2, gy = 32 + (150 - n * cell) / 2 + 12;
+  let g = "";
+  for (let i = 0; i < e; i++) for (let j = 0; j < n; j++) g += `<rect x="${gx + i * cell + 3}" y="${gy + j * cell + 3}" width="${cell - 6}" height="${cell - 6}" rx="3" fill="#e9dfcd"/>`;
+  const S = [gx, gy + n * cell], E = [gx + e * cell, gy];
+  g += `<path d="M${S} L${gx + e * cell} ${S[1]} L${E}" fill="none" stroke="${MUTED}" stroke-width="2.4" stroke-dasharray="6 5"/>`;
+  g += `<path d="M${S} L${E}" stroke="${ORANGE}" stroke-width="3.4" stroke-linecap="round"/>`;
+  g += `<circle cx="${S[0]}" cy="${S[1]}" r="7" fill="#2f8a4e"/><circle cx="${E[0]}" cy="${E[1]}" r="8" fill="#fff" stroke="${ORANGE}" stroke-width="4"/>`;
+  g += T(S[0] - 4, S[1] + 18, "depot", { anchor: "start", size: 13 }) + T(E[0], E[1] - 16, "pad", { size: 13 });
+  g += T((S[0] + E[0]) / 2, S[1] + 18, `${e} blocks`, { size: 14 }) + T(E[0] + 8, (S[1] + E[1]) / 2, `${n} blocks`, { size: 14, anchor: "start" });
+  g += T(150, 14, `1 block = ${blockM} m`, { size: 13, fill: MUTED });
+  return svgWrap(g);
+}
+/* a ladder against a wall */
+function ladderFig(lab) {
+  let g = `<rect x="200" y="20" width="40" height="170" fill="#e6c9a8" stroke="${INK}" stroke-width="1.6"/>`;
+  for (let y = 30; y < 190; y += 16) g += `<path d="M200 ${y} H240 M${y % 32 ? 220 : 210} ${y} V${y + 16}" stroke="#c9a47c" stroke-width="1"/>`;
+  g += `<path d="M30 190 H270" stroke="${INK}" stroke-width="2.4"/>`;
+  g += `<path d="M70 190 L200 46" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><path d="M76 190 L200 52" stroke="#b07a46" stroke-width="2"/>`;
+  for (let k = 1; k < 8; k++) { const t = k / 8; g += `<path d="M${70 + 130 * t - 3} ${190 - 144 * t - 3} l7 4" stroke="#8a5a2b" stroke-width="2"/>`; }
+  g += rightMark([200, 190], [0, -1], [-1, 0]);
+  g += LBL(118, 108, lab.ladder, "end") + LBL(135, 206, lab.foot) + LBL(250, 118, lab.height, "start");
+  return svgWrap(g);
+}
+/* a screen with its diagonal */
+function screenFig(lab, tall) {
+  if (tall) {
+    let g = `<rect x="104" y="14" width="92" height="180" rx="14" fill="#3d4a5c" stroke="${INK}" stroke-width="2"/><rect x="112" y="26" width="76" height="156" rx="4" fill="#a9c7e3"/>`;
+    g += `<path d="M112 182 L188 26" stroke="${ORANGE}" stroke-width="3" stroke-dasharray="7 5"/>`;
+    g += LBL(150, 208, lab.w) + LBL(206, 104, lab.h, "start") + LBL(140, 92, lab.d, "end");
+    return svgWrap(g, 300, 220);
+  }
+  let g = `<rect x="40" y="38" width="220" height="130" rx="10" fill="#3d4a5c" stroke="${INK}" stroke-width="2"/><rect x="50" y="48" width="200" height="110" rx="4" fill="#a9c7e3"/>`;
+  g += `<path d="M50 158 L250 48" stroke="${ORANGE}" stroke-width="3" stroke-dasharray="7 5"/><path d="M135 168 v12 h30 v-12" fill="#3d4a5c"/>`;
+  g += LBL(150, 204, lab.w) + LBL(270, 103, lab.h, "start") + LBL(140, 92, lab.d, "end");
+  return svgWrap(g);
+}
+/* a rectangular field with a diagonal path */
+function fieldFig(lab) {
+  let g = `<rect x="40" y="40" width="220" height="130" rx="4" fill="#b7d9a6" stroke="#5c8a3a" stroke-width="2"/>`;
+  g += `<path d="M40 170 L260 40" stroke="#c9a47c" stroke-width="7" stroke-linecap="round"/><path d="M40 170 L260 40" stroke="#e8d2a8" stroke-width="3" stroke-dasharray="4 6"/>`;
+  g += `<circle cx="40" cy="170" r="6" fill="${INK}"/><circle cx="260" cy="40" r="6" fill="${INK}"/>`;
+  g += LBL(150, 190, lab.l) + LBL(270, 105, lab.w, "start") + T(30, 186, "start", { size: 13, anchor: "start" }) + T(258, 24, "end", { size: 13 });
+  return svgWrap(g);
+}
+/* two-step figure: right angle at B, D on BC */
+function twoStepFig(L, lab) {
+  const [A, B, C, D] = L, Bp = [60, 186], Ap = [60, 40], Dp = [130, 186], Cp = [262, 186];
+  let g = `<path d="M${Ap} L${Bp} L${Cp} Z" fill="#fbe9d9" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M${Ap} L${Dp}" stroke="${INK}" stroke-width="2"/>`;
+  g += rightMark(Bp, [0, -1], [1, 0]);
+  g += LBL(48, 113, lab.AB, "end") + LBL(95, 204, lab.BD) + LBL(196, 204, lab.DC) + LBL(102, 108, lab.AD, "start") + LBL(170, 102, lab.AC, "start");
+  g += T(Ap[0], Ap[1] - 12, A, { it: true, size: 19 }) + T(Bp[0] - 12, Bp[1] + 10, B, { it: true, size: 19 }) + T(Dp[0], Dp[1] + 34, D, { it: true, size: 19 }) + T(Cp[0] + 10, Cp[1] + 10, C, { it: true, size: 19 });
+  return svgWrap(g);
+}
+
+/* =====================================================================
+   QUESTIONS: Ch 9 (9.1 Pythagoras' Theorem, 9.2 is it right-angled?)
+   ===================================================================== */
+const NAMES3 = [["A", "B", "C"], ["P", "Q", "R"], ["X", "Y", "Z"], ["D", "E", "F"], ["L", "M", "N"], ["S", "T", "U"]];
+const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41], [12, 35, 37]];
+function triple(maxC = 50) {
+  for (;;) { const b = pick(TRIPLES), kMax = Math.floor(maxC / b[2]); if (kMax < 1) continue; const k = R(1, Math.min(kMax, b[2] === 5 ? 8 : 3)); return b.map((x) => x * k); }
+}
+const seg = (P, Q) => M(V(P) + V(Q));
+const segT = (P, Q) => `<tspan font-style="italic" font-family="Times New Roman, serif">${P}${Q}</tspan>`;
+const tri = (L) => M("△" + L.map(V).join(""));
+const ang = (P, Q, Rr) => M("∠" + V(P) + V(Q) + V(Rr));
+const sf3 = (v) => shown({ sf: 3 }, v);
+const rootLine = (S, v, unit, exact) => exact ? `= √${num(S)} = <b>${num(v)} ${unit}</b>` : `= √${num(S)} = ${num(v, 4)}… = <b>${sf3(v)} ${unit}</b> (3 s.f.)`;
+const isInt = (v) => Math.abs(v - Math.round(v)) < 1e-9;
+
+const GEN = {
+  /* ---- 9.1 finding the hypotenuse ---- */
+  hyp() {
+    const L = pick(NAMES3), [A, B, C] = L, unit = pick(["cm", "cm", "m"]);
+    let a, b, c; const exact = Math.random() < .5;
+    if (exact) { const t = triple(50); [a, b] = Math.random() < .5 ? [t[0], t[1]] : [t[1], t[0]]; c = t[2]; }
+    else { do { a = R(3, 19); b = R(3, 19); } while (a === b || isInt(Math.hypot(a, b))); c = Math.hypot(a, b); }
+    const S = a * a + b * b;
+    return { kind: "Finding the hypotenuse",
+      fig: triFig({ L, ab: a, bc: b, lab: { ab: `${a} ${unit}`, bc: `${b} ${unit}`, ac: "?" }, flip: Math.random() < .4 }),
+      q: `In ${tri(L)}, ${ang(A, B, C)} = 90°, ${seg(A, B)} = ${a} ${unit} and ${seg(B, C)} = ${b} ${unit}. Find ${seg(A, C)}.`,
+      num: { val: c, unit, ...(exact ? {} : { sf: 3 }) },
+      slips: [
+        { val: a + b, msg: `You added the two sides: ${a} + ${b} = ${a + b}. Square each side first, add the squares, then take the square root.` },
+        { val: S, msg: `You found ${M(sq(V(A) + V(C)))} = ${S}. One more step: take the square root, ${M("√" + S)}.` },
+        { val: Math.sqrt(Math.abs(a * a - b * b)), msg: `You subtracted the squares. ${seg(A, C)} is opposite the right angle, so it is the hypotenuse: <u>add</u> the squares, ${a}² + ${b}².` },
+        { val: Math.sqrt(a + b), msg: `You took the square root of ${a} + ${b}. Square each side <u>before</u> adding: ${a}² + ${b}² = ${S}.` },
+        { val: Math.sqrt(2 * a + 2 * b), msg: `${a}² means ${a} × ${a}, not ${a} × 2. Then ${a}² + ${b}² = ${S}.` }
+      ],
+      sense: (v) => v <= Math.max(a, b) ? `The hypotenuse is the longest side, so ${seg(A, C)} must be longer than ${Math.max(a, b)} ${unit}.` : v >= a + b ? `${seg(A, C)} must be shorter than ${a} + ${b} = ${a + b} ${unit}: one side of a triangle is always shorter than the other two put together.` : null,
+      hint: `${seg(A, C)} is opposite the right angle, so it is the hypotenuse: ${M(`${sq(V(A) + V(C))} = ${sq(V(A) + V(B))} + ${sq(V(B) + V(C))}`)}. Square, add, then take the square root.`,
+      work: steps([`${sq(V(A) + V(C))} = ${sq(V(A) + V(B))} + ${sq(V(B) + V(C))}`, `= ${a}² + ${b}² = ${a * a} + ${b * b} = ${S}`, `${V(A) + V(C)} ${rootLine(S, c, unit, exact)}`]) };
+  },
+  /* ---- 9.1 finding a shorter side ---- */
+  leg() {
+    const L = pick(NAMES3), [A, B, C] = L, unit = pick(["cm", "m"]);
+    let a, b, c; const exact = Math.random() < .55;
+    if (exact) { const t = triple(50); [a, b] = Math.random() < .5 ? [t[0], t[1]] : [t[1], t[0]]; c = t[2]; }
+    else { do { c = R(10, 26); a = R(4, c - 2); b = Math.sqrt(c * c - a * a); } while (isInt(b)); }
+    const S = c * c - a * a;
+    return { kind: "Finding a shorter side",
+      fig: triFig({ L, ab: a, bc: b, lab: { ab: `${a} ${unit}`, bc: "?", ac: `${c} ${unit}` }, flip: Math.random() < .4 }),
+      q: `In ${tri(L)}, ${ang(A, B, C)} = 90°, ${seg(A, C)} = ${c} ${unit} and ${seg(A, B)} = ${a} ${unit}. Find ${seg(B, C)}.`,
+      num: { val: b, unit, ...(exact ? {} : { sf: 3 }) },
+      slips: [
+        { val: Math.hypot(a, c), msg: `You added the squares. ${seg(B, C)} is a shorter side, not the hypotenuse, so <u>subtract</u>: ${M(`${sq(V(B) + V(C))} = ${c}² − ${a}²`)}.` },
+        { val: S, msg: `You found ${M(sq(V(B) + V(C)))} = ${S}. Now take the square root: ${M("√" + S)}.` },
+        { val: c - a, msg: `You subtracted the sides: ${c} − ${a} = ${c - a}. Square them first: ${c}² − ${a}² = ${S}, then take the square root.` },
+        { val: Math.sqrt(c - a), msg: `Square each side before subtracting: ${c}² − ${a}² = ${S}.` }
+      ],
+      sense: (v) => v >= c ? `${seg(B, C)} is a shorter side, so it must be shorter than the hypotenuse, ${c} ${unit}.` : null,
+      hint: `The hypotenuse ${seg(A, C)} is the longest side. To find a shorter side, take away: ${M(`${sq(V(B) + V(C))} = ${sq(V(A) + V(C))} − ${sq(V(A) + V(B))}`)}.`,
+      work: steps([`${sq(V(A) + V(C))} = ${sq(V(A) + V(B))} + ${sq(V(B) + V(C))}`, `${sq(V(B) + V(C))} = ${c}² − ${a}² = ${c * c} − ${a * a} = ${S}`, `${V(B) + V(C)} ${rootLine(S, b, unit, exact)}`]) };
+  },
+  /* ---- naming the hypotenuse ---- */
+  hypName() {
+    const L = pick(NAMES3), k = R(0, 2), Rt = L[k], others = L.filter((_, i) => i !== k), [P, Q] = others;
+    const right = seg(P, Q), a1 = seg(Rt, P), a2 = seg(Rt, Q);
+    const order = [P, Rt, Q];
+    return { kind: "Naming the hypotenuse",
+      fig: triFig({ L: order, ab: 3, bc: 4, lab: { ab: "", bc: "", ac: "" }, flip: Math.random() < .5 }),
+      q: `In ${tri(L)}, ${M("∠" + V(Rt))} = 90°. Which side is the hypotenuse?`,
+      opts: [{ t: right }, { t: a1, why: `${a1} touches the right angle at ${V(Rt)}. The hypotenuse is the side <u>opposite</u> the right angle: ${right}.` }, { t: a2, why: `${a2} is one of the two sides that make the right angle. The hypotenuse is opposite the right angle: ${right}.` }],
+      hint: `The hypotenuse is the side opposite the right angle. It is always the longest side.`,
+      work: steps([`The right angle is at ${V(Rt)}.`, `The side that does not touch ${V(Rt)} is <b>${V(P) + V(Q)}</b>, so it is the hypotenuse.`]) };
+  },
+  /* ---- the drone's straight-line route ---- */
+  route() {
+    const blockM = pick([100, 100, 50, 200]); let e, n; const exact = Math.random() < .5;
+    if (exact) { const t = pick([[3, 4], [4, 3], [6, 8], [8, 6], [5, 12], [12, 5]]); [e, n] = t; } else { do { e = R(2, 9); n = R(2, 7); } while (e === n || isInt(Math.hypot(e, n))); }
+    const d = blockM * Math.hypot(e, n), E = e * blockM, N = n * blockM, S = E * E + N * N;
+    return { kind: "Pythagoras in real life",
+      fig: routeFig(e, n, blockM),
+      q: `The pad is ${e} blocks east and ${n} blocks north of the depot. Each block is ${blockM} m. How far is the drone's straight-line flight?`,
+      num: { val: d, unit: "m", ...(exact ? {} : { sf: 3 }) },
+      slips: [
+        { val: E + N, msg: `${num(E + N)} m is the route along the streets (east, then north). The drone flies the straight line, which is the hypotenuse.` },
+        { val: Math.hypot(e, n), msg: `That is the distance in <u>blocks</u>. Each block is ${blockM} m, so change to metres: ${e} blocks = ${num(E)} m and ${n} blocks = ${num(N)} m.` },
+        { val: S, msg: `You found the square of the distance. Take the square root: ${M("√" + num(S))}.` },
+        { val: e * e + n * n, msg: `Change blocks to metres first, then square, add and take the square root.` }
+      ],
+      sense: (v) => v >= E + N ? `The straight line must be shorter than going east then north (${num(E + N)} m).` : v <= Math.max(E, N) ? `The straight line is the hypotenuse, so it must be longer than ${num(Math.max(E, N))} m.` : null,
+      hint: `East and north meet at a right angle, so the straight flight is the hypotenuse. Change blocks to metres, then use ${M(`${V("c")}² = ${V("a")}² + ${V("b")}²`)}.`,
+      work: steps([`East: ${e} × ${blockM} = ${num(E)} m, north: ${n} × ${blockM} = ${num(N)} m`, `distance² = ${num(E)}² + ${num(N)}² = ${num(S)}`, `distance ${rootLine(S, d, "m", exact)}`]) };
+  },
+  /* ---- how far north? (a shorter side in context) ---- */
+  routeLeg() {
+    const t = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [7, 24, 25]]), sc = pick([100, 50, 20]);
+    const [a, b, c] = Math.random() < .5 ? t : [t[1], t[0], t[2]], E = a * sc, D = c * sc, N = b * sc;
+    return { kind: "Pythagoras in real life",
+      fig: triFig({ L: ["P", "Q", "D"], ab: N, bc: E, lab: { ab: "?", bc: `${num(E)} m`, ac: `${num(D)} m` }, flip: true }),
+      q: `A drone flies ${num(D)} m in a straight line from depot ${V("D")} to pad ${V("P")}. The pad is ${num(E)} m east of the depot. How far north of the depot is it?`,
+      num: { val: N, unit: "m" },
+      slips: [
+        { val: Math.hypot(D, E), msg: `You added the squares. The ${num(D)} m flight is the hypotenuse, so subtract: ${num(D)}² − ${num(E)}².` },
+        { val: D - E, msg: `You subtracted the distances. Square first: ${num(D)}² − ${num(E)}² = ${num(D * D - E * E)}, then take the square root.` },
+        { val: D * D - E * E, msg: `Now take the square root of ${num(D * D - E * E)}.` }
+      ],
+      sense: (v) => v >= D ? `The distance north is a shorter side, so it must be less than the ${num(D)} m flight.` : null,
+      hint: `The straight flight is the hypotenuse. A shorter side: ${M(`${V("b")}² = ${V("c")}² − ${V("a")}²`)}.`,
+      work: steps([`north² = ${num(D)}² − ${num(E)}² = ${num(D * D)} − ${num(E * E)} = ${num(D * D - E * E)}`, `north = √${num(D * D - E * E)} = <b>${num(N)} m</b>`]) };
+  },
+  /* ---- ladder against a wall ---- */
+  ladder() {
+    const findTop = Math.random() < .6;
+    let Lg, f, h; const exact = Math.random() < .5;
+    if (exact) { const t = pick([[7, 24, 25], [6, 8, 10], [9, 12, 15], [5, 12, 13], [12, 16, 20], [8, 15, 17]]); f = t[0] / 10 * (t[2] > 15 ? 1 : 2); h = t[1] / 10 * (t[2] > 15 ? 1 : 2); Lg = t[2] / 10 * (t[2] > 15 ? 1 : 2); }
+    else { Lg = R(30, 65) / 10; f = R(8, 16) / 10; h = Math.sqrt(Lg * Lg - f * f); }
+    f = +f.toFixed(2); Lg = +Lg.toFixed(2); if (exact) h = +h.toFixed(2);
+    if (findTop) {
+      const S = Lg * Lg - f * f;
+      return { kind: "Pythagoras in real life",
+        fig: ladderFig({ ladder: `${num(Lg)} m`, foot: `${num(f)} m`, height: "?" }),
+        q: `A ${num(Lg)} m ladder leans against a wall. Its foot is ${num(f)} m from the wall. How high up the wall does the ladder reach?`,
+        num: { val: h, unit: "m", ...(exact ? {} : { sf: 3 }) },
+        slips: [
+          { val: Math.hypot(Lg, f), msg: `You added the squares. The ladder is the hypotenuse (opposite the right angle at the wall), so subtract: ${num(Lg)}² − ${num(f)}².` },
+          { val: Lg - f, msg: `You subtracted the lengths. Square first: ${num(Lg)}² − ${num(f)}² = ${num(S, 4)}, then take the square root.` },
+          { val: S, msg: `That is the height <u>squared</u>. Take the square root of ${num(S, 4)}.` }
+        ],
+        sense: (v) => v >= Lg ? `The height up the wall must be less than the length of the ladder, ${num(Lg)} m.` : null,
+        hint: `The wall and the ground meet at a right angle, so the ladder is the hypotenuse. Height² = ladder² − distance².`,
+        work: steps([`height² = ${num(Lg)}² − ${num(f)}² = ${num(Lg * Lg, 4)} − ${num(f * f, 4)} = ${num(S, 4)}`, `height ${rootLine(+S.toFixed(4), h, "m", exact)}`]) };
+    }
+    h = +h.toFixed(2); const S = h * h + f * f, Lv = Math.sqrt(S);
+    return { kind: "Pythagoras in real life",
+      fig: ladderFig({ ladder: "?", foot: `${num(f)} m`, height: `${num(h)} m` }),
+      q: `A ladder reaches ${num(h)} m up a wall. Its foot is ${num(f)} m from the wall. How long is the ladder?`,
+      num: { val: Lv, unit: "m", ...(isInt(Lv * 100) ? {} : { sf: 3 }) },
+      slips: [
+        { val: h + f, msg: `You added the lengths. Square first: ${num(h)}² + ${num(f)}², then take the square root.` },
+        { val: Math.sqrt(Math.abs(h * h - f * f)), msg: `You subtracted. The ladder is the hypotenuse, so <u>add</u> the squares.` },
+        { val: S, msg: `That is the ladder's length <u>squared</u>. Take the square root.` }
+      ],
+      sense: (v) => v <= h ? `The ladder is the hypotenuse, so it must be longer than ${num(h)} m.` : null,
+      hint: `The ladder is opposite the right angle, so it is the hypotenuse: ladder² = height² + distance².`,
+      work: steps([`ladder² = ${num(h)}² + ${num(f)}² = ${num(S, 4)}`, `ladder ${rootLine(+S.toFixed(4), Lv, "m", isInt(Lv * 100))}`]) };
+  },
+  /* ---- screen diagonal ---- */
+  screen() {
+    const tv = Math.random() < .5, w = tv ? R(70, 130) : R(6, 8), h = tv ? Math.round(w * 9 / 16) : R(13, 17), tall = !tv;
+    const d = Math.hypot(w, h), S = w * w + h * h, what = tv ? "television screen" : "phone screen";
+    return { kind: "Pythagoras in real life",
+      fig: screenFig({ w: `${w} cm`, h: `${h} cm`, d: "?" }, tall),
+      q: `A ${what} is ${w} cm wide and ${h} cm tall. Screens are measured along the diagonal. Find the length of the diagonal.`,
+      num: { val: d, unit: "cm", sf: 3 },
+      slips: [
+        { val: w + h, msg: `You added the width and the height. The diagonal is the hypotenuse: square, add, then take the square root.` },
+        { val: S, msg: `That is the diagonal <u>squared</u>. Take the square root of ${S}.` },
+        { val: Math.sqrt(Math.abs(w * w - h * h)), msg: `You subtracted. The diagonal is opposite the right-angled corner, so <u>add</u> the squares.` }
+      ],
+      sense: (v) => v <= Math.max(w, h) ? `The diagonal is the longest line across the screen, so it must be longer than ${Math.max(w, h)} cm.` : null,
+      hint: `The corner of a screen is a right angle, so the diagonal is the hypotenuse: diagonal² = width² + height².`,
+      work: steps([`diagonal² = ${w}² + ${h}² = ${S}`, `diagonal ${rootLine(S, d, "cm", false)}`]) };
+  },
+  /* ---- 9.2 is it right-angled? ---- */
+  isRight() {
+    const L = pick(NAMES3), [P, Q, Rv] = L, right = Math.random() < .5;
+    let s;
+    if (right) s = triple(41);
+    else { for (;;) { const t = triple(41), d = pick([-2, -1, 1, 2]); s = [t[0], t[1], t[2] + d]; if (s[2] > Math.max(s[0], s[1]) && s[0] + s[1] > s[2]) break; } }
+    const [p, q, r] = s.slice().sort((x, y) => x - y), lhs = p * p + q * q, rhs = r * r;
+    const keys = shuffle(["PQ", "QR", "PR"]), sides = { [keys[0]]: p, [keys[1]]: q, [keys[2]]: r };
+    const nm = (k) => seg(k === "PQ" ? P : k === "QR" ? Q : P, k === "PQ" ? Q : Rv);
+    const list = ["PQ", "QR", "PR"].map((k) => `${nm(k)} = ${sides[k]} cm`).join(", ");
+    const yes = `Yes: ${p}² + ${q}² = ${lhs} = ${r}²`, no = `No: ${p}² + ${q}² = ${lhs}, but ${r}² = ${rhs}`;
+    const opts = [{ t: right ? yes : no },
+      right ? { t: `No: ${p}² + ${q}² ≠ ${r}²`, why: `Work it out: ${p}² + ${q}² = ${p * p} + ${q * q} = ${lhs}, and ${r}² = ${rhs}. They are equal, so the triangle <u>is</u> right-angled.` }
+            : { t: `Yes: ${p}² + ${q}² = ${r}²`, why: `Check: ${p}² + ${q}² = ${lhs}, but ${r}² = ${rhs}. They are not equal, so there is no right angle. Close is not enough!` },
+      { t: `Yes: ${p} + ${q} is more than ${r}`, why: `That only shows the triangle can be drawn. To test for a right angle, compare ${p}² + ${q}² with ${r}², the square of the <u>longest</u> side.` },
+      { t: `${right ? "No" : "No"}: ${q}² + ${r}² ≠ ${p}²`, why: `Always add the squares of the two <u>shorter</u> sides and compare with the square of the <u>longest</u> side (${r} cm), because only the longest side can be the hypotenuse.` }];
+    return { kind: "Is it right-angled?", prose: true,
+      fig: sidesFig([P, Q, Rv], sides),
+      q: `In ${tri(L)}, ${list}. Is ${tri(L)} a right-angled triangle?`,
+      opts,
+      hint: `Square the two shorter sides and add. If the total equals the square of the longest side, the triangle is right-angled (the converse of Pythagoras' Theorem).`,
+      work: steps([`Longest side: ${r} cm`, `${p}² + ${q}² = ${p * p} + ${q * q} = ${lhs}`, `${r}² = ${rhs}`, right ? `They are equal, so <b>the triangle is right-angled</b>.` : `${lhs} ≠ ${rhs}, so <b>the triangle is not right-angled</b>.`]) };
+  },
+  /* ---- 9.2 which angle is 90°? ---- */
+  whichAngle() {
+    const L = pick(NAMES3), t = triple(41), sides = shuffle(t.slice()), keys = ["PQ", "QR", "PR"], [P, Q, Rv] = L;
+    const map = {}; keys.forEach((k, i) => (map[k] = sides[i]));
+    const hk = keys.find((k) => map[k] === t[2]);
+    const opposite = { PQ: Rv, QR: P, PR: Q }, nm = { PQ: seg(P, Q), QR: seg(Q, Rv), PR: seg(P, Rv) };
+    const rightV = opposite[hk];
+    const list = keys.map((k) => `${nm[k]} = ${map[k]} cm`).join(", ");
+    const opts = [{ t: M("∠" + V(rightV)) }].concat(L.filter((v) => v !== rightV).map((v) => {
+      const k = keys.find((kk) => opposite[kk] === v);
+      return { t: M("∠" + V(v)), why: `${M("∠" + V(v))} is opposite ${nm[k]} = ${map[k]} cm. The right angle is opposite the <u>longest</u> side, ${nm[hk]} = ${t[2]} cm, so it is ${M("∠" + V(rightV))}.` };
+    }));
+    const [a, b] = t;
+    return { kind: "Is it right-angled?",
+      fig: sidesFig(L, map),
+      q: `In ${tri(L)}, ${list}. Show that the triangle is right-angled. Which angle is 90°?`,
+      opts, keep: false,
+      hint: `First check ${a}² + ${b}² = ${t[2]}². The right angle is always opposite the longest side (the hypotenuse).`,
+      work: steps([`${a}² + ${b}² = ${a * a} + ${b * b} = ${t[2] * t[2]} = ${t[2]}², so the triangle is right-angled.`, `The longest side is ${nm[hk]}, so the right angle is opposite it: <b>∠${V(rightV)} = 90°</b>.`]) };
+  },
+  /* ---- two steps ---- */
+  twoStep() {
+    const L = pick([["A", "B", "C", "D"], ["P", "Q", "R", "S"], ["K", "L", "M", "N"]]), [A, B, C, D] = L;
+    const shared = pick([[12, [5, 13], [9, 15], [16, 20]], [8, [6, 10], [15, 17]], [24, [7, 25], [10, 26], [18, 30]], [15, [8, 17], [20, 25]]]);
+    const ab = shared[0], [bd, ad] = pick(shared.slice(1)), dc = R(4, 14), bc = bd + dc, ac = Math.hypot(ab, bc), exact = isInt(ac);
+    return { kind: "Two-step Pythagoras",
+      fig: twoStepFig(L, { AB: "", BD: `${bd} cm`, DC: `${dc} cm`, AD: `${ad} cm`, AC: "?" }),
+      q: `In the figure, ${ang(A, B, C)} = 90° and ${V(D)} lies on ${seg(B, C)}. ${seg(A, D)} = ${ad} cm, ${seg(B, D)} = ${bd} cm and ${seg(D, C)} = ${dc} cm. Find ${seg(A, C)}.`,
+      num: { val: ac, unit: "cm", ...(exact ? {} : { sf: 3 }) },
+      slips: [
+        { val: ab, msg: `${ab} cm is ${seg(A, B)}, which is only step 1. Step 2: use ${seg(A, B)} and ${seg(B, C)} = ${bd} + ${dc} = ${bc} cm to find ${seg(A, C)}.` },
+        { val: Math.hypot(ab, dc), msg: `You used ${seg(D, C)} = ${dc} cm. The right angle is at ${V(B)}, so you need ${seg(B, C)} = ${seg(B, D)} + ${seg(D, C)} = ${bc} cm.` },
+        { val: Math.hypot(ad, bc), msg: `You used ${seg(A, D)} as if it were ${seg(A, B)}. Find ${seg(A, B)} first: ${M(`${sq(V(A) + V(B))} = ${ad}² − ${bd}²`)}.` },
+        { val: Math.hypot(ad, dc), msg: `△${V(A) + V(D) + V(C)} has no right angle, so Pythagoras' Theorem can't be used in it. Use △${V(A) + V(B) + V(C)}, which has the right angle at ${V(B)}.` }
+      ],
+      sense: (v) => v <= bc ? `${seg(A, C)} is the hypotenuse of △${V(A) + V(B) + V(C)}, so it must be longer than ${seg(B, C)} = ${bc} cm.` : null,
+      hint: `Two right-angled triangles share ${seg(A, B)}. Step 1: find ${seg(A, B)} in △${V(A) + V(B) + V(D)}. Step 2: use ${seg(A, B)} and ${seg(B, C)} in △${V(A) + V(B) + V(C)}.`,
+      work: steps([`In △${V(A) + V(B) + V(D)}: ${sq(V(A) + V(B))} = ${ad}² − ${bd}² = ${ad * ad - bd * bd}, so ${V(A) + V(B)} = ${ab} cm`, `${V(B) + V(C)} = ${bd} + ${dc} = ${bc} cm`, `In △${V(A) + V(B) + V(C)}: ${sq(V(A) + V(C))} = ${ab}² + ${bc}² = ${ab * ab + bc * bc}`, `${V(A) + V(C)} ${rootLine(ab * ab + bc * bc, ac, "cm", exact)}`]) };
+  },
+  /* ---- shortcut across a field ---- */
+  shortcut() {
+    let l, w; do { l = R(30, 90); w = R(20, 60); } while (l <= w || isInt(Math.hypot(l, w)));
+    const d = Math.hypot(l, w), save = l + w - d, S = l * l + w * w;
+    return { kind: "Two-step Pythagoras",
+      fig: fieldFig({ l: `${l} m`, w: `${w} m` }),
+      q: `A rectangular field is ${l} m long and ${w} m wide. Mei walks straight across the diagonal instead of along two edges. How much shorter is her walk?`,
+      num: { val: save, unit: "m", sf: 3 },
+      slips: [
+        { val: d, msg: `${sf3(d)} m is the length of the diagonal path. The question asks how much <u>shorter</u> it is: ${l} + ${w} − ${sf3(d)}.` },
+        { val: l + w, msg: `${l + w} m is the walk along two edges. Subtract the diagonal from it.` },
+        { val: l + w - Math.sqrt(Math.abs(l * l - w * w)), msg: `The diagonal is the hypotenuse, so <u>add</u> the squares to find it: ${l}² + ${w}².` }
+      ],
+      hint: `Step 1: the diagonal is the hypotenuse, ${M(`√(${l}² + ${w}²)`)}. Step 2: subtract it from the walk along two edges, ${l} + ${w} m.`,
+      work: steps([`diagonal² = ${l}² + ${w}² = ${S}, so diagonal = ${num(d, 4)}… m`, `along two edges: ${l} + ${w} = ${l + w} m`, `shorter by ${l + w} − ${num(d, 4)}… = <b>${sf3(save)} m</b> (3 s.f.)`]) };
+  }
+};
+const LEVELS = [
+  { id: 1, name: "Hypotenuse Hops", desc: "Name and find the hypotenuse, and plan straight-line routes (9.1).", pool: ["hyp", "route", "hypName", "hyp", "screen", "route", "hyp", "hypName"] },
+  { id: 2, name: "Shorter Side Streets", desc: "Find a shorter side: ladders, routes and screens (9.1).", pool: ["leg", "ladder", "routeLeg", "leg", "ladder", "hyp", "leg", "routeLeg"] },
+  { id: 3, name: "Right-Angle Rooftops", desc: "Is the triangle right-angled? Which angle is 90°? (9.2)", pool: ["isRight", "whichAngle", "isRight", "hyp", "whichAngle", "isRight", "leg", "whichAngle"] },
+  { id: 4, name: "Grand City Tour", desc: "Chapter 9 mixed, with two-step problems.", pool: ["hyp", "leg", "ladder", "isRight", "twoStep", "shortcut", "whichAngle", "route"] }
+];
+const ROUNDS = 8;
+
+/* =====================================================================
+   THE CITY (drawn once per game)
+   ===================================================================== */
+const W = 1280, H = 720, ST = 34, COLS = 8, ROWS = 5;
+const BW = (W - ST * (COLS + 1)) / COLS, BH = (H - ST * (ROWS + 1)) / ROWS;
+const ROOFS = ["#c8643a", "#e6c79a", "#7fb7a8", "#8d9bb0", "#efe1c4", "#b9886a", "#d9a35a", "#a3b98a"];
+const cv = $("cv"), ctx = cv.getContext("2d");
+const city = document.createElement("canvas"); city.width = W; city.height = H;
+let buildings = [], pads = [], trees = [];
+function rnd(seed) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
+function buildCity(seed) {
+  const r = rnd(seed); buildings = []; pads = []; trees = [];
+  for (let c = 0; c < COLS; c++) for (let rr = 0; rr < ROWS; rr++) {
+    const x = ST + c * (BW + ST), y = ST + rr * (BH + ST);
+    if (r() < .12 && !(c === 0 && rr === ROWS - 1)) { trees.push({ park: true, x, y, w: BW, h: BH }); continue; }
+    const split = r(), gap = 6, parts = [];
+    if (split < .3) parts.push([x, y, BW, BH]);
+    else if (split < .65) { const f = .4 + r() * .2; parts.push([x, y, BW * f - gap / 2, BH], [x + BW * f + gap / 2, y, BW * (1 - f) - gap / 2, BH]); }
+    else if (split < .85) { const f = .4 + r() * .2; parts.push([x, y, BW, BH * f - gap / 2], [x, y + BH * f + gap / 2, BW, BH * (1 - f) - gap / 2]); }
+    else { const hw = BW / 2 - gap / 2, hh = BH / 2 - gap / 2; parts.push([x, y, hw, hh], [x + hw + gap, y, hw, hh], [x, y + hh + gap, hw, hh], [x + hw + gap, y + hh + gap, hw, hh]); }
+    parts.forEach(([bx, by, bw, bh]) => buildings.push({ x: bx, y: by, w: bw, h: bh, col: ROOFS[Math.floor(r() * ROOFS.length)], ht: 5 + r() * 8, det: Math.floor(r() * 4), c, rr }));
+  }
+  // landing pads on roomy roofs, spread out; the depot is bottom-left
+  const roomy = buildings.filter((b) => b.w >= 62 && b.h >= 56);
+  const depot = roomy.find((b) => b.c === 0 && b.rr === ROWS - 1) || roomy[0];
+  depot.depot = true; pads.push({ x: depot.x + depot.w / 2, y: depot.y + depot.h / 2, b: depot, depot: true });
+  shuffle(roomy).forEach((b) => { if (b.depot) return; const p = { x: b.x + b.w / 2, y: b.y + b.h / 2, b }; if (pads.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > 150)) { b.pad = true; pads.push(p); } });
+  paintCity(r);
+}
+function paintCity(r) {
+  const g = city.getContext("2d");
+  g.fillStyle = "#d6cdbd"; g.fillRect(0, 0, W, H);
+  // pavements
+  g.fillStyle = "#e6dfd2";
+  for (let c = 0; c < COLS; c++) for (let rr = 0; rr < ROWS; rr++) { const x = ST + c * (BW + ST), y = ST + rr * (BH + ST); g.beginPath(); g.roundRect(x - 5, y - 5, BW + 10, BH + 10, 8); g.fill(); }
+  // lane markings
+  g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 2; g.setLineDash([12, 12]);
+  for (let c = 0; c <= COLS; c++) { const x = c * (BW + ST) + ST / 2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+  for (let rr = 0; rr <= ROWS; rr++) { const y = rr * (BH + ST) + ST / 2; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  g.setLineDash([]);
+  // parks
+  trees.forEach((p) => {
+    g.fillStyle = "#a9cf93"; g.beginPath(); g.roundRect(p.x, p.y, p.w, p.h, 10); g.fill();
+    g.strokeStyle = "#e9dcc0"; g.lineWidth = 6; g.beginPath(); g.moveTo(p.x + 8, p.y + p.h - 10); g.quadraticCurveTo(p.x + p.w / 2, p.y + p.h / 2 - 10, p.x + p.w - 8, p.y + 12); g.stroke();
+    for (let k = 0; k < 9; k++) { const tx = p.x + 14 + r() * (p.w - 28), ty = p.y + 14 + r() * (p.h - 28), tr = 9 + r() * 7;
+      g.fillStyle = "rgba(40,60,30,.18)"; g.beginPath(); g.arc(tx + 4, ty + 5, tr, 0, 7); g.fill();
+      g.fillStyle = k % 2 ? "#6fa35c" : "#5d9150"; g.beginPath(); g.arc(tx, ty, tr, 0, 7); g.fill();
+      g.fillStyle = "rgba(255,255,255,.18)"; g.beginPath(); g.arc(tx - tr / 3, ty - tr / 3, tr / 2.4, 0, 7); g.fill(); }
+  });
+  // buildings: shadow, roof, rim, details
+  buildings.forEach((b) => {
+    g.fillStyle = "rgba(60,40,20,.22)"; g.beginPath(); g.roundRect(b.x + b.ht, b.y + b.ht, b.w, b.h, 4); g.fill();
+    g.fillStyle = b.col; g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, 4); g.fill();
+    g.strokeStyle = "rgba(0,0,0,.18)"; g.lineWidth = 2; g.beginPath(); g.roundRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2, 4); g.stroke();
+    g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 2; g.beginPath(); g.moveTo(b.x + 4, b.y + b.h - 4); g.lineTo(b.x + 4, b.y + 4); g.lineTo(b.x + b.w - 4, b.y + 4); g.stroke();
+    if (b.pad || b.depot) return;
+    if (b.det === 0) { g.fillStyle = "rgba(255,255,255,.55)"; for (let k = 0; k < 3; k++) g.fillRect(b.x + 8 + k * 14, b.y + 8, 10, 8); }
+    else if (b.det === 1 && b.w > 40 && b.h > 34) { g.fillStyle = "#4e6a8c"; for (let k = 0; k < 3; k++) g.fillRect(b.x + 8, b.y + 8 + k * 9, Math.min(b.w - 16, 46), 6); }
+    else if (b.det === 2) { g.fillStyle = "rgba(0,0,0,.15)"; g.beginPath(); g.arc(b.x + b.w - 14, b.y + b.h - 14, 7, 0, 7); g.fill(); }
+  });
+  // depot sign
+  const d = pads[0];
+  g.fillStyle = "#2f8a4e"; g.beginPath(); g.roundRect(d.b.x + 4, d.b.y + 4, d.b.w - 8, d.b.h - 8, 6); g.fill();
+  g.fillStyle = "#fff"; g.font = "800 12px 'Atkinson Hyperlegible', Arial"; g.textAlign = "center"; g.fillText("DEPOT", d.x, d.b.y + 18);
+}
+
+/* =====================================================================
+   POWER-UPS
+   ===================================================================== */
+const PU = {
+  calm: { ico: ic("shield"), name: "Calm air", desc: "No wind on this flight." },
+  bigpad: { ico: ic("target"), name: "Big pad", desc: "The landing pad is much wider." },
+  aim: { ico: ic("search"), name: "Aim guide", desc: "See exactly where the parcel will land." },
+  magnet: { ico: ic("magnet"), name: "Star magnet", desc: "Stars fly to you. Each is worth double." }
+};
+
+/* =====================================================================
+   GAME STATE
+   ===================================================================== */
+let S = null, G = null, raf = 0, lastT = 0;
+const keys = { l: 0, r: 0, u: 0, d: 0 };
+let pointer = null;
+const host = $("qhost");
+
+function start(mode, level) {
+  S = QK.session({ team: mode === "team" });
+  const pool = shuffle(level.pool.slice());
+  G = { level, mode, round: 0, score: 0, phase: "plan", drone: null, trip: null, fx: [], parts: [], wind: { x: 0, y: 0, a: 0, s: 0 }, t: 0, paused: false, over: false,
+    pool, power: [], bulls: 0, stars: 0, firstPts: 0, team: { red: 0, blue: 0 }, streaks: [] };
+  buildCity(1000 + R(1, 9000));
+  const d = pads[0]; G.drone = { x: d.x, y: d.y, vx: 0, vy: 0, rot: 0, alt: 1 };
+  G.at = d;
+  GK.show("scrPlay"); resize(); $("work").innerHTML = "";
+  cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop);
+  nextTrip();
+}
+function resize() {
+  const w = cv.clientWidth; if (!w) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(w * dpr); cv.height = Math.round(w * 9 / 16 * dpr);
+}
+window.addEventListener("resize", () => { if (!$("scrPlay").hidden) resize(); });
+
+function paintHUD() {
+  let h = `<div class="g-box"><small>Delivery</small>${Math.min(G.round + 1, ROUNDS)} / ${ROUNDS}</div>`;
+  if (S.team) h += `<div class="g-box red ${S.turn === "red" ? "" : "dim"}"><small>Red</small>${G.team.red}</div><div class="g-box blue ${S.turn === "blue" ? "" : "dim"}"><small>Blue</small>${G.team.blue}</div>`;
+  else h += `<div class="g-box"><small>Score</small>${G.score}</div>`;
+  $("hudL").innerHTML = h;
+  $("fxs").innerHTML = G.power.map((k) => `<span>${PU[k].ico} ${PU[k].name}</span>`).join("");
+}
+function say(html, ms = 1100) { const m = $("msg"); m.innerHTML = html; clearTimeout(say.t); if (ms) say.t = setTimeout(() => (m.innerHTML = ""), ms); }
+
+/* a new delivery: choose a pad, set the wind, ask the question */
+function nextTrip() {
+  if (G.round >= ROUNDS) return endGame();
+  const from = G.at, ok = pads.filter((p) => p !== from && !p.depot), far = ok.filter((p) => Math.hypot(p.x - from.x, p.y - from.y) > 360);
+  const to = pick(far.length ? far : ok);
+  const len = Math.hypot(to.x - from.x, to.y - from.y);
+  const strength = [70, 95, 115, 135][G.level.id - 1] + R(-15, 15), a = Math.random() * Math.PI * 2;
+  G.trip = { from, to, len, stars: [], battMax: 8 + len / 110, batt: 0, padR: 30 };
+  $("hBatt").style.width = "100%"; $("hBatt").classList.remove("low");
+  for (let k = 1; k <= 5; k++) { const t = k / 6; G.trip.stars.push({ x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t, got: false, spin: Math.random() * 6 }); }
+  G.wind = { base: strength, a, s: strength, x: 0, y: 0 };
+  G.power = []; G.phase = "plan"; G.drone.x = from.x; G.drone.y = from.y; G.drone.vx = G.drone.vy = 0; G.drone.alt = 0;
+  if (S.team) S.turn = G.round % 2 ? "blue" : "red";
+  paintHUD(); paintWind();
+  $("planTag").innerHTML = `Next stop: the orange pad · answer to charge the battery`;
+  setTimeout(() => askQ(), 350);
+}
+function askQ() {
+  const gk = G.pool[G.round % G.pool.length];
+  QK.ask({ S, host, gen: GEN[gk], badge: String(G.round + 1), title: `Delivery ${G.round + 1} of ${ROUNDS}`,
+    sub: S.team ? `${S.turn === "red" ? "Red" : "Blue"} team: answer to charge the battery.` : "Answer correctly to charge the battery and win a power-up.",
+    onDone: (res) => {
+      const pts = res.ok ? (res.first ? 50 : 20) : 0;
+      addPts(pts);
+      if (res.ok) {
+        const two = res.first && S.streak > 0 && S.streak % 3 === 0;
+        $("work").innerHTML = `<div class="feedback-box good"><div class="head">Delivery ${G.round + 1}: ${ic("check")} ${res.first ? "Right first time! +50" : "Got it! +20"}</div>${res.q.work}</div>`;
+        QK.powers(S, host, PU, two ? 2 : 1, two ? "3 in a row! Choose <u>two</u> power-ups for this flight:" : "Choose a power-up for this flight:", (got) => { G.power = got; QK.close(host); takeOff(); });
+      } else { $("work").innerHTML = ""; QK.close(host); takeOff(); }
+    } });
+}
+function addPts(p) { if (!p) return; if (S.team) G.team[S.turn] += p; else G.score += p; paintHUD(); }
+function takeOff() {
+  const T = G.trip; T.batt = T.battMax; if (G.power.includes("bigpad")) T.padR = 52;
+  if (G.power.includes("calm")) G.wind.s = 0;
+  G.phase = "fly"; G.drone.alt = 0; paintHUD(); paintWind();
+  $("planTag").innerHTML = ""; $("dropBtn").classList.add("on");
+  say("Fly!<small>Steer to the pad, then drop</small>", 1300); MI.sound("whoosh");
+}
+function paintWind() {
+  const s = G.wind.s, lab = s < 10 ? "Calm" : s < 85 ? "Light" : s < 115 ? "Breezy" : "Gusty";
+  $("hWind").textContent = lab; $("hWindArrow").style.transform = `rotate(${G.wind.a}rad)`; $("hWindArrow").style.opacity = s < 10 ? .3 : 1;
+}
+
+/* =====================================================================
+   LOOP
+   ===================================================================== */
+function loop(now) {
+  const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+  if (!G.paused && host.hidden) update(dt);
+  draw(now / 1000);
+  raf = requestAnimationFrame(loop);
+}
+const ACC = 1150, DRAG = 2.3, VMAX = 330;
+function windNow() {
+  const w = G.wind, g = 1 + .45 * Math.sin(G.t * 1.3) + .25 * Math.sin(G.t * 3.1 + 1);
+  return { x: Math.cos(w.a) * w.s * g, y: Math.sin(w.a) * w.s * g };
+}
+function update(dt) {
+  G.t += dt;
+  const d = G.drone, T = G.trip;
+  // wind streaks
+  if (G.wind.s > 5 && Math.random() < dt * 14) { const w = windNow(); G.parts.push({ k: "streak", x: Math.random() * W, y: Math.random() * H, vx: w.x * 2.2, vy: w.y * 2.2, life: 1.2 }); }
+  G.parts.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.vg) p.vy += p.vg * dt; });
+  G.parts = G.parts.filter((p) => p.life > 0);
+  G.fx.forEach((f) => (f.life -= dt)); G.fx = G.fx.filter((f) => f.life > 0);
+  if (G.phase === "fly") {
+    d.alt = Math.min(1, d.alt + dt * 1.6);
+    let ax = (keys.r - keys.l) * ACC, ay = (keys.d - keys.u) * ACC;
+    if (pointer) {
+      // head for the finger / mouse and ease in, so the drone stops over the point instead of overshooting
+      const dx = pointer.x - d.x, dy = pointer.y - d.y, dist = Math.hypot(dx, dy), want = Math.min(VMAX, dist * 3.2);
+      const tx = dist > 1 ? dx / dist * want : 0, ty = dist > 1 ? dy / dist * want : 0;
+      ax += Math.max(-ACC, Math.min(ACC, (tx - d.vx) * 6)); ay += Math.max(-ACC, Math.min(ACC, (ty - d.vy) * 6));
+    }
+    if (!pointer && ax && ay) { ax *= .7071; ay *= .7071; }
+    const w = windNow(); ax += w.x; ay += w.y;
+    d.vx += ax * dt; d.vy += ay * dt; const k = Math.exp(-DRAG * dt); d.vx *= k; d.vy *= k;
+    const sp = Math.hypot(d.vx, d.vy); if (sp > VMAX) { d.vx *= VMAX / sp; d.vy *= VMAX / sp; }
+    d.x = Math.max(20, Math.min(W - 20, d.x + d.vx * dt)); d.y = Math.max(20, Math.min(H - 20, d.y + d.vy * dt));
+    // stars
+    const mag = G.power.includes("magnet");
+    T.stars.forEach((s) => {
+      if (s.got) return; const dist = Math.hypot(s.x - d.x, s.y - d.y);
+      if (mag && dist < 150) { s.x += (d.x - s.x) * Math.min(1, dt * 5); s.y += (d.y - s.y) * Math.min(1, dt * 5); }
+      if (dist < 30) { s.got = true; const p = mag ? 20 : 10; G.stars++; addPts(p); MI.sound("tick"); G.fx.push({ k: "txt", x: s.x, y: s.y - 10, t: `+${p}`, col: "#b7791f", life: .9 }); for (let i = 0; i < 8; i++) G.parts.push({ k: "spark", x: s.x, y: s.y, vx: (Math.random() - .5) * 220, vy: (Math.random() - .5) * 220, life: .5 }); }
+    });
+    T.batt -= dt;
+    if (T.batt <= 0) { T.batt = 0; say("Battery low!<small>Dropping now</small>", 1000); drop(); }
+    const pct = Math.max(0, T.batt / T.battMax * 100), bi = $("hBatt"); bi.style.width = pct + "%"; bi.classList.toggle("low", pct < 30);
+  } else if (G.phase === "drop") {
+    const p = G.parcel; p.t += dt;
+    const w = windNow(); p.vx += w.x * .35 * dt; p.vy += w.y * .35 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    d.vx *= Math.exp(-3 * dt); d.vy *= Math.exp(-3 * dt); d.x += d.vx * dt; d.y += d.vy * dt;
+    if (p.t >= p.T) land();
+  } else if (G.phase === "back") {
+    // fly back over the pad and settle, ready for the next delivery
+    const to = G.trip.to, k = 1 - Math.exp(-dt * 3); d.x += (to.x - d.x) * k; d.y += (to.y - d.y) * k; d.vx = d.vy = 0;
+    if (G.backT < .6) d.alt = Math.max(0, d.alt - dt * 1.8);
+    G.backT -= dt; if (G.backT <= 0) { G.round++; G.at = G.trip.to; nextTrip(); }
+  }
+}
+/* where the parcel would land if dropped now (same physics as the fall) */
+function predict() {
+  const d = G.drone, w = windNow(); let x = d.x, y = d.y, vx = d.vx * .55, vy = d.vy * .55; const T = .85, n = 20, h = T / n;
+  for (let i = 0; i < n; i++) { vx += w.x * .35 * h; vy += w.y * .35 * h; x += vx * h; y += vy * h; }
+  return { x, y };
+}
+function drop() {
+  if (G.phase !== "fly") return;
+  const d = G.drone; G.phase = "drop"; $("dropBtn").classList.remove("on");
+  G.parcel = { x: d.x, y: d.y, vx: d.vx * .55, vy: d.vy * .55, t: 0, T: .85 }; MI.sound("pop");
+}
+function land() {
+  const p = G.parcel, T = G.trip, dist = Math.hypot(p.x - T.to.x, p.y - T.to.y), r = T.padR;
+  let pts, label;
+  if (dist < r * .3) { pts = 100; label = "Bullseye!"; G.bulls++; MI.sound("win"); }
+  else if (dist < r * .65) { pts = 70; label = "Great drop!"; MI.sound("good"); }
+  else if (dist < r) { pts = 40; label = "On the pad"; MI.sound("good"); }
+  else { pts = 10; label = "Just missed"; MI.sound("bad"); }
+  const bonus = Math.round(T.batt * 2);
+  addPts(pts + bonus);
+  G.fx.push({ k: "land", x: p.x, y: p.y, life: 1.6 });
+  for (let i = 0; i < 16; i++) G.parts.push({ k: "puff", x: p.x, y: p.y, vx: (Math.random() - .5) * 160, vy: (Math.random() - .5) * 160, life: .6 + Math.random() * .3 });
+  say(`${label}<small>+${pts} drop${bonus ? ` · +${bonus} battery left` : ""}</small>`, 1500);
+  if (dist >= r) G.fx.push({ k: "txt", x: p.x, y: p.y - 28, t: "a helper carries it to the pad", col: "#6a5d4e", life: 1.6, small: true });
+  G.parcel = null; G.phase = "back"; G.backT = 1.7;
+}
+
+/* =====================================================================
+   DRAWING
+   ===================================================================== */
+function draw(time) {
+  const s = cv.width / W; ctx.setTransform(s, 0, 0, s, 0, 0);
+  ctx.drawImage(city, 0, 0);
+  if (!G) return;
+  const T = G.trip, d = G.drone;
+  // wind streaks
+  ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 2; ctx.lineCap = "round";
+  G.parts.filter((p) => p.k === "streak").forEach((p) => { ctx.globalAlpha = Math.min(1, p.life) * .7; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * .08, p.y - p.vy * .08); ctx.stroke(); });
+  ctx.globalAlpha = 1;
+  // other pads (faint)
+  pads.forEach((p) => { if (p.depot || (T && p === T.to)) return; ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 16, 0, 7); ctx.stroke(); });
+  if (T) {
+    // route: the straight line (hypotenuse) and the street legs
+    const f = T.from, to = T.to;
+    if (G.phase === "plan" || G.phase === "fly") {
+      ctx.setLineDash([8, 8]); ctx.lineWidth = 3; ctx.strokeStyle = "rgba(42,33,26,.25)";
+      ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(to.x, f.y); ctx.lineTo(to.x, to.y); ctx.stroke();
+      ctx.strokeStyle = "rgba(200,100,47,.85)"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(to.x, to.y); ctx.stroke(); ctx.setLineDash([]);
+      // right-angle mark at the corner
+      const sx = Math.sign(f.x - to.x) || 1, sy = Math.sign(to.y - f.y) || 1;
+      ctx.strokeStyle = "rgba(42,33,26,.45)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(to.x + sx * 14, f.y); ctx.lineTo(to.x + sx * 14, f.y + sy * 14); ctx.lineTo(to.x, f.y + sy * 14); ctx.stroke();
+    }
+    // target pad
+    const pr = T.padR, pulse = 1 + Math.sin(time * 4) * .05;
+    ctx.save(); ctx.translate(to.x, to.y); ctx.scale(pulse, pulse);
+    [[pr, "#fff"], [pr * .82, "#c8642f"], [pr * .62, "#fff"], [pr * .3, "#c8642f"]].forEach(([rr, c]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0, 0, rr, 0, 7); ctx.fill(); });
+    ctx.restore();
+    ctx.strokeStyle = "rgba(200,100,47,.45)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(to.x, to.y, pr + 8 + (time * 30) % 26, 0, 7); ctx.stroke();
+    // stars
+    T.stars.forEach((st) => { if (!st.got) drawStar(st.x, st.y, 13, time * 2 + st.spin); });
+    // aim guide
+    if (G.phase === "fly" && G.power.includes("aim")) { const p = predict(); ctx.strokeStyle = "#2f8a4e"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, 7); ctx.moveTo(p.x - 16, p.y); ctx.lineTo(p.x + 16, p.y); ctx.moveTo(p.x, p.y - 16); ctx.lineTo(p.x, p.y + 16); ctx.stroke(); }
+  }
+  // landed parcels
+  G.fx.filter((f) => f.k === "land").forEach((f) => drawParcel(f.x, f.y, .62, 1));
+  // falling parcel
+  if (G.parcel) { const p = G.parcel, k = p.t / p.T; ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.beginPath(); ctx.ellipse(p.x + 16 * (1 - k), p.y + 16 * (1 - k), 12, 9, 0, 0, 7); ctx.fill(); drawParcel(p.x, p.y, 1 - .38 * k, 1); }
+  // particles
+  G.parts.forEach((p) => {
+    if (p.k === "spark") { ctx.fillStyle = `rgba(240,180,40,${p.life * 2})`; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 7); ctx.fill(); }
+    if (p.k === "puff") { ctx.fillStyle = `rgba(255,255,255,${p.life})`; ctx.beginPath(); ctx.arc(p.x, p.y, 7 * (1.4 - p.life), 0, 7); ctx.fill(); }
+  });
+  drawDrone(d, time);
+  G.fx.filter((f) => f.k === "txt").forEach((f) => {
+    ctx.font = f.small ? "700 15px 'Atkinson Hyperlegible', Arial" : "900 22px 'Atkinson Hyperlegible', Arial"; ctx.textAlign = "center";
+    ctx.lineWidth = 4; ctx.strokeStyle = "#fff"; ctx.globalAlpha = Math.min(1, f.life * 1.5);
+    const y = f.y - (1 - f.life) * 30; ctx.strokeText(f.t, f.x, y); ctx.fillStyle = f.col; ctx.fillText(f.t, f.x, y); ctx.globalAlpha = 1;
+  });
+}
+function drawStar(x, y, r, a) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a * .3);
+  ctx.fillStyle = "rgba(0,0,0,.15)"; starPath(4, 5, r); ctx.fill();
+  ctx.fillStyle = "#ffc94a"; ctx.strokeStyle = "#b7791f"; ctx.lineWidth = 2; starPath(0, 0, r); ctx.fill(); ctx.stroke(); ctx.restore();
+}
+function starPath(ox, oy, r) { ctx.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .45 : r, t = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(ox + Math.cos(t) * rr, oy + Math.sin(t) * rr); } ctx.closePath(); }
+function drawParcel(x, y, s, a) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.globalAlpha = a;
+  ctx.fillStyle = "#c58b4f"; ctx.strokeStyle = "#7a5230"; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(-13, -13, 26, 26, 3); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#e9d4a6"; ctx.fillRect(-3, -13, 6, 26); ctx.fillRect(-13, -3, 26, 6);
+  ctx.restore();
+}
+function drawDrone(d, time) {
+  const lift = d.alt, sh = 6 + lift * 22, sc = 1 + lift * .18;
+  ctx.fillStyle = `rgba(30,20,10,${.28 - lift * .1})`; ctx.beginPath(); ctx.ellipse(d.x + sh, d.y + sh, 30 * sc, 24 * sc, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(d.x, d.y); ctx.scale(sc, sc);
+  const tilt = Math.max(-.25, Math.min(.25, d.vx / 900)); ctx.rotate(tilt);
+  // arms
+  ctx.strokeStyle = "#3a3129"; ctx.lineWidth = 6; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(-22, -22); ctx.lineTo(22, 22); ctx.moveTo(22, -22); ctx.lineTo(-22, 22); ctx.stroke();
+  // rotors
+  [[-22, -22], [22, -22], [-22, 22], [22, 22]].forEach(([x, y], i) => {
+    ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.arc(x, y, 15, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(42,33,26,.55)"; ctx.lineWidth = 3; const a = time * (G.phase === "plan" ? 6 : 40) + i;
+    ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 14, y + Math.sin(a) * 14); ctx.lineTo(x - Math.cos(a) * 14, y - Math.sin(a) * 14); ctx.stroke();
+    ctx.fillStyle = "#3a3129"; ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill();
+  });
+  // parcel underneath (while carrying)
+  if (G.phase !== "drop" && G.phase !== "back") { ctx.save(); ctx.scale(.72, .72); drawParcelAt(); ctx.restore(); }
+  // body
+  ctx.fillStyle = "#b1501e"; ctx.beginPath(); ctx.roundRect(-14, -12, 28, 24, 9); ctx.fill();
+  ctx.fillStyle = "#f3b27a"; ctx.beginPath(); ctx.roundRect(-9, -8, 18, 9, 4); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, 6, 2.6, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function drawParcelAt() { ctx.fillStyle = "#c58b4f"; ctx.strokeStyle = "#7a5230"; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(-15, -15, 30, 30, 3); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#e9d4a6"; ctx.fillRect(-3, -15, 6, 30); }
+
+/* =====================================================================
+   END
+   ===================================================================== */
+function endGame() {
+  if (G.over) return; G.over = true; cancelAnimationFrame(raf); QK.close(host); $("dropBtn").classList.remove("on");
+  const stars = S.team ? null : QK.starsFor(S.firstTry, ROUNDS);
+  const top = `<b>${S.team ? "Class flight" : "Your flight"}</b> · Right first time on <b>${S.firstTry} of ${ROUNDS}</b> questions · ${G.bulls} bullseye${G.bulls === 1 ? "" : "s"} · ${G.stars} star${G.stars === 1 ? "" : "s"} collected`;
+  let title = S.team ? (G.team.red === G.team.blue ? "It's a draw!" : `${G.team.red > G.team.blue ? "Red" : "Blue"} team wins!`) : `${G.score} points!`;
+  GK.finish({ game: "drone-drop", level: G.level.id, stars, title,
+    starNote: "Stars come from answers right first time: ★ 40% · ★★ 65% · ★★★ 85%.",
+    statsHTML: S.team ? `<div class="pill"><small>Red</small>${G.team.red}</div><div class="pill"><small>Blue</small>${G.team.blue}</div>`
+      : `<div class="pill"><small>Right first time</small>${S.firstTry} / ${ROUNDS}</div><div class="pill"><small>Score</small>${G.score}</div><div class="pill"><small>Bullseyes</small>${G.bulls}</div>`,
+    reviewHTML: QK.report(S, { title: S.team ? "Class report" : "Flight report", top }) });
+}
+
+/* =====================================================================
+   INPUT
+   ===================================================================== */
+const KM = { ArrowLeft: "l", a: "l", A: "l", ArrowRight: "r", d: "r", D: "r", ArrowUp: "u", w: "u", W: "u", ArrowDown: "d", s: "d", S: "d" };
+document.addEventListener("keydown", (e) => {
+  if (!G || $("scrPlay").hidden || !host.hidden) return;
+  if (KM[e.key]) { keys[KM[e.key]] = 1; e.preventDefault(); }
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); drop(); }
+  if (e.key === "p" || e.key === "P" || e.key === "Escape") { G.paused = !G.paused; say(G.paused ? "Paused<small>Press P to carry on</small>" : "", G.paused ? 0 : 1); }
+});
+document.addEventListener("keyup", (e) => { if (KM[e.key]) keys[KM[e.key]] = 0; });
+const toWorld = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
+cv.addEventListener("pointerdown", (e) => { if (!G || G.phase !== "fly") return; cv.setPointerCapture(e.pointerId); pointer = toWorld(e); });
+cv.addEventListener("pointermove", (e) => { if (pointer) pointer = toWorld(e); });
+["pointerup", "pointercancel"].forEach((k) => cv.addEventListener(k, () => (pointer = null)));
+$("dropBtn").addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); drop(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && G && !G.over && G.phase === "fly") { G.paused = true; say("Paused<small>Press P to carry on</small>", 0); } });
+$("quitBtn").onclick = () => { if (G && !G.over) endGame(); };
+
+GK.setup({
+  game: "drone-drop",
+  modes: [
+    { id: "solo", label: "Solo", desc: "Fly all 8 deliveries yourself and earn squishy stars." },
+    { id: "team", label: "Red vs Blue", desc: "For the projector: teams take turns to answer and fly. Most points wins." }
+  ],
+  levels: LEVELS, onStart: (m, l) => start(m, l)
+});
+window.__dd = { GEN, LEVELS, get S() { return S; }, get G() { return G; }, drop, predict };
+})();
+</script>
+</body>
+</html>

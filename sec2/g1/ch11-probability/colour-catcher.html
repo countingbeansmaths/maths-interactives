@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colour Catcher</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
+<link rel="stylesheet" href="../../../assets/css/game.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/qkit.css?v=1">
+<style>
+  .g-stage { background: #f6e9d8; }
+  .g-stage canvas { cursor: ew-resize; }
+  .catch { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; }
+  .catch .ball { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset -4px -5px 0 rgba(0,0,0,.18), inset 4px 4px 0 rgba(255,255,255,.35); }
+  .fxs { position: absolute; left: 12px; top: 70px; display: flex; flex-direction: column; gap: 6px; }
+  .fxs span { background: rgba(255,253,248,.92); color: var(--ink); border-radius: 10px; padding: 3px 10px; font-weight: 900; font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
+  .fxs .ic { width: 16px; height: 16px; color: var(--game); }
+  .tally { position: absolute; right: 12px; top: 70px; background: rgba(255,253,248,.92); color: var(--ink); border-radius: 12px; padding: 6px 12px; font-size: 14px; font-weight: 800; text-align: right; }
+  .tally:empty { display: none; }
+  .qk-fig .bag-note { text-align: center; font-weight: 800; margin-top: 4px; }
+</style>
+</head>
+<body data-item="s2g1-colour-catcher" data-root="../../../">
+<div class="gwrap">
+
+  <section class="screen" id="scrStart">
+    <div class="start-hero">
+      <h1>Colour Catcher</h1>
+      <p>The Colour Machine is full of coloured balls, and it drops them at random. Before each wave, answer a <b>probability</b> question. Then slide your basket to catch the balls of the <b>target colour</b> and let the others fall. Right answers win power-ups, and after each wave you'll see how many target balls the machine dropped compared with what probability predicts.</p>
+      <a class="sq-link" id="sqLink" href="../../../squishies.html"></a>
+    </div>
+    <div class="pick-title">1. Who is catching?</div>
+    <div class="opts" id="modeOpts"></div>
+    <div class="pick-title">2. Choose a machine</div>
+    <div class="opts" id="levelOpts"></div>
+    <div class="go-row"><button class="btn big game" id="goBtn">Switch on the machine</button></div>
+  </section>
+
+  <section class="screen" id="scrPlay" hidden>
+    <div class="g-play">
+      <div class="g-stage" id="stage">
+        <canvas id="cv" width="1280" height="720"></canvas>
+        <div class="g-hud">
+          <div class="tl" id="hudL"></div>
+          <div class="g-box catch" id="catchBox" hidden><small style="display:inline">Catch</small><span class="ball" id="catchBall"></span><span id="catchName"></span></div>
+          <div class="tr"><div class="g-box"><small>Balls left</small><span id="hLeft">–</span></div></div>
+          <div class="fxs" id="fxs"></div>
+          <div class="tally" id="tally"></div>
+          <div class="g-msg" id="msg"></div>
+        </div>
+      </div>
+      <div class="qk-host" id="qhost" hidden></div>
+    </div>
+    <div class="g-below"><div class="work" id="work"></div><div class="g-keys"><span>Move the basket with <b>← →</b>, or drag with the mouse / your finger · Pause <b>P</b></span><br><button class="btn ghost" id="quitBtn" style="margin-top:6px">End game</button></div></div>
+  </section>
+
+  <section class="screen end" id="scrEnd" hidden>
+    <h1 id="endTitle"></h1>
+    <div id="endStats"></div>
+    <div class="end-btns"><button class="btn big game" id="againBtn">Play again</button><button class="btn big ghost" id="menuBtn">Change machine</button></div>
+    <div id="reviewWrap"></div>
+  </section>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=28"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
+<script src="../../../assets/js/squishies.js?v=26"></script>
+<script src="../../../assets/js/gamekit.js?v=26"></script>
+<script src="../../../assets/js/qkit.js?v=1"></script>
+<script>
+(function () {
+const $ = (id) => document.getElementById(id);
+const R = MI.rand, pick = MI.pick, shuffle = MI.shuffle;
+const { V, M, steps, num, ic, gcd } = QK;
+const F = (n, d) => QK.frac(n, d);           // simplified fraction (html)
+const Fr = (n, d) => QK.fr(n, d);            // fraction exactly as written
+const sum = (a) => a.reduce((s, x) => s + x, 0);
+
+/* =====================================================================
+   COLOURS AND FIGURES
+   ===================================================================== */
+const COL = { red: "#e5484d", blue: "#2f7fe0", green: "#2f8a4e", yellow: "#f2b705", purple: "#8e5ccf", orange: "#f08c2e" };
+const INK = "#2a211a";
+const T = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-size="${o.size || 15}" text-anchor="${o.anchor || "middle"}" dominant-baseline="middle" fill="${o.fill || INK}" font-family="Atkinson Hyperlegible, Arial, sans-serif"${o.bold ? ` font-weight="800"` : ""}>${s}</text>`;
+function bagFig(counts) {
+  const entries = Object.entries(counts).filter(([, n]) => n > 0), total = sum(entries.map(([, n]) => n));
+  let g = `<path d="M70 60 Q60 40 100 34 H200 Q240 40 230 60 L250 190 Q252 206 232 206 H68 Q48 206 50 190 Z" fill="#f3e6d0" stroke="#9a7b55" stroke-width="2.5"/><path d="M96 34 Q150 50 204 34" fill="none" stroke="#9a7b55" stroke-width="2"/>`;
+  if (total <= 24) {
+    const balls = []; entries.forEach(([c, n]) => { for (let k = 0; k < n; k++) balls.push(c); });
+    const per = Math.min(6, Math.ceil(Math.sqrt(total * 1.5))), r = Math.min(13, 150 / per / 2.3);
+    balls.forEach((c, i) => { const row = Math.floor(i / per), col = i % per, x = 150 - (per - 1) * r * 1.15 + col * r * 2.3 + (row % 2) * r * .6, y = 186 - row * r * 2.1; g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${COL[c]}" stroke="rgba(0,0,0,.25)" stroke-width="1"/>`; });
+  }
+  return `<svg viewBox="0 0 300 214" xmlns="http://www.w3.org/2000/svg">${g}</svg><div class="bag-note">${entries.map(([c, n]) => `${n} ${c}`).join(", ")}</div>`;
+}
+function spinnerFig(labels, colours) {
+  const n = labels.length, cx = 150, cy = 108, r = 92; let g = "";
+  labels.forEach((lab, i) => {
+    const a0 = -Math.PI / 2 + i * 2 * Math.PI / n, a1 = a0 + 2 * Math.PI / n, am = (a0 + a1) / 2;
+    g += `<path d="M${cx} ${cy} L${cx + r * Math.cos(a0)} ${cy + r * Math.sin(a0)} A${r} ${r} 0 0 1 ${cx + r * Math.cos(a1)} ${cy + r * Math.sin(a1)} Z" fill="${colours ? COL[colours[i]] : i % 2 ? "#f6dfc6" : "#fbeee0"}" stroke="${INK}" stroke-width="1.6"/>`;
+    g += T(cx + r * .68 * Math.cos(am), cy + r * .68 * Math.sin(am), lab, { size: n > 10 ? 13 : 17, bold: true, fill: colours ? "#fff" : INK });
+  });
+  g += `<path d="M${cx} ${cy} L${cx + 14} ${cy - 50}" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7" fill="${INK}"/>`;
+  return `<svg viewBox="0 0 300 216" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+}
+function cardsFig(cards) {
+  const n = cards.length, w = Math.min(40, 270 / n - 4); let g = "";
+  cards.forEach((c, i) => { const x = 150 - (n * (w + 4)) / 2 + i * (w + 4); g += `<rect x="${x}" y="70" width="${w}" height="${w * 1.35}" rx="5" fill="#fff" stroke="${INK}" stroke-width="1.6"/>` + T(x + w / 2, 70 + w * .68, c, { size: Math.min(20, w * .55), bold: true }); });
+  return `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+}
+function tableFig(head, rows) { return `<table><tr><th>${head[0]}</th>${rows.map((r) => `<td>${r[0]}</td>`).join("")}</tr><tr><th>${head[1]}</th>${rows.map((r) => `<td>${r[1]}</td>`).join("")}</tr></table>`; }
+
+/* =====================================================================
+   QUESTIONS: Ch 11 (11.1 outcomes, 11.2 probability, 11.3 sure / impossible, 11.4 not happening, 11.5 from data)
+   Every question can say which machine mix and target colour the wave uses.
+   ===================================================================== */
+const COLOURS = ["red", "blue", "green", "yellow", "purple"];
+const isPrime = (n) => { if (n < 2) return false; for (let k = 2; k * k <= n; k++) if (n % k === 0) return false; return true; };
+function randBag(k = 3, lo = 1, hi = 8) { const cs = shuffle(COLOURS.slice()).slice(0, k), c = {}; cs.forEach((x) => (c[x] = R(lo, hi))); return c; }
+/* the usual mistakes for "a out of t" */
+function fracSlips(fav, total, more = []) {
+  const s = [];
+  if (total - fav > 0) s.push({ val: fav / (total - fav), msg: `You compared the favourable outcomes with the <u>unfavourable</u> ones (${fav} and ${total - fav}). Probability compares favourable outcomes with <u>all</u> ${total} outcomes.` });
+  s.push({ val: fav, msg: `${fav} is the number of favourable outcomes. Write it as a fraction of all the outcomes: ${Fr(fav, total)}.` });
+  s.push({ val: (total - fav) / total, msg: `That is the probability that it does <u>not</u> happen. Count the outcomes that <u>do</u> give the event.` });
+  return s.concat(more);
+}
+const EVENTS = {
+  even: { t: "an even number", f: (n) => n % 2 === 0 },
+  odd: { t: "an odd number", f: (n) => n % 2 === 1 },
+  prime: { t: "a prime number", f: isPrime, slip: (xs) => ({ val: (xs.filter(isPrime).length + (xs.includes(1) ? 1 : 0)), msg: "1 is <u>not</u> a prime number: a prime has exactly two factors." }) },
+  m3: { t: "a multiple of 3", f: (n) => n % 3 === 0 },
+  m4: { t: "a multiple of 4", f: (n) => n % 4 === 0 },
+  gt: { t: (k) => `a number greater than ${k}`, f: (n, k) => n > k, inc: true },
+  lt: { t: (k) => `a number less than ${k}`, f: (n, k) => n < k, inc: true },
+  f12: { t: "a factor of 12", f: (n) => 12 % n === 0 }
+};
+function numEvent(xs, avoid = []) {
+  for (;;) {
+    const key = pick(Object.keys(EVENTS).filter((k) => !avoid.includes(k))), E = EVENTS[key], k = E.inc ? R(xs[1], xs[xs.length - 2]) : null;
+    const fav = xs.filter((n) => E.f(n, k)).length;
+    if (fav === 0 || fav === xs.length) continue;
+    const text = typeof E.t === "function" ? E.t(k) : E.t;
+    const extra = [];
+    if (E.inc) { const incl = xs.filter((n) => (key === "gt" ? n >= k : n <= k)).length; extra.push({ val: incl / xs.length, msg: `"${key === "gt" ? "Greater" : "Less"} than ${k}" does <u>not</u> include ${k} itself.` }); }
+    if (E.slip) { const s = E.slip(xs); if (s.val !== fav) extra.push({ val: s.val / xs.length, msg: s.msg }); }
+    return { key, k, fav, text, list: xs.filter((n) => E.f(n, k)), extra };
+  }
+}
+const GEN = {
+  /* ---- 11.1 counting outcomes ---- */
+  favCount() {
+    const N = pick([12, 15, 16, 20, 24, 30]), xs = Array.from({ length: N }, (_, i) => i + 1), ev = numEvent(xs, ["lt"]);
+    return { kind: "Listing outcomes",
+      q: `A card is picked at random from ${N} cards numbered 1 to ${N}. How many of the possible outcomes are ${ev.text}?`,
+      num: { val: ev.fav },
+      slips: [...(ev.key === "prime" ? [{ val: ev.fav + 1, msg: `Did you count 1? 1 is <u>not</u> a prime number: a prime number has exactly two factors.` }] : []),
+        ...(ev.key === "gt" ? [{ val: ev.fav + 1, msg: `"Greater than ${ev.k}" does not include ${ev.k} itself.` }] : []),
+        { val: N, msg: `${N} is the number of <u>all</u> the possible outcomes. Count only the ones that are ${ev.text}.` }],
+      hint: `List the favourable outcomes carefully, then count them.`,
+      work: steps([`Possible outcomes: 1, 2, 3, ..., ${N}`, `${ev.text[0].toUpperCase() + ev.text.slice(1)}: ${ev.list.join(", ")}`, `There are <b>${ev.fav}</b>.`]) };
+  },
+  /* ---- 11.2 a bag of balls ---- */
+  bagP() {
+    const c = randBag(pick([3, 3, 4]), 1, 7), cs = Object.keys(c), t = pick(cs), total = sum(Object.values(c)), fav = c[t];
+    const other = cs.find((x) => x !== t);
+    return { kind: "Probability of an event",
+      fig: bagFig(c),
+      q: `A ball is taken at random from the bag. Find the probability that it is ${t}.`,
+      frac: { n: fav, d: total },
+      slips: fracSlips(fav, total, [{ val: 1 / cs.length, msg: `There are ${cs.length} colours, but they are not equally likely: there are ${total} balls, and each <u>ball</u> is equally likely to be taken.` }, { val: fav / c[other], msg: `Divide by the total number of balls (${total}), not just the ${other} ones.` }]),
+      hint: `P(${t}) = ${M(Fr("number of " + t + " balls", "total number of balls"))}. Simplify if you can.`,
+      work: steps([`Total balls = ${Object.values(c).join(" + ")} = ${total}`, `P(${t}) = ${Fr(fav, total)}${gcd(fav, total) > 1 ? ` = ${F(fav, total)}` : ""}`]),
+      machine: { counts: c, target: t } };
+  },
+  /* ---- 11.2 a spinner ---- */
+  spinnerP() {
+    const n = pick([6, 8, 10, 12]), xs = Array.from({ length: n }, (_, i) => i + 1), ev = numEvent(xs);
+    return { kind: "Probability of an event",
+      fig: spinnerFig(xs.map(String)),
+      q: `The fair spinner has ${n} equal sectors numbered 1 to ${n}. Find the probability that it lands on ${ev.text}.`,
+      frac: { n: ev.fav, d: n },
+      slips: fracSlips(ev.fav, n, ev.extra),
+      hint: `Each of the ${n} sectors is equally likely. P = ${M(Fr("number of favourable sectors", n))}.`,
+      work: steps([`Favourable outcomes: ${ev.list.join(", ")} (${ev.fav} of them)`, `P = ${Fr(ev.fav, n)}${gcd(ev.fav, n) > 1 ? ` = ${F(ev.fav, n)}` : ""}`]) };
+  },
+  /* ---- 11.2 a word ---- */
+  wordP() {
+    const w = pick(["BALLOON", "SUCCESS", "PEPPER", "MATHEMATICS", "ASSESSMENT", "BANANA", "GRAPEFRUIT", "STATISTICS"]);
+    const L = w.split(""), n = L.length, counts = {}; L.forEach((ch) => (counts[ch] = (counts[ch] || 0) + 1));
+    const vowelQ = Math.random() < .4, rep = Object.keys(counts).filter((ch) => counts[ch] > 1);
+    let fav, what, list;
+    if (vowelQ || !rep.length) { list = L.filter((ch) => "AEIOU".includes(ch)); fav = list.length; what = "a vowel"; }
+    else { const ch = pick(rep); fav = counts[ch]; what = `the letter ${ch}`; list = L.filter((x) => x === ch); }
+    const distinct = Object.keys(counts).length;
+    return { kind: "Probability of an event",
+      fig: cardsFig(L),
+      q: `Each letter of the word ${w} is written on a card. One card is picked at random. Find the probability that it shows ${what}.`,
+      frac: { n: fav, d: n },
+      slips: fracSlips(fav, n, [{ val: (vowelQ ? new Set(list).size : 1) / distinct, msg: `You counted each <u>different</u> letter once. There are ${n} cards, and letters that repeat are on more than one card.` }]),
+      hint: `There are ${n} cards, each equally likely. Count every card that shows ${what}${vowelQ ? " (A, E, I, O, U)" : ""}, including repeats.`,
+      work: steps([`${n} cards: ${L.join(" ")}`, `Cards showing ${what}: ${list.join(", ")} (${fav})`, `P = ${Fr(fav, n)}${gcd(fav, n) > 1 ? ` = ${F(fav, n)}` : ""}`]) };
+  },
+  /* ---- 11.2 a die ---- */
+  dieP() {
+    const xs = [1, 2, 3, 4, 5, 6], ev = numEvent(xs);
+    return { kind: "Probability of an event",
+      q: `A fair six-sided die is rolled. Find the probability of getting ${ev.text}.`,
+      frac: { n: ev.fav, d: 6 },
+      slips: fracSlips(ev.fav, 6, ev.extra),
+      hint: `There are 6 equally likely outcomes: 1, 2, 3, 4, 5, 6.`,
+      work: steps([`Favourable outcomes: ${ev.list.join(", ")}`, `P = ${Fr(ev.fav, 6)}${gcd(ev.fav, 6) > 1 ? ` = ${F(ev.fav, 6)}` : ""}`]) };
+  },
+  /* ---- 11.3 sure and impossible ---- */
+  sureNever() {
+    const sure = Math.random() < .5, c = randBag(pick([2, 3]), 2, 6), cs = Object.keys(c), total = sum(Object.values(c));
+    const absent = COLOURS.find((x) => !cs.includes(x));
+    if (sure) {
+      return { kind: "Sure and impossible events",
+        fig: bagFig(c),
+        q: `A ball is taken at random from the bag. What is the probability that it is ${cs.length === 2 ? `${cs[0]} or ${cs[1]}` : `${cs[0]}, ${cs[1]} or ${cs[2]}`}?`,
+        frac: { n: 1, d: 1 },
+        slips: [{ val: total, msg: `${total} is the number of balls. Every ball is ${cs.join(" or ")}, so the event is <u>certain</u>: its probability is 1.` }],
+        hint: `If an event is certain to happen, its probability is 1.`,
+        work: steps([`Every ball in the bag is ${cs.join(" or ")}.`, `P = ${Fr(total, total)} = <b>1</b> (a sure event)`]),
+        machine: { counts: c, target: cs[0] } };
+    }
+    return { kind: "Sure and impossible events",
+      fig: bagFig(c),
+      q: `A ball is taken at random from the bag. What is the probability that it is ${absent}?`,
+      frac: { n: 0, d: 1 },
+      slips: [{ val: 1 / (cs.length + 1), msg: `There are no ${absent} balls in the bag at all, so taking one is <u>impossible</u>.` }, { val: 1, msg: `A probability of 1 means <u>certain</u>. There are no ${absent} balls, so it is impossible: probability 0.` }],
+      hint: `If an event cannot happen, its probability is 0.`,
+      work: steps([`There are 0 ${absent} balls.`, `P(${absent}) = ${Fr(0, total)} = <b>0</b> (an impossible event)`]),
+      machine: { counts: c, target: cs[0] } };
+  },
+  likely() {
+    const c = randBag(3, 1, 9), cs = Object.keys(c), total = sum(Object.values(c)), t = pick(cs), p = c[t] / total;
+    const word = p === .5 ? "Even chance" : p < .5 ? "Unlikely" : "Likely";
+    const opts = [{ t: word }];
+    ["Impossible", "Unlikely", "Even chance", "Likely", "Certain"].filter((w) => w !== word).forEach((w) => {
+      const why = w === "Impossible" ? `Impossible means probability 0, but there ${c[t] === 1 ? "is" : "are"} ${c[t]} ${t} ball${c[t] === 1 ? "" : "s"}.` : w === "Certain" ? `Certain means probability 1, but not every ball is ${t}.`
+        : `P(${t}) = ${Fr(c[t], total)}, which is ${p < .5 ? "less than" : p > .5 ? "more than" : "equal to"} ${Fr(1, 2)}, so it is "${word}".`;
+      opts.push({ t: w, why });
+    });
+    return { kind: "Sure and impossible events",
+      fig: bagFig(c),
+      q: `A ball is taken at random from the bag. How likely is it to be ${t}?`,
+      opts: [opts[0], ...shuffle(opts.slice(1)).slice(0, 3)],
+      hint: `Work out the probability, then compare it with 0, ${Fr(1, 2)} and 1.`,
+      work: steps([`P(${t}) = ${Fr(c[t], total)}`, `${p < .5 ? "Less than" : p > .5 ? "More than" : "Equal to"} ${Fr(1, 2)}, so it is <b>${word.toLowerCase()}</b>.`]),
+      machine: { counts: c, target: t } };
+  },
+  /* ---- 11.4 not happening ---- */
+  notP() {
+    let a, b; do { b = pick([5, 7, 8, 9, 10, 11, 12, 15, 20]); a = R(1, b - 1); } while (gcd(a, b) !== 1);
+    const ctx = pick([[`it will rain tomorrow`, `it will not rain tomorrow`], [`a train arrives late`, `the train is not late`], [`a seed grows into a plant`, `the seed does not grow`], [`a student is chosen for the team`, `the student is not chosen`]]);
+    return { kind: "Probability of an event not happening",
+      q: `The probability that ${ctx[0]} is ${Fr(a, b)}. Find the probability that ${ctx[1]}.`,
+      frac: { n: b - a, d: b },
+      slips: [{ val: a / b, msg: `${Fr(a, b)} is the probability that it <u>does</u> happen. P(not A) = 1 − P(A).` }, { val: b - a, msg: `You found ${b} − ${a}. Subtract the fraction from 1: ${M(`1 − ${Fr(a, b)} = ${Fr(b, b)} − ${Fr(a, b)}`)}.` }, { val: 1 / (b - a), msg: `Write 1 as ${Fr(b, b)}, then subtract: ${Fr(b, b)} − ${Fr(a, b)}.` }],
+      hint: `An event either happens or it doesn't, so P(not A) = 1 − P(A).`,
+      work: steps([`P(not) = 1 − ${Fr(a, b)}`, `= ${Fr(b, b)} − ${Fr(a, b)} = <b>${Fr(b - a, b)}</b>`]) };
+  },
+  notBag() {
+    const c = randBag(3, 1, 8), cs = Object.keys(c), t = pick(cs), total = sum(Object.values(c)), fav = total - c[t];
+    return { kind: "Probability of an event not happening",
+      fig: bagFig(c),
+      q: `A ball is taken at random from the bag. Find the probability that it is <u>not</u> ${t}.`,
+      frac: { n: fav, d: total },
+      slips: [{ val: c[t] / total, msg: `${F(c[t], total)} is P(${t}). The question asks for <u>not</u> ${t}: 1 − P(${t}).` }, { val: fav / c[t], msg: `Compare with <u>all</u> ${total} balls, not with the ${t} ones.` }, { val: fav, msg: `${fav} balls are not ${t}. Write it as a fraction of all ${total} balls.` }],
+      hint: `P(not ${t}) = 1 − P(${t}), or count the balls that are not ${t}.`,
+      work: steps([`P(${t}) = ${Fr(c[t], total)}`, `P(not ${t}) = 1 − ${Fr(c[t], total)} = ${Fr(fav, total)}${gcd(fav, total) > 1 ? ` = ${F(fav, total)}` : ""}`]),
+      machine: { counts: c, target: cs.find((x) => x !== t) } };
+  },
+  missingP() {
+    let d1, d2, n1, n2, L, rest;
+    do { d1 = pick([3, 4, 5, 6, 8]); d2 = pick([3, 4, 5, 6, 8, 10, 12].filter((x) => x !== d1)); n1 = 1; n2 = R(1, 2); L = d1 * d2 / gcd(d1, d2); rest = L - n1 * L / d1 - n2 * L / d2; } while (rest <= 0 || n2 >= d2);
+    const [a, b, cc] = shuffle(["red", "blue", "green", "yellow"]).slice(0, 3);
+    const added = (n1 * L / d1 + n2 * L / d2) / L;
+    return { kind: "Probability of an event not happening",
+      q: `A bag holds only ${a}, ${b} and ${cc} balls. A ball is taken at random. P(${a}) = ${Fr(n1, d1)} and P(${b}) = ${Fr(n2, d2)}. Find P(${cc}).`,
+      frac: { n: rest, d: L },
+      slips: [{ val: added, msg: `${F(n1 * L / d1 + n2 * L / d2, L)} is P(${a}) + P(${b}). The three probabilities add up to 1, so subtract this from 1.` },
+        { val: 1 - n1 / d1, msg: `You only took away P(${a}). Subtract <u>both</u> P(${a}) and P(${b}) from 1.` },
+        { val: 1 - n2 / d2, msg: `You only took away P(${b}). Subtract <u>both</u> P(${a}) and P(${b}) from 1.` },
+        { val: (n1 + n2) / (d1 + d2), msg: `To add fractions, use a common denominator (${L}). Don't add the tops and the bottoms.` }],
+      hint: `The probabilities of all the possible outcomes add up to 1. Use a common denominator, ${L}.`,
+      work: steps([`P(${a}) + P(${b}) = ${Fr(n1 * L / d1, L)} + ${Fr(n2 * L / d2, L)} = ${Fr(n1 * L / d1 + n2 * L / d2, L)}`, `P(${cc}) = 1 − ${Fr(n1 * L / d1 + n2 * L / d2, L)} = <b>${F(rest, L)}</b>`]),
+      machine: { counts: { [a]: n1 * L / d1, [b]: n2 * L / d2, [cc]: rest }, target: cc } };
+  },
+  /* ---- 11.5 probability from data ---- */
+  dataP() {
+    const ctx = pick([["Favourite fruit", ["Mango", "Apple", "Banana", "Durian"]], ["Way to school", ["Bus", "MRT", "Walk", "Car"]], ["Favourite sport", ["Football", "Badminton", "Swimming", "Netball"]]]);
+    const f = ctx[1].map(() => R(3, 14)), n = sum(f), i = R(0, 3), j = (i + R(1, 3)) % 4, two = Math.random() < .35;
+    const fav = two ? f[i] + f[j] : f[i], what = two ? `${ctx[1][i]} or ${ctx[1][j]}` : ctx[1][i];
+    return { kind: "Probability from data",
+      fig: tableFig([ctx[0], "Number of students"], ctx[1].map((x, k) => [x, f[k]])),
+      q: `The table shows the results of a survey. One of these students is chosen at random. Find the probability that the student's answer was ${what}.`,
+      frac: { n: fav, d: n },
+      slips: fracSlips(fav, n, [{ val: 1 / 4, msg: `The four answers are not equally likely. Each <u>student</u> is equally likely to be chosen: use the ${n} students.` }, ...(two ? [{ val: f[i] / n, msg: `Remember to include ${ctx[1][j]} as well: ${f[i]} + ${f[j]}.` }] : [])]),
+      hint: `P = ${M(Fr("number of students who gave that answer", "total number of students"))}.`,
+      work: steps([`Total = ${f.join(" + ")} = ${n}`, `${two ? `${f[i]} + ${f[j]} = ${fav}` : `${fav}`} students`, `P = ${Fr(fav, n)}${gcd(fav, n) > 1 ? ` = ${F(fav, n)}` : ""}`]) };
+  },
+  experimentP() {
+    const coin = Math.random() < .5, N = pick([40, 50, 60, 80, 100]), k = coin ? R(Math.round(N * .38), Math.round(N * .62)) : R(Math.round(N * .08), Math.round(N * .28));
+    const ev = coin ? "heads" : "a 6", theo = coin ? 1 / 2 : 1 / 6;
+    if (Math.abs(k / N - theo) < 1e-9) return GEN.experimentP();
+    return { kind: "Probability from data",
+      q: `${coin ? "A coin is tossed" : "A die is rolled"} ${N} times and lands on ${ev} ${k} times. Using these results, find the experimental probability of getting ${ev}.`,
+      frac: { n: k, d: N },
+      slips: [{ val: theo, msg: `${coin ? Fr(1, 2) : Fr(1, 6)} is the <u>theoretical</u> probability. The question asks for the probability from the results: ${Fr(k, N)}.` }, { val: k / (N - k), msg: `Compare ${k} with all ${N} ${coin ? "tosses" : "rolls"}, not with the ${N - k} other results.` }, { val: k, msg: `${k} is how many times it happened. Write it out of ${N}.` }],
+      hint: `Experimental probability = ${M(Fr("number of times the event happened", "number of trials"))}.`,
+      work: steps([`It happened ${k} times out of ${N}.`, `Experimental probability = ${Fr(k, N)}${gcd(k, N) > 1 ? ` = ${F(k, N)}` : ""}`]) };
+  }
+};
+const LEVELS = [
+  { id: 1, name: "First Catch", desc: "List outcomes and find probabilities: bags, spinners, dice and words (11.1, 11.2).", pool: ["bagP", "favCount", "spinnerP", "dieP", "wordP", "bagP", "spinnerP", "likely"] },
+  { id: 2, name: "Sure or Never", desc: "Certain and impossible events, and P(not A) = 1 − P(A) (11.3, 11.4).", pool: ["sureNever", "notP", "notBag", "likely", "missingP", "sureNever", "notBag", "missingP"] },
+  { id: 3, name: "Data Drops", desc: "Probability from data and experiments, mixed with 11.2 and 11.4 (11.5).", pool: ["dataP", "experimentP", "bagP", "notP", "dataP", "wordP", "experimentP", "notBag"] },
+  { id: 4, name: "Rainbow Rush", desc: "Chapter 11 mixed.", pool: ["bagP", "wordP", "notBag", "missingP", "dataP", "sureNever", "spinnerP", "experimentP"] }
+];
+const WAVES = 8, PER_WAVE = 14;
+
+/* =====================================================================
+   POWER-UPS
+   ===================================================================== */
+const PU = {
+  wide: { ico: ic("plus"), name: "Wide basket", desc: "Your basket is much wider this wave." },
+  slow: { ico: ic("hourglass"), name: "Slow drop", desc: "The balls fall more slowly." },
+  magnet: { ico: ic("magnet"), name: "Colour magnet", desc: "Target balls drift towards your basket." },
+  filter: { ico: ic("shield"), name: "Colour filter", desc: "Wrong colours bounce off: no points lost." }
+};
+
+/* =====================================================================
+   GAME
+   ===================================================================== */
+const W = 1280, H = 720, GY = 640, MX = 640, MY = 150;
+const cv = $("cv"), ctx = cv.getContext("2d");
+let S = null, G = null, raf = 0, lastT = 0;
+const host = $("qhost");
+const keys = { l: 0, r: 0 }; let pointerX = null;
+
+function start(mode, level) {
+  S = QK.session({ team: mode === "team" });
+  G = { level, mode, wave: 0, score: 0, phase: "idle", balls: [], parts: [], fx: [], power: [], t: 0, paused: false, over: false,
+    pool: shuffle(level.pool.slice()), bx: W / 2, bvx: 0, caught: 0, wrongCaught: 0, team: { red: 0, blue: 0 }, machine: null, dome: [], waveLog: [] };
+  GK.show("scrPlay"); resize(); $("work").innerHTML = "";
+  cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop);
+  nextWave();
+}
+function resize() { const w = cv.clientWidth; if (!w) return; const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(w * dpr); cv.height = Math.round(w * 9 / 16 * dpr); }
+window.addEventListener("resize", () => { if (!$("scrPlay").hidden) resize(); });
+function paintHUD() {
+  let h = `<div class="g-box"><small>Wave</small>${Math.min(G.wave + 1, WAVES)} / ${WAVES}</div>`;
+  if (S.team) h += `<div class="g-box red ${S.turn === "red" ? "" : "dim"}"><small>Red</small>${G.team.red}</div><div class="g-box blue ${S.turn === "blue" ? "" : "dim"}"><small>Blue</small>${G.team.blue}</div>`;
+  else h += `<div class="g-box"><small>Score</small>${G.score}</div>`;
+  $("hudL").innerHTML = h;
+  $("fxs").innerHTML = G.power.map((k) => `<span>${PU[k].ico} ${PU[k].name}</span>`).join("");
+  if (G.machine) { $("catchBox").hidden = false; $("catchBall").style.background = COL[G.machine.target]; $("catchName").textContent = G.machine.target; }
+}
+function say(html, ms = 1100) { const m = $("msg"); m.innerHTML = html; clearTimeout(say.t); if (ms) say.t = setTimeout(() => (m.innerHTML = ""), ms); }
+function addPts(p) { if (!p) return; if (S.team) G.team[S.turn] = Math.max(0, G.team[S.turn] + p); else G.score = Math.max(0, G.score + p); paintHUD(); }
+
+/* fill the glass dome with the machine's mix */
+function fillDome(counts) {
+  const balls = []; Object.entries(counts).forEach(([c, n]) => { for (let k = 0; k < n; k++) balls.push(c); });
+  const show = shuffle(balls), r = show.length > 30 ? 9 : 12, out = [];
+  show.forEach((c) => { for (let tries = 0; tries < 200; tries++) { const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * (96 - r), x = MX + Math.cos(a) * d, y = MY - 6 + Math.sin(a) * d * .9; if (y < MY - 40 && tries < 150) continue; if (out.every((o) => Math.hypot(o.x - x, o.y - y) > r * 1.85)) { out.push({ x, y, c, r }); break; } } });
+  return out;
+}
+function nextWave() {
+  if (G.wave >= WAVES) return endGame();
+  G.phase = "idle"; G.balls = []; G.power = []; $("tally").innerHTML = ""; $("hLeft").textContent = "–";
+  if (S.team) S.turn = G.wave % 2 ? "blue" : "red";
+  const gk = G.pool[G.wave % G.pool.length];
+  // the machine shows the question's bag when there is one
+  const preview = GEN[gk]();
+  setMachine(preview.machine || { counts: randBag(3, 2, 6), target: null });
+  paintHUD();
+  setTimeout(() => {
+    let used = false;
+    QK.ask({ S, host, gen: () => { if (!used) { used = true; return preview; } return GEN[gk](); }, badge: String(G.wave + 1), title: `Wave ${G.wave + 1} of ${WAVES}`,
+      sub: S.team ? `${S.turn === "red" ? "Red" : "Blue"} team: answer to start the wave.` : "Answer correctly to start the wave with a power-up.",
+      // a similar question with its own bag refills the machine to match it
+      onShow: (q) => { if (q !== preview && q.machine) setMachine(q.machine); },
+      onDone: (res) => {
+        addPts(res.ok ? (res.first ? 50 : 20) : 0);
+        if (res.ok) {
+          const two = res.first && S.streak > 0 && S.streak % 3 === 0;
+          $("work").innerHTML = `<div class="feedback-box good"><div class="head">Wave ${G.wave + 1}: ${ic("check")} ${res.first ? "Right first time! +50" : "Got it! +20"}</div>${res.q.work}</div>`;
+          QK.powers(S, host, PU, two ? 2 : 1, two ? "3 in a row! Choose <u>two</u> power-ups for this wave:" : "Choose a power-up for this wave:", (got) => { G.power = got; QK.close(host); go(); });
+        } else { $("work").innerHTML = ""; QK.close(host); go(); }
+      } });
+  }, 450);
+}
+function setMachine(m) {
+  const counts = m.counts, cs = Object.keys(counts).filter((c) => counts[c] > 0);
+  G.machine = { counts, target: m.target && counts[m.target] > 0 ? m.target : pick(cs) };
+  G.dome = fillDome(counts); paintHUD();
+}
+function go() {
+  const c = G.machine.counts, total = sum(Object.values(c));
+  // draw the wave in advance: each ball is taken at random from the mix (and put back)
+  const bag = []; Object.entries(c).forEach(([k, n]) => { for (let i = 0; i < n; i++) bag.push(k); });
+  G.queue = Array.from({ length: PER_WAVE }, () => bag[Math.floor(Math.random() * bag.length)]);
+  G.drops = 0; G.targets = 0; G.waveCaught = 0; G.nextDrop = 1.2; G.phase = "wave";
+  G.p = c[G.machine.target] / total;
+  say(`Catch the ${G.machine.target} balls!`, 1300); MI.sound("whoosh"); paintHUD();
+}
+function loop(now) {
+  const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+  if (!G.paused && host.hidden) update(dt);
+  draw(now / 1000);
+  raf = requestAnimationFrame(loop);
+}
+function update(dt) {
+  G.t += dt;
+  // basket
+  const bw = basketW(), half = bw / 2;
+  if (pointerX != null) { G.bvx = (pointerX - G.bx) * 14; } else { const want = (keys.r - keys.l) * 900; G.bvx += (want - G.bvx) * Math.min(1, dt * 14); }
+  G.bx = Math.max(half + 10, Math.min(W - half - 10, G.bx + G.bvx * dt));
+  G.parts.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 400 * dt; p.life -= dt; }); G.parts = G.parts.filter((p) => p.life > 0);
+  G.fx.forEach((f) => (f.life -= dt)); G.fx = G.fx.filter((f) => f.life > 0);
+  if (G.phase !== "wave" && G.phase !== "drain") return;
+  const grav = G.power.includes("slow") ? 330 : 520 + G.wave * 22, mag = G.power.includes("magnet");
+  if (G.phase === "wave") {
+    G.nextDrop -= dt;
+    if (G.nextDrop <= 0 && G.drops < PER_WAVE) {
+      const c = G.queue[G.drops++]; if (c === G.machine.target) G.targets++;
+      G.balls.push({ c, x: MX + R(-10, 10), y: MY + 108, vx: (Math.random() - .5) * 560, vy: -120 - Math.random() * 180, r: 17, spin: 0 });
+      G.nextDrop = Math.max(.55, .95 - G.wave * .04) * (G.power.includes("slow") ? 1.25 : 1);
+      G.pump = .25; MI.sound("pop");
+      $("hLeft").textContent = PER_WAVE - G.drops;
+      paintTally();
+    }
+    if (G.drops >= PER_WAVE && !G.balls.length) endWave();
+  }
+  G.pump = Math.max(0, (G.pump || 0) - dt);
+  G.balls.forEach((b) => {
+    b.vy += grav * dt;
+    if (mag && b.c === G.machine.target && b.y > 260) b.vx += Math.max(-900, Math.min(900, (G.bx - b.x) * 3)) * dt;
+    b.x += b.vx * dt; b.y += b.vy * dt; b.spin += b.vx * dt / b.r;
+    if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * .8; } if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * .8; }
+    // into the basket?
+    if (!b.done && b.vy > 0 && b.y + b.r >= GY - 26 && b.y - b.vy * dt + b.r < GY - 26 + 2 && Math.abs(b.x - G.bx) < half - 6) catchBall(b);
+    if (b.y > H + 40) b.done = true;
+  });
+  G.balls = G.balls.filter((b) => !b.done);
+}
+function basketW() { return G.power.includes("wide") ? 250 : 150; }
+function catchBall(b) {
+  const tgt = b.c === G.machine.target;
+  if (tgt) {
+    b.done = true; G.caught++; G.waveCaught++; addPts(10); MI.sound("tick");
+    G.fx.push({ k: "txt", x: b.x, y: GY - 60, t: "+10", col: "#2f8a4e", life: .9 });
+    for (let i = 0; i < 10; i++) G.parts.push({ x: b.x, y: GY - 30, vx: (Math.random() - .5) * 300, vy: -Math.random() * 300, life: .5, col: COL[b.c] });
+  } else if (G.power.includes("filter")) {
+    b.vy = -Math.abs(b.vy) * .7; b.vx += (b.x < G.bx ? -1 : 1) * 260; MI.sound("pop");
+    G.fx.push({ k: "txt", x: b.x, y: GY - 60, t: "filtered", col: "#6a5d4e", life: .8, small: true });
+  } else {
+    b.done = true; G.wrongCaught++; addPts(-5); MI.sound("bad");
+    G.fx.push({ k: "txt", x: b.x, y: GY - 60, t: `not ${G.machine.target}! −5`, col: "#c23b3b", life: 1, small: true }); G.shake = .25;
+  }
+}
+function paintTally() {
+  $("tally").innerHTML = `${G.machine.target[0].toUpperCase() + G.machine.target.slice(1)} so far: <b>${G.targets}</b> of ${G.drops}`;
+}
+function endWave() {
+  G.phase = "after";
+  const exp = PER_WAVE * G.p, expTxt = num(exp, 1);
+  $("tally").innerHTML = `${G.machine.target[0].toUpperCase() + G.machine.target.slice(1)}: <b>${G.targets}</b> of ${PER_WAVE}<br><span style="font-weight:700;color:var(--muted)">Expected about ${PER_WAVE} × ${QK.fracTxt(G.machine.counts[G.machine.target], sum(Object.values(G.machine.counts)))} = ${expTxt}</span>`;
+  G.waveLog.push({ target: G.machine.target, got: G.targets, exp });
+  say(`Wave done!<small>You caught ${G.waveCaught} of the ${G.targets} ${G.machine.target} ball${G.targets === 1 ? "" : "s"}</small>`, 2200);
+  MI.sound("win");
+  setTimeout(() => { if (!G.over) { G.wave++; nextWave(); } }, 2600);
+}
+
+/* =====================================================================
+   DRAWING
+   ===================================================================== */
+function draw(time) {
+  const s = cv.width / W; ctx.setTransform(s, 0, 0, s, 0, 0);
+  if (G && G.shake > 0) { G.shake -= 1 / 60; ctx.translate(Math.sin(time * 80) * 4, 0); }
+  // room
+  const wall = ctx.createLinearGradient(0, 0, 0, H); wall.addColorStop(0, "#fbf1e3"); wall.addColorStop(1, "#f1dfc6"); ctx.fillStyle = wall; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "rgba(200,100,47,.06)"; for (let x = 0; x < W; x += 80) ctx.fillRect(x, 0, 40, GY);
+  ctx.fillStyle = "#d9b98f"; ctx.fillRect(0, GY + 20, W, H - GY); ctx.fillStyle = "#c9a477"; for (let x = 0; x < W; x += 120) ctx.fillRect(x, GY + 20, 3, H);
+  ctx.fillStyle = "rgba(0,0,0,.08)"; ctx.fillRect(0, GY + 20, W, 6);
+  // shelves with jars
+  [[60, 240], [1040, 240]].forEach(([x, y]) => { ctx.fillStyle = "#b07a46"; ctx.fillRect(x, y, 180, 10); for (let k = 0; k < 4; k++) { ctx.fillStyle = Object.values(COL)[(k + x) % 5]; ctx.globalAlpha = .5; ctx.beginPath(); ctx.roundRect(x + 12 + k * 42, y - 46, 30, 46, 6); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = "rgba(42,33,26,.3)"; ctx.lineWidth = 2; ctx.stroke(); } });
+  if (!G) return;
+  drawMachine(time);
+  // balls
+  G.balls.forEach((b) => drawBall(b.x, b.y, b.r, b.c, b.spin));
+  drawBasket(G.bx, basketW(), time);
+  G.parts.forEach((p) => { ctx.globalAlpha = Math.max(0, p.life * 2); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
+  G.fx.forEach((f) => { ctx.font = f.small ? "800 18px 'Atkinson Hyperlegible', Arial" : "900 26px 'Atkinson Hyperlegible', Arial"; ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "#fff"; ctx.globalAlpha = Math.min(1, f.life * 1.6); const y = f.y - (1 - f.life) * 40; ctx.strokeText(f.t, f.x, y); ctx.fillStyle = f.col; ctx.fillText(f.t, f.x, y); ctx.globalAlpha = 1; });
+}
+function drawBall(x, y, r, c, spin = 0) {
+  ctx.fillStyle = COL[c]; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  ctx.fillStyle = "rgba(0,0,0,.16)"; ctx.beginPath(); ctx.arc(x + r * .18, y + r * .22, r * .82, 0, 7); ctx.fill();
+  ctx.fillStyle = COL[c]; ctx.beginPath(); ctx.arc(x - r * .08, y - r * .08, r * .8, 0, 7); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.beginPath(); ctx.ellipse(x - r * .35, y - r * .38, r * .28, r * .18, -.6, 0, 7); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r * .55, spin, spin + 1.2); ctx.stroke();
+}
+function drawMachine(time) {
+  const pump = G.pump || 0;
+  // stand and body
+  ctx.fillStyle = "#7a3a17"; ctx.beginPath(); ctx.roundRect(MX - 70, MY + 70, 140, 60, 14); ctx.fill();
+  ctx.fillStyle = "#b1501e"; ctx.beginPath(); ctx.roundRect(MX - 62, MY + 66, 124, 48, 12); ctx.fill();
+  ctx.fillStyle = "#3a3129"; ctx.beginPath(); ctx.roundRect(MX - 20, MY + 98, 40, 26 + pump * 20, 6); ctx.fill();
+  ctx.fillStyle = "#f3b27a"; ctx.beginPath(); ctx.arc(MX + 40, MY + 90, 9, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.font = "900 13px 'Atkinson Hyperlegible', Arial"; ctx.textAlign = "center"; ctx.fillText("COLOUR MACHINE", MX, MY + 84);
+  // dome
+  ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.arc(MX, MY - 6, 100, 0, 7); ctx.fill();
+  G.dome.forEach((b) => drawBall(b.x + Math.sin(time * 3 + b.x) * (G.phase === "wave" ? 1.4 : 0), b.y, b.r, b.c));
+  ctx.strokeStyle = "rgba(42,33,26,.35)"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(MX, MY - 6, 100, 0, 7); ctx.stroke();
+  ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.beginPath(); ctx.ellipse(MX - 52, MY - 52, 14, 30, .6, 0, 7); ctx.fill();
+  ctx.fillStyle = "#b1501e"; ctx.beginPath(); ctx.roundRect(MX - 22, MY - 120, 44, 16, 6); ctx.fill();
+}
+function drawBasket(x, w, time) {
+  const y = GY - 26, h = 58;
+  ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.beginPath(); ctx.ellipse(x, GY + 26, w / 2, 10, 0, 0, 7); ctx.fill();
+  // back rim
+  ctx.fillStyle = "#8a5a2b"; ctx.beginPath(); ctx.ellipse(x, y, w / 2, 12, 0, Math.PI, 0); ctx.fill();
+  // body
+  ctx.fillStyle = "#c58b4f"; ctx.beginPath(); ctx.moveTo(x - w / 2, y); ctx.lineTo(x - w / 2 + 14, y + h); ctx.lineTo(x + w / 2 - 14, y + h); ctx.lineTo(x + w / 2, y); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#8a5a2b"; ctx.lineWidth = 2.5;
+  for (let k = 1; k < 4; k++) { const yy = y + k * h / 4; ctx.beginPath(); ctx.moveTo(x - w / 2 + 14 * k / 4, yy); ctx.lineTo(x + w / 2 - 14 * k / 4, yy); ctx.stroke(); }
+  for (let k = -3; k <= 3; k++) { const xx = x + k * w / 8; ctx.beginPath(); ctx.moveTo(xx, y); ctx.lineTo(xx + k * 2, y + h); ctx.stroke(); }
+  // front rim with the target colour band
+  ctx.fillStyle = "#e0b07a"; ctx.beginPath(); ctx.ellipse(x, y, w / 2, 12, 0, 0, Math.PI); ctx.fill();
+  if (G.machine) { ctx.strokeStyle = COL[G.machine.target]; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(x, y + 1, w / 2 - 4, 9, 0, 0, Math.PI); ctx.stroke(); }
+}
+
+/* =====================================================================
+   END
+   ===================================================================== */
+function endGame() {
+  if (G.over) return; G.over = true; cancelAnimationFrame(raf); QK.close(host);
+  const stars = S.team ? null : QK.starsFor(S.firstTry, WAVES);
+  const got = sum(G.waveLog.map((w) => w.got)), exp = sum(G.waveLog.map((w) => w.exp));
+  const top = `<b>${S.team ? "Class game" : "Your game"}</b> · Right first time on <b>${S.firstTry} of ${WAVES}</b> questions · caught ${G.caught} target balls${G.waveLog.length ? ` · the machine dropped ${got} target balls when probability predicted about ${num(exp, 1)}` : ""}`;
+  const title = S.team ? (G.team.red === G.team.blue ? "It's a draw!" : `${G.team.red > G.team.blue ? "Red" : "Blue"} team wins!`) : `${G.score} points!`;
+  GK.finish({ game: "colour-catcher", level: G.level.id, stars, title,
+    starNote: "Stars come from answers right first time: ★ 40% · ★★ 65% · ★★★ 85%.",
+    statsHTML: S.team ? `<div class="pill"><small>Red</small>${G.team.red}</div><div class="pill"><small>Blue</small>${G.team.blue}</div>`
+      : `<div class="pill"><small>Right first time</small>${S.firstTry} / ${WAVES}</div><div class="pill"><small>Score</small>${G.score}</div><div class="pill"><small>Caught</small>${G.caught}</div>`,
+    reviewHTML: QK.report(S, { title: S.team ? "Class report" : "Catch report", top }) });
+}
+
+/* =====================================================================
+   INPUT
+   ===================================================================== */
+const KM = { ArrowLeft: "l", a: "l", A: "l", ArrowRight: "r", d: "r", D: "r" };
+document.addEventListener("keydown", (e) => {
+  if (!G || $("scrPlay").hidden || !host.hidden) return;
+  if (KM[e.key]) { keys[KM[e.key]] = 1; pointerX = null; e.preventDefault(); }
+  if (e.key === "p" || e.key === "P" || e.key === "Escape") { G.paused = !G.paused; say(G.paused ? "Paused<small>Press P to carry on</small>" : "", G.paused ? 0 : 1); }
+});
+document.addEventListener("keyup", (e) => { if (KM[e.key]) keys[KM[e.key]] = 0; });
+const toX = (e) => { const r = cv.getBoundingClientRect(); return (e.clientX - r.left) / r.width * W; };
+cv.addEventListener("pointerdown", (e) => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} pointerX = toX(e); });
+cv.addEventListener("pointermove", (e) => { if (pointerX != null || e.pointerType === "mouse") pointerX = toX(e); });
+["pointerup", "pointercancel"].forEach((k) => cv.addEventListener(k, (e) => { if (e.pointerType !== "mouse") pointerX = null; }));
+cv.addEventListener("pointerleave", () => (pointerX = null));
+document.addEventListener("visibilitychange", () => { if (document.hidden && G && !G.over && G.phase === "wave") { G.paused = true; say("Paused<small>Press P to carry on</small>", 0); } });
+$("quitBtn").onclick = () => { if (G && !G.over) endGame(); };
+
+GK.setup({
+  game: "colour-catcher",
+  modes: [
+    { id: "solo", label: "Solo", desc: "Play all 8 waves yourself and earn squishy stars." },
+    { id: "team", label: "Red vs Blue", desc: "For the projector: teams take turns, one wave each. Most points wins." }
+  ],
+  levels: LEVELS, onStart: (m, l) => start(m, l)
+});
+window.__cc = { GEN, LEVELS, get S() { return S; }, get G() { return G; } };
+})();
+</script>
+</body>
+</html>

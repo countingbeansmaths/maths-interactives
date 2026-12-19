@@ -132,6 +132,19 @@
       <path class="s" d="M120 20 V100 M80 60 H160"/><path class="s" d="M120 60 L146 36" style="stroke-width:4"/>
       <path class="s thin" d="M190 100 H290 M190 94 V106 M240 94 V106 M290 94 V106"/><path d="M215 84 L221 94 L209 94 Z" class="f-k"/>
       <text class="tm" x="186" y="122" font-size="11">0</text><text class="tm" x="236" y="122" font-size="11">½</text><text class="tm" x="286" y="122" font-size="11">1</text>`,
+    "s2g1-drone-drop": `<path class="s thin dash" d="M70 104 H230 V34"/><path class="s" d="M216 104 V90 H230"/>
+      <path class="s-k" d="M70 104 L230 34"/><circle cx="70" cy="104" r="6" class="f-k"/>
+      <path class="s" d="M218 26 H242 M214 20 H222 M238 20 H246"/><rect x="224" y="26" width="12" height="8" rx="2" class="f-k"/>
+      <text class="tm" x="136" y="58" font-size="14">?</text>`,
+    "s2g1-weather-watch": `<path class="s" d="M60 108 H196"/><rect x="68" y="72" width="30" height="36" class="s"/><rect x="98" y="46" width="30" height="62" class="s-k"/>
+      <rect x="128" y="62" width="30" height="46" class="s"/><rect x="158" y="88" width="30" height="20" class="s"/>
+      <circle cx="252" cy="38" r="22" class="s"/><path class="s thin" d="M252 60 V88"/><rect x="244" y="88" width="16" height="12" rx="2" class="f-k"/>`,
+    "s2g1-colour-catcher": `<circle cx="126" cy="24" r="9" class="f-k"/><circle cx="176" cy="48" r="9" class="s"/><circle cx="214" cy="20" r="9" class="s"/><circle cx="150" cy="64" r="9" class="f-k"/>
+      <path class="s" d="M112 86 L126 112 H194 L208 86 Z"/><path class="s-k" d="M112 86 H208"/>
+      <text class="tm" x="226" y="106" font-size="12">P = ?</text>`,
+    "s2g1-gift-wrap-factory": `<path class="s" d="M110 54 H190 V106 H110 Z M110 54 L134 34 H214 L190 54 M214 34 V86 L190 106"/>
+      <path class="s-k" d="M150 54 V106 M150 54 L174 34"/><ellipse cx="166" cy="30" rx="11" ry="6" class="s-k"/><ellipse cx="186" cy="30" rx="11" ry="6" class="s-k"/>
+      <text class="tm" x="128" y="122" font-size="12">8 cm</text><text class="tm" x="222" y="72" font-size="12">5 cm</text>`,
     "s2g1-escape-the-lab":`<rect x="110" y="20" width="100" height="88" rx="8" class="s"/><circle cx="160" cy="70" r="18" class="s-k"/>
       <path class="s-k" d="M160 70 L171 61"/><text class="tm" x="160" y="42" font-size="12" text-anchor="middle">4 · 1 · 7</text>`,
   };

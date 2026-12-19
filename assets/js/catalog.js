@@ -629,6 +629,15 @@ window.SITE = {
       path: "sec2/g1/ch08-congruence-similarity/notes-8-2.html"
     },
     {
+      id: "s2g1-drone-drop",
+      level: "sec2", course: "g1", chapter: 9, section: "9.1",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Drone Drop",
+      blurb: "Work out straight-line distances with Pythagoras' Theorem, then fly the parcel drone across the city.",
+      path: "sec2/g1/ch09-pythagoras/drone-drop.html",
+      minutes: 10
+    },
+    {
       id: "s2g1-notes-9-1",
       level: "sec2", course: "g1", chapter: 9, section: "9.1",
       type: "notes", stages: ["Teach", "Reinforce"],
@@ -643,6 +652,15 @@ window.SITE = {
       title: "Is it a right-angled triangle?",
       blurb: "Testing whether a triangle has a right angle.",
       path: "sec2/g1/ch09-pythagoras/notes-9-2.html"
+    },
+    {
+      id: "s2g1-weather-watch",
+      level: "sec2", course: "g1", chapter: 10, section: "10.1",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Weather Watch",
+      blurb: "Read dot diagrams and histograms and find averages to launch the school's weather balloon.",
+      path: "sec2/g1/ch10-data-analysis/weather-watch.html",
+      minutes: 10
     },
     {
       id: "s2g1-notes-10-1",
@@ -667,6 +685,15 @@ window.SITE = {
       title: "Mode, mean and median",
       blurb: "Three averages, and what an outlier does to them.",
       path: "sec2/g1/ch10-data-analysis/notes-10-3.html"
+    },
+    {
+      id: "s2g1-colour-catcher",
+      level: "sec2", course: "g1", chapter: 11, section: "11.1",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Colour Catcher",
+      blurb: "Find probabilities, then catch the target colour as the Colour Machine drops balls at random.",
+      path: "sec2/g1/ch11-probability/colour-catcher.html",
+      minutes: 10
     },
     {
       id: "s2g1-notes-11-1",
@@ -707,6 +734,15 @@ window.SITE = {
       title: "Probability from data",
       blurb: "Estimating probability from experiments.",
       path: "sec2/g1/ch11-probability/notes-11-5.html"
+    },
+    {
+      id: "s2g1-gift-wrap-factory",
+      level: "sec2", course: "g1", chapter: 12, section: "12.1",
+      type: "game", stages: ["You do", "Reinforce"],
+      title: "Gift Wrap Factory",
+      blurb: "Turn 3D gifts to read their measurements, then find the surface area to wrap them or the volume to fill them.",
+      path: "sec2/g1/ch12-prisms-cylinders/gift-wrap-factory.html",
+      minutes: 10
     },
     {
       id: "s2g1-notes-12-1",

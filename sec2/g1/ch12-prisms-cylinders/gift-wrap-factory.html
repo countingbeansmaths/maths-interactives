@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gift Wrap Factory</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
+<link rel="stylesheet" href="../../../assets/css/game.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/qkit.css?v=1">
+<style>
+  .g-stage { background: #efe2cf; }
+  .g-stage .g-msg { top: 17%; }
+  .g-stage canvas { display: block; width: 100%; aspect-ratio: 16 / 9; touch-action: none; cursor: grab; }
+  .g-stage canvas:active { cursor: grabbing; }
+  .drag-hint { position: absolute; left: 14px; bottom: 14px; background: rgba(255,253,248,.94); color: var(--ink); border-radius: 12px; padding: 6px 12px; font-weight: 800; font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
+  .drag-hint .ic { width: 16px; height: 16px; color: var(--game); }
+  .drag-hint[hidden] { display: none; }
+  .tie { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(560px, 82%); background: rgba(255,253,248,.97); border-radius: 18px; padding: 10px 16px 12px; text-align: center; box-shadow: 0 10px 30px rgba(42,33,26,.25); }
+  .tie[hidden] { display: none; }
+  .tie-title { font-weight: 900; font-size: 17px; }
+  .tie-title small { display: block; font-weight: 700; color: var(--muted); font-size: 13px; }
+  .tie-bar { position: relative; height: 28px; border-radius: 14px; background: #eadfcd; margin: 9px 0 10px; overflow: hidden; }
+  .tie-bar .z { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); }
+  .tie-bar .z1 { background: #f3d9b0; } .tie-bar .z2 { background: #f2c14e; } .tie-bar .z3 { background: #2f8a4e; }
+  .tie-bar b { position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: var(--ink); border-radius: 3px; box-shadow: 0 0 0 2px #fff; }
+  .tie .btn small { font-weight: 700; opacity: .8; }
+  @media (max-width: 760px) { .drag-hint { display: none; } .tie { width: 92%; bottom: 8px; padding: 8px 10px; } }
+</style>
+</head>
+<body data-item="s2g1-gift-wrap-factory" data-root="../../../">
+<div class="gwrap">
+
+  <section class="screen" id="scrStart">
+    <div class="start-hero">
+      <h1>Gift Wrap Factory</h1>
+      <p>Gifts roll in on the conveyor belt: boxes, tins, tents and cakes. <b>Drag</b> each one to turn it and read its measurements, then work out its <b>surface area</b> (how much paper wraps it) or its <b>volume</b> (how much fills it). Right answers win power-ups for tying the bow, and every gift goes into the delivery van.</p>
+      <a class="sq-link" id="sqLink" href="../../../squishies.html"></a>
+    </div>
+    <div class="pick-title">1. Who is on shift?</div>
+    <div class="opts" id="modeOpts"></div>
+    <div class="pick-title">2. Choose a production line</div>
+    <div class="opts" id="levelOpts"></div>
+    <div class="go-row"><button class="btn big game" id="goBtn">Start the belt</button></div>
+  </section>
+
+  <section class="screen" id="scrPlay" hidden>
+    <div class="g-play">
+      <div class="g-stage" id="stage">
+        <canvas id="cv"></canvas>
+        <div class="g-hud">
+          <div class="tl" id="hudL"></div>
+          <div class="tr"><div class="g-box"><small>In the van</small><span id="hVan">0</span> / 8</div></div>
+          <div class="drag-hint" id="dragHint" hidden><svg class="ic" aria-hidden="true"><use href="#ic-hand"/></svg>Drag the gift to turn it</div>
+          <div class="g-msg" id="msg"></div>
+        </div>
+        <div class="tie" id="tie" hidden>
+          <div class="tie-title">Tie the bow!<small>Stop the ribbon in the green zone.</small></div>
+          <div class="tie-bar"><i class="z z1" id="z1"></i><i class="z z2" id="z2"></i><i class="z z3" id="z3"></i><b id="tieMark"></b></div>
+          <button class="btn big game" id="tieBtn">Tie it! <small>(Space)</small></button>
+        </div>
+      </div>
+      <div class="qk-host side" id="qhost" hidden></div>
+    </div>
+    <div class="g-below"><div class="work" id="work"></div><div class="g-keys"><span>Drag the gift to turn it · Tie the bow with <b>Space</b> or the button · Pause <b>P</b></span><br><button class="btn ghost" id="quitBtn" style="margin-top:6px">End game</button></div></div>
+  </section>
+
+  <section class="screen end" id="scrEnd" hidden>
+    <h1 id="endTitle"></h1>
+    <div id="endStats"></div>
+    <div class="end-btns"><button class="btn big game" id="againBtn">Play again</button><button class="btn big ghost" id="menuBtn">Change line</button></div>
+    <div id="reviewWrap"></div>
+  </section>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=28"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
+<script src="../../../assets/js/squishies.js?v=26"></script>
+<script src="../../../assets/js/gamekit.js?v=26"></script>
+<script src="../../../assets/js/qkit.js?v=1"></script>
+<script type="module">
+import * as THREE from "../../../assets/vendor/three.module.min.js";
+const $ = (id) => document.getElementById(id);
+const R = MI.rand, pick = MI.pick, shuffle = MI.shuffle;
+const { steps, num, ic, shown } = QK;
+const P = 3.142;                       // the value of π the notes use
+const cm = (v) => `${v} cm`;
+const sf3 = (v) => shown({ sf: 3 }, v);
+/* a π answer: worked out with π = 3.142, to 3 s.f. alt is the calculator-π value, which gets a gentle nudge */
+const pin = (f) => ({ val: f(P), sf: 3, alt: f(Math.PI) });
+
+/* =====================================================================
+   QUESTIONS: Ch 12 (12.1 prisms, 12.2 surface area, 12.3 volume, 12.4 composite solids)
+   Each question carries spec: the solid to build in 3D. act: "wrap" (surface area) or "fill" (volume).
+   Every measurement is also given in words, so the question reads on its own in the report.
+   ===================================================================== */
+const regular = (n, r) => Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 + Math.PI / n + 2 * Math.PI * i / n; return [+(r * Math.cos(a)).toFixed(4), +(r * Math.sin(a)).toFixed(4)]; });
+const PNAME = { 3: ["triangle", "triangular"], 4: ["rectangle", "rectangular"], 5: ["pentagon", "pentagonal"], 6: ["hexagon", "hexagonal"], 8: ["octagon", "octagonal"] };
+const TRIPLES = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 6, 10], [4, 3, 5], [12, 5, 13], [8, 15, 17]];
+const sq = (x) => `${x}²`;
+const GEN = {
+  /* ---- 12.1 ---- */
+  prismName() {
+    const k = pick(["tri", "trap", "pent", "hex"]);
+    const SH = { tri: { pts: [[0, 0], [8, 0], [4, 6]], n: 3, cs: "triangle", name: "Triangular prism" },
+      trap: { pts: [[0, 0], [10, 0], [7, 5], [3, 5]], n: 4, cs: "trapezium", name: "Trapezoidal prism" },
+      pent: { pts: regular(5, 4), n: 5, cs: "pentagon", name: "Pentagonal prism" },
+      hex: { pts: regular(6, 4), n: 6, cs: "hexagon", name: "Hexagonal prism" } }[k];
+    const others = ["Triangular prism", "Trapezoidal prism", "Pentagonal prism", "Hexagonal prism"].filter((x) => x !== SH.name);
+    const pool = [...others.map((t) => ({ t, why: `Count the sides of the end face (the cross-section). It has ${SH.n} sides, so it is a ${SH.cs}.` })),
+      { t: "Rectangular prism", why: `The faces along the length of <u>every</u> prism are rectangles. A prism is named after its cross-section, and here that is a ${SH.cs}.` },
+      { t: "Pyramid", why: "A pyramid comes to a point. This solid has the same cross-section all along its length, so it is a prism." },
+      { t: "Cylinder", why: `A cylinder has a circle as its cross-section. This cross-section is a ${SH.cs}, with straight sides.` }];
+    return { kind: "Naming prisms", act: "wrap",
+      q: `This gift box has the same cross-section all along its length. Turn it to look at its end. What is the name of this solid?`,
+      opts: [{ t: SH.name }, ...shuffle(pool).slice(0, 3)],
+      hint: "A prism is named after the shape of its cross-section (the end face).",
+      work: steps([`The cross-section (the end face) is a ${SH.cs}.`, `So the solid is a <b>${SH.name.toLowerCase()}</b>.`]),
+      spec: { t: "prism", pts: SH.pts, L: 11 } };
+  },
+  fev() {
+    const n = pick([3, 5, 6, 8]), [nm, adj] = PNAME[n], what = pick(["faces", "edges", "vertices"]);
+    const ans = { faces: n + 2, edges: 3 * n, vertices: 2 * n }[what];
+    const slips = {
+      faces: [{ val: n, msg: `${n} counts only the faces along the length. Add the 2 ${nm} end faces.` }, { val: n + 1, msg: "A prism has <u>two</u> end faces, one at each end." }, { val: 2 * n, msg: `${2 * n} is the number of vertices. Faces are the flat surfaces: ${n} along the length and 2 at the ends.` }],
+      edges: [{ val: 2 * n, msg: `${2 * n} counts the edges round the two ends only. There are also ${n} edges running along the length.` }, { val: n, msg: `Each end has ${n} edges, and there are ${n} more along the length.` }, { val: n + 2, msg: `${n + 2} is the number of faces. Edges are where two faces meet.` }],
+      vertices: [{ val: n, msg: `${n} counts the corners at one end only. The other end has ${n} more.` }, { val: 3 * n, msg: `${3 * n} is the number of edges. Vertices are the corners.` }]
+    }[what];
+    const work = { faces: [`${n} rectangular faces along the length`, `+ 2 ${nm} end faces`, `= <b>${n + 2} faces</b>`],
+      edges: [`${n} edges round each end: 2 × ${n} = ${2 * n}`, `+ ${n} edges along the length`, `= <b>${3 * n} edges</b>`],
+      vertices: [`${n} vertices at each end`, `2 × ${n} = <b>${2 * n} vertices</b>`] }[what];
+    return { kind: "Faces, edges and vertices", act: "wrap",
+      q: `This gift box is a ${adj} prism: its cross-section is a ${nm} with ${n} sides. How many <b>${what}</b> does it have?`,
+      num: { val: ans }, slips,
+      hint: `Think about the two ${nm} ends first, then what joins them along the length.`,
+      work: steps(work), spec: { t: "prism", pts: regular(n, 4), L: 11 } };
+  },
+  /* ---- 12.2 surface area ---- */
+  saCuboid() {
+    let l, w, h; do { l = R(4, 15); w = R(3, 12); h = R(3, 12); } while (new Set([l, w, h]).size < 3);
+    const lw = l * w, lh = l * h, wh = w * h, ans = 2 * (lw + lh + wh);
+    return { kind: "Surface area", act: "wrap",
+      q: `A gift box is a cuboid measuring ${l} cm by ${w} cm by ${h} cm. How much wrapping paper covers it exactly? (Find its total surface area.)`,
+      num: { val: ans, unit: "cm²" },
+      slips: [{ val: lw + lh + wh, msg: `You found the area of 3 faces. A cuboid has 6 faces: each one has a matching face opposite, so double it.` },
+        { val: l * w * h, msg: `${l * w * h} cm³ is the volume. Surface area adds the areas of the 6 faces.` },
+        { val: 2 * (lh + wh), msg: `You left out the top and the bottom (${l} cm × ${w} cm each).` },
+        { val: 2 * (lw + wh), msg: `You left out the front and the back (${l} cm × ${h} cm each).` },
+        { val: 2 * (lw + lh), msg: `You left out the two ends (${w} cm × ${h} cm each).` }],
+      hint: `A cuboid has 3 pairs of matching faces: ${l} × ${w}, ${l} × ${h} and ${w} × ${h}.`,
+      work: steps([`Faces: ${l} × ${w} = ${lw}, ${l} × ${h} = ${lh}, ${w} × ${h} = ${wh}`, `Total surface area = 2(${lw} + ${lh} + ${wh})`, `= <b>${ans} cm²</b>`]),
+      spec: { t: "box", l, w, h, labs: { l: cm(l), w: cm(w), h: cm(h) } } };
+  },
+  saTriPrism() {
+    const [a, b, c] = pick(TRIPLES), L = R(6, 18), tri = a * b / 2, rect = (a + b + c) * L, ans = a * b + rect;
+    return { kind: "Surface area", act: "wrap",
+      q: `A chocolate box is a triangular prism ${L} cm long. Its cross-section is a right-angled triangle with sides ${a} cm, ${b} cm and ${c} cm. Find its total surface area.`,
+      num: { val: ans, unit: "cm²" },
+      slips: [{ val: tri + rect, msg: "You included only one triangle. A prism has a triangular face at <u>each</u> end." },
+        { val: 2 * a * b + rect, msg: `The area of each triangle is ½ × ${a} × ${b} = ${tri}, not ${a * b}.` },
+        { val: a * b + (a + b) * L, msg: `You left out the sloping rectangle (${c} cm by ${L} cm).` },
+        { val: tri * L, msg: `${tri * L} cm³ is the volume. Surface area adds the areas of all 5 faces.` }],
+      hint: "Add the 2 triangular ends and the 3 rectangles. The 3 rectangles together = perimeter of the triangle × length.",
+      work: steps([`2 triangles: 2 × ½ × ${a} × ${b} = ${a * b}`, `3 rectangles: (${a} + ${b} + ${c}) × ${L} = ${rect}`, `Total = ${a * b} + ${rect} = <b>${ans} cm²</b>`]),
+      spec: { t: "prism", pts: [[0, 0], [a, 0], [0, b]], L, lenLab: cm(L), labs: [{ e: [0, 1], s: cm(a) }, { e: [2, 0], s: cm(b) }, { e: [1, 2], s: cm(c) }], marks: [{ p: [0, 0], a: [1, 0], b: [0, 1] }] } };
+  },
+  saCylClosed() {
+    const r = R(2, 9), h = R(5, 20), useD = Math.random() < .4, d = 2 * r;
+    const ends = 2 * P * r * r, curved = 2 * P * r * h, ans = ends + curved;
+    return { kind: "Surface area", act: "wrap", pi: true,
+      q: `A closed cylindrical tin has ${useD ? `a diameter of ${d} cm` : `a radius of ${r} cm`} and a height of ${h} cm. Find the area of paper that covers it completely (its total surface area).`,
+      num: { ...pin((p) => 2 * p * r * r + 2 * p * r * h), unit: "cm²" },
+      slips: [{ val: P * r * r + curved, msg: "You covered only one end. A closed cylinder has a circle at the top <u>and</u> at the bottom." },
+        { val: curved, msg: "That is the curved surface only. Add the two circular ends." },
+        ...(useD ? [{ val: 2 * P * d * d + 2 * P * d * h, msg: `You used the diameter (${d} cm) as the radius. The radius is half of it: ${r} cm.` }] : []),
+        { val: P * r * r * h, msg: "That is the volume. Surface area adds the two circles and the curved surface." },
+        { val: ends + P * r * h, msg: "The curved surface is 2πrh. You left out the 2." }],
+      hint: "Total surface area of a closed cylinder = 2πr² + 2πrh.",
+      work: steps([...(useD ? [`Radius = ${d} ÷ 2 = ${r} cm`] : []), `Two circles: 2 × π × ${sq(r)} = ${num(ends)}`, `Curved surface: 2 × π × ${r} × ${h} = ${num(curved)}`, `Total = ${num(ans)} = <b>${sf3(ans)} cm²</b> (3 s.f.)`]),
+      spec: { t: "cyl", r, h, rLab: useD ? null : cm(r), dLab: useD ? cm(d) : null, hLab: cm(h) } };
+  },
+  saOpen() {
+    const r = R(3, 8), h = R(8, 18), useD = Math.random() < .4, d = 2 * r;
+    const base = P * r * r, curved = 2 * P * r * h, ans = base + curved;
+    return { kind: "Surface area", act: "wrap", pi: true,
+      q: `An open cylindrical pencil holder (it has no lid) has ${useD ? `a diameter of ${d} cm` : `a radius of ${r} cm`} and a height of ${h} cm. Find its external surface area.`,
+      num: { ...pin((p) => p * r * r + 2 * p * r * h), unit: "cm²" },
+      slips: [{ val: 2 * base + curved, msg: "The holder has no lid, so there is only <u>one</u> circle: the base." },
+        { val: curved, msg: "Don't forget the circular base." },
+        ...(useD ? [{ val: P * d * d + 2 * P * d * h, msg: `You used the diameter (${d} cm) as the radius. The radius is ${r} cm.` }] : []),
+        { val: base + P * r * h, msg: "The curved surface is 2πrh. You left out the 2." }],
+      hint: "Open at the top: curved surface + one circle = 2πrh + πr².",
+      work: steps([...(useD ? [`Radius = ${d} ÷ 2 = ${r} cm`] : []), `Base: π × ${sq(r)} = ${num(base)}`, `Curved surface: 2 × π × ${r} × ${h} = ${num(curved)}`, `Total = ${num(ans)} = <b>${sf3(ans)} cm²</b> (3 s.f.)`]),
+      spec: { t: "cyl", r, h, open: true, rLab: useD ? null : cm(r), dLab: useD ? cm(d) : null, hLab: cm(h) } };
+  },
+  curvedFromCirc() {
+    const C = R(24, 60), h = R(6, 15), ans = C * h;
+    return { kind: "Surface area", act: "wrap",
+      q: `A paper label goes exactly once round a tin, with no overlap. The circumference of the tin is ${C} cm and the label is ${h} cm tall. Find the area of the label.`,
+      num: { val: ans, unit: "cm²" },
+      slips: [{ val: 2 * C * h, msg: `The circumference (${C} cm) is already the whole distance round the tin. Unrolled, the label is ${C} cm by ${h} cm.` },
+        { val: P * C * h, msg: `No π is needed: the circumference ${C} cm is already the length of the label.` },
+        { val: C + h, msg: `The label is a rectangle: multiply its length by its height.` }],
+      hint: "Unroll the label: it is a rectangle. Its length is the circumference.",
+      work: steps([`Unrolled, the label is a rectangle ${C} cm by ${h} cm.`, `Area = ${C} × ${h} = <b>${ans} cm²</b>`]),
+      spec: { t: "cyl", r: C / (2 * P), h, cLab: `${C} cm round`, hLab: cm(h), band: true } };
+  },
+  /* ---- 12.3 volume ---- */
+  volCuboid() {
+    let l, w, h; do { l = R(4, 15); w = R(3, 12); h = R(3, 12); } while (new Set([l, w, h]).size < 3);
+    const ans = l * w * h;
+    return { kind: "Volume", act: "fill",
+      q: `A gift box is a cuboid ${l} cm long, ${w} cm wide and ${h} cm high. Find its volume (how much popcorn fills it exactly).`,
+      num: { val: ans, unit: "cm³" },
+      slips: [{ val: 2 * (l * w + l * h + w * h), msg: "That is the surface area. Volume = length × breadth × height." },
+        { val: l * w, msg: `${l * w} cm² is the area of the base. Multiply by the height too.` },
+        { val: l + w + h, msg: "Multiply the three lengths, don't add them." }],
+      hint: "Volume of a cuboid = length × breadth × height.",
+      work: steps([`Volume = ${l} × ${w} × ${h}`, `= <b>${ans} cm³</b>`]),
+      spec: { t: "box", l, w, h, labs: { l: cm(l), w: cm(w), h: cm(h) } } };
+  },
+  volTriPrism() {
+    const [a, h, s] = pick(TRIPLES), b = 2 * a, L = R(8, 20), area = a * h, ans = area * L;
+    return { kind: "Volume", act: "fill",
+      q: `A tent-shaped box is a triangular prism ${L} cm long. Its cross-section is a triangle with a base of ${b} cm, a height of ${h} cm and two sloping sides of ${s} cm. Find its volume.`,
+      num: { val: ans, unit: "cm³" },
+      slips: [{ val: b * h * L, msg: `The area of a triangle is <u>½</u> × base × height: ½ × ${b} × ${h} = ${area}.` },
+        { val: a * s * L, msg: `You used the sloping side (${s} cm) as the height. The height must be at right angles to the base: ${h} cm.` },
+        { val: b * s * L, msg: `Use ½ × base × <u>perpendicular</u> height: ½ × ${b} × ${h}.` },
+        { val: area, msg: `${area} cm² is the area of the cross-section. Multiply by the length, ${L} cm.` }],
+      hint: "Volume of a prism = area of cross-section × length.",
+      work: steps([`Area of cross-section = ½ × ${b} × ${h} = ${area} cm²`, `Volume = ${area} × ${L} = <b>${ans} cm³</b>`]),
+      spec: { t: "prism", pts: [[0, 0], [b, 0], [a, h]], L, lenLab: cm(L), labs: [{ e: [0, 1], s: cm(b) }, { e: [1, 2], s: cm(s) }, { at: [a, h / 2], off: [.55, 0], s: cm(h) }], dash: [[[a, 0], [a, h]]], marks: [{ p: [a, 0], a: [b, 0], b: [a, h] }] } };
+  },
+  volTrap() {
+    const [k, h, s] = pick(TRIPLES), a = R(3, 9), b = a + 2 * k, L = R(8, 18), area = (a + b) * h / 2, ans = area * L;
+    return { kind: "Volume", act: "fill",
+      q: `A gift box is a prism ${L} cm long. Its cross-section is a trapezium with parallel sides of ${a} cm and ${b} cm, a height of ${h} cm and sloping sides of ${s} cm. Find its volume.`,
+      num: { val: ans, unit: "cm³" },
+      slips: [{ val: (a + b) * h * L, msg: `The area of a trapezium is <u>½</u> × (sum of parallel sides) × height: ½ × (${a} + ${b}) × ${h} = ${area}.` },
+        { val: (a + b) * s / 2 * L, msg: `You used the sloping side (${s} cm) as the height. The height is the distance between the parallel sides, at right angles: ${h} cm.` },
+        { val: area, msg: `${area} cm² is the area of the cross-section. Multiply by the length, ${L} cm.` },
+        { val: a * b * h * L / 2, msg: "Add the parallel sides, don't multiply them: ½ × (a + b) × h." }],
+      hint: "Find the area of the trapezium cross-section, then multiply by the length.",
+      work: steps([`Area of cross-section = ½ × (${a} + ${b}) × ${h} = ${area} cm²`, `Volume = ${area} × ${L} = <b>${ans} cm³</b>`]),
+      spec: { t: "prism", pts: [[0, 0], [b, 0], [k + a, h], [k, h]], L, lenLab: cm(L), labs: [{ e: [0, 1], s: cm(b) }, { e: [2, 3], s: cm(a) }, { e: [1, 2], s: cm(s) }, { at: [k, h / 2], off: [.55, 0], s: cm(h) }], dash: [[[k, 0], [k, h]]], marks: [{ p: [k, 0], a: [b, 0], b: [k, h] }] } };
+  },
+  volCyl() {
+    const r = R(2, 10), h = R(4, 20), useD = Math.random() < .4, d = 2 * r, ans = P * r * r * h;
+    return { kind: "Volume", act: "fill", pi: true,
+      q: `A cylindrical tin of cocoa has ${useD ? `a diameter of ${d} cm` : `a radius of ${r} cm`} and a height of ${h} cm. Find its volume.`,
+      num: { ...pin((p) => p * r * r * h), unit: "cm³" },
+      slips: [{ val: 2 * P * r * h, msg: "That is the curved surface area. Volume = πr²h." },
+        ...(useD ? [{ val: P * d * d * h, msg: `You used the diameter (${d} cm) as the radius. The radius is ${r} cm.` }] : []),
+        { val: P * r * h, msg: `Square the radius: r² = ${r} × ${r} = ${r * r}.` },
+        { val: P * 2 * r * h, msg: `r² means ${r} × ${r}, not ${r} × 2.` },
+        { val: 2 * P * r * r * h, msg: "There is no 2 in the volume formula: V = πr²h." }],
+      hint: "Volume of a cylinder = πr²h (area of the circle × height).",
+      work: steps([...(useD ? [`Radius = ${d} ÷ 2 = ${r} cm`] : []), `Volume = π × ${sq(r)} × ${h}`, `= ${num(ans)} = <b>${sf3(ans)} cm³</b> (3 s.f.)`]),
+      spec: { t: "cyl", r, h, rLab: useD ? null : cm(r), dLab: useD ? cm(d) : null, hLab: cm(h) } };
+  },
+  capacity() {
+    const r = R(8, 20), h = R(15, 50), V = P * r * r * h, ans = V / 1000;
+    return { kind: "Capacity and units", act: "fill", pi: true,
+      q: `A cylindrical water tank has a radius of ${r} cm and a height of ${h} cm. How many litres of water can it hold?`,
+      num: { ...pin((p) => p * r * r * h / 1000), unit: "litres" },
+      slips: [{ val: V / 100, msg: "1 litre = 1000 cm³, so divide by 1000." },
+        { val: V, msg: `${sf3(V)} is the volume in cm³. Change it to litres: divide by 1000.` },
+        { val: 2 * P * r * h / 1000, msg: "You used the curved surface area. The capacity comes from the volume, πr²h." },
+        { val: V / 1e6, msg: "1 litre = 1000 cm³ (1 000 000 cm³ is 1 m³)." }],
+      hint: "Find the volume πr²h in cm³, then use 1 litre = 1000 cm³.",
+      work: steps([`Volume = π × ${sq(r)} × ${h} = ${num(V)} cm³`, `${num(V)} ÷ 1000 = ${num(ans)}`, `= <b>${sf3(ans)} litres</b> (3 s.f.)`]),
+      spec: { t: "cyl", r, h, rLab: cm(r), hLab: cm(h) } };
+  },
+  findHeight() {
+    if (Math.random() < .5) {
+      const l = R(4, 12), w = R(3, 10), h = R(3, 14), V = l * w * h;
+      return { kind: "Working backwards", act: "fill",
+        q: `A cuboid gift box has a volume of ${V} cm³. Its base is ${l} cm by ${w} cm. Find its height.`,
+        num: { val: h, unit: "cm" },
+        slips: [{ val: V / (l + w), msg: `Divide the volume by the <u>area</u> of the base: ${l} × ${w} = ${l * w}.` },
+          { val: V / l, msg: `Divide by the whole base area (${l} × ${w} = ${l * w}), not just ${l}.` },
+          { val: V / w, msg: `Divide by the whole base area (${l} × ${w} = ${l * w}), not just ${w}.` },
+          { val: V - l * w, msg: "Volume = base area × height, so height = volume ÷ base area." }],
+        hint: "Volume = base area × height, so height = volume ÷ base area.",
+        work: steps([`Base area = ${l} × ${w} = ${l * w} cm²`, `Height = ${V} ÷ ${l * w} = <b>${h} cm</b>`]),
+        spec: { t: "box", l, w, h, labs: { l: cm(l), w: cm(w), h: "?" } } };
+    }
+    const r = R(2, 8), h = R(4, 15), base = P * r * r, V = +(base * h).toFixed(3);
+    return { kind: "Working backwards", act: "fill", pi: true,
+      q: `A cylindrical candle has a volume of ${num(V)} cm³ and a radius of ${r} cm. Find its height.`,
+      num: { val: h, unit: "cm", tol: .006 },
+      slips: [{ val: V / (P * r), msg: `Square the radius: the base area is π × ${sq(r)} = ${num(base)} cm².` },
+        { val: V / (r * r), msg: `You left out π. The base area is π × ${sq(r)} = ${num(base)} cm².` },
+        { val: V / (2 * P * r), msg: `Divide by the base area πr² = ${num(base)} cm², not by 2πr.` }],
+      hint: "Volume = πr² × height, so height = volume ÷ πr².",
+      work: steps([`Base area = π × ${sq(r)} = ${num(base)} cm²`, `Height = ${num(V)} ÷ ${num(base)} = <b>${h} cm</b>`]),
+      spec: { t: "cyl", r, h, rLab: cm(r), hLab: "?" } };
+  },
+  /* ---- 12.4 composite solids ---- */
+  compVolMailbox() {
+    const w = pick([6, 8, 10, 12, 14]), r = w / 2, hb = R(4, 12), L = R(10, 24);
+    const rect = w * hb, semi = P * r * r / 2, area = rect + semi, ans = area * L;
+    const arc = Array.from({ length: 25 }, (_, i) => { const t = Math.PI * i / 24; return [r + r * Math.cos(t), hb + r * Math.sin(t)]; });
+    const pts = [[0, 0], [w, 0], ...arc];
+    return { kind: "Composite solids: volume", act: "fill", pi: true,
+      q: `A gift box is a cuboid with a half cylinder on top. The cuboid part is ${w} cm wide, ${hb} cm high and ${L} cm long, and the half cylinder fits exactly across the top. Find the volume of the box.`,
+      num: { ...pin((p) => (rect + p * r * r / 2) * L), unit: "cm³" },
+      slips: [{ val: (rect + P * r * r) * L, msg: "The top is a <u>half</u> cylinder, so use ½πr² for its end." },
+        { val: (rect + P * w * w / 2) * L, msg: `The radius of the half cylinder is half the width: ${w} ÷ 2 = ${r} cm.` },
+        { val: rect * L, msg: "Don't forget the half cylinder on top." },
+        { val: area, msg: "That is the area of the cross-section. Multiply by the length." }],
+      hint: "Find the area of the end (a rectangle + a semicircle), then multiply by the length.",
+      work: steps([`Radius = ${w} ÷ 2 = ${r} cm`, `Cross-section = ${w} × ${hb} + ½ × π × ${sq(r)} = ${num(area)} cm²`, `Volume = ${num(area)} × ${L} = ${num(ans)} = <b>${sf3(ans)} cm³</b> (3 s.f.)`]),
+      spec: { t: "prism", pts, L, lenLab: cm(L), labs: [{ e: [0, 1], s: cm(w) }, { e: [pts.length - 1, 0], s: cm(hb) }] } };
+  },
+  compVolL() {
+    const A = R(8, 14), B = R(8, 14), t1 = R(2, A - 5), t2 = R(2, B - 5), L = R(6, 15);
+    const area = A * t2 + t1 * (B - t2), ans = area * L;
+    return { kind: "Composite solids: volume", act: "fill",
+      q: `A box shaped like the letter L is a prism ${L} cm long. Its L-shaped cross-section is ${A} cm wide and ${B} cm tall. The bottom bar is ${t2} cm thick and the upright bar is ${t1} cm thick. Find its volume.`,
+      num: { val: ans, unit: "cm³" },
+      slips: [{ val: A * B * L, msg: `That is the volume of the whole ${A} by ${B} block. The L has a corner missing: split the L into two rectangles.` },
+        { val: (A * t2 + t1 * B) * L, msg: `You counted the corner square (${t1} × ${t2}) twice. The upright part is ${B} − ${t2} = ${B - t2} cm tall above the bottom bar.` },
+        { val: area, msg: "That is the area of the cross-section. Multiply by the length." }],
+      hint: "Split the L-shaped cross-section into two rectangles, add their areas, then multiply by the length.",
+      work: steps([`Bottom bar: ${A} × ${t2} = ${A * t2}`, `Upright bar: ${t1} × (${B} − ${t2}) = ${t1 * (B - t2)}`, `Cross-section = ${area} cm²`, `Volume = ${area} × ${L} = <b>${ans} cm³</b>`]),
+      spec: { t: "prism", pts: [[0, 0], [A, 0], [A, t2], [t1, t2], [t1, B], [0, B]], L, lenLab: cm(L), labs: [{ e: [0, 1], s: cm(A) }, { e: [5, 0], s: cm(B) }, { e: [1, 2], s: cm(t2) }, { e: [4, 5], s: cm(t1) }] } };
+  },
+  compVolStack() {
+    const D = pick([16, 18, 20, 22, 24, 26, 28]), d = pick([8, 10, 12, 14].filter((x) => x <= D - 8)), H = R(6, 12), h = R(5, 10), Rr = D / 2, r = d / 2;
+    const v1 = P * Rr * Rr * H, v2 = P * r * r * h, ans = v1 + v2;
+    return { kind: "Composite solids: volume", act: "fill", pi: true,
+      q: `A two-tier cake is made of two cylinders. The bottom tier has a diameter of ${D} cm and a height of ${H} cm. The top tier has a diameter of ${d} cm and a height of ${h} cm. Find the total volume of the cake.`,
+      num: { ...pin((p) => p * (Rr * Rr * H + r * r * h)), unit: "cm³" },
+      slips: [{ val: P * (D * D * H + d * d * h), msg: `You used the diameters as radii. Halve them: ${Rr} cm and ${r} cm.` },
+        { val: v1, msg: "Add the volume of the top tier too." },
+        { val: P * (Rr + r) * (Rr + r) * (H + h), msg: "Find the volume of each cylinder separately, then add." },
+        { val: 2 * P * (Rr * H + r * h), msg: "That uses 2πrh, the curved surface. Volume = πr²h." }],
+      hint: "Find the volume of each cylinder (πr²h) and add them. Halve each diameter first.",
+      work: steps([`Radii: ${D} ÷ 2 = ${Rr} cm, ${d} ÷ 2 = ${r} cm`, `Bottom: π × ${sq(Rr)} × ${H} = ${num(v1)}`, `Top: π × ${sq(r)} × ${h} = ${num(v2)}`, `Total = ${num(ans)} = <b>${sf3(ans)} cm³</b> (3 s.f.)`]),
+      spec: { t: "stackCyl", R: Rr, H, r, h, labs: { D: cm(D), H: cm(H), d: cm(d), h: cm(h) } } };
+  },
+  compSAStack() {
+    const D = pick([16, 18, 20, 22, 24, 26, 28]), d = pick([8, 10, 12, 14].filter((x) => x <= D - 8)), H = R(6, 12), h = R(5, 10), Rr = D / 2, r = d / 2;
+    const tops = P * Rr * Rr, sides = 2 * P * Rr * H + 2 * P * r * h, ans = tops + sides;
+    return { kind: "Composite solids: surface area", act: "wrap", pi: true,
+      q: `A two-tier cake has a bottom tier of diameter ${D} cm and height ${H} cm, and a top tier of diameter ${d} cm and height ${h} cm. Every surface is covered with icing except the base. Find the area that is iced.`,
+      num: { ...pin((p) => p * Rr * Rr + 2 * p * (Rr * H + r * h)), unit: "cm²" },
+      slips: [{ val: ans + tops, msg: "The base sits on the cake board, so it is not iced. Leave it out." },
+        { val: ans + 2 * P * r * r, msg: `The bottom of the top tier is hidden. The top of the top tier fills the gap in the ring below it, so the tops together make one circle of radius ${Rr} cm.` },
+        { val: ans - (tops - P * r * r), msg: `You left out the ring on top of the bottom tier that shows round the top tier.` },
+        { val: P * D * D + 2 * P * D * H + 2 * P * d * h, msg: `You used the diameters as radii. Halve them: ${Rr} cm and ${r} cm.` }],
+      hint: "Add the curved surfaces of both tiers, then the tops. Looking down, the tops together make one circle the size of the bottom tier.",
+      work: steps([`Tops (seen from above): π × ${sq(Rr)} = ${num(tops)}`, `Curved surfaces: 2π × ${Rr} × ${H} + 2π × ${r} × ${h} = ${num(sides)}`, `Total = ${num(ans)} = <b>${sf3(ans)} cm²</b> (3 s.f.)`]),
+      spec: { t: "stackCyl", R: Rr, H, r, h, labs: { D: cm(D), H: cm(H), d: cm(d), h: cm(h) } } };
+  },
+  compSABoxes() {
+    const l1 = R(10, 16), w1 = R(8, 12), h1 = R(4, 8), l2 = R(4, l1 - 4), w2 = R(3, w1 - 3), h2 = R(3, 7);
+    const s1 = 2 * (l1 * w1 + l1 * h1 + w1 * h1), s2 = 2 * (l2 * w2 + l2 * h2 + w2 * h2), hid = l2 * w2, ans = s1 + s2 - 2 * hid;
+    return { kind: "Composite solids: surface area", act: "wrap",
+      q: `A small box, ${l2} cm by ${w2} cm by ${h2} cm high, is glued to the middle of the top of a bigger box, ${l1} cm by ${w1} cm by ${h1} cm high. Find the total surface area of the solid.`,
+      num: { val: ans, unit: "cm²" },
+      slips: [{ val: s1 + s2, msg: `Where the boxes join, two faces are hidden: the bottom of the small box and the part of the big box's top under it. Subtract 2 × ${l2} × ${w2}.` },
+        { val: s1 + s2 - hid, msg: `<u>Two</u> faces are hidden where they join (one on each box), so subtract ${l2} × ${w2} twice.` },
+        { val: s1, msg: "Add the faces of the small box that can be seen too." }],
+      hint: "Add the surface areas of the two boxes, then take away the two faces that are hidden where they join.",
+      work: steps([`Big box: 2(${l1 * w1} + ${l1 * h1} + ${w1 * h1}) = ${s1}`, `Small box: 2(${l2 * w2} + ${l2 * h2} + ${w2 * h2}) = ${s2}`, `Hidden: 2 × ${l2} × ${w2} = ${2 * hid}`, `Total = ${s1} + ${s2} − ${2 * hid} = <b>${ans} cm²</b>`]),
+      spec: { t: "stackBox", A: { l: l1, w: w1, h: h1 }, B: { l: l2, w: w2, h: h2 } } };
+  },
+  mass() {
+    if (Math.random() < .5) {
+      const r = R(2, 6), h = R(6, 15), V = P * r * r * h, ans = V * 0.9;
+      return { kind: "Mass from volume", act: "fill", pi: true,
+        q: `A cylindrical candle has a radius of ${r} cm and a height of ${h} cm. 1 cm³ of wax has a mass of 0.9 g. Find the mass of the candle in grams.`,
+        num: { ...pin((p) => p * r * r * h * 0.9), unit: "g" },
+        slips: [{ val: V, msg: `${sf3(V)} cm³ is the volume. Each cm³ has a mass of 0.9 g, so multiply by 0.9.` },
+          { val: V / 0.9, msg: "Each cm³ has a mass of 0.9 g: multiply by 0.9, don't divide." },
+          { val: ans / 1000, msg: "The question asks for the mass in grams." }],
+        hint: "Mass = volume × mass of 1 cm³.",
+        work: steps([`Volume = π × ${sq(r)} × ${h} = ${num(V)} cm³`, `Mass = ${num(V)} × 0.9 = ${num(ans)}`, `= <b>${sf3(ans)} g</b> (3 s.f.)`]),
+        spec: { t: "cyl", r, h, rLab: cm(r), hLab: cm(h) } };
+    }
+    const l = R(6, 10), w = R(4, 6), h = R(2, 4), V = l * w * h, ans = +(V * 1.2).toFixed(1);
+    return { kind: "Mass from volume", act: "fill",
+      q: `A bar of soap is a cuboid ${l} cm by ${w} cm by ${h} cm. 1 cm³ of soap has a mass of 1.2 g. Find the mass of the bar in grams.`,
+      num: { val: ans, unit: "g" },
+      slips: [{ val: V, msg: `${V} cm³ is the volume. Each cm³ has a mass of 1.2 g, so multiply by 1.2.` },
+        { val: V / 1.2, msg: "Each cm³ has a mass of 1.2 g: multiply by 1.2, don't divide." },
+        { val: 2 * (l * w + l * h + w * h) * 1.2, msg: "Use the volume, not the surface area." }],
+      hint: "Mass = volume × mass of 1 cm³.",
+      work: steps([`Volume = ${l} × ${w} × ${h} = ${V} cm³`, `Mass = ${V} × 1.2 = <b>${num(ans)} g</b>`]),
+      spec: { t: "box", l, w, h, labs: { l: cm(l), w: cm(w), h: cm(h) } } };
+  }
+};
+const LEVELS = [
+  { id: 1, name: "Wrap It Up", desc: "Name prisms, count faces, find surface areas of cuboids, prisms and cylinders (12.1, 12.2).", pool: ["prismName", "fev", "saCuboid", "saTriPrism", "saCylClosed", "saOpen", "curvedFromCirc", "fev"] },
+  { id: 2, name: "Fill It Up", desc: "Volumes of prisms and cylinders, capacity, and working backwards (12.3).", pool: ["volCuboid", "volTriPrism", "volTrap", "volCyl", "capacity", "findHeight", "volTrap", "volCyl"] },
+  { id: 3, name: "Combo Crates", desc: "Composite solids: volume, surface area and mass (12.4).", pool: ["compVolMailbox", "compVolL", "compVolStack", "compSAStack", "compSABoxes", "mass", "compVolL", "compSAStack"] },
+  { id: 4, name: "Holiday Rush", desc: "Chapter 12 mixed.", pool: ["prismName", "saTriPrism", "volTrap", "saOpen", "capacity", "compVolMailbox", "compSAStack", "mass"] }
+];
+const ORDERS = 8;
+
+/* =====================================================================
+   POWER-UPS (for tying the bow)
+   ===================================================================== */
+const PU = {
+  slow: { ico: ic("hourglass"), name: "Slow ribbon", desc: "The ribbon moves more slowly." },
+  wide: { ico: ic("target"), name: "Big sweet spot", desc: "The green zone is much wider." },
+  gold: { ico: ic("gem"), name: "Golden ribbon", desc: "Double points for the bow." },
+  twice: { ico: ic("retry"), name: "Second tie", desc: "Two tries: your best bow counts." }
+};
+
+/* =====================================================================
+   THE FACTORY (three.js)
+   ===================================================================== */
+const cv = $("cv");
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xefe2cf); scene.fog = new THREE.Fog(0xefe2cf, 24, 44);
+const camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.1, 100);
+camera.position.set(0, 5.4, 14.5); camera.lookAt(0, 3.0, 0);
+scene.add(new THREE.HemisphereLight(0xfff6e8, 0xb49a7a, 1.05));
+const sun = new THREE.DirectionalLight(0xfff0dc, 1.5); sun.position.set(-5, 12, 9); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 10, bottom: -6, near: 1, far: 40 }); sun.shadow.bias = -0.0005; scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffe6c8, .35); fill.position.set(8, 6, 6); scene.add(fill);
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .75, metalness: 0, ...o });
+function addBox(w, h, d, color, x, y, z, parent = scene, o = {}) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), std(color, o)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; }
+
+// floor and walls
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), std(0xe3d3bb)); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+(function floorLines() { const g = new THREE.Group(); for (let x = -30; x <= 30; x += 3) addBox(.04, .005, 40, 0xd4c2a6, x, .003, 0, g); scene.add(g); })();
+addBox(60, 14, .3, 0xf4e8d6, 0, 7, -6);
+addBox(60, .6, .32, 0xe0c9a8, 0, 1.2, -5.9);
+[-9, -3, 3, 9].forEach((x) => { addBox(4.2, 3.2, .1, 0xcfe6f5, x, 7.2, -5.8, scene, { roughness: .2 }); addBox(4.4, .14, .14, 0xb07a46, x, 5.55, -5.75); addBox(.12, 3.2, .12, 0xb07a46, x, 7.2, -5.74); });
+// shelves of boxes at the back
+const BOXCOLS = [0xf4c7a1, 0xbfe0c8, 0xc9d8f2, 0xf6dc9a, 0xe9c6e6, 0xf2b8b0];
+[[-12.5, 0], [11.5, 1]].forEach(([x, s]) => { for (let lv = 0; lv < 3; lv++) { addBox(5, .14, 1.2, 0xb07a46, x, .9 + lv * 1.5, -5.1); for (let k = 0; k < 3; k++) addBox(.9 + (k % 2) * .3, .8 + ((k + lv + s) % 3) * .2, .9, BOXCOLS[(k + lv * 2 + s) % 6], x - 1.6 + k * 1.5, 1.4 + lv * 1.5, -5.1); } });
+// conveyor belt
+const BELT_TOP = 1.0;
+const beltTex = (() => { const c = document.createElement("canvas"); c.width = 256; c.height = 32; const x = c.getContext("2d"); x.fillStyle = "#4a4038"; x.fillRect(0, 0, 256, 32); x.fillStyle = "#5a4e44"; for (let i = 0; i < 256; i += 32) x.fillRect(i, 0, 14, 32); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(16, 1); return t; })();
+const belt = new THREE.Mesh(new THREE.BoxGeometry(17, .16, 2.6), [std(0x3a3129), std(0x3a3129), new THREE.MeshStandardMaterial({ map: beltTex, roughness: .9 }), std(0x3a3129), std(0x3a3129), std(0x3a3129)]);
+belt.position.set(-3, BELT_TOP - .08, 0); belt.receiveShadow = true; scene.add(belt);
+addBox(17.2, .3, .16, 0xb1501e, -3, BELT_TOP - .05, 1.38); addBox(17.2, .3, .16, 0xb1501e, -3, BELT_TOP - .05, -1.38);
+for (let x = -11; x <= 5; x += 2.6) { addBox(.22, BELT_TOP - .2, .22, 0x6a5d4e, x, (BELT_TOP - .2) / 2, 1.1); addBox(.22, BELT_TOP - .2, .22, 0x6a5d4e, x, (BELT_TOP - .2) / 2, -1.1); }
+const rollers = []; for (let x = -11.2; x <= 5.2; x += .8) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, 2.62, 10), std(0x8a7a66, { metalness: .4, roughness: .4 })); m.rotation.x = Math.PI / 2; m.position.set(x, BELT_TOP - .2, 0); scene.add(m); rollers.push(m); }
+// scanner pad
+const SCAN_X = -4.4;
+const scanRing = new THREE.Mesh(new THREE.TorusGeometry(1.2, .05, 8, 48), new THREE.MeshBasicMaterial({ color: 0xf2b705 })); scanRing.rotation.x = Math.PI / 2; scanRing.position.set(SCAN_X, BELT_TOP + .02, .3); scene.add(scanRing);
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 5, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff1c4, transparent: true, opacity: .06, depthWrite: false, side: THREE.DoubleSide })); beam.position.set(SCAN_X, BELT_TOP + 2.5, .3); scene.add(beam);
+// wrapping station
+const WRAP_X = 1.2;
+addBox(.4, 5.6, .4, 0xb1501e, WRAP_X - 2.3, 2.8, -1.7); addBox(.4, 5.6, .4, 0xb1501e, WRAP_X + 2.3, 2.8, -1.7);
+addBox(5, .5, .6, 0x7a3a17, WRAP_X, 5.8, -1.7);
+const roll = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, 3.6, 24), std(0xe5484d)); roll.rotation.z = Math.PI / 2; roll.position.set(WRAP_X, 5.2, -1.35); roll.castShadow = true; scene.add(roll);
+const stationLamp = new THREE.Mesh(new THREE.SphereGeometry(.16, 12, 8), new THREE.MeshBasicMaterial({ color: 0x6a5d4e })); stationLamp.position.set(WRAP_X, 6.2, -1.35); scene.add(stationLamp);
+// hanging lamps
+[-7, -1, 5].forEach((x) => { addBox(.05, 2, .05, 0x3a3129, x, 9.2, -1); const sh = new THREE.Mesh(new THREE.ConeGeometry(.7, .6, 20, 1, true), std(0xb1501e, { side: THREE.DoubleSide })); sh.position.set(x, 8, -1); scene.add(sh); const b = new THREE.Mesh(new THREE.SphereGeometry(.2, 12, 8), new THREE.MeshBasicMaterial({ color: 0xfff1c4 })); b.position.set(x, 7.8, -1); scene.add(b); });
+// delivery van
+const VAN_X = 7.3;
+const van = new THREE.Group(); van.position.set(VAN_X, 0, -.1); scene.add(van);
+addBox(3.6, 2.5, 2.5, 0xb1501e, 0, 1.75, 0, van);
+addBox(3.62, .3, 2.52, 0xf3e6d0, 0, 1.55, 0, van);
+addBox(1.4, 1.8, 2.4, 0xc8642c, 2.45, 1.4, 0, van);
+addBox(.06, .8, 2.0, 0xcfe6f5, 3.16, 1.85, 0, van, { roughness: .2 });
+addBox(.06, 2.1, 2.1, 0x3a3129, -1.8, 1.75, 0, van);
+for (const [x, z] of [[-1, 1.2], [-1, -1.2], [2.2, 1.2], [2.2, -1.2]]) { const wl = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, .4, 20), std(0x2a211a)); wl.rotation.x = Math.PI / 2; wl.position.set(x, .5, z); wl.castShadow = true; van.add(wl); const hub = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .42, 12), std(0xd9cdb8)); hub.rotation.x = Math.PI / 2; hub.position.set(x, .5, z); van.add(hub); }
+const ramp = addBox(1.0, .1, 2.0, 0x8a7a66, -2.2, BELT_TOP - .05, 0, van);
+const vanGifts = new THREE.Group(); van.add(vanGifts);
+
+/* ---------- textures ---------- */
+function paperTex(kind, base, ink) {
+  const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d");
+  x.fillStyle = base; x.fillRect(0, 0, 128, 128); x.fillStyle = ink; x.strokeStyle = ink;
+  if (kind === 0) for (let i = -128; i < 256; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 128, 128); x.lineTo(i + 142, 128); x.lineTo(i + 14, 0); x.fill(); }
+  else if (kind === 1) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.beginPath(); x.arc(16 + i * 32 + (j % 2) * 16, 16 + j * 32, 6, 0, 7); x.fill(); }
+  else { x.lineWidth = 6; for (let i = 0; i < 128; i += 32) { x.beginPath(); x.moveTo(0, i + 16); x.lineTo(128, i + 16); x.stroke(); x.beginPath(); x.moveTo(i + 16, 0); x.lineTo(i + 16, 128); x.stroke(); } }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+}
+const PAPERS = [[0, "#e5484d", "#fbe7d6"], [1, "#2f7fe0", "#ffffff"], [2, "#2f8a4e", "#f6dc9a"], [1, "#8e5ccf", "#f6dc9a"], [0, "#f2b705", "#ffffff"], [2, "#c23b3b", "#ffffff"]];
+const FILLS = [0xf2b6c9, 0xf6dc9a, 0xbfe0c8, 0xfbe7d6];
+
+/* ---------- labels and dimension lines ---------- */
+const LINE_MAT = new THREE.MeshBasicMaterial({ color: 0x2a211a, depthTest: false, depthWrite: false });
+function labelSprite(text) {
+  const fs = 54, pad = 20, c = document.createElement("canvas"), x = c.getContext("2d");
+  const font = `800 ${fs}px 'Atkinson Hyperlegible', Arial`; x.font = font;
+  const w = Math.ceil(x.measureText(text).width) + pad * 2, h = fs + 28; c.width = w; c.height = h;
+  x.font = font; x.fillStyle = "rgba(255,253,248,.97)"; x.strokeStyle = "#2a211a"; x.lineWidth = 4;
+  x.beginPath(); x.roundRect(3, 3, w - 6, h - 6, 20); x.fill(); x.stroke();
+  x.fillStyle = "#2a211a"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, w / 2, h / 2 + 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, depthWrite: false }));
+  const H = .44; sp.scale.set(H * w / h, H, 1); sp.renderOrder = 30; return sp;
+}
+const UP = new THREE.Vector3(0, 1, 0);
+function rod(a, b, dashed, rad = .024) {
+  const g = new THREE.Group(), n = dashed ? Math.max(3, Math.round(a.distanceTo(b) / .14) | 1) : 1;
+  for (let i = 0; i < n; i++) {
+    if (dashed && i % 2) continue;
+    const p = a.clone().lerp(b, i / n), q = a.clone().lerp(b, (i + 1) / n), len = p.distanceTo(q);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, len, 6), LINE_MAT);
+    m.position.copy(p).add(q).multiplyScalar(.5); m.quaternion.setFromUnitVectors(UP, q.clone().sub(p).normalize()); m.renderOrder = 25; g.add(m);
+  }
+  return g;
+}
+const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const dirA = (a) => v3(Math.sin(a), 0, Math.cos(a));   // a direction round the y axis, measured from +z towards +x
+
+/* ---------- building a gift from its spec ---------- */
+const DEFAULT_ROT = -0.55;
+function giftMats(colHex) {
+  const col = new THREE.Color(colHex);
+  return { body: std(col, { roughness: .6 }), edge: new THREE.LineBasicMaterial({ color: col.clone().multiplyScalar(.42) }) };
+}
+function addSolid(parent, geo, mats, list, uvKind) {
+  const m = new THREE.Mesh(geo, mats.body); m.castShadow = true; m.receiveShadow = true; parent.add(m);
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), mats.edge); m.add(e);
+  list.push({ mesh: m, uv: uvKind }); return m;
+}
+function clampDisp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function buildGift(sp) {
+  const gift = new THREE.Group(), body = new THREE.Group(), deco = new THREE.Group(); gift.add(body); body.add(deco);
+  const mats = giftMats(pick(BOXCOLS)), meshes = [];
+  const label = (s, pos) => { const l = labelSprite(s); l.position.copy(pos); deco.add(l); return l; };
+  let size = 3.0;
+  if (sp.t === "prism") {
+    const xs = sp.pts.map((p) => p[0]), ys = sp.pts.map((p) => p[1]);
+    const cw = Math.max(...xs) - Math.min(...xs), ch = Math.max(...ys) - Math.min(...ys), cmax = Math.max(cw, ch);
+    const Ld = clampDisp(sp.L, cmax * .9, cmax * 2.1), k = size / Math.max(cmax, Ld);
+    const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+    const P2 = sp.pts.map(([x, y]) => [(x - cx) * k, (y - cy) * k]), L = Ld * k;
+    const shape = new THREE.Shape(P2.map(([x, y]) => new THREE.Vector2(x, y)));
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: L, bevelEnabled: false, curveSegments: 24 }); geo.translate(0, 0, -L / 2);
+    const inner = new THREE.Group(); inner.rotation.y = Math.PI / 2 - .45; body.add(inner);   // end face (cross-section) turned towards the camera
+    addSolid(inner, geo, mats, meshes, "shape");
+    const innerDeco = new THREE.Group(); inner.add(innerDeco);
+    let area = 0; P2.forEach((p, i) => { const q = P2[(i + 1) % P2.length]; area += p[0] * q[1] - q[0] * p[1]; });
+    const sgn = area > 0 ? 1 : -1, zf = L / 2 + .02;
+    const toV = ([x, y]) => v3((x - cx) * k, (y - cy) * k, zf);
+    (sp.labs || []).forEach((lb) => {
+      let pos;
+      if (lb.e) { const a = P2[lb.e[0]], b = P2[lb.e[1]], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy); pos = v3((a[0] + b[0]) / 2 + sgn * dy / len * .42, (a[1] + b[1]) / 2 - sgn * dx / len * .36, zf); }
+      else pos = toV(lb.at).add(v3(lb.off[0], lb.off[1], 0));
+      const l = labelSprite(lb.s); l.position.copy(pos); innerDeco.add(l);
+    });
+    (sp.dash || []).forEach(([p, q]) => innerDeco.add(rod(toV(p), toV(q), true)));
+    (sp.marks || []).forEach((mk) => {
+      const p = toV(mk.p), u = toV(mk.a).sub(p).normalize().multiplyScalar(.24), w = toV(mk.b).sub(p).normalize().multiplyScalar(.24);
+      innerDeco.add(rod(p.clone().add(u), p.clone().add(u).add(w))); innerDeco.add(rod(p.clone().add(w), p.clone().add(u).add(w)));
+    });
+    if (sp.lenLab) { const v = P2.slice().sort((a, b) => a[1] - b[1] || a[0] - b[0])[0]; const l = labelSprite(sp.lenLab); l.position.set(v[0] - .36, v[1] - .34, 0); innerDeco.add(l); }
+    deco.userData.inner = innerDeco;
+  } else if (sp.t === "box") {
+    const mx = Math.max(sp.l, sp.w, sp.h), k = size / mx;
+    const l = clampDisp(sp.l, mx * .4, mx) * k, w = clampDisp(sp.w, mx * .4, mx) * k, h = clampDisp(sp.h, mx * .3, mx) * k;
+    addSolid(body, new THREE.BoxGeometry(l, h, w), mats, meshes, "unit");
+    if (sp.labs) {
+      label(sp.labs.l, v3(0, -h / 2 - .3, w / 2 + .25));
+      label(sp.labs.w, v3(l / 2 + .45, -h / 2 - .25, 0));
+      label(sp.labs.h, v3(-l / 2 - .5, 0, w / 2 + .1));
+    }
+    gift.userData.band = { kind: "box", l, w, h };
+  } else if (sp.t === "cyl") {
+    const mx = Math.max(2 * sp.r, sp.h), k = size / mx, r = sp.r * k, h = clampDisp(sp.h, 2 * sp.r * .45, 2 * sp.r * 2.2) * k;
+    const geo = sp.open ? new THREE.CylinderGeometry(r, r, h, 64, 1, true) : new THREE.CylinderGeometry(r, r, h, 64);
+    const m = addSolid(body, geo, mats, meshes, "unit");
+    if (sp.open) { m.material = mats.body.clone(); m.material.side = THREE.DoubleSide; const base = new THREE.Mesh(new THREE.CircleGeometry(r, 64), mats.body); base.rotation.x = Math.PI / 2; base.position.y = -h / 2; body.add(base); meshes.push({ mesh: base, uv: "unit" });
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(r, .03, 6, 64), mats.edge.clone()); rim.material = new THREE.MeshBasicMaterial({ color: mats.edge.color }); rim.rotation.x = Math.PI / 2; rim.position.y = h / 2; body.add(rim); }
+    cylLabels(deco, r, h, -h / 2, sp.rLab, sp.dLab, sp.hLab);
+    if (sp.cLab) label(sp.cLab, dirA(.55).multiplyScalar(r + .1).add(v3(0, -h / 2 - .36, 0)));
+    gift.userData.band = { kind: "cyl", r, h, y: 0 };
+  } else if (sp.t === "stackCyl") {
+    const mx = Math.max(2 * sp.R, sp.H + sp.h), k = size / mx, Rr = sp.R * k, H = sp.H * k, r = sp.r * k, h = sp.h * k, y0 = -(H + h) / 2;
+    const a = addSolid(body, new THREE.CylinderGeometry(Rr, Rr, H, 64), mats, meshes, "unit"); a.position.y = y0 + H / 2;
+    const mats2 = giftMats(pick(BOXCOLS)); const b = addSolid(body, new THREE.CylinderGeometry(r, r, h, 64), mats2, meshes, "unit"); b.position.y = y0 + H + h / 2;
+    const L = sp.labs, across = dirA(2.12);
+    deco.add(rod(across.clone().multiplyScalar(-Rr).add(v3(0, y0, 0)), across.clone().multiplyScalar(Rr).add(v3(0, y0, 0)), true));
+    label(L.D, dirA(.55).multiplyScalar(Rr * .55).add(v3(0, y0 - .32, 0)));
+    cylLabels(deco, Rr, H, y0, null, null, L.H);
+    cylLabels(deco, r, h, y0 + H, null, L.d, L.h);
+  } else if (sp.t === "stackBox") {
+    const A = sp.A, B = sp.B, mx = Math.max(A.l, A.w, A.h + B.h), k = size / mx;
+    const l1 = A.l * k, w1 = A.w * k, h1 = A.h * k, l2 = B.l * k, w2 = B.w * k, h2 = B.h * k, y0 = -(h1 + h2) / 2;
+    const a = addSolid(body, new THREE.BoxGeometry(l1, h1, w1), mats, meshes, "unit"); a.position.y = y0 + h1 / 2;
+    const b = addSolid(body, new THREE.BoxGeometry(l2, h2, w2), giftMats(pick(BOXCOLS)), meshes, "unit"); b.position.y = y0 + h1 + h2 / 2;
+    label(cm(A.l), v3(0, y0 - .3, w1 / 2 + .25)); label(cm(A.w), v3(l1 / 2 + .45, y0 - .25, 0)); label(cm(A.h), v3(-l1 / 2 - .5, y0 + h1 / 2, w1 / 2 + .1));
+    const top = y0 + h1 + h2;
+    label(cm(B.l), v3(0, top + .3, w2 / 2 + .1)); label(cm(B.w), v3(l2 / 2 + .45, top + .2, 0)); label(cm(B.h), v3(-l2 / 2 - .5, y0 + h1 + h2 / 2, w2 / 2 + .1));
+  }
+  gift.userData.meshes = meshes; gift.userData.deco = deco; gift.userData.spec = sp;
+  // resting height (default turn) and a safe floating height for free turning
+  gift.rotation.set(0, DEFAULT_ROT, 0); gift.updateMatrixWorld(true);
+  const bb = new THREE.Box3(); meshes.forEach((m) => bb.expandByObject(m.mesh));
+  const sph = bb.getBoundingSphere(new THREE.Sphere());
+  gift.userData.rest = BELT_TOP - bb.min.y + .02; gift.userData.radius = sph.radius;
+  gift.userData.float = Math.max(gift.userData.rest + .45, BELT_TOP + .25 + sph.radius * .78);
+  return gift;
+}
+function cylLabels(deco, r, h, yb, rLab, dLab, hLab) {
+  const top = yb + h + .012;
+  if (rLab) { const d = dirA(1.05); deco.add(rod(v3(0, top, 0), d.clone().multiplyScalar(r).add(v3(0, top, 0)))); const l = labelSprite(rLab); l.position.copy(d.clone().multiplyScalar(r / 2).add(v3(0, top + .3, 0))); deco.add(l); }
+  if (dLab) { const d = dirA(2.12); deco.add(rod(d.clone().multiplyScalar(-r).add(v3(0, top, 0)), d.clone().multiplyScalar(r).add(v3(0, top, 0)))); const l = labelSprite(dLab); l.position.set(0, top + .32, 0); deco.add(l); }
+  if (hLab) { const d = dirA(1.75), p = d.clone().multiplyScalar(r + .22); deco.add(rod(p.clone().add(v3(0, yb, 0)), p.clone().add(v3(0, yb + h, 0)))); [yb, yb + h].forEach((y) => deco.add(rod(d.clone().multiplyScalar(r + .1).add(v3(0, y, 0)), d.clone().multiplyScalar(r + .34).add(v3(0, y, 0))))); const l = labelSprite(hLab); l.position.copy(d.clone().multiplyScalar(r + .22 + l.scale.x / 2 + .12).add(v3(0, yb + h / 2, 0))); deco.add(l); }
+}
+
+/* ---------- wrapping, filling, ribbons and bows ---------- */
+const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+function giftBox(gift) { gift.updateMatrixWorld(true); const bb = new THREE.Box3(); gift.userData.meshes.forEach((m) => bb.expandByObject(m.mesh)); return bb; }
+function startFill(gift) {
+  const col = pick(FILLS);
+  gift.userData.meshes.forEach(({ mesh }) => {
+    mesh.material = mesh.material.clone(); mesh.material.transparent = true; mesh.material.opacity = .32; mesh.material.depthWrite = false;
+    const f = new THREE.Mesh(mesh.geometry, new THREE.MeshStandardMaterial({ color: col, roughness: .5, clippingPlanes: [clip], side: THREE.DoubleSide })); f.scale.setScalar(.965); mesh.add(f);
+  });
+}
+function endFill(gift) { gift.userData.meshes.forEach(({ mesh }) => { mesh.material.opacity = 1; mesh.material.transparent = false; mesh.material.depthWrite = true; }); }
+function startWrap(gift) {
+  const [kind, base, ink] = pick(PAPERS), tex = paperTex(kind, base, ink);
+  const tU = tex.clone(); tU.needsUpdate = true; tU.repeat.set(3, 3);
+  const tS = tex.clone(); tS.needsUpdate = true; tS.repeat.set(1.2, 1.2);
+  gift.userData.paperCol = base;
+  gift.userData.meshes.forEach(({ mesh, uv }) => {
+    const p = new THREE.Mesh(mesh.geometry, new THREE.MeshStandardMaterial({ map: uv === "shape" ? tS : tU, roughness: .55, clippingPlanes: [clip], side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }));
+    p.scale.setScalar(1.012); p.castShadow = true; mesh.add(p);
+  });
+}
+function addBow(gift, quality, golden) {
+  const COLS = { perfect: 0xf2b705, great: 0xe5484d, neat: 0x2f7fe0, wobbly: 0x9a8a76 };
+  const col = golden ? 0xf2b705 : COLS[quality], mat = std(col, { roughness: .35, metalness: golden ? .5 : .1 });
+  const bow = new THREE.Group(), droop = quality === "wobbly" ? .9 : quality === "neat" ? .35 : 0;
+  [-1, 1].forEach((s) => {
+    const loop = new THREE.Mesh(new THREE.TorusGeometry(.3, .08, 10, 24), mat); loop.scale.set(1, .7, 1); loop.position.set(s * .3, .12 - droop * .15, 0); loop.rotation.set(0, s * .3, s * (.5 + droop)); loop.castShadow = true; bow.add(loop);
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(.12, .5, .04), mat); tail.position.set(s * .16, -.18, .1); tail.rotation.z = s * .45; bow.add(tail);
+  });
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(.13, 14, 10), mat); knot.position.y = .1; bow.add(knot);
+  // ribbon bands on boxes and tins
+  const bd = gift.userData.band, rmat = std(col, { roughness: .4 });
+  const bandG = new THREE.Group();
+  if (bd && bd.kind === "box") { const t = .16; addBox(bd.l + .05, bd.h + .05, t, col, 0, 0, 0, bandG); addBox(t, bd.h + .05, bd.w + .05, col, 0, 0, 0, bandG); bandG.children.forEach((c) => (c.material = rmat)); }
+  if (bd && bd.kind === "cyl") { const m = new THREE.Mesh(new THREE.CylinderGeometry(bd.r * 1.02 + .02, bd.r * 1.02 + .02, .2, 48, 1, true), rmat); bandG.add(m); }
+  gift.userData.deco.visible = false;
+  // put the bow on top of the gift in its default turn
+  const bb = giftBox(gift), topW = v3((bb.min.x + bb.max.x) / 2, bb.max.y + .08, (bb.min.z + bb.max.z) / 2);
+  const local = gift.worldToLocal(topW.clone());
+  bow.position.copy(local); bow.rotation.y = -gift.rotation.y; bow.scale.setScalar(.01); gift.add(bow);
+  gift.add(bandG); bandG.scale.setScalar(.01);
+  gift.userData.bow = bow; gift.userData.bandG = bandG;
+}
+
+/* =====================================================================
+   GAME FLOW
+   ===================================================================== */
+const host = $("qhost");
+let S = null, G = null, lastT = performance.now(), dragging = null, perf = { n: 0, sum: 0, low: false };
+let camX = SCAN_X;
+
+function resize() {
+  const w = cv.clientWidth; if (!w) return; const h = Math.round(w * 9 / 16);
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", () => { if (!$("scrPlay").hidden) resize(); });
+
+function start(mode, level) {
+  S = QK.session({ team: mode === "team" });
+  G = { level, mode, order: 0, score: 0, phase: "idle", t: 0, pt: 0, paused: false, over: false, gift: null, power: [], van: 0, bows: [], pool: shuffle(level.pool.slice()), team: { red: 0, blue: 0 }, beltV: 0 };
+  vanGifts.clear();
+  GK.show("scrPlay"); resize(); $("work").innerHTML = ""; $("hVan").textContent = "0";
+  nextOrder();
+}
+function paintHUD() {
+  let h = `<div class="g-box"><small>Gift</small>${Math.min(G.order + 1, ORDERS)} / ${ORDERS}</div>`;
+  if (S.team) h += `<div class="g-box red ${S.turn === "red" ? "" : "dim"}"><small>Red</small>${G.team.red}</div><div class="g-box blue ${S.turn === "blue" ? "" : "dim"}"><small>Blue</small>${G.team.blue}</div>`;
+  else h += `<div class="g-box"><small>Score</small>${G.score}</div>`;
+  if (G.power.length) h += `<div class="g-box" style="font-size:14px">${G.power.map((k) => PU[k].ico + " " + PU[k].name).join("<br>")}</div>`;
+  $("hudL").innerHTML = h;
+}
+function say(html, ms = 1200) { const m = $("msg"); m.innerHTML = html; clearTimeout(say.t); if (ms) say.t = setTimeout(() => (m.innerHTML = ""), ms); }
+function addPts(p) { if (!p) return; if (S.team) G.team[S.turn] += p; else G.score += p; paintHUD(); }
+function setPhase(p) { G.phase = p; G.pt = 0; }
+function dropGift() { if (G.gift) { scene.remove(G.gift); G.gift = null; } }
+function placeGift(q, x) {
+  dropGift(); const g = buildGift(q.spec); g.position.set(x, g.userData.rest, .3); scene.add(g); G.gift = g; G.q = q; G.userTurned = false; return g;
+}
+function nextOrder() {
+  if (G.order >= ORDERS) return endGame();
+  G.power = []; if (S.team) S.turn = G.order % 2 ? "blue" : "red";
+  paintHUD();
+  const gk = G.pool[G.order % G.pool.length];
+  const first = GEN[gk](); first._first = true; G.gk = gk; G.firstQ = first;
+  placeGift(first, -11); setPhase("enter");
+}
+function askNow() {
+  let used = false;
+  $("dragHint").hidden = false;
+  QK.ask({ S, host, badge: String(G.order + 1), title: `Gift ${G.order + 1} of ${ORDERS}`,
+    sub: S.team ? `${S.turn === "red" ? "Red" : "Blue"} team: answer to wrap the gift.` : "Answer correctly to win a power-up for the bow.",
+    gen: () => { if (!used) { used = true; return G.firstQ; } return GEN[G.gk](); },
+    onShow: (q) => { if (q !== G.q) { const g = placeGift(q, SCAN_X); g.position.y = g.userData.float; g.rotation.set(.12, DEFAULT_ROT, 0); g.scale.setScalar(.01); G.pop = 0; } },
+    onDone: (res) => {
+      $("dragHint").hidden = true;
+      addPts(res.ok ? (res.first ? 50 : 20) : 0);
+      G.act = res.q.act;
+      if (res.ok) {
+        const two = res.first && S.streak > 0 && S.streak % 3 === 0;
+        $("work").innerHTML = `<div class="feedback-box good"><div class="head">Gift ${G.order + 1}: ${ic("check")} ${res.first ? "Right first time! +50" : "Got it! +20"}</div>${res.q.work}</div>`;
+        QK.powers(S, host, PU, two ? 2 : 1, two ? "3 in a row! Choose <u>two</u> power-ups for the bow:" : "Choose a power-up for tying the bow:", (got) => { G.power = got; paintHUD(); QK.close(host); setPhase("settle"); });
+      } else { $("work").innerHTML = ""; QK.close(host); say("The factory helper finishes this one.", 1600); setPhase("settle"); }
+    } });
+}
+/* the bow mini-game */
+function startTie() {
+  const wide = G.power.includes("wide") ? 1.7 : 1;
+  G.tie = { x: .08, dir: 1, speed: (.75 + G.order * .06) * (G.power.includes("slow") ? .55 : 1), tries: G.power.includes("twice") ? 2 : 1, best: null, zones: [.035 * wide, .09 * wide, .18 * wide] };
+  $("z3").style.width = G.tie.zones[0] * 200 + "%"; $("z2").style.width = G.tie.zones[1] * 200 + "%"; $("z1").style.width = G.tie.zones[2] * 200 + "%";
+  $("tie").hidden = false; setPhase("tie");
+}
+const RATES = [["perfect", "Perfect bow!", 100], ["great", "Great bow!", 60], ["neat", "Neat bow", 30], ["wobbly", "Wobbly bow", 10]];
+function tieNow() {
+  if (!G || G.phase !== "tie") return;
+  const d = Math.abs(G.tie.x - .5), z = G.tie.zones, i = d <= z[0] ? 0 : d <= z[1] ? 1 : d <= z[2] ? 2 : 3;
+  if (G.tie.best == null || i < G.tie.best) G.tie.best = i;
+  G.tie.tries--;
+  MI.sound(i <= 1 ? "good" : "tick");
+  if (G.tie.tries > 0 && i > 0) { say(`${RATES[i][1]}<small>One more try!</small>`, 1000); return; }
+  $("tie").hidden = true;
+  const [q, txt, pts] = RATES[G.tie.best], golden = G.power.includes("gold"), got = pts * (golden ? 2 : 1);
+  addPts(got); G.bows.push(q);
+  addBow(G.gift, q, golden);
+  say(`${txt}<small>+${got}${golden ? " (golden ribbon)" : ""}</small>`, 1400);
+  if (q === "perfect") MI.confetti && MI.confetti();
+  setPhase("bow");
+}
+$("tieBtn").onclick = tieNow;
+
+function endGame() {
+  if (G.over) return; G.over = true; QK.close(host); $("tie").hidden = true; $("dragHint").hidden = true;
+  const stars = S.team ? null : QK.starsFor(S.firstTry, ORDERS);
+  const perfect = G.bows.filter((b) => b === "perfect").length;
+  const top = `<b>${S.team ? "Class game" : "Your shift"}</b> · Right first time on <b>${S.firstTry} of ${ORDERS}</b> questions · ${G.van} gift${G.van === 1 ? "" : "s"} in the van · ${perfect} perfect bow${perfect === 1 ? "" : "s"}`;
+  const title = S.team ? (G.team.red === G.team.blue ? "It's a draw!" : `${G.team.red > G.team.blue ? "Red" : "Blue"} team wins!`) : `${G.score} points!`;
+  GK.finish({ game: "gift-wrap-factory", level: G.level.id, stars, title,
+    starNote: "Stars come from answers right first time: ★ 40% · ★★ 65% · ★★★ 85%.",
+    statsHTML: S.team ? `<div class="pill"><small>Red</small>${G.team.red}</div><div class="pill"><small>Blue</small>${G.team.blue}</div>`
+      : `<div class="pill"><small>Right first time</small>${S.firstTry} / ${ORDERS}</div><div class="pill"><small>Score</small>${G.score}</div><div class="pill"><small>Perfect bows</small>${perfect}</div>`,
+    reviewHTML: QK.report(S, { title: S.team ? "Class report" : "Factory report", top }) });
+}
+
+/* ---------- per-frame update ---------- */
+const ease = (t) => t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3);
+const smooth = (t) => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+function update(dt) {
+  G.t += dt; G.pt += dt; const g = G.gift; let beltOn = false;
+  if (G.pop != null && g) { G.pop = Math.min(1, G.pop + dt * 3); const s = G.pop < 1 ? ease(G.pop) * (1 + .12 * Math.sin(G.pop * Math.PI)) : 1; g.scale.setScalar(Math.max(.01, s)); if (G.pop >= 1) G.pop = null; }
+  switch (G.phase) {
+    case "enter": {
+      const t = G.pt / 1.7; g.position.x = -11 + (SCAN_X + 11) * ease(t); beltOn = t < .9;
+      if (t >= 1) setPhase("lift"); break;
+    }
+    case "lift": {
+      const t = smooth(G.pt / .7); g.position.y = g.userData.rest + (g.userData.float - g.userData.rest) * t; g.rotation.x = .12 * t;
+      if (G.pt >= .7) { setPhase("ask"); askNow(); } break;
+    }
+    case "ask": {
+      if (g && !G.userTurned && !dragging) g.rotation.y = DEFAULT_ROT + Math.sin(G.t * .7) * .32;
+      g && (g.position.y = g.userData.float + Math.sin(G.t * 2) * .05); break;
+    }
+    case "settle": {
+      const t = smooth(G.pt / .7);
+      g.rotation.x += (0 - g.rotation.x) * Math.min(1, dt * 8); g.rotation.y += (DEFAULT_ROT - g.rotation.y) * Math.min(1, dt * 8); g.rotation.z = 0;
+      g.position.y += (g.userData.rest - g.position.y) * Math.min(1, dt * 7);
+      if (G.pt > .2) g.userData.deco.visible = false;
+      if (t >= 1) { g.rotation.set(0, DEFAULT_ROT, 0); g.position.y = g.userData.rest; setPhase("toStation"); } break;
+    }
+    case "toStation": {
+      const t = G.pt / 1.3; g.position.x = SCAN_X + (WRAP_X - SCAN_X) * smooth(t); beltOn = true;
+      if (t >= 1) { G.bb = giftBox(g); if (G.act === "fill") { startFill(g); setPhase("fill"); say("Filling it up...", 1300); } else { startWrap(g); setPhase("wrap"); } } break;
+    }
+    case "fill": {
+      const t = G.pt / 1.5; clip.constant = G.bb.min.y + (G.bb.max.y - G.bb.min.y + .05) * smooth(t);
+      stationLamp.material.color.setHex(Math.floor(G.t * 6) % 2 ? 0xf2b705 : 0x6a5d4e);
+      if (t >= 1) { endFill(g); startWrap(g); setPhase("wrap"); } break;
+    }
+    case "wrap": {
+      const t = G.pt / 1.3; clip.constant = G.bb.min.y - .02 + (G.bb.max.y - G.bb.min.y + .1) * smooth(t);
+      roll.rotation.x += dt * 9; stationLamp.material.color.setHex(Math.floor(G.t * 6) % 2 ? 0xf2b705 : 0x6a5d4e);
+      if (t >= 1) { clip.constant = 1e3; stationLamp.material.color.setHex(0x2f8a4e); startTie(); } break;
+    }
+    case "tie": {
+      const T = G.tie; T.x += T.dir * T.speed * dt; if (T.x > 1) { T.x = 2 - T.x; T.dir = -1; } if (T.x < 0) { T.x = -T.x; T.dir = 1; }
+      $("tieMark").style.left = (T.x * 100) + "%"; break;
+    }
+    case "bow": {
+      const t = Math.min(1, G.pt / .6), s = Math.max(.01, ease(t) * (1 + .25 * Math.sin(t * Math.PI)));
+      g.userData.bow.scale.setScalar(s); g.userData.bandG.scale.setScalar(Math.max(.01, ease(t * 1.4)));
+      if (G.pt >= 1.2) setPhase("ship"); break;
+    }
+    case "ship": {
+      const t = G.pt / 1.3; beltOn = true;
+      g.position.x = WRAP_X + (VAN_X - 1.6 - WRAP_X) * smooth(t);
+      if (t > .8) g.scale.setScalar(Math.max(.01, 1 - (t - .8) * 5));
+      if (t >= 1) {
+        G.van++; $("hVan").textContent = G.van; MI.sound("pop"); G.vanBounce = 0;
+        const mini = addBox(.4, .35, .4, BOXCOLS[G.van % 6], -1.2 + ((G.van - 1) % 4) * .5, 1.2 + Math.floor((G.van - 1) / 4) * .4, -.6 + ((G.van - 1) % 2) * .5, vanGifts); mini.castShadow = false;
+        dropGift(); G.order++; stationLamp.material.color.setHex(0x6a5d4e);
+        if (G.order >= ORDERS) { say("Last gift loaded!<small>Off goes the van</small>", 1800); setPhase("drive"); } else nextOrder();
+      } break;
+    }
+    case "drive": { van.position.x = VAN_X + Math.pow(G.pt, 2) * 6; if (G.pt > 1.8) { setPhase("done"); endGame(); } break; }
+  }
+  if (G.vanBounce != null) { G.vanBounce += dt; van.position.y = Math.sin(G.vanBounce * 14) * .06 * Math.max(0, 1 - G.vanBounce * 2); if (G.vanBounce > .6) { G.vanBounce = null; van.position.y = 0; } }
+  G.beltV += ((beltOn ? 1 : 0) - G.beltV) * Math.min(1, dt * 6);
+  beltTex.offset.x -= dt * G.beltV * .55; rollers.forEach((r) => (r.rotation.y += dt * G.beltV * 8));
+  scanRing.material.color.setHex(G.phase === "ask" ? (Math.floor(G.t * 2.5) % 2 ? 0xf2b705 : 0xffd66b) : 0xd9b98f);
+  beam.visible = G.phase === "ask" || G.phase === "lift";
+}
+function loop(now) {
+  const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+  if (G && !G.paused && !G.over && !$("scrPlay").hidden) update(dt);
+  if (!$("scrPlay").hidden) {
+    // on a narrow screen the question sits below the stage: move in close and follow the gift along the belt
+    if (cv.clientWidth < 700) { const gx = G && G.gift ? Math.max(SCAN_X, G.gift.position.x) : camX; camX += (gx - camX) * Math.min(1, dt * 3); camera.position.set(camX, 4.6, 9.6); camera.lookAt(camX, 2.9, 0); }
+    else { camera.position.set(0, 5.4, 14.5); camera.lookAt(0, 3.0, 0); }
+    renderer.render(scene, camera);
+    if (!perf.low) { perf.n++; perf.sum += dt; if (perf.n >= 120) { if (perf.sum / perf.n > 1 / 35) { perf.low = true; renderer.setPixelRatio(1); renderer.shadowMap.enabled = false; sun.castShadow = false; scene.traverse((o) => o.material && (o.material.needsUpdate = true)); resize(); } perf.n = perf.sum = 0; } }
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- input ---------- */
+cv.addEventListener("pointerdown", (e) => {
+  if (!G || !G.gift || !["ask", "lift", "enter"].includes(G.phase)) return;
+  dragging = { x: e.clientX, y: e.clientY }; G.userTurned = true; $("dragHint").hidden = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+});
+cv.addEventListener("pointermove", (e) => {
+  if (!dragging || !G.gift) return;
+  const dx = e.clientX - dragging.x, dy = e.clientY - dragging.y; dragging = { x: e.clientX, y: e.clientY };
+  const g = G.gift, s = 6 / cv.clientWidth;
+  g.rotation.y += dx * s; g.rotation.x = Math.max(-.55, Math.min(.9, g.rotation.x + dy * s));
+});
+["pointerup", "pointercancel"].forEach((k) => cv.addEventListener(k, () => (dragging = null)));
+document.addEventListener("keydown", (e) => {
+  if (!G || $("scrPlay").hidden || G.over) return;
+  if ((e.key === " " || e.key === "Enter") && G.phase === "tie") { e.preventDefault(); tieNow(); }
+  if ((e.key === "p" || e.key === "P" || e.key === "Escape") && host.hidden) { G.paused = !G.paused; say(G.paused ? "Paused<small>Press P to carry on</small>" : "", G.paused ? 0 : 1); }
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden && G && !G.over && G.phase === "tie") { G.paused = true; say("Paused<small>Press P to carry on</small>", 0); } });
+$("quitBtn").onclick = () => { if (G && !G.over) endGame(); };
+
+GK.setup({
+  game: "gift-wrap-factory",
+  modes: [
+    { id: "solo", label: "Solo", desc: "Wrap all 8 gifts yourself and earn squishy stars." },
+    { id: "team", label: "Red vs Blue", desc: "For the projector: teams take turns, one gift each. Most points wins." }
+  ],
+  levels: LEVELS, onStart: (m, l) => { van.position.set(VAN_X, 0, -.1); start(m, l); }
+});
+window.__gw = { GEN, LEVELS, get S() { return S; }, get G() { return G; }, THREE, scene, camera, tieNow };
+</script>
+</body>
+</html>

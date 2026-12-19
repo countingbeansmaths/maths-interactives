@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather Watch</title>
+<link rel="stylesheet" href="../../../assets/css/site.css?v=29">
+<link rel="stylesheet" href="../../../assets/css/game.css?v=22">
+<link rel="stylesheet" href="../../../assets/css/qkit.css?v=1">
+<style>
+  .g-stage { background: #bfe3f5; }
+  .g-stage canvas { cursor: pointer; }
+  .week { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; }
+  .day { width: 58px; background: rgba(255,253,248,.9); border-radius: 12px; padding: 4px 0 5px; text-align: center; color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  .day small { display: block; font-size: 10px; font-weight: 900; letter-spacing: .08em; color: var(--muted); }
+  .day svg { width: 30px; height: 30px; display: block; margin: 1px auto 0; }
+  .day b { display: block; font-size: 12px; line-height: 1.1; }
+  .day.now { outline: 3px solid var(--game); }
+  .day.empty svg { opacity: .25; }
+  .alt { min-width: 92px; }
+  .combo { position: absolute; right: 14px; bottom: 14px; }
+  @media (max-width: 760px) { .day { width: 38px; border-radius: 8px; } .day svg { width: 20px; height: 20px; } .day b { display: none; } .week { gap: 3px; left: 6px; bottom: 6px; } }
+</style>
+</head>
+<body data-item="s2g1-weather-watch" data-root="../../../">
+<div class="gwrap">
+
+  <section class="screen" id="scrStart">
+    <div class="start-hero">
+      <h1>Weather Watch</h1>
+      <p>Run the school weather station for a week. Each morning, a <b>data question</b> comes in: dot diagrams, histograms and averages. Answer it to fill the weather balloon, then <b>tap the readings</b> drifting past as it rises into the sky. Right answers also win a power-up, and the week's forecast board fills up as you go.</p>
+      <a class="sq-link" id="sqLink" href="../../../squishies.html"></a>
+    </div>
+    <div class="pick-title">1. Who is on duty?</div>
+    <div class="opts" id="modeOpts"></div>
+    <div class="pick-title">2. Choose a week</div>
+    <div class="opts" id="levelOpts"></div>
+    <div class="go-row"><button class="btn big game" id="goBtn">Open the station</button></div>
+  </section>
+
+  <section class="screen" id="scrPlay" hidden>
+    <div class="g-play">
+      <div class="g-stage" id="stage">
+        <canvas id="cv" width="1280" height="720"></canvas>
+        <div class="g-hud">
+          <div class="tl" id="hudL"></div>
+          <div class="tr"><div class="g-box alt"><small>Altitude</small><span id="hAlt">0.0 km</span></div><div class="g-box"><small>Time</small><span id="hTime">–</span></div></div>
+          <div class="week" id="week"></div>
+          <div class="fxs" id="fxs" style="position:absolute;left:12px;top:70px;display:flex;flex-direction:column;gap:6px"></div>
+          <div class="g-msg" id="msg"></div>
+        </div>
+      </div>
+      <div class="qk-host" id="qhost" hidden></div>
+    </div>
+    <div class="g-below"><div class="work" id="work"></div><div class="g-keys"><span>While the balloon rises, <b>click or tap</b> the readings to collect them · Pause <b>P</b></span><br><button class="btn ghost" id="quitBtn" style="margin-top:6px">End game</button></div></div>
+  </section>
+
+  <section class="screen end" id="scrEnd" hidden>
+    <h1 id="endTitle"></h1>
+    <div id="endStats"></div>
+    <div class="end-btns"><button class="btn big game" id="againBtn">Play another week</button><button class="btn big ghost" id="menuBtn">Change week</button></div>
+    <div id="reviewWrap"></div>
+  </section>
+</div>
+
+<script src="../../../assets/js/catalog.js?v=28"></script>
+<script src="../../../assets/js/common.js?v=26"></script>
+<script src="../../../assets/js/squishies.js?v=26"></script>
+<script src="../../../assets/js/gamekit.js?v=26"></script>
+<script src="../../../assets/js/qkit.js?v=1"></script>
+<script>
+(function () {
+const $ = (id) => document.getElementById(id);
+const R = MI.rand, pick = MI.pick, shuffle = MI.shuffle;
+const { V, M, steps, num, ic } = QK;
+const sum = (a) => a.reduce((s, x) => s + x, 0);
+
+/* =====================================================================
+   DATA DISPLAYS (SVG / tables)
+   ===================================================================== */
+const INK = "#2a211a", MUTED = "#6a5d4e", BAR = "#e9a46a", BAR2 = "#c8642f";
+const T = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-size="${o.size || 13}" text-anchor="${o.anchor || "middle"}" dominant-baseline="middle" fill="${o.fill || INK}" font-family="${o.it ? "Times New Roman, serif" : "Atkinson Hyperlegible, Arial, sans-serif"}"${o.it ? ` font-style="italic"` : ""}${o.bold ? ` font-weight="800"` : ""}${o.rot ? ` transform="rotate(${o.rot} ${x} ${y})"` : ""}>${s}</text>`;
+/* dot diagram: values lo..hi, counts[i] dots above value lo+i */
+function dotFig(lo, counts, label) {
+  const n = counts.length, w = 320, step = Math.min(40, 270 / (n - 1 || 1)), x0 = (w - step * (n - 1)) / 2, base = 176, r = 6.2;
+  const maxC = Math.max(...counts), dy = Math.min(15, 150 / Math.max(maxC, 1));
+  let g = `<path d="M${x0 - 16} ${base} H${x0 + step * (n - 1) + 16}" stroke="${INK}" stroke-width="2"/>`;
+  counts.forEach((c, i) => {
+    const x = x0 + i * step; g += `<path d="M${x} ${base - 5} V${base + 5}" stroke="${INK}" stroke-width="2"/>` + T(x, base + 16, lo + i);
+    for (let k = 0; k < c; k++) g += `<circle cx="${x}" cy="${base - 12 - k * dy}" r="${r}" fill="${BAR2}"/>`;
+  });
+  g += T(w / 2, base + 36, label, { size: 13, fill: MUTED });
+  return `<svg viewBox="0 0 ${w} 222" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+}
+/* histogram: class boundaries b[0..n], frequencies f[0..n-1] */
+function histFig(b, f, xlab, unitVar) {
+  const n = f.length, w = 330, h = 236, L = 44, Rr = 14, top = 14, base = 176, maxF = Math.max(...f);
+  const stepY = maxF <= 8 ? 1 : maxF <= 16 ? 2 : maxF <= 40 ? 5 : 10, yMax = Math.ceil(maxF / stepY) * stepY;
+  const bw = (w - L - Rr) / n, sy = (base - top) / yMax;
+  let g = "";
+  for (let y = 0; y <= yMax; y += stepY) { const yy = base - y * sy; g += `<path d="M${L} ${yy} H${w - Rr}" stroke="#e6ddd0" stroke-width="1"/>` + T(L - 7, yy, y, { anchor: "end", size: 13 }); }
+  f.forEach((v, i) => { g += `<rect x="${L + i * bw}" y="${base - v * sy}" width="${bw}" height="${v * sy}" fill="${i % 2 ? BAR : "#f0b985"}" stroke="${INK}" stroke-width="1.4"/>`; });
+  b.forEach((v, i) => (g += T(L + i * bw, base + 14, v, { size: 13 })));
+  g += `<path d="M${L} ${top - 4} V${base} H${w - Rr + 4}" fill="none" stroke="${INK}" stroke-width="2"/>`;
+  g += T(L + (w - L - Rr) / 2, base + 32, xlab, { size: 12, fill: MUTED }) + T(12, (top + base) / 2, "Frequency", { size: 12, fill: MUTED, rot: -90 });
+  return `<svg viewBox="0 0 ${w} ${h - 22}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+}
+function tableFig(head, rows) {
+  return `<table><tr><th>${head[0]}</th>${rows.map((r) => `<td>${r[0]}</td>`).join("")}</tr><tr><th>${head[1]}</th>${rows.map((r) => `<td>${r[1]}</td>`).join("")}</tr></table>`;
+}
+
+/* =====================================================================
+   QUESTIONS: Ch 10 (10.1 dot diagrams, 10.2 histograms, 10.3 mode, mean and median)
+   ===================================================================== */
+/* n dots spread over lo..hi in a hump, with a unique mode */
+function makeCounts(len, n) {
+  for (;;) {
+    const c = Array(len).fill(0), mid = R(1, len - 2);
+    for (let k = 0; k < n; k++) { let i; do { i = Math.round(mid + (Math.random() + Math.random() + Math.random() - 1.5) * len / 2.2); } while (i < 0 || i >= len); c[i]++; }
+    const m = Math.max(...c); if (c.filter((x) => x === m).length === 1 && c.filter((x) => x > 0).length >= len - 1) return c;
+  }
+}
+const DOTS = [
+  { lo: 0, len: 8, label: "Number of rainy days in a week", what: "weeks", q: (k) => `had more than ${k} rainy days`, ql: (k) => `had at least ${k} rainy days`, unit: "rainy days" },
+  { lo: 2, len: 8, label: "Hours of sunshine in a day", what: "days", q: (k) => `had more than ${k} hours of sunshine`, ql: (k) => `had at least ${k} hours of sunshine`, unit: "hours" },
+  { lo: 0, len: 6, label: "Number of pets", what: "students", q: (k) => `have more than ${k} pets`, ql: (k) => `have at least ${k} pets`, unit: "pets" },
+  { lo: 0, len: 7, label: "Number of storybooks read last month", what: "students", q: (k) => `read more than ${k} books`, ql: (k) => `read at least ${k} books`, unit: "books" }
+];
+const HISTS = [
+  { b0: 20, w: 5, n: 6, xlab: "Mass of parcel, m kg", v: "m", unit: "kg", items: "parcels", noun: "a mass" },
+  { b0: 140, w: 5, n: 6, xlab: "Height of student, h cm", v: "h", unit: "cm", items: "students", noun: "a height" },
+  { b0: 0, w: 10, n: 5, xlab: "Daily rainfall, r mm", v: "r", unit: "mm", items: "days", noun: "a rainfall" },
+  { b0: 0, w: 10, n: 6, xlab: "Time to travel to school, t min", v: "t", unit: "min", items: "students", noun: "a journey time" }
+];
+function makeHist() {
+  const H = pick(HISTS), total = pick([30, 40, 50]);
+  const f = makeCounts(H.n, total), b = Array.from({ length: H.n + 1 }, (_, i) => H.b0 + i * H.w);
+  return { H, f, b, total };
+}
+const pctSlips = (cnt, n, wrongCnt, msgWrong) => [
+  { val: cnt, msg: `${cnt} is the <u>number</u> of them. Change it to a percentage: ${M(`${QK.fr(cnt, n)} × 100%`)}.` },
+  { val: cnt / n, msg: `${num(cnt / n)} is the fraction as a decimal. Multiply by 100 to get a percentage.` },
+  ...(wrongCnt != null && wrongCnt !== cnt ? [{ val: wrongCnt / n * 100, msg: msgWrong }] : [])
+];
+const GEN = {
+  /* ---- 10.1 dot diagrams ---- */
+  dotPercent() {
+    const D = pick(DOTS), n = pick([20, 25, 40, 50]), c = makeCounts(D.len, n);
+    let k, cnt; do { k = D.lo + R(1, D.len - 3); cnt = sum(c.slice(k - D.lo + 1)); } while (cnt < 2 || cnt > n - 2);
+    const atK = c[k - D.lo], incl = cnt + atK, p = cnt / n * 100;
+    return { kind: "Reading a dot diagram",
+      fig: dotFig(D.lo, c, D.label),
+      q: `The dot diagram shows data for ${n} ${D.what}. What percentage of the ${D.what} ${D.q(k)}?`,
+      num: { val: p, unit: "%" },
+      slips: [...pctSlips(cnt, n, incl, `You included the ${atK} dot${atK === 1 ? "" : "s"} at ${k}. "More than ${k}" does <u>not</u> include ${k} itself: count only the dots to the right of ${k}.`),
+        { val: 100 - p, msg: `That is the percentage with ${k} or fewer. "More than ${k}" means the dots to the <u>right</u> of ${k}.` }],
+      sense: (v) => v > 100 ? `A percentage of a group can't be more than 100%.` : null,
+      hint: `Count the dots to the right of ${k} (not including ${k}). Then percentage = ${M(`${QK.fr("count", "total")} × 100%`)}.`,
+      work: steps([`Dots to the right of ${k}: ${c.slice(k - D.lo + 1).filter((x) => x).join(" + ")} = ${cnt}`, `${QK.fr(cnt, n)} × 100% = <b>${num(p)}%</b>`]) };
+  },
+  dotMode() {
+    const D = pick(DOTS), n = R(18, 30), c = makeCounts(D.len, n), mi = c.indexOf(Math.max(...c)), mode = D.lo + mi;
+    const big = D.lo + D.len - 1;
+    return { kind: "Reading a dot diagram",
+      fig: dotFig(D.lo, c, D.label),
+      q: `The dot diagram shows data for some ${D.what}. What is the mode?`,
+      num: { val: mode, unit: D.unit },
+      slips: [
+        ...(c[mi] !== mode ? [{ val: c[mi], msg: `${c[mi]} is how many dots are in the tallest column (its frequency). The mode is the <u>value</u> under that column.` }] : []),
+        ...(big !== mode ? [{ val: big, msg: `${big} is the largest value. The mode is the value that appears <u>most often</u>: the tallest column of dots.` }] : [])
+      ],
+      hint: `The mode is the value that occurs most often. On a dot diagram, it is the value with the tallest column of dots.`,
+      work: steps([`The tallest column has ${c[mi]} dots.`, `It is above ${mode}, so the mode is <b>${mode} ${D.unit}</b>.`]) };
+  },
+  dotCount() {
+    const D = pick(DOTS), n = R(16, 32), c = makeCounts(D.len, n);
+    const cols = c.filter((x) => x).length;
+    return { kind: "Reading a dot diagram",
+      fig: dotFig(D.lo, c, D.label),
+      q: `Each dot stands for one of the ${D.what} in a survey. How many ${D.what} were in the survey?`,
+      num: { val: n },
+      slips: [
+        ...(cols !== n ? [{ val: cols, msg: `${cols} is the number of different values. Count <u>every</u> dot: each dot is one of the ${D.what}.` }] : []),
+        { val: Math.max(...c), msg: `That is only the tallest column. Add up the dots in <u>all</u> the columns.` },
+        { val: D.lo + D.len - 1, msg: `That is the largest value on the number line, not the number of dots.` }
+      ],
+      hint: `Every dot is one of the ${D.what}. Add up the number of dots in each column.`,
+      work: steps([`${c.filter((x) => x).join(" + ")} = <b>${n}</b>`]) };
+  },
+  dotLeast() {
+    const D = pick(DOTS), n = R(18, 30), c = makeCounts(D.len, n);
+    let k, cnt; do { k = D.lo + R(1, D.len - 2); cnt = sum(c.slice(k - D.lo)); } while (cnt < 2 || cnt > n - 2 || c[k - D.lo] === 0);
+    const gt = cnt - c[k - D.lo];
+    return { kind: "Reading a dot diagram",
+      fig: dotFig(D.lo, c, D.label),
+      q: `The dot diagram shows data for ${n} ${D.what}. How many of the ${D.what} ${D.ql(k)}?`,
+      num: { val: cnt },
+      slips: [
+        { val: gt, msg: `"At least ${k}" means ${k} or more, so it <u>includes</u> the ${c[k - D.lo]} dot${c[k - D.lo] === 1 ? "" : "s"} at ${k}.` },
+        { val: n - cnt, msg: `That is how many had <u>fewer</u> than ${k}. "At least ${k}" means ${k} or more.` },
+        { val: c[k - D.lo], msg: `That is only the column at ${k}. "At least ${k}" also includes every column to the right of it.` }
+      ],
+      hint: `"At least ${k}" means ${k} or more: count the dots at ${k} and everything to the right.`,
+      work: steps([`${c.slice(k - D.lo).filter((x) => x).join(" + ")} = <b>${cnt}</b>`]) };
+  },
+  /* ---- 10.2 histograms ---- */
+  histAtLeast() {
+    const { H, f, b, total } = makeHist(); let i; do { i = R(1, H.n - 2); } while (sum(f.slice(i)) < 2);
+    const B = b[i], cnt = sum(f.slice(i)), skip = sum(f.slice(i + 1));
+    return { kind: "Reading a histogram",
+      fig: histFig(b, f, H.xlab),
+      q: `The histogram shows ${noun2(H)} of ${total} ${H.items}. How many ${H.items} have ${H.noun} of at least ${B} ${H.unit}?`,
+      num: { val: cnt },
+      slips: [
+        ...(skip !== cnt ? [{ val: skip, msg: `You left out the bar for ${M(`${B} ≤ ${V(H.v)} < ${B + H.w}`)}. "At least ${B}" includes ${B}, so that bar counts too.` }] : []),
+        { val: f[i], msg: `That is only the bar for ${M(`${B} ≤ ${V(H.v)} < ${B + H.w}`)}. Add every bar from ${B} upwards.` },
+        { val: total - cnt, msg: `That is how many are <u>less than</u> ${B} ${H.unit}. Add the bars from ${B} upwards instead.` },
+        ...(i > 0 ? [{ val: cnt + f[i - 1], msg: `You included the bar for ${M(`${b[i - 1]} ≤ ${V(H.v)} < ${B}`)}, but those values are all less than ${B}.` }] : [])
+      ],
+      sense: (v) => v > total ? `There are only ${total} ${H.items} altogether.` : null,
+      hint: `Read the height of each bar from ${B} ${H.unit} upwards and add them. The class ${M(`${B} ≤ ${V(H.v)} < ${B + H.w}`)} starts at ${B}, so it counts.`,
+      work: steps([`Bars from ${B} upwards: ${f.slice(i).join(" + ")} = <b>${cnt}</b>`]) };
+  },
+  histLess() {
+    const { H, f, b, total } = makeHist(); let i; do { i = R(2, H.n - 1); } while (sum(f.slice(0, i)) < 2);
+    const B = b[i], cnt = sum(f.slice(0, i));
+    return { kind: "Reading a histogram",
+      fig: histFig(b, f, H.xlab),
+      q: `The histogram shows ${noun2(H)} of ${total} ${H.items}. How many ${H.items} have ${H.noun} of less than ${B} ${H.unit}?`,
+      num: { val: cnt },
+      slips: [
+        { val: cnt + f[i], msg: `You included the bar for ${M(`${B} ≤ ${V(H.v)} < ${B + H.w}`)}, but those values are at least ${B}. Stop at the bar just before ${B}.` },
+        { val: total - cnt, msg: `That is how many have ${B} ${H.unit} or more. "Less than ${B}" means the bars to the <u>left</u> of ${B}.` },
+        { val: f[i - 1], msg: `That is only one bar. Add <u>all</u> the bars to the left of ${B}.` }
+      ],
+      sense: (v) => v > total ? `There are only ${total} ${H.items} altogether.` : null,
+      hint: `"Less than ${B}" means every bar that ends at or before ${B} on the horizontal axis.`,
+      work: steps([`Bars below ${B}: ${f.slice(0, i).join(" + ")} = <b>${cnt}</b>`]) };
+  },
+  histPercent() {
+    const { H, f, b, total } = makeHist(); let i; do { i = R(1, H.n - 2); } while (sum(f.slice(i)) < 2);
+    const B = b[i], cnt = sum(f.slice(i)), p = cnt / total * 100, skip = sum(f.slice(i + 1));
+    return { kind: "Reading a histogram",
+      fig: histFig(b, f, H.xlab),
+      q: `The histogram shows ${noun2(H)} of ${total} ${H.items}. What percentage of the ${H.items} have ${H.noun} of ${B} ${H.unit} or more?`,
+      num: { val: p, unit: "%", ...(Math.abs(p * 10 - Math.round(p * 10)) > 1e-9 ? { sf: 3 } : {}) },
+      slips: pctSlips(cnt, total, skip, `You left out the bar that starts at ${B}. "${B} ${H.unit} or more" includes the class ${M(`${B} ≤ ${V(H.v)} < ${B + H.w}`)}.`),
+      sense: (v) => v > 100 ? `A percentage of a group can't be more than 100%.` : null,
+      hint: `Add the bars from ${B} upwards, then percentage = ${M(`${QK.fr("count", total)} × 100%`)}.`,
+      work: steps([`From ${B} upwards: ${f.slice(i).join(" + ")} = ${cnt}`, `${QK.fr(cnt, total)} × 100% = <b>${QK.shown(Math.abs(p * 10 - Math.round(p * 10)) > 1e-9 ? { sf: 3 } : {}, p)}%</b>`]) };
+  },
+  histModal() {
+    const { H, f, b, total } = makeHist(), mi = f.indexOf(Math.max(...f));
+    const cls = (i) => M(`${b[i]} ≤ ${V(H.v)} < ${b[i + 1]}`);
+    const others = shuffle(f.map((_, i) => i).filter((i) => i !== mi)).slice(0, 2);
+    if (!others.includes(H.n - 1) && mi !== H.n - 1) others[1] = H.n - 1;
+    return { kind: "Reading a histogram",
+      fig: histFig(b, f, H.xlab),
+      q: `The histogram shows ${noun2(H)} of ${total} ${H.items}. Which is the modal class?`,
+      opts: [{ t: cls(mi) }, ...others.map((i) => ({ t: cls(i), why: `The bar for ${cls(i)} has a frequency of only ${f[i]}. The modal class has the <u>tallest</u> bar: ${cls(mi)}, with ${f[mi]}.` }))],
+      hint: `The modal class is the class interval with the highest frequency: the tallest bar.`,
+      work: steps([`The tallest bar has a frequency of ${f[mi]}.`, `Modal class: <b>${cls(mi)}</b>`]) };
+  },
+  histTotal() {
+    const { H, f, b, total } = makeHist();
+    return { kind: "Reading a histogram",
+      fig: histFig(b, f, H.xlab),
+      q: `The histogram shows ${noun2(H)} of some ${H.items}. How many ${H.items} are there altogether?`,
+      num: { val: total },
+      slips: [{ val: H.n, msg: `${H.n} is the number of bars (class intervals). Add the <u>heights</u> of all the bars.` }, { val: Math.max(...f), msg: `That is only the tallest bar. Add the heights of all ${H.n} bars.` }],
+      hint: `The height of each bar is its frequency. Add all the frequencies.`,
+      work: steps([`${f.join(" + ")} = <b>${total}</b>`]) };
+  },
+  /* ---- 10.3 averages from a list ---- */
+  meanList() {
+    const ctx = pick([
+      { t: (n) => `The maximum temperatures, in °C, on ${n} days were`, lo: 26, hi: 34, unit: "°C" },
+      { t: (n) => `The rainfall, in mm, on ${n} days was`, lo: 0, hi: 25, unit: "mm" },
+      { t: (n) => `The masses, in kg, of ${n} pumpkins were`, lo: 3, hi: 12, unit: "kg" },
+      { t: (n) => `The numbers of students absent on ${n} school days were`, lo: 0, hi: 9, unit: "" }
+    ]);
+    const n = R(5, 8), xs = Array.from({ length: n }, () => R(ctx.lo, ctx.hi)), S = sum(xs), mean = S / n;
+    const exact = Math.abs(mean * 10 - Math.round(mean * 10)) < 1e-9, srt = xs.slice().sort((a, b) => a - b);
+    const med = n % 2 ? srt[(n - 1) / 2] : (srt[n / 2 - 1] + srt[n / 2]) / 2;
+    return { kind: "Finding the mean",
+      q: `${ctx.t(n)} ${xs.join(", ")}. Find the mean.`,
+      num: { val: mean, unit: ctx.unit, ...(exact ? {} : { dp: 1 }) },
+      slips: [
+        { val: S, msg: `${S} is the total. Divide it by how many values there are (${n}) to get the mean.` },
+        { val: S / (n - 1), msg: `There are ${n} values, not ${n - 1}. Count them again: mean = ${S} ÷ ${n}.` },
+        { val: S / (n + 1), msg: `There are ${n} values, not ${n + 1}. Mean = ${S} ÷ ${n}.` },
+        ...(Math.abs(med - mean) > .05 ? [{ val: med, msg: `${num(med)} is the median (the middle value). The mean is the total divided by the number of values.` }] : [])
+      ],
+      sense: (v) => v < srt[0] || v > srt[n - 1] ? `The mean must lie between the smallest value (${srt[0]}) and the largest value (${srt[n - 1]}).` : null,
+      hint: `Mean = ${M(QK.fr("sum of all the values", "number of values"))}.`,
+      work: steps([`Sum = ${xs.join(" + ")} = ${S}`, `Mean = ${S} ÷ ${n} = <b>${QK.shown(exact ? {} : { dp: 1 }, mean)}${ctx.unit ? " " + ctx.unit : ""}</b>${exact ? "" : " (1 d.p.)"}`]) };
+  },
+  medianList() {
+    const n = pick([7, 8, 9, 10]), unit = pick(["min", "kg", "°C", "cm"]);
+    const base = unit === "°C" ? 25 : unit === "cm" ? 150 : unit === "kg" ? 40 : 10;
+    const xs = Array.from({ length: n }, () => base + R(0, 18)), srt = xs.slice().sort((a, b) => a - b);
+    const odd = n % 2 === 1, m1 = srt[Math.floor((n - 1) / 2)], m2 = srt[Math.ceil((n - 1) / 2)], med = (m1 + m2) / 2;
+    const raw = odd ? xs[(n - 1) / 2] : (xs[n / 2 - 1] + xs[n / 2]) / 2;
+    const what = { min: "The times taken, in minutes, by", kg: "The masses, in kg, of", "°C": "The temperatures, in °C, at noon in", cm: "The heights, in cm, of" }[unit];
+    const who = { min: `${n} runners`, kg: `${n} students`, "°C": `${n} towns`, cm: `${n} sunflowers` }[unit];
+    return { kind: "Finding the median",
+      q: `${what} ${who} were ${xs.join(", ")}. Find the median.`,
+      num: { val: med, unit },
+      slips: [
+        ...(Math.abs(raw - med) > 1e-9 ? [{ val: raw, msg: `You took the middle of the list as it is. Arrange the values in order <u>first</u>: ${srt.join(", ")}.` }] : []),
+        ...(!odd && m1 !== m2 ? [{ val: m1, msg: `There are ${n} values, so there are <u>two</u> middle values, ${m1} and ${m2}. The median is halfway between them.` }, { val: m2, msg: `There are ${n} values, so there are <u>two</u> middle values, ${m1} and ${m2}. The median is halfway between them.` }] : []),
+        ...(Math.abs(sum(xs) / n - med) > .05 ? [{ val: sum(xs) / n, msg: `That is the mean. The median is the middle value once the data is in order.` }] : [])
+      ],
+      sense: (v) => v < srt[0] || v > srt[n - 1] ? `The median must lie between the smallest and the largest value.` : null,
+      hint: `Arrange the data in order. ${odd ? `With ${n} values, the median is the ${(n + 1) / 2}th value.` : `With ${n} values, the median is halfway between the ${n / 2}th and ${n / 2 + 1}th values.`}`,
+      work: steps([`In order: ${srt.map((x, i) => (i === Math.floor((n - 1) / 2) || i === Math.ceil((n - 1) / 2)) ? `<b>${x}</b>` : x).join(", ")}`, odd ? `The middle (${(n + 1) / 2}th) value is <b>${med} ${unit}</b>.` : `Median = (${m1} + ${m2}) ÷ 2 = <b>${num(med)} ${unit}</b>`]) };
+  },
+  /* ---- 10.3 averages from a frequency table ---- */
+  meanTable() {
+    const ctx = pick([["Number of goals", "goals", 0], ["Number of siblings", "siblings", 0], ["Number of rainy days", "rainy days", 0], ["Number of pets", "pets", 0]]);
+    const len = 5, f = makeCounts(len, R(18, 30)), xs = f.map((_, i) => ctx[2] + i), n = sum(f), fx = sum(f.map((v, i) => v * xs[i])), mean = fx / n;
+    const exact = Math.abs(mean * 10 - Math.round(mean * 10)) < 1e-9;
+    return { kind: "Mean from a frequency table",
+      fig: tableFig([ctx[0], "Frequency"], xs.map((x, i) => [x, f[i]])),
+      q: `The table shows the ${ctx[1]} of some students. Find the mean number of ${ctx[1]}.`,
+      num: { val: mean, ...(exact ? {} : { dp: 1 }) },
+      slips: [
+        { val: fx, msg: `${fx} is the total number of ${ctx[1]} (the sum of ${M("frequency × value")}). Divide it by the number of students, ${n}.` },
+        { val: fx / len, msg: `You divided by ${len}, the number of rows. Divide by the total frequency instead: ${f.join(" + ")} = ${n} students.` },
+        { val: sum(xs) / len, msg: `That is the mean of the values ${xs.join(", ")}, which ignores how often each one occurs. Multiply each value by its frequency first.` },
+        { val: n / len, msg: `That is the mean of the frequencies. Use ${M("Σ(frequency × value) ÷ Σfrequency")}.` }
+      ],
+      sense: (v) => v < xs[0] || v > xs[len - 1] ? `The mean must lie between ${xs[0]} and ${xs[len - 1]}.` : null,
+      hint: `Multiply each value by its frequency and add, then divide by the total frequency: mean = ${M(QK.fr("Σ" + V("f") + V("x"), "Σ" + V("f")))}.`,
+      work: steps([`Total = ${xs.map((x, i) => `${x} × ${f[i]}`).join(" + ")} = ${fx}`, `Number of students = ${f.join(" + ")} = ${n}`, `Mean = ${fx} ÷ ${n} = <b>${QK.shown(exact ? {} : { dp: 1 }, mean)}</b>${exact ? "" : " (1 d.p.)"}`]) };
+  },
+  medianTable() {
+    const ctx = pick([["Number of siblings", "siblings"], ["Hours of sleep", "hours of sleep"], ["Number of goals", "goals"], ["Shoe size", "shoe size"]]);
+    const start = ctx[0] === "Hours of sleep" ? 5 : ctx[0] === "Shoe size" ? 5 : 0, len = 5, f = makeCounts(len, R(15, 29)), xs = f.map((_, i) => start + i), n = sum(f);
+    const list = []; f.forEach((c, i) => { for (let k = 0; k < c; k++) list.push(xs[i]); });
+    const a = list[Math.floor((n - 1) / 2)], b2 = list[Math.ceil((n - 1) / 2)], med = (a + b2) / 2, mode = xs[f.indexOf(Math.max(...f))];
+    const pos = n % 2 ? `${(n + 1) / 2}th` : `${n / 2}th and ${n / 2 + 1}th`;
+    let cum = 0; const cumLine = xs.map((x, i) => { cum += f[i]; return `${x}: up to the ${cum}th`; }).join(", ");
+    return { kind: "Median from a frequency table",
+      fig: tableFig([ctx[0], "Frequency"], xs.map((x, i) => [x, f[i]])),
+      q: `The table shows the ${ctx[1]} of ${n} students. Find the median.`,
+      num: { val: med },
+      slips: [
+        ...(mode !== med ? [{ val: mode, msg: `${mode} is the mode (the value with the highest frequency). The median is the value in the middle position, the ${pos}.` }] : []),
+        ...(xs[2] !== med ? [{ val: xs[2], msg: `${xs[2]} is the middle of the <u>table</u>, not the middle of the ${n} students. Count along the frequencies to the ${pos} value.` }] : []),
+        ...(a !== b2 ? [{ val: a, msg: `With ${n} values there are two middle values, ${a} and ${b2}. The median is halfway between them.` }, { val: b2, msg: `With ${n} values there are two middle values, ${a} and ${b2}. The median is halfway between them.` }] : []),
+        ...(f[xs.indexOf(a)] !== med && f[xs.indexOf(a)] !== mode && f[xs.indexOf(a)] !== xs[2] ? [{ val: f[xs.indexOf(a)], msg: `${f[xs.indexOf(a)]} is a frequency (how many students). The median is a value from the first row of the table.` }] : [])
+      ],
+      hint: `The median is the ${pos} value. Add up the frequencies from the left until you reach that position.`,
+      work: steps([`${n} values, so the median is the ${pos} value.`, `Running totals: ${cumLine}.`, a === b2 ? `The ${pos} value is <b>${num(med)}</b>.` : `The two middle values are ${a} and ${b2}, so the median is <b>${num(med)}</b>.`]) };
+  },
+  modeTable() {
+    const ctx = pick([["Shoe size", 4], ["Number of siblings", 0], ["Number of rainy days", 0], ["Number of pets", 0]]);
+    const f = makeCounts(5, R(16, 30)), xs = f.map((_, i) => ctx[1] + i), mi = f.indexOf(Math.max(...f));
+    return { kind: "Finding the mode",
+      fig: tableFig([ctx[0], "Frequency"], xs.map((x, i) => [x, f[i]])),
+      q: `The table shows the results of a survey. What is the mode?`,
+      num: { val: xs[mi] },
+      slips: [...(f[mi] !== xs[mi] ? [{ val: f[mi], msg: `${f[mi]} is the highest <u>frequency</u>. The mode is the value that has it: ${xs[mi]}.` }] : []), ...(xs[4] !== xs[mi] ? [{ val: xs[4], msg: `${xs[4]} is the largest value. The mode is the value with the highest frequency.` }] : [])],
+      hint: `The mode is the value with the highest frequency.`,
+      work: steps([`The highest frequency is ${f[mi]}.`, `Its value is <b>${xs[mi]}</b>, so that is the mode.`]) };
+  },
+  missingValue() {
+    const n = pick([4, 5, 6]), mean = R(8, 20), others = Array.from({ length: n - 1 }, () => mean + R(-6, 6));
+    const last = n * mean - sum(others);
+    if (last <= 0) return GEN.missingValue();
+    return { kind: "Finding the mean",
+      q: `The mean of ${n} numbers is ${mean}. ${n - 1 === 3 ? "Three" : n - 1 === 4 ? "Four" : "Five"} of the numbers are ${others.join(", ")}. Find the last number.`,
+      num: { val: last },
+      slips: [
+        { val: n * mean, msg: `${n * mean} is the total of all ${n} numbers. Subtract the ones you know: ${n * mean} − ${sum(others)}.` },
+        { val: mean, msg: `The mean is ${mean}, but the missing number doesn't have to be equal to it. Find the total first: ${n} × ${mean}.` },
+        { val: sum(others) / (n - 1), msg: `That is the mean of the ${n - 1} numbers you know. Use the total: ${n} × ${mean} = ${n * mean}.` },
+        { val: (n - 1) * mean - sum(others), msg: `There are ${n} numbers altogether, so the total is ${n} × ${mean} = ${n * mean}.` }
+      ],
+      hint: `Total of all the numbers = mean × how many numbers. Then subtract the numbers you know.`,
+      work: steps([`Total = ${n} × ${mean} = ${n * mean}`, `Known numbers: ${others.join(" + ")} = ${sum(others)}`, `Last number = ${n * mean} − ${sum(others)} = <b>${last}</b>`]) };
+  },
+  whichAverage() {
+    if (Math.random() < .35) {
+      const things = pick([["ice-cream flavour", ["vanilla", "mango", "chocolate", "durian", "yam"]], ["way of getting to school", ["bus", "MRT", "walk", "car", "bicycle"]], ["fruit", ["apple", "banana", "orange", "papaya", "kiwi"]]]);
+      return { kind: "Choosing an average", prose: true,
+        q: `A class records each student's favourite ${things[0]} (${things[1].slice(0, 4).join(", ")}, ...). Which average can be used to describe this data?`,
+        opts: [{ t: `The mode: the ${things[0]} chosen most often` },
+          { t: `The mean`, why: `To find a mean you must add the data, but you can't add ${things[1][0]} and ${things[1][1]}. Data like this is not numbers.` },
+          { t: `The median`, why: `A median needs the data in order of size, and ${things[0]}s have no size order. Only the mode works.` }],
+        hint: `For data that is not numerical (like names or categories), the mode is the only average you can find.`,
+        work: steps([`The data are categories, not numbers.`, `They can't be added (no mean) or put in order of size (no median).`, `<b>The mode</b> (the most popular choice) is the average to use.`]) };
+    }
+    const n = 7, base = pick([40, 45, 50, 60]), xs = Array.from({ length: n - 1 }, () => base + R(-6, 6)), big = base * R(4, 6); xs.push(big);
+    const srt = xs.slice().sort((a, b) => a - b), med = srt[3], mean = sum(xs) / n;
+    const lst = shuffle(xs);
+    return { kind: "Choosing an average", prose: true,
+      q: `The weekly pocket money of 7 friends is $${lst.join(", $")}. Which average best describes a typical amount?`,
+      opts: [{ t: `The median, $${med}, because $${big} is much larger than the rest` },
+        { t: `The mean, $${num(mean, 2)}, because it uses every value`, why: `The mean is pulled up by the one large value ($${big}): it is more than ${xs.filter((x) => x < mean).length} of the 7 amounts, so it is not typical.` },
+        { t: `The largest amount, $${big}`, why: `The largest value is not an average at all, and only one friend gets that much.` }],
+      hint: `An extreme value pulls the mean towards it. The median is not affected, so it describes a typical value better.`,
+      work: steps([`In order: ${srt.map((x) => "$" + x).join(", ")}`, `Median = $${med}, mean = $${num(mean, 2)}`, `$${big} pulls the mean up, so <b>the median</b> is more typical.`]) };
+  }
+};
+function noun2(H) { return { kg: "the masses", cm: "the heights", mm: "the daily rainfall", min: "the travel times" }[H.unit]; }
+
+const LEVELS = [
+  { id: 1, name: "Dot Diagram Days", desc: "Read dot diagrams: counts, the mode and percentages (10.1).", pool: ["dotPercent", "dotMode", "dotCount", "dotLeast", "dotPercent", "dotMode", "dotLeast"] },
+  { id: 2, name: "Histogram Heights", desc: "Read histograms: totals, ranges, percentages, the modal class (10.2).", pool: ["histAtLeast", "histModal", "histTotal", "histLess", "histPercent", "histModal", "histAtLeast"] },
+  { id: 3, name: "Average Avenue", desc: "Mode, mean and median from lists and tables (10.3).", pool: ["meanList", "medianList", "modeTable", "meanTable", "medianTable", "whichAverage", "missingValue"] },
+  { id: 4, name: "Wild Weather Week", desc: "Chapter 10 mixed.", pool: ["dotPercent", "histAtLeast", "histModal", "meanList", "medianTable", "meanTable", "whichAverage"] }
+];
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+/* =====================================================================
+   POWER-UPS
+   ===================================================================== */
+const PU = {
+  helium: { ico: ic("plus"), name: "Extra helium", desc: "The balloon rises for 5 seconds longer." },
+  net: { ico: ic("target"), name: "Wide net", desc: "Each tap catches readings from much further away." },
+  slow: { ico: ic("hourglass"), name: "Slow breeze", desc: "Readings drift past more slowly." },
+  double: { ico: ic("gem"), name: "Double data", desc: "Every reading is worth double." }
+};
+
+/* =====================================================================
+   SKY SCENE
+   ===================================================================== */
+const W = 1280, H = 720, RISE = 150; // px of altitude per second
+const cv = $("cv"), ctx = cv.getContext("2d");
+let S = null, G = null, raf = 0, lastT = 0;
+const host = $("qhost");
+const CLOUDS = Array.from({ length: 38 }, (_, i) => ({ x: Math.random() * W, y: 200 + i * 110 + Math.random() * 60, s: .6 + Math.random() * .9, p: .3 + Math.random() * .5 }));
+const STARS = Array.from({ length: 120 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + .3 }));
+function skyAt(alt) {
+  // alt in px of height; returns a sky colour (top and bottom of the screen)
+  const stops = [[0, [191, 227, 245]], [1200, [134, 191, 232]], [2400, [72, 120, 186]], [3300, [26, 44, 92]], [4200, [12, 18, 44]]];
+  const c = (a) => { for (let i = 0; i < stops.length - 1; i++) { const [a0, c0] = stops[i], [a1, c1] = stops[i + 1]; if (a <= a1) { const t = Math.max(0, (a - a0) / (a1 - a0)); return c0.map((v, k) => Math.round(v + (c1[k] - v) * t)); } } return stops[stops.length - 1][1]; };
+  return [c(alt + H * .6), c(Math.max(0, alt - H * .4))];
+}
+const READ = {
+  temp: { col: "#e5484d", draw: (x, y) => { ctx.fillStyle = "#e5484d"; ctx.beginPath(); ctx.arc(x, y + 9, 7, 0, 7); ctx.fill(); ctx.beginPath(); ctx.roundRect(x - 3.5, y - 13, 7, 22, 3.5); ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillRect(x - 1, y - 9, 2, 12); } },
+  rain: { col: "#2f7fe0", draw: (x, y) => { ctx.fillStyle = "#2f7fe0"; ctx.beginPath(); ctx.moveTo(x, y - 14); ctx.bezierCurveTo(x + 11, y, x + 10, y + 12, x, y + 12); ctx.bezierCurveTo(x - 10, y + 12, x - 11, y, x, y - 14); ctx.fill(); } },
+  wind: { col: "#6a8a9e", draw: (x, y) => { ctx.strokeStyle = "#4d6b80"; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x - 13, y - 5); ctx.lineTo(x + 6, y - 5); ctx.arc(x + 6, y - 9, 4, Math.PI / 2, -Math.PI * .6, true); ctx.moveTo(x - 13, y + 4); ctx.lineTo(x + 10, y + 4); ctx.arc(x + 10, y + 8, 4, -Math.PI / 2, Math.PI * .6); ctx.stroke(); } },
+  sun: { col: "#e0a800", draw: (x, y) => { ctx.strokeStyle = "#e0a800"; ctx.lineWidth = 3; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 10, y + Math.sin(a) * 10); ctx.lineTo(x + Math.cos(a) * 15, y + Math.sin(a) * 15); ctx.stroke(); } ctx.fillStyle = "#ffc94a"; ctx.beginPath(); ctx.arc(x, y, 8, 0, 7); ctx.fill(); } },
+  gold: { col: "#e0a800", draw: (x, y) => { ctx.fillStyle = "#ffc94a"; ctx.strokeStyle = "#b7791f"; ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 6.5 : 15, t = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(x + Math.cos(t) * r, y + Math.sin(t) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); } }
+};
+
+function start(mode, level) {
+  S = QK.session({ team: mode === "team" });
+  G = { level, mode, day: 0, score: 0, phase: "ground", cam: 0, alt: 0, rise: 0, riseMax: 0, reads: [], parts: [], fx: [], power: [], t: 0, paused: false, over: false,
+    pool: shuffle(level.pool.slice()), week: [], caught: 0, best: 0, team: { red: 0, blue: 0 }, spawnT: 0, spin: 0 };
+  GK.show("scrPlay"); resize(); $("work").innerHTML = "";
+  cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop);
+  nextDay();
+}
+function resize() { const w = cv.clientWidth; if (!w) return; const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(w * dpr); cv.height = Math.round(w * 9 / 16 * dpr); }
+window.addEventListener("resize", () => { if (!$("scrPlay").hidden) resize(); });
+
+const WX = {
+  sun: `<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="6" fill="#ffc94a"/><g stroke="#e0a800" stroke-width="2" stroke-linecap="round">${[0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const a = k * Math.PI / 4; return `<path d="M${15 + Math.cos(a) * 9} ${15 + Math.sin(a) * 9} L${15 + Math.cos(a) * 12.5} ${15 + Math.sin(a) * 12.5}"/>`; }).join("")}</g></svg>`,
+  cloud: `<svg viewBox="0 0 30 30"><circle cx="10" cy="11" r="5" fill="#ffc94a"/><path d="M8 22 a5 5 0 0 1 1-9.8 a6.5 6.5 0 0 1 12.4 1.5 a4.2 4.2 0 0 1 .6 8.3 Z" fill="#c9d4de" stroke="#8d9bb0" stroke-width="1.2"/></svg>`,
+  rain: `<svg viewBox="0 0 30 30"><path d="M7 17 a5 5 0 0 1 1-9.8 a6.5 6.5 0 0 1 12.4 1.5 a4.2 4.2 0 0 1 .6 8.3 Z" fill="#c9d4de" stroke="#8d9bb0" stroke-width="1.2"/><g stroke="#2f7fe0" stroke-width="2" stroke-linecap="round"><path d="M10 21 l-1.5 4"/><path d="M15 21 l-1.5 4"/><path d="M20 21 l-1.5 4"/></g></svg>`,
+  blank: `<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="9" fill="none" stroke="#9a8b78" stroke-width="2" stroke-dasharray="3 3"/></svg>`
+};
+function paintWeek() {
+  $("week").innerHTML = DAYS.map((d, i) => { const w = G.week[i]; return `<div class="day ${w ? "" : "empty"} ${i === G.day && !G.over ? "now" : ""}"><small>${d}</small>${w ? WX[w.icon] : WX.blank}<b>${w ? w.temp + "°C" : "&nbsp;"}</b></div>`; }).join("");
+}
+function paintHUD() {
+  let h = `<div class="g-box"><small>Day</small>${DAYS[Math.min(G.day, 6)]}</div>`;
+  if (S.team) h += `<div class="g-box red ${S.turn === "red" ? "" : "dim"}"><small>Red</small>${G.team.red}</div><div class="g-box blue ${S.turn === "blue" ? "" : "dim"}"><small>Blue</small>${G.team.blue}</div>`;
+  else h += `<div class="g-box"><small>Score</small>${G.score}</div>`;
+  $("hudL").innerHTML = h;
+  $("fxs").innerHTML = G.power.map((k) => `<span style="background:rgba(255,253,248,.92);border-radius:10px;padding:3px 10px;font-weight:900;font-size:14px;display:inline-flex;gap:6px;align-items:center">${PU[k].ico} ${PU[k].name}</span>`).join("");
+  paintWeek();
+}
+function say(html, ms = 1100) { const m = $("msg"); m.innerHTML = html; clearTimeout(say.t); if (ms) say.t = setTimeout(() => (m.innerHTML = ""), ms); }
+function addPts(p) { if (!p) return; if (S.team) G.team[S.turn] += p; else G.score += p; paintHUD(); }
+
+function nextDay() {
+  if (G.day >= DAYS.length) return endGame();
+  G.phase = "ground"; G.cam = 0; G.alt = 0; G.reads = []; G.power = [];
+  if (S.team) S.turn = G.day % 2 ? "blue" : "red";
+  paintHUD(); $("hAlt").textContent = "0.0 km"; $("hTime").textContent = "–";
+  setTimeout(askQ, 400);
+}
+function askQ() {
+  const gk = G.pool[G.day % G.pool.length];
+  QK.ask({ S, host, gen: GEN[gk], badge: DAYS[G.day].slice(0, 2), title: `${["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][G.day]}'s data`,
+    sub: S.team ? `${S.turn === "red" ? "Red" : "Blue"} team: answer to fill the balloon.` : "Answer correctly to fill the balloon and win a power-up.",
+    onDone: (res) => {
+      addPts(res.ok ? (res.first ? 50 : 20) : 0);
+      if (res.ok) {
+        const two = res.first && S.streak > 0 && S.streak % 3 === 0;
+        $("work").innerHTML = `<div class="feedback-box good"><div class="head">${DAYS[G.day]}: ${ic("check")} ${res.first ? "Right first time! +50" : "Got it! +20"}</div>${res.q.work}</div>`;
+        QK.powers(S, host, PU, two ? 2 : 1, two ? "3 in a row! Choose <u>two</u> power-ups for this launch:" : "Choose a power-up for this launch:", (got) => { G.power = got; QK.close(host); launch(); });
+      } else { $("work").innerHTML = ""; QK.close(host); launch(true); }
+    } });
+}
+function launch(weak) {
+  G.phase = "count"; G.count = 2.4; G.riseMax = (weak ? 8 : 11) + (G.power.includes("helium") ? 5 : 0); G.rise = 0; G.spawnT = 0;
+  G.dayCaught = 0; paintHUD();
+}
+
+/* =====================================================================
+   LOOP
+   ===================================================================== */
+function loop(now) {
+  const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+  if (!G.paused && host.hidden) update(dt);
+  draw(now / 1000);
+  raf = requestAnimationFrame(loop);
+}
+function update(dt) {
+  G.t += dt; G.spin += dt * 9;
+  G.parts.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }); G.parts = G.parts.filter((p) => p.life > 0);
+  G.fx.forEach((f) => (f.life -= dt)); G.fx = G.fx.filter((f) => f.life > 0);
+  if (G.phase === "count") {
+    const before = Math.ceil(G.count); G.count -= dt; const after = Math.ceil(G.count);
+    if (after !== before && after > 0) { say(String(after), 700); MI.sound("tick"); }
+    if (G.count <= 0) { G.phase = "rise"; say("Launch!<small>Tap the readings as they drift past</small>", 1400); MI.sound("whoosh"); }
+  } else if (G.phase === "rise") {
+    G.rise += dt; G.alt += RISE * dt;
+    G.cam = Math.max(0, G.alt - 120);
+    $("hAlt").textContent = (G.alt / 140).toFixed(1) + " km"; $("hTime").textContent = Math.max(0, Math.ceil(G.riseMax - G.rise)) + " s";
+    // new readings drift in from the sides, a little above the balloon
+    G.spawnT -= dt;
+    if (G.spawnT <= 0) {
+      G.spawnT = .5 + Math.random() * .35;
+      const fromLeft = Math.random() < .5, kinds = ["temp", "rain", "wind", "sun"], k = Math.random() < .08 ? "gold" : pick(kinds);
+      const sp = (90 + Math.random() * 90) * (G.power.includes("slow") ? .55 : 1);
+      G.reads.push({ k, x: fromLeft ? -40 : W + 40, y: G.cam + R(140, 620) + 160, vx: fromLeft ? sp : -sp, ph: Math.random() * 6, got: false });
+    }
+    G.reads.forEach((r) => { r.x += r.vx * dt; r.ph += dt * 2; });
+    G.reads = G.reads.filter((r) => r.x > -80 && r.x < W + 80 && !r.done);
+    if (G.rise >= G.riseMax) finishRise();
+  } else if (G.phase === "done") {
+    G.doneT -= dt; G.alt += RISE * dt * 1.4; G.cam = Math.max(0, G.alt - 120);
+    if (G.doneT <= 0) { G.day++; nextDay(); }
+  }
+}
+/* world y (up is positive) → screen y */
+const sy = (wy) => H - 90 - (wy - G.cam);
+function balloonPos() { return { x: W / 2 + Math.sin(G.t * .9) * 26, y: sy(G.alt + 190) }; }
+function tap(px, py) {
+  if (!G || G.phase !== "rise") return;
+  const rad = G.power.includes("net") ? 95 : 48;
+  let hit = 0;
+  G.reads.forEach((r) => {
+    if (r.got) return; const y = sy(r.y) + Math.sin(r.ph) * 8;
+    if (Math.hypot(r.x - px, y - py) < rad) {
+      r.got = true; r.done = true; hit++;
+      const p = (r.k === "gold" ? 30 : 10) * (G.power.includes("double") ? 2 : 1);
+      addPts(p); G.dayCaught++; G.caught++;
+      G.fx.push({ k: "txt", x: r.x, y, t: `+${p}`, col: r.k === "gold" ? "#b7791f" : "#2a211a", life: .9 });
+      for (let i = 0; i < 10; i++) G.parts.push({ x: r.x, y, vx: (Math.random() - .5) * 260, vy: (Math.random() - .5) * 260, life: .45, col: READ[r.k].col });
+    }
+  });
+  if (hit) MI.sound(hit > 1 ? "good" : "tick");
+  G.fx.push({ k: "ring", x: px, y: py, r: rad, life: .3 });
+}
+function finishRise() {
+  G.phase = "done"; G.doneT = 2.2;
+  const km = G.alt / 140; G.best = Math.max(G.best, km);
+  const icon = G.dayCaught >= 12 ? "sun" : G.dayCaught >= 6 ? "cloud" : "rain";
+  G.week[G.day] = { icon, temp: R(27, 33) };
+  say(`Data sent!<small>${G.dayCaught} reading${G.dayCaught === 1 ? "" : "s"} from ${km.toFixed(1)} km up</small>`, 2000);
+  MI.sound("win"); paintHUD();
+}
+
+/* =====================================================================
+   DRAWING
+   ===================================================================== */
+function draw(time) {
+  const s = cv.width / W; ctx.setTransform(s, 0, 0, s, 0, 0);
+  const cam = G ? G.cam : 0, [top, bot] = skyAt(cam);
+  const gr = ctx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, `rgb(${bot})`); gr.addColorStop(1, `rgb(${top})`);
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+  // stars high up
+  const starA = Math.max(0, Math.min(1, (cam - 2600) / 1200));
+  if (starA > 0) { ctx.fillStyle = `rgba(255,255,255,${starA})`; STARS.forEach((st) => { ctx.beginPath(); ctx.arc(st.x, (st.y + cam * .05) % H, st.r, 0, 7); ctx.fill(); }); }
+  // clouds with parallax
+  CLOUDS.forEach((c) => { const y = H - 90 - (c.y - cam * c.p) ; if (y < -80 || y > H + 60) return; const x = (c.x + time * 12 * c.s) % (W + 300) - 150; puffCloud(x, y, c.s, Math.max(.35, 1 - cam / 5200)); });
+  if (!G) return;
+  // ground scene
+  const gy = sy(0);
+  if (gy < H + 200) drawGround(gy, time);
+  // balloon
+  const b = G.phase === "ground" ? { x: W / 2, y: sy(190) } : G.phase === "count" ? { x: W / 2, y: sy(190) + Math.sin(time * 6) * 2 } : balloonPos();
+  drawBalloon(b.x, b.y, G.phase === "ground" ? .82 : G.phase === "count" ? .9 + (2.4 - G.count) * .04 : 1, time);
+  // readings
+  G.reads.forEach((r) => { if (r.got) return; const y = sy(r.y) + Math.sin(r.ph) * 8; drawReading(r, r.x, y); });
+  // particles and text
+  G.parts.forEach((p) => { ctx.globalAlpha = Math.max(0, p.life * 2); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, 3.4, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
+  G.fx.forEach((f) => {
+    if (f.k === "ring") { ctx.strokeStyle = `rgba(255,255,255,${f.life * 2.5})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (1.3 - f.life), 0, 7); ctx.stroke(); }
+    if (f.k === "txt") { ctx.font = "900 24px 'Atkinson Hyperlegible', Arial"; ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "#fff"; ctx.globalAlpha = Math.min(1, f.life * 1.6); const y = f.y - (1 - f.life) * 34; ctx.strokeText(f.t, f.x, y); ctx.fillStyle = f.col; ctx.fillText(f.t, f.x, y); ctx.globalAlpha = 1; }
+  });
+}
+function puffCloud(x, y, s, a) {
+  ctx.fillStyle = `rgba(255,255,255,${.85 * a})`;
+  [[0, 0, 34], [30, -12, 28], [58, 2, 30], [28, 10, 30], [-26, 8, 22], [84, 10, 20]].forEach(([dx, dy, r]) => { ctx.beginPath(); ctx.arc(x + dx * s, y + dy * s, r * s, 0, 7); ctx.fill(); });
+}
+function drawGround(gy, time) {
+  // hills
+  ctx.fillStyle = "#9cc98a"; ctx.beginPath(); ctx.moveTo(0, gy + 10); ctx.bezierCurveTo(250, gy - 70, 420, gy - 40, 640, gy - 10); ctx.bezierCurveTo(860, gy + 20, 1040, gy - 80, W, gy - 30); ctx.lineTo(W, H + 400); ctx.lineTo(0, H + 400); ctx.fill();
+  ctx.fillStyle = "#86b874"; ctx.fillRect(0, gy + 20, W, 400);
+  // school building (left)
+  ctx.fillStyle = "#e9dcc3"; ctx.fillRect(70, gy - 120, 300, 140); ctx.fillStyle = "#b1501e"; ctx.fillRect(60, gy - 132, 320, 16);
+  ctx.fillStyle = "#a9c7e3"; for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) ctx.fillRect(88 + c * 46, gy - 104 + r * 38, 28, 22);
+  ctx.fillStyle = "#7a3a17"; ctx.fillRect(200, gy - 30, 40, 50);
+  // weather station (right): screen box, anemometer, rain gauge, hut
+  ctx.fillStyle = "#f6f1e6"; ctx.strokeStyle = "#9a8b78"; ctx.lineWidth = 2;
+  ctx.fillRect(860, gy - 150, 64, 56); ctx.strokeRect(860, gy - 150, 64, 56);
+  for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.moveTo(864, gy - 142 + k * 10); ctx.lineTo(920, gy - 142 + k * 10); ctx.stroke(); }
+  ctx.fillStyle = "#6a5d4e"; ctx.fillRect(868, gy - 94, 5, 100); ctx.fillRect(911, gy - 94, 5, 100);
+  ctx.fillRect(1010, gy - 210, 5, 220);
+  const a = G ? G.spin : time * 9;
+  for (let k = 0; k < 3; k++) { const t = a + k * 2.094, x = 1012 + Math.cos(t) * 26, y = gy - 210 + Math.sin(t) * 6; ctx.strokeStyle = "#6a5d4e"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(1012, gy - 210); ctx.lineTo(x, y); ctx.stroke(); ctx.fillStyle = "#c8642f"; ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fill(); }
+  ctx.fillStyle = "#8d9bb0"; ctx.fillRect(1080, gy - 50, 26, 60); ctx.fillStyle = "#5d6b80"; ctx.fillRect(1076, gy - 54, 34, 8);
+  // launch pad
+  ctx.fillStyle = "#d6cdbd"; ctx.beginPath(); ctx.ellipse(W / 2, gy + 10, 110, 22, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.setLineDash([10, 8]); ctx.beginPath(); ctx.ellipse(W / 2, gy + 10, 80, 15, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#2a211a"; ctx.font = "800 14px 'Atkinson Hyperlegible', Arial"; ctx.textAlign = "center"; ctx.fillText("WEATHER STATION", 990, gy + 50);
+}
+function drawBalloon(x, y, sc, time) {
+  // string and instrument box
+  const bx = x + Math.sin(time * 1.7) * 6, by = y + 150 * sc;
+  ctx.strokeStyle = "rgba(42,33,26,.6)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y + 78 * sc); ctx.quadraticCurveTo(x + 10, y + 115 * sc, bx, by - 16); ctx.stroke();
+  ctx.fillStyle = "#f6f1e6"; ctx.strokeStyle = "#6a5d4e"; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(bx - 16, by - 16, 32, 26, 4); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#c8642f"; ctx.fillRect(bx - 10, by - 10, 8, 6); ctx.fillStyle = "#2f8a4e"; ctx.beginPath(); ctx.arc(bx + 7, by - 4, 3, 0, 7); ctx.fill();
+  // balloon
+  const r = 70 * sc;
+  const g = ctx.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r * 1.1); g.addColorStop(0, "#fffdf8"); g.addColorStop(.6, "#f3e6d0"); g.addColorStop(1, "#d9c3a0");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, r * .92, r, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = "rgba(122,58,23,.25)"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = "#d9c3a0"; ctx.beginPath(); ctx.moveTo(x - 9 * sc, y + r - 4); ctx.lineTo(x + 9 * sc, y + r - 4); ctx.lineTo(x, y + r + 10 * sc); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.beginPath(); ctx.ellipse(x - r * .38, y - r * .42, r * .16, r * .26, -.5, 0, 7); ctx.fill();
+}
+function drawReading(r, x, y) {
+  const rad = r.k === "gold" ? 30 : 27;
+  ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.beginPath(); ctx.arc(x + 3, y + 5, rad, 0, 7); ctx.fill();
+  ctx.fillStyle = r.k === "gold" ? "#fff6d6" : "#fffdf8"; ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.fill();
+  ctx.strokeStyle = READ[r.k].col; ctx.lineWidth = 3; ctx.stroke();
+  READ[r.k].draw(x, y);
+}
+
+/* =====================================================================
+   END
+   ===================================================================== */
+function endGame() {
+  if (G.over) return; G.over = true; cancelAnimationFrame(raf); QK.close(host); paintWeek();
+  const N = DAYS.length, stars = S.team ? null : QK.starsFor(S.firstTry, N);
+  const top = `<b>${S.team ? "Class week" : "Your week"}</b> · Right first time on <b>${S.firstTry} of ${N}</b> questions · ${G.caught} readings collected · highest balloon ${G.best.toFixed(1)} km`;
+  const title = S.team ? (G.team.red === G.team.blue ? "It's a draw!" : `${G.team.red > G.team.blue ? "Red" : "Blue"} team wins!`) : `${G.score} points!`;
+  GK.finish({ game: "weather-watch", level: G.level.id, stars, title,
+    starNote: "Stars come from answers right first time: ★ 40% · ★★ 65% · ★★★ 85%.",
+    statsHTML: S.team ? `<div class="pill"><small>Red</small>${G.team.red}</div><div class="pill"><small>Blue</small>${G.team.blue}</div>`
+      : `<div class="pill"><small>Right first time</small>${S.firstTry} / ${N}</div><div class="pill"><small>Score</small>${G.score}</div><div class="pill"><small>Readings</small>${G.caught}</div>`,
+    reviewHTML: QK.report(S, { title: S.team ? "Class report" : "Weather report", top }) });
+}
+
+/* =====================================================================
+   INPUT
+   ===================================================================== */
+const toWorld = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
+cv.addEventListener("pointerdown", (e) => { const p = toWorld(e); tap(p.x, p.y); });
+document.addEventListener("keydown", (e) => {
+  if (!G || $("scrPlay").hidden || !host.hidden) return;
+  if (e.key === "p" || e.key === "P" || e.key === "Escape") { G.paused = !G.paused; say(G.paused ? "Paused<small>Press P to carry on</small>" : "", G.paused ? 0 : 1); }
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden && G && !G.over && G.phase === "rise") { G.paused = true; say("Paused<small>Press P to carry on</small>", 0); } });
+$("quitBtn").onclick = () => { if (G && !G.over) endGame(); };
+
+GK.setup({
+  game: "weather-watch",
+  modes: [
+    { id: "solo", label: "Solo", desc: "Run the station for a whole week and earn squishy stars." },
+    { id: "team", label: "Red vs Blue", desc: "For the projector: teams take turns, one day each. Most points wins." }
+  ],
+  levels: LEVELS, onStart: (m, l) => start(m, l)
+});
+window.__ww = { GEN, LEVELS, get S() { return S; }, get G() { return G; }, tap };
+})();
+</script>
+</body>
+</html>
